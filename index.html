@@ -2146,7 +2146,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  const CACHE_KEY="meteoFuelStationsCache";
  const API="https://20.com.ua/api/v1/stations/bbox";
  const fuels={a95:{ru:"А-95",uk:"А-95"},a95plus:{ru:"А-95+",uk:"А-95+"},dp:{ru:"Дизель",uk:"Дизель"},dpplus:{ru:"Дизель+",uk:"Дизель+"},gaz:{ru:"Автогаз",uk:"Автогаз"}};
- let settings={},priceRows=[],stations=[],loaded=false,stationLoading=false;
+ let settings={},priceRows=[],stations=[],loaded=false,stationLoading=false,loadingPrices=false;
  const readSettings=()=>{try{return JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")}catch(e){return {}}};
  const writeSettings=()=>{try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings))}catch(e){}};
  const isRu=()=>readSettings().lang==="ru";
@@ -2280,47 +2280,59 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   renderNetworkOptions();renderPrices();renderStationPicker();
  }
  async function loadPrices(){
+  if(loadingPrices)return;
+  loadingPrices=true;
   let lastError=null;
-  for(let attempt=0;attempt<3;attempt++){
-   try{
-    const url=new URL("fuel-prices.json",document.baseURI);
-    url.searchParams.set("ts",String(Date.now()));
-    const response=await fetch(url.href,{cache:"no-store"});
-    if(!response.ok)throw new Error("HTTP "+response.status);
-    const data=await response.json();
-    if(!data||!Array.isArray(data.prices))throw new Error("Invalid fuel prices data");
-    priceRows=data.prices;
-    try{localStorage.setItem("meteoFuelPricesCache",JSON.stringify({time:Date.now(),prices:priceRows,updated_utc:data.updated_utc||""}))}catch(e){}
+  try{
+   for(let attempt=0;attempt<3;attempt++){
+    let controller=null,timer=null;
+    try{
+     controller=new AbortController();
+     timer=setTimeout(()=>controller.abort(),12000);
+     const url=new URL("fuel-prices.json",document.baseURI);
+     url.searchParams.set("ts",String(Date.now()));
+     const response=await fetch(url.href,{cache:"no-store",signal:controller.signal});
+     if(!response.ok)throw new Error("HTTP "+response.status);
+     const data=await response.json();
+     if(!data||!Array.isArray(data.prices))throw new Error("Invalid fuel prices data");
+     if(!data.prices.length)throw new Error(data.error||"Fuel prices feed is empty");
+     priceRows=data.prices;
+     try{localStorage.setItem("meteoFuelPricesCache",JSON.stringify({time:Date.now(),prices:priceRows,updated_utc:data.updated_utc||""}))}catch(e){}
+     loaded=true;
+     setDefaultsIfNeeded();
+     $("gsFuelType").value=currentFuel();
+     renderNetworkOptions();
+     renderPrices();
+     return;
+    }catch(e){
+     lastError=e&&e.name==="AbortError"?new Error("Fuel data request timed out"):e;
+     if(attempt<2)await new Promise(resolve=>setTimeout(resolve,900*(attempt+1)));
+    }finally{
+     if(timer)clearTimeout(timer);
+    }
+   }
+   let cached=null;
+   try{cached=JSON.parse(localStorage.getItem("meteoFuelPricesCache")||"null")}catch(e){}
+   if(cached&&Array.isArray(cached.prices)&&cached.prices.length){
+    priceRows=cached.prices;
     loaded=true;
-    setDefaultsIfNeeded();
-    $("gsFuelType").value=currentFuel();
     renderNetworkOptions();
     renderPrices();
+    const stamp=$("fuelUpdated");
+    if(stamp)stamp.textContent=(isEn()?"Cached fuel prices · ":isRu()?"Кэш цен · ":"Кеш цін · ")+(cached.time?new Date(cached.time).toLocaleString():"");
     return;
-   }catch(e){
-    lastError=e;
-    if(attempt<2)await new Promise(resolve=>setTimeout(resolve,900*(attempt+1)));
    }
-  }
-  let cached=null;
-  try{cached=JSON.parse(localStorage.getItem("meteoFuelPricesCache")||"null")}catch(e){}
-  if(cached&&Array.isArray(cached.prices)&&cached.prices.length){
-   priceRows=cached.prices;
+   priceRows=[];
    loaded=true;
    renderNetworkOptions();
    renderPrices();
-   const stamp=$("fuelUpdated");
-   if(stamp)stamp.textContent=(isEn()?"Cached fuel prices · ":isRu()?"Кэш цен · ":"Кеш цін · ")+(cached.time?new Date(cached.time).toLocaleString():"");
-   return;
+   const box=$("fuelNetworkList");
+   if(box)box.textContent=(isEn()?"Fuel prices could not be loaded. Check your connection and retry.":isRu()?"Не удалось загрузить цены. Проверьте соединение и повторите попытку.":"Не вдалося завантажити ціни. Перевірте з'єднання та спробуйте ще раз.")+(lastError?" ("+lastError.message+")":"");
+   const settingsBox=$("gsFuelNetworks");
+   if(settingsBox)settingsBox.textContent=isEn()?"Network list is temporarily unavailable.":isRu()?"Список сетей временно недоступен.":"Список мереж тимчасово недоступний.";
+  }finally{
+   loadingPrices=false;
   }
-  priceRows=[];
-  loaded=true;
-  renderNetworkOptions();
-  renderPrices();
-  const box=$("fuelNetworkList");
-  if(box)box.textContent=(isEn()?"Fuel prices could not be loaded. Check your connection and retry.":isRu()?"Не удалось загрузить цены. Проверьте соединение и повторите попытку.":"Не вдалося завантажити ціни. Перевірте з'єднання та спробуйте ще раз.")+(lastError?" ("+lastError.message+")":"");
-  const settingsBox=$("gsFuelNetworks");
-  if(settingsBox)settingsBox.textContent=isEn()?"Network list is temporarily unavailable.":isRu()?"Список сетей временно недоступен.":"Список мереж тимчасово недоступний.";
  }
  function unwrapStationData(data){
   if(Array.isArray(data))return data;

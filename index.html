@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-05T22:42:00Z" />
+  <meta name="meteo-build" content="2026-12-05T23:05:00Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -695,15 +695,10 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  .dashboard>.card.card-compact{min-height:150px}
 }
 
-/* Direct touch-friendly dashboard rearrangement */
-.layout-control-head{display:none}
-.layout-control-row{grid-template-columns:minmax(100px,1fr) minmax(120px,1fr)}
-.dashboard>.card:not(.ticker-card){position:relative;transition:transform .14s ease,opacity .14s ease}
-.drag-handle{position:absolute;top:8px;right:8px;z-index:12;width:34px;height:34px;border:1px solid var(--card-border);border-radius:10px;background:var(--chip-bg);color:var(--text-main);font-size:23px;line-height:1;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;align-items:center;justify-content:center;opacity:.8}
-.card-clock .drag-handle{top:52px}
-.drag-handle:active{cursor:grabbing}
-.dashboard>.card.dragging{opacity:.55;outline:2px dashed var(--accent);outline-offset:2px;transform:scale(.985)}
-body.layout-dragging{user-select:none;-webkit-user-select:none}
+/* Drag cards directly, with no handles or size controls */
+.dashboard>.card:not(.ticker-card){position:relative;transition:transform .14s ease,opacity .14s ease;cursor:grab}
+.dashboard>.card.dragging{opacity:.58;outline:2px dashed var(--accent);outline-offset:2px;transform:scale(.985);cursor:grabbing}
+body.layout-dragging{user-select:none;-webkit-user-select:none;overflow:hidden}
 body.layout-dragging .dashboard>.card{transition:transform .12s ease}
 </style>
 <!-- Ukraine air alerts and holiday calendar -->
@@ -793,15 +788,9 @@ body.layout-dragging .dashboard>.card{transition:transform .12s ease}
   <p class="settings-note" id="gsBackgroundNote">Фото и цвета сохраняются только в этом браузере. Изображение автоматически уменьшается для экономии памяти.</p>
   <label class="setting-row"><span>Шрифт</span><select id="gsFont"><option value="system">Системный</option><option value="Arial, sans-serif">Arial</option><option value="Verdana, sans-serif">Verdana</option><option value="Georgia, serif">Georgia</option><option value="monospace">Моноширинный</option></select></label>
   <label class="setting-row"><span>Размер текста</span><input id="gsScale" type="range" min="0.85" max="1.25" step="0.05"></label>
-  <h3 id="layoutHeading">Компоновка блоков</h3>
-  <p class="settings-note" id="layoutNote">Перетаскивайте блоки прямо на панели за значок ⠿. Размер каждого блока можно изменить здесь.</p>
-  <div class="layout-controls">
-   <div class="layout-control-row"><span>🕒 Часы</span><select id="layoutClockSize" aria-label="Размер часов"></select></div>
-   <div class="layout-control-row"><span>🌦️ Погода</span><select id="layoutWeatherSize" aria-label="Размер погоды"></select></div>
-   <div class="layout-control-row"><span>📅 Календарь</span><select id="layoutCalendarSize" aria-label="Размер календаря"></select></div>
-   <div class="layout-control-row"><span>💱 Курсы</span><select id="layoutFinanceSize" aria-label="Размер курсов"></select></div>
-  </div>
-  <div class="setting-row"><span id="layoutResetLabel">Вернуть исходную компоновку</span><button type="button" id="layoutReset">Сбросить</button></div>
+  <h3 id="layoutHeading">Положение блоков</h3>
+  <p class="settings-note" id="layoutNote">Зажмите любую свободную область блока и перетащите его на новое место. Порядок сохранится автоматически.</p>
+  <div class="setting-row"><span id="layoutResetLabel">Вернуть исходное расположение</span><button type="button" id="layoutReset">Сбросить</button></div>
   <h3>Повітряна тривога</h3>
   <label class="setting-row"><span>Город / область</span><select id="gsAlertRegion"><option value="kyiv">Київ • завантаження регіонів…</option></select></label>
   <p class="settings-note" id="alertRegionNote">Вибір зберігається лише на цьому пристрої. Дані: Tryvoha.online.</p>
@@ -1362,7 +1351,7 @@ body.layout-dragging .dashboard>.card{transition:transform .12s ease}
 <script>
 (function(){
  const $=id=>document.getElementById(id);
- const defaults={theme:"dark",palette:"cyan",font:"system",scale:1,news:true,feed:"tsn",speed:100,lang:"uk",church:true,customText:"",textColor:"",bgColor:"",customBg:"",layoutOrder:{clock:1,weather:2,calendar:3,finance:4},layoutSize:{clock:"normal",weather:"normal",calendar:"normal",finance:"normal"}};
+ const defaults={theme:"dark",palette:"cyan",font:"system",scale:1,news:true,feed:"tsn",speed:100,lang:"uk",church:true,customText:"",textColor:"",bgColor:"",customBg:"",layoutOrder:{clock:1,weather:2,calendar:3,finance:4},layoutSize:{}};
  let cfg={...defaults};
  try{cfg={...cfg,...JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}")}}catch(e){}
  const save=()=>{try{localStorage.setItem("meteoBentoSettings",JSON.stringify(cfg))}catch(e){}};
@@ -1381,25 +1370,19 @@ body.layout-dragging .dashboard>.card{transition:transform .12s ease}
   const blockDefs=[["clock",".card-clock"],["weather",".card-weather"],["calendar",".card-calendar"],["finance",".card-finance"]];
   const dashboard=document.querySelector(".dashboard");
   cfg.layoutOrder=cfg.layoutOrder||{clock:1,weather:2,calendar:3,finance:4};
-  cfg.layoutSize=cfg.layoutSize||{clock:"normal",weather:"normal",calendar:"normal",finance:"normal"};
   const orderedCards=blockDefs.map(([key,selector])=>({key,card:document.querySelector(selector)})).filter(x=>x.card);
   orderedCards.forEach(({key,card})=>{
    card.dataset.layoutKey=key;
-   const size=["normal","wide","compact"].includes(cfg.layoutSize[key])?cfg.layoutSize[key]:"normal";
-   card.classList.toggle("card-wide",size==="wide");
-   card.classList.toggle("card-compact",size==="compact");
-   const sizeSelect=$("layout"+key[0].toUpperCase()+key.slice(1)+"Size");
-   if(sizeSelect){sizeSelect.innerHTML="";[["normal",cfg.lang==="ru"?"Обычный":"Звичайний"],["wide",cfg.lang==="ru"?"Широкий":"Широкий"],["compact",cfg.lang==="ru"?"Компактный":"Компактний"]].forEach(([v,label])=>{const o=document.createElement("option");o.value=v;o.textContent=label;sizeSelect.append(o)});sizeSelect.value=size}
+
   });
   if(dashboard){
    const saved=[...orderedCards].sort((a,b)=>(Number(cfg.layoutOrder[a.key])||99)-(Number(cfg.layoutOrder[b.key])||99));
    saved.forEach(x=>dashboard.insertBefore(x.card,dashboard.querySelector(".ticker-card")));
   }
   $("layoutHeading").textContent=cfg.lang==="ru"?"Компоновка блоков":"Компонування блоків";
-  $("layoutNote").textContent=cfg.lang==="ru"?"Перетаскивайте блоки прямо на панели за значок ⠿. Размер каждого блока можно изменить здесь.":"Перетягуйте блоки прямо на панелі за значок ⠿. Розмір кожного блока можна змінити тут.";
-  $("layoutResetLabel").textContent=cfg.lang==="ru"?"Вернуть исходную компоновку":"Повернути початкове компонування";
+  $("layoutNote").textContent=cfg.lang==="ru"?"Зажмите любую свободную область блока и перетащите его на новое место. Порядок сохранится автоматически.":"Затисніть будь-яку вільну ділянку блока й перетягніть його на нове місце. Порядок збережеться автоматично.";
+  $("layoutResetLabel").textContent=cfg.lang==="ru"?"Вернуть исходное расположение":"Повернути початкове розташування";
   $("layoutReset").textContent=cfg.lang==="ru"?"Сбросить":"Скинути";
-  document.querySelectorAll(".layout-control-row span").forEach((el,i)=>el.textContent=(cfg.lang==="ru"?["🕒 Часы","🌦️ Погода","📅 Календарь","💱 Курсы"]:["🕒 Годинник","🌦️ Погода","📅 Календар","💱 Курси"])[i]);
   const ticker=document.querySelector(".ticker-card");
   if(ticker)ticker.classList.remove("news-hidden");
   $("gsLang").value=cfg.lang;
@@ -1452,41 +1435,52 @@ body.layout-dragging .dashboard>.card{transition:transform .12s ease}
  $("closeGlobalSettings").addEventListener("click",close);
  panel.addEventListener("click",e=>{if(e.target===panel)close()});
  document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
- ["clock","weather","calendar","finance"].forEach(key=>{
-  const cap=key[0].toUpperCase()+key.slice(1);
-  $("layout"+cap+"Size").addEventListener("change",e=>{cfg.layoutSize=cfg.layoutSize||{};cfg.layoutSize[key]=e.target.value;save();apply()});
- });
  const dashboard=document.querySelector(".dashboard");
  const cards=[...dashboard.querySelectorAll(":scope > .card:not(.ticker-card)")];
+ let dragState=null,suppressClickUntil=0;
+ const moveCard=(card,x,y)=>{
+  const target=document.elementFromPoint(x,y)?.closest(".dashboard > .card:not(.ticker-card)");
+  if(!target||target===card)return;
+  const r=target.getBoundingClientRect();
+  const before=(y<r.top+r.height/2)||(Math.abs(y-(r.top+r.height/2))<r.height*.2&&x<r.left+r.width/2);
+  dashboard.insertBefore(card,before?target:target.nextSibling);
+ };
+ const finishDrag=()=>{
+  if(!dragState)return;
+  const card=dragState.card,moved=dragState.moved;dragState=null;
+  card.classList.remove("dragging");document.body.classList.remove("layout-dragging");
+  if(moved){suppressClickUntil=Date.now()+450;const order=[...dashboard.querySelectorAll(":scope > .card:not(.ticker-card)")].map(x=>x.dataset.layoutKey);cfg.layoutOrder=Object.fromEntries(order.map((key,i)=>[key,i+1]));save();}
+ };
  cards.forEach(card=>{
-  if(card.querySelector(".drag-handle"))return;
-  const handle=document.createElement("button");handle.type="button";handle.className="drag-handle";handle.textContent="⠿";handle.setAttribute("aria-label",cfg.lang==="ru"?"Перетащить блок":"Перетягнути блок");handle.title=cfg.lang==="ru"?"Перетащить блок":"Перетягнути блок";card.appendChild(handle);
-  let active=false,moved=false;
-  handle.addEventListener("pointerdown",e=>{
-   if(e.button!==undefined&&e.button!==0)return;
-   active=true;moved=false;card.classList.add("dragging");document.body.classList.add("layout-dragging");handle.setPointerCapture?.(e.pointerId);e.preventDefault();
+  card.addEventListener("pointerdown",e=>{
+   if(e.pointerType!=="mouse"||e.button!==0)return;
+   if(e.target.closest("button,a,input,select,textarea,label"))return;
+   dragState={card,startX:e.clientX,startY:e.clientY,moved:false};
+   card.setPointerCapture?.(e.pointerId);
   });
-  handle.addEventListener("pointermove",e=>{
-   if(!active)return;
-   moved=true;
-   const target=document.elementFromPoint(e.clientX,e.clientY)?.closest(".dashboard > .card:not(.ticker-card)");
-   if(!target||target===card)return;
-   const r=target.getBoundingClientRect();
-   const before=(e.clientY<r.top+r.height/2)||(Math.abs(e.clientY-(r.top+r.height/2))<r.height*.2&&e.clientX<r.left+r.width/2);
-   dashboard.insertBefore(card,before?target:target.nextSibling);
+  card.addEventListener("pointermove",e=>{
+   if(!dragState||dragState.card!==card)return;
+   if(!dragState.moved&&Math.hypot(e.clientX-dragState.startX,e.clientY-dragState.startY)<7)return;
+   dragState.moved=true;card.classList.add("dragging");document.body.classList.add("layout-dragging");moveCard(card,e.clientX,e.clientY);
   });
-  const finish=()=>{
-   if(!active)return;active=false;card.classList.remove("dragging");document.body.classList.remove("layout-dragging");
-   const order=[...dashboard.querySelectorAll(":scope > .card:not(.ticker-card)")].map(x=>x.dataset.layoutKey);
-   cfg.layoutOrder=Object.fromEntries(order.map((key,i)=>[key,i+1]));save();
-  };
-  handle.addEventListener("pointerup",finish);handle.addEventListener("pointercancel",finish);
+  card.addEventListener("pointerup",finishDrag);card.addEventListener("pointercancel",finishDrag);
+  let touchTimer=null,touchStart=null,touchDragging=false;
+  card.addEventListener("touchstart",e=>{
+   if(e.touches.length!==1||e.target.closest("button,a,input,select,textarea,label"))return;
+   const t=e.touches[0];touchStart={x:t.clientX,y:t.clientY};touchDragging=false;
+   touchTimer=setTimeout(()=>{touchDragging=true;dragState={card,moved:true};card.classList.add("dragging");document.body.classList.add("layout-dragging");},240);
+  },{passive:true});
+  card.addEventListener("touchmove",e=>{
+   if(!touchStart||e.touches.length!==1)return;
+   const t=e.touches[0];
+   if(!touchDragging&&Math.hypot(t.clientX-touchStart.x,t.clientY-touchStart.y)>10){clearTimeout(touchTimer);touchTimer=null;touchStart=null;return;}
+   if(touchDragging){e.preventDefault();moveCard(card,t.clientX,t.clientY);}
+  },{passive:false});
+  const endTouch=()=>{if(touchTimer)clearTimeout(touchTimer);touchTimer=null;if(touchDragging){finishDrag();suppressClickUntil=Date.now()+450;}touchStart=null;touchDragging=false;};
+  card.addEventListener("touchend",endTouch);card.addEventListener("touchcancel",endTouch);
  });
- $("layoutReset").addEventListener("click",()=>{
-  cfg.layoutOrder={clock:1,weather:2,calendar:3,finance:4};
-  cfg.layoutSize={clock:"normal",weather:"normal",calendar:"normal",finance:"normal"};
-  save();apply();
- });
+ document.addEventListener("click",e=>{if(Date.now()<suppressClickUntil){e.preventDefault();e.stopPropagation();}},true);
+ $("layoutReset").addEventListener("click",()=>{cfg.layoutOrder={clock:1,weather:2,calendar:3,finance:4};save();apply();});
  $("gsLang").addEventListener("change",e=>{cfg.lang=e.target.value;save();apply();$("refreshNowBtn").click()});
  $("gsTheme").addEventListener("change",e=>{cfg.theme=e.target.value;save();apply()});
  $("gsPalette").addEventListener("change",e=>{cfg.palette=e.target.value;save();apply()});

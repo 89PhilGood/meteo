@@ -1075,7 +1075,8 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       const DEFAULT_WEATHER_LOCATION = {name:"Київ",latitude:50.4501,longitude:30.5234,timezone:"Europe/Kyiv"};
       let weatherLocation = DEFAULT_WEATHER_LOCATION;
       try { const saved = JSON.parse(localStorage.getItem("meteoWeatherLocation")||"null"); if(saved && Number.isFinite(saved.latitude) && Number.isFinite(saved.longitude) && saved.name) weatherLocation=saved; } catch(e) {}
-      const REFRESH_INTERVAL_MS = 30 * 60 * 1000;
+      const REFRESH_INTERVAL_MS = 10 * 60 * 1000;
+      let refreshInProgress = false;
       const getLang = () => { try { return JSON.parse(localStorage.getItem("meteoBentoSettings") || "{}").lang || "uk"; } catch(e) { return "uk"; } };
 
       const outputEl = document.getElementById("output");
@@ -1454,6 +1455,8 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       }
 
       async function refreshAllData() {
+        if (refreshInProgress || document.hidden) return;
+        refreshInProgress = true;
         syncChip.className = "chip warn";
         syncChip.textContent = getLang() === "ru" ? "● Обновление..." : "● Оновлення...";
         let anyError = false;
@@ -1487,6 +1490,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           syncChip.className = "chip warn";
           syncChip.textContent = getLang() === "ru" ? "● Частичное обновление" : "● Часткове оновлення";
         }
+        refreshInProgress = false;
       }
 
       function orthodoxEaster(year) {
@@ -1661,6 +1665,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       fetchAirAlert();
       setInterval(refreshAllData, REFRESH_INTERVAL_MS);
       setInterval(fetchAirAlert, 60 * 1000);
+      window.addEventListener("online", refreshAllData);
     })();
   </script>
 
@@ -1777,7 +1782,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  $("gsSpeed").addEventListener("input",e=>{cfg.speed=+e.target.value;save();renderTicker()});
  $("gsCustomText").addEventListener("input",e=>{cfg.customText=e.target.value;save();renderTicker()});
  $("gsRefresh").addEventListener("click",()=>{loadNews();const refresh=$("refreshNowBtn");if(refresh)refresh.click()});
- apply();loadNews();window.loadAlertRegions();setInterval(loadNews,10*60*1000);
+ apply();loadNews();window.loadAlertRegions();setInterval(loadNews,10*60*1000);window.addEventListener("online",loadNews);document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadNews()});
 })();
 </script>
 
@@ -1786,7 +1791,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 /* Automatic app updates for the iPhone Home Screen version */
 (function(){
   if (!('serviceWorker' in navigator)) return;
-  const BUILD = "2026-12-05T19:00:27Z";
+  const BUILD = document.querySelector('meta[name="meteo-build"]')?.content || "";
   let refreshing = false;
   let swRegistration = null;
   const updateServiceWorker = async () => {
@@ -1820,7 +1825,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   setInterval(() => {
     checkPageVersion();
     updateServiceWorker();
-  }, 10 * 60 * 1000);
+  }, 5 * 60 * 1000);
 })();
 </script>
 
@@ -2132,7 +2137,9 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  $("gsFuelStationSearch").addEventListener("input",renderStationPicker);
  window.addEventListener("meteo-weather-location-change",()=>{stations=[];loadStations(true)});
  updateLabels();loadPrices();loadStations();
- setInterval(loadPrices,30*60*1000);setInterval(()=>loadStations(true),60*60*1000);
+ setInterval(loadPrices,15*60*1000);setInterval(()=>loadStations(true),30*60*1000);
+  window.addEventListener("online",()=>{loadPrices();loadStations(true)});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden){loadPrices();loadStations()}});
 })();
 </script>
 

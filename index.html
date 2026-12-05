@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-06T05:55:00Z" />
+  <meta name="meteo-build" content="2026-12-06T06:10:00Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -303,22 +303,14 @@
       font-weight: 500;
     }
 
-    /* Natural, restrained transition for each clock-second change */
-    .time-sec{
-      display:inline-block;
-      font-variant-numeric:tabular-nums;
-      transform-origin:50% 60%;
-      backface-visibility:hidden;
-    }
-    .time-sec.second-tick{animation:secondTickFlow 260ms cubic-bezier(.22,.8,.25,1) both}
-    @keyframes secondTickFlow{
-      0%{opacity:.45;transform:translate3d(0,3px,0);filter:blur(.7px)}
-      65%{opacity:1;transform:translate3d(0,-.0px,0);filter:blur(0)}
-      100%{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}
-    }
-    @media(prefers-reduced-motion:reduce){
-      .time-sec.second-tick{animation:none!important}
-    }
+    .pulse-ring-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;width:clamp(42px,4.8vw,62px);height:clamp(42px,4.8vw,62px);flex:0 0 auto;align-self:center;font-variant-numeric:tabular-nums}
+    .pulse-ring-svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+    .pulse-ring-progress{transition:stroke-dashoffset .35s cubic-bezier(.22,1,.36,1),filter .35s ease;filter:drop-shadow(0 0 2px rgba(56,189,248,.28))}
+    .pulse-ring-progress.no-transition{transition:none!important}
+    .pulse-text{font-size:clamp(15px,1.7vw,21px);font-weight:750;line-height:1;color:#94a3b8;display:inline-block;transform-origin:center;backface-visibility:hidden}
+    .pulse-text.pulse-tick{animation:secondPulse .42s cubic-bezier(.22,1,.36,1)}
+    @keyframes secondPulse{0%{transform:scale(.94);opacity:.68;color:#38bdf8}55%{transform:scale(1.035);opacity:1;color:#e0f2fe}100%{transform:scale(1);opacity:1;color:#94a3b8}}
+    @media(prefers-reduced-motion:reduce){.pulse-ring-progress{transition:none!important}.pulse-text.pulse-tick{animation:none!important}}
 
     .weather-pill {
       display: inline-flex;
@@ -1024,7 +1016,11 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   <main class="dashboard">
   <section class="card card-clock">
     <div class="clock-heading"><div class="section-label">ЧАСЫ</div></div>
-    <div class="time-block"><span id="clockHM" class="time-hm">--:--</span><span id="clockSec" class="time-sec">:--</span><span id="alarmIndicator" class="alarm-indicator" aria-label="Будильник включён" title="Будильник включён" hidden>🔔</span></div>
+    <div class="time-block"><span id="clockHM" class="time-hm">--:--</span><span class="pulse-ring-wrap" role="img" aria-label="Секунды">
+<svg class="pulse-ring-svg" viewBox="0 0 68 68" aria-hidden="true">
+<circle cx="34" cy="34" r="29" fill="rgba(15,23,42,.6)" stroke="rgba(148,163,184,.16)" stroke-width="3.5"></circle>
+<circle id="sec-arc" class="pulse-ring-progress" cx="34" cy="34" r="29" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="182.21" stroke-dashoffset="182.21"></circle>
+</svg><span id="clockSec" class="pulse-text">00</span></span><span id="alarmIndicator" class="alarm-indicator" aria-label="Будильник включён" title="Будильник включён" hidden>🔔</span></div>
     <div id="dateText" class="date-line">Завантаження дати...</div>
     <div id="dayNoteText" class="sub-line"></div>
   </section>
@@ -2275,14 +2271,29 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
     const now=new Date();
     const hm=document.getElementById("clockHM");
     const sec=document.getElementById("clockSec");
+    const arc=document.getElementById("sec-arc");
     if(hm)hm.textContent=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
     if(sec){
-      const nextSeconds=":"+String(now.getSeconds()).padStart(2,"0");
+      const seconds=now.getSeconds();
+      const nextSeconds=String(seconds).padStart(2,"0");
       if(sec.textContent!==nextSeconds){
+        const rollover=sec.dataset.second==="59"&&seconds===0;
+        if(arc){
+          const circumference=2*Math.PI*29;
+          if(rollover){
+            arc.classList.add("no-transition");
+            arc.style.strokeDashoffset=circumference.toFixed(2);
+            void arc.getBoundingClientRect();
+            requestAnimationFrame(()=>arc.classList.remove("no-transition"));
+          }else{
+            arc.style.strokeDashoffset=(circumference*(1-seconds/60)).toFixed(2);
+          }
+        }
         sec.textContent=nextSeconds;
-        sec.classList.remove("second-tick");
+        sec.classList.remove("pulse-tick");
         void sec.offsetWidth;
-        sec.classList.add("second-tick");
+        sec.classList.add("pulse-tick");
+        sec.dataset.second=nextSeconds;
       }
     }
     const date=document.getElementById("dateText");

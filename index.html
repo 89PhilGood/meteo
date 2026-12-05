@@ -504,6 +504,132 @@ body[data-theme="light"] #c-rates h2,body[data-theme="light"] #c-rates .rate,bod
  #c-cal #cal[data-view="week"] td{font-size:clamp(22px,6vw,30px)}
 }
 
+
+/* Polished square calendar and weather card */
+#c-cal{
+  position:relative;
+  aspect-ratio:1/1;
+  width:min(100%,230px);
+  justify-self:center;
+  align-self:center;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:16px!important;
+  border-radius:26px!important;
+  background:
+    radial-gradient(circle at 88% 8%,rgba(124,231,255,.13),transparent 38%),
+    linear-gradient(145deg,#172440,#10182b)!important;
+  border:1px solid rgba(139,171,220,.22)!important;
+  box-shadow:0 18px 42px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.06);
+}
+#c-cal h2{
+  text-align:center;
+  font-size:clamp(13px,1.45vw,17px)!important;
+  letter-spacing:.08em;
+  margin:0 0 10px!important;
+  color:#b8c9e8!important;
+}
+#c-cal .cal{table-layout:fixed;border-collapse:separate;border-spacing:3px 5px}
+#c-cal .cal th{font-size:clamp(10px,1vw,12px);font-weight:650;color:#8fa5ca}
+#c-cal .cal td{height:clamp(24px,4.3vh,34px);padding:0!important;border-radius:10px;font-size:clamp(13px,1.45vw,17px);font-weight:550;color:#e7efff}
+#c-cal .cal td.today{
+  background:linear-gradient(135deg,#7ce7ff,#a18bff)!important;
+  color:#081426!important;
+  border-radius:11px;
+  box-shadow:0 4px 14px rgba(124,231,255,.2);
+}
+#c-cal .cal td.holiday:not(.today){color:#ffbd83}
+#c-cal .cal td.holiday:not(.today)::after{bottom:2px;width:3px;height:3px}
+#c-weather{
+  position:relative;
+  overflow:hidden!important;
+  border-radius:28px!important;
+  border:1px solid rgba(124,171,225,.24)!important;
+  background:
+    radial-gradient(circle at 90% 0%,rgba(124,231,255,.19),transparent 38%),
+    radial-gradient(circle at 0% 100%,rgba(161,139,255,.14),transparent 45%),
+    linear-gradient(145deg,#1b3153,#10192f 76%)!important;
+  box-shadow:0 20px 48px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.07);
+  justify-content:flex-start!important;
+}
+#c-weather h2{font-size:clamp(12px,1.35vw,15px)!important;letter-spacing:.14em;color:#a9bddf!important}
+#c-weather .weather-main{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:clamp(6px,1vw,12px)}
+#c-weather .weather-scene{width:clamp(48px,6.5vw,76px);height:clamp(48px,6.5vw,76px)}
+#c-weather .weather-icon{font-size:clamp(40px,5.5vw,66px);filter:drop-shadow(0 7px 16px rgba(124,231,255,.3))}
+#c-weather .temp{font-size:clamp(56px,8vw,86px)!important;letter-spacing:-.075em;color:#f4f8ff}
+#c-weather .weather-summary{font-size:clamp(11px,1.35vw,15px);line-height:1.25;color:#d5e2f7}
+#c-weather #feels{margin-top:5px;color:#a9bddf}
+#c-weather .metrics{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:clamp(8px,1.2vh,13px)}
+#c-weather .metric{padding:8px 10px;border:1px solid rgba(255,255,255,.08);border-radius:13px;background:rgba(255,255,255,.055)}
+#c-weather .metric b{font-size:clamp(14px,1.7vw,19px);color:#f2f6ff}
+#c-weather .metric span{font-size:clamp(9px,1vw,11px);color:#a9bddf}
+#c-weather .sun-times{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);
+  align-items:center;
+  gap:8px;
+  margin-top:auto!important;
+  padding:10px 11px!important;
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:16px;
+  background:rgba(5,12,25,.2);
+}
+#c-weather .sun-time b{font-size:clamp(16px,2vw,22px);color:#fff}
+#c-weather .sun-label{font-size:clamp(9px,1vw,11px);color:#a9bddf}
+#c-weather .sun-symbol{font-size:clamp(20px,2.4vw,27px)}
+#c-weather .sun-track{background:linear-gradient(90deg,#ffb76d,#a18bff 48%,#7ce7ff)}
+body[data-theme="light"] #c-cal{
+  background:radial-gradient(circle at 88% 8%,rgba(93,140,130,.12),transparent 38%),linear-gradient(145deg,#fbfaf5,#eeeee6)!important;
+  border-color:#d7ddd3!important;box-shadow:0 16px 38px rgba(52,66,52,.09),inset 0 1px 0 #fff;
+}
+body[data-theme="light"] #c-cal h2,body[data-theme="light"] #c-cal .cal th{color:#69776c!important}
+body[data-theme="light"] #c-cal .cal td{color:#354239}
+body[data-theme="light"] #c-cal .cal td.today{background:linear-gradient(135deg,#6eb6a0,#9dc8b0)!important;color:#10251c!important}
+body[data-theme="light"] #c-weather{
+  background:radial-gradient(circle at 90% 0%,rgba(255,255,255,.65),transparent 40%),linear-gradient(145deg,#e3ece5,#cfded5 78%)!important;
+  border-color:#c5d5c9!important;box-shadow:0 16px 38px rgba(52,66,52,.1),inset 0 1px 0 #fff;
+}
+body[data-theme="light"] #c-weather .temp,body[data-theme="light"] #c-weather .metric b,body[data-theme="light"] #c-weather .sun-time b{color:#263b30}
+body[data-theme="light"] #c-weather h2,body[data-theme="light"] #c-weather .weather-summary,body[data-theme="light"] #c-weather .metric span,body[data-theme="light"] #c-weather .sun-label{color:#607367}
+body[data-theme="light"] #c-weather .metric{background:rgba(255,255,255,.36);border-color:rgba(66,94,76,.12)}
+body[data-theme="light"] #c-weather .sun-times{background:rgba(255,255,255,.28);border-color:rgba(66,94,76,.16)}
+@media (min-width:651px) and (orientation:landscape){
+  .left{grid-template-rows:minmax(0,.8fr) minmax(0,1.2fr)!important}
+  #c-cal{width:min(100%,230px);max-height:100%;min-height:0}
+  #c-weather{gap:clamp(8px,1.3vh,14px)}
+  #c-weather .metrics{margin-top:0}
+}
+@media (max-width:900px) and (orientation:landscape){
+  #c-cal{width:min(100%, min(230px,27vh));padding:12px!important}
+  #c-cal .cal{border-spacing:2px 3px}
+  #c-cal .cal td{height:clamp(21px,4vh,30px);font-size:clamp(12px,1.5vw,15px)}
+  #c-weather{gap:7px!important;padding:10px 12px!important}
+  #c-weather .weather-main{grid-template-columns:auto auto minmax(0,1fr);gap:6px}
+  #c-weather .weather-scene{width:44px;height:44px}
+  #c-weather .weather-icon{font-size:38px}
+  #c-weather .temp{font-size:clamp(48px,7.5vw,68px)!important}
+  #c-weather .weather-summary{font-size:11px}
+  #c-weather .metrics{margin-top:0;gap:5px}
+  #c-weather .metric{padding:5px 7px}
+  #c-weather .sun-times{margin-top:auto!important;padding:6px 8px!important}
+  #c-weather .sun-time b{font-size:16px}
+}
+@media (max-width:650px) and (orientation:portrait){
+  .left{grid-template-rows:auto auto!important}
+  #c-cal{width:min(100%,310px);max-height:none;min-height:0;padding:17px!important}
+  #c-cal .cal{border-spacing:4px 7px}
+  #c-cal .cal td{height:36px;font-size:16px}
+  #c-weather{min-height:260px!important;padding:18px!important;gap:12px!important}
+  #c-weather .weather-main{grid-template-columns:auto auto minmax(0,1fr);gap:9px}
+  #c-weather .weather-scene{width:58px;height:58px}
+  #c-weather .weather-icon{font-size:50px}
+  #c-weather .temp{font-size:clamp(62px,18vw,82px)!important}
+  #c-weather .weather-summary{font-size:13px}
+  #c-weather .metrics{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0}
+  #c-weather .sun-times{margin-top:0!important}
+}
+
 </style>
 </head>
 <body>

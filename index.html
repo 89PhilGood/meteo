@@ -819,6 +819,12 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       gap:3px; min-height:6px; margin-top:1px;
     }
     .card-calendar .calendar-day-dot { display:block; margin:0; flex:0 0 5px; }
+    .card-calendar .calendar-day-indicators {
+      display:flex!important; flex-direction:row!important; align-items:center;
+      justify-content:center; gap:3px!important;
+    }
+    .card-calendar .day-cell.has-holiday .day-num::after { display:none!important; }
+    .card-calendar .card-calendar .calendar-day-dot { display:block; margin:0; flex:0 0 5px; }
     .card-calendar .holiday-next {
       margin-top:0!important; padding:8px 12px!important; line-height:1.25;
       min-height:0; gap:8px;
@@ -1614,15 +1620,14 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         if(next){
           const parts=next.date.split("-");
           const names=(holidayMap.get(next.date)||[next.name]).join(" • ");
-          holidayName.textContent=names;
+          const compactNames=parts[1]+"-"+parts[2]==="12-06"
+            ? (ru?"День ВСУ • Св. Николая":"День ЗСУ • Св. Миколая")
+            : names;
+          holidayName.textContent=compactNames;
           const nextDate=new Date(Number(parts[0]),Number(parts[1])-1,Number(parts[2]));
           const todayDate=new Date(now.getFullYear(),now.getMonth(),now.getDate());
           const daysAway=Math.round((nextDate-todayDate)/86400000);
-          const dateLabel=daysAway===0?(ru?"Сегодня":"Сьогодні"):daysAway===1?(ru?"Завтра":"Завтра"):(ru?"Через ":"Через ")+daysAway+(ru?" дн.":" дн.");
-          holidayDate.innerHTML="";
-          const dot=document.createElement("span");dot.className="holiday-date-dot";
-          const label=document.createElement("span");label.textContent=dateLabel+" • "+parts[2]+"."+parts[1];
-          holidayDate.append(dot,label);
+          holidayDate.textContent=parts[2]+"."+parts[1];
         }else{
           holidayName.textContent=ru?"Праздники не найдены":"Свята не знайдено";
           holidayDate.textContent="";

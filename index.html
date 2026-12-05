@@ -365,6 +365,108 @@ body[data-theme="light"] #panel input,body[data-theme="light"] #panel select{col
 body[data-theme="light"] #panel button{color:#202923}
 @media(max-width:650px) and (orientation:portrait){body[data-theme="light"] .wrap{background:transparent}}
 
+
+/* Selected METEO HOME mockup: large clock + calendar left, compact live weather right. */
+@media (min-width:651px) and (orientation:landscape) {
+  .wrap{
+    display:grid!important;
+    grid-template-columns:minmax(0,1.18fr) minmax(270px,.82fr)!important;
+    grid-template-rows:minmax(0,1fr) auto!important;
+    grid-template-areas:"left right" "ticker ticker"!important;
+    gap:12px!important;padding:14px!important;
+  }
+  .left{grid-area:left!important;display:grid!important;grid-template-rows:minmax(0,.82fr) minmax(0,1.18fr)!important;gap:12px!important;min-width:0;min-height:0}
+  .right{grid-area:right!important;display:grid!important;grid-template-rows:minmax(0,1fr) auto!important;gap:12px!important;min-width:0;min-height:0}
+  .clockbox{
+    min-height:0;align-items:flex-start;justify-content:center;padding:10px clamp(18px,3vw,42px);
+    border:1px solid #34476b88;border-radius:22px;
+    background:linear-gradient(145deg,#172440ee,#0e172bee);
+    box-shadow:0 18px 48px #0004;gap:8px;
+  }
+  .time{font-size:clamp(78px,15vw, min(29vh,190px))!important;line-height:.88;letter-spacing:-.085em;text-shadow:0 0 32px #7ce7ff24}
+  .date{font-size:clamp(13px,1.8vw,19px);text-align:left;color:#c4d4f1}
+  #c-cal{min-height:0;width:100%;padding:12px 18px!important;border:1px solid #34476b88;border-radius:20px;background:linear-gradient(145deg,#111d37,#10182c);box-shadow:0 18px 48px #0003}
+  #c-cal h2{font-size:clamp(12px,1.5vw,16px);margin:0 0 8px;color:#91a4c7}
+  #c-cal .cal{width:100%;table-layout:fixed;font-size:clamp(14px,1.8vw,20px)}
+  #c-cal .cal td,#c-cal .cal th{padding:clamp(3px,.7vh,7px) 0}
+  #c-cal .cal th{color:#91a4c7}
+  #c-cal .cal .today{background:linear-gradient(135deg,#7ce7ff,#a18bff);color:#071323;border-radius:10px;font-weight:800}
+  #c-cal .holiday-list{display:none}
+  #c-weather{
+    min-height:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,1.5vh,16px);
+    padding:clamp(14px,2vw,24px)!important;border:1px solid #4a629188;border-radius:22px;
+    background:linear-gradient(155deg,#1b3153,#10192f 75%);box-shadow:0 18px 48px #0004;
+  }
+  #c-weather h2{font-size:clamp(11px,1.35vw,15px);margin:0;color:#91a4c7;letter-spacing:.12em}
+  #c-weather .weather-main{gap:clamp(8px,1.3vw,16px);align-items:center}
+  #c-weather .weather-scene{width:clamp(44px,6vw,76px);height:clamp(44px,6vw,76px)}
+  #c-weather .weather-icon{font-size:clamp(38px,5.5vw,66px);filter:drop-shadow(0 8px 18px #7ce7ff44)}
+  #c-weather .temp{font-size:clamp(58px,8.5vw,100px)!important;font-weight:250;line-height:.9}
+  #c-weather .weather-summary{font-size:clamp(12px,1.5vw,17px);line-height:1.3;color:#d5e0f6}
+  #c-weather #feels{margin-top:5px;color:#91a4c7}
+  #c-weather .metrics,#c-weather .forecast,#c-weather .weather-extra{display:none!important}
+  #c-weather .sun-times{margin:clamp(8px,1.5vh,16px) 0 0;padding:12px 10px;gap:8px;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);border:1px solid #ffffff20;border-radius:15px}
+  #c-weather .sun-time b{font-size:clamp(17px,2.1vw,25px);color:#fff}
+  #c-weather .sun-label{font-size:clamp(9px,1vw,12px);color:#a9b8d2}
+  #c-weather .sun-symbol{font-size:clamp(21px,2.6vw,30px)}
+  #c-weather .sun-track{background:linear-gradient(90deg,#ffb76d,#a18bff 48%,#7ce7ff)}
+  #c-rates{min-height:42px;padding:8px 12px!important;display:flex;align-items:center;gap:10px;border:1px solid #34476b88;border-radius:14px;background:#111a30}
+  #c-rates h2{font-size:10px;margin:0;white-space:nowrap;color:#91a4c7}
+  #c-rates .rates{gap:5px 12px}
+  #c-rates .rate{font-size:clamp(12px,1.3vw,16px);color:#e7efff}
+  .ticker{grid-area:ticker!important;width:100%;min-height:34px;padding:7px 12px!important;border:1px solid #34476b88;border-radius:12px;background:#111a30}
+  .ticker span{font-size:clamp(12px,1.4vw,16px)}
+}
+body[data-theme="light"] .clockbox{
+  background:linear-gradient(145deg,#faf8f3,#f0ede5);border:1px solid #d9d2c6;
+  box-shadow:0 12px 35px #473c2c0c;
+}
+body[data-theme="light"] .time{color:#252a26;text-shadow:none}
+body[data-theme="light"] .date{color:#626a61}
+body[data-theme="light"] #c-cal{background:#faf8f3;border-color:#d9d2c6;box-shadow:0 12px 35px #473c2c0c}
+body[data-theme="light"] #c-cal h2,body[data-theme="light"] #c-cal .cal th{color:#777d75}
+body[data-theme="light"] #c-cal .cal td{color:#333a34}
+body[data-theme="light"] #c-cal .cal .today{background:#202b27;color:#fff}
+body[data-theme="light"] #c-cal .cal td.holiday:not(.today){color:#bd673e}
+body[data-theme="light"] #c-weather{background:linear-gradient(145deg,#e0e7df,#d6e0d7);border-color:#cbd5cb;box-shadow:0 12px 35px #473c2c0c;color:#26332b}
+body[data-theme="light"] #c-weather h2,body[data-theme="light"] #c-weather .sun-label{color:#68756d}
+body[data-theme="light"] #c-weather .weather-summary{color:#45534b}
+body[data-theme="light"] #c-weather .sun-time b{color:#26332b}
+body[data-theme="light"] #c-weather .sun-times{border-color:#c5d0c6}
+body[data-theme="light"] #c-rates,body[data-theme="light"] .ticker{background:#faf8f3;border-color:#d9d2c6}
+body[data-theme="light"] #c-rates h2,body[data-theme="light"] #c-rates .rate,body[data-theme="light"] .ticker span{color:#333a34}
+@media (max-width:900px) and (orientation:landscape){
+  .wrap{grid-template-columns:minmax(0,1.18fr) minmax(250px,.82fr)!important;grid-template-rows:minmax(0,1fr) auto!important;grid-template-areas:"left right" "ticker ticker"!important;padding:8px 10px!important;gap:8px!important}
+  .left{grid-template-rows:minmax(0,.82fr) minmax(0,1.18fr)!important;gap:8px!important}
+  .right{grid-template-rows:minmax(0,1fr) auto!important;gap:8px!important}
+  .clockbox{padding:6px 16px;gap:4px}
+  .time{font-size:clamp(62px,14vw,24vh)!important}
+  #c-cal{padding:7px 12px!important}
+  #c-cal .cal td,#c-cal .cal th{padding:2px 0}
+  #c-weather{padding:10px 12px!important;gap:6px}
+  #c-weather .temp{font-size:clamp(48px,8vw,72px)!important}
+  #c-weather .sun-times{margin-top:5px;padding:7px 8px}
+  #c-rates{padding:5px 8px!important;min-height:32px}
+  .ticker{min-height:28px;padding:4px 8px!important}
+}
+@media (max-width:650px) and (orientation:portrait){
+  .wrap{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;grid-template-areas:"left" "right" "ticker"!important;gap:12px!important;padding:12px!important}
+  .left{display:grid!important;grid-template-rows:auto auto!important;gap:12px!important}
+  .clockbox{min-height:190px;align-items:center;padding:20px 14px;border-radius:20px;background:linear-gradient(145deg,#172440ee,#0e172bee);border:1px solid #34476b88}
+  .time{font-size:clamp(76px,23vw,124px)!important}
+  .date{text-align:center}
+  #c-cal{min-height:230px;padding:14px!important;border-radius:18px}
+  #c-cal .cal{font-size:clamp(14px,4vw,18px)}
+  #c-cal .cal td,#c-cal .cal th{padding:5px 0}
+  .right{display:grid!important;grid-template-rows:auto auto!important;gap:12px!important}
+  #c-weather{min-height:250px;padding:18px!important;border-radius:20px}
+  #c-weather .metrics,#c-weather .forecast,#c-weather .weather-extra{display:none!important}
+  #c-weather .temp{font-size:clamp(64px,19vw,92px)!important}
+  #c-weather .sun-times{margin-top:12px;padding:12px 9px}
+  #c-rates{min-height:50px;padding:10px 12px!important}
+  .ticker{min-height:40px;padding:9px 10px!important}
+}
+
 </style>
 </head>
 <body>

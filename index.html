@@ -351,6 +351,9 @@
       color: var(--text-muted);
       overflow-wrap: anywhere;
     }
+    .sub-line.holiday-today{display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap;margin-top:6px;color:#fcd88b;font-size:clamp(11px,.95vw,13px);line-height:1.35}
+    .holiday-today-label{flex:0 0 auto;font-weight:800;color:#fbbf24}
+    .holiday-today-names{font-weight:650;color:var(--text-main);}
 
     .meta-chips {
       margin-top: 12px;
@@ -1710,8 +1713,18 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         const holidayMap=new Map();holidays.forEach(h=>{const names=holidayMap.get(h.date)||[];if(!names.includes(h.name))names.push(h.name);holidayMap.set(h.date,names);});
         const keyFor=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
         const dayNoteEl=document.getElementById("dayNoteText");
-        const todayHoliday=(holidayMap.get(keyFor(now))||[]).join(" • ");
-        dayNoteEl.textContent=todayHoliday?(ru?"🇺🇦 Сегодня: ":"🇺🇦 Сьогодні: ")+todayHoliday:"";
+        const todayHolidays=holidayMap.get(keyFor(now))||[];
+        dayNoteEl.classList.toggle("holiday-today",todayHolidays.length>0);
+        dayNoteEl.replaceChildren();
+        if(todayHolidays.length){
+          const label=document.createElement("span");
+          label.className="holiday-today-label";
+          label.textContent=en?"🇺🇦 Today:":ru?"🇺🇦 Сегодня:":"🇺🇦 Сьогодні:";
+          const names=document.createElement("span");
+          names.className="holiday-today-names";
+          names.textContent=todayHolidays.join(" • ");
+          dayNoteEl.append(label,names);
+        }
         const weekGrid=document.getElementById("weekGrid");
         weekGrid.innerHTML="";
         const frag=document.createDocumentFragment();

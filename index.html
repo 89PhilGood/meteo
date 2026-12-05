@@ -1001,7 +1001,7 @@ body.weather-snow .weather-pill #weatherEmoji { animation-duration:4.5s; }
     const v=opt.value;
     if(opt.parentElement.id==="gsTheme") opt.textContent=ru?(v==="dark"?"Тёмная":"Светлая"):(v==="dark"?"Темна":"Світла");
     if(opt.parentElement.id==="gsFont") opt.textContent=ru?({system:"Системный","monospace":"Моноширинный"}[v]||opt.textContent):({system:"Системний","monospace":"Моноширинний"}[v]||opt.textContent);
-    if(opt.parentElement.id==="weatherModeSelect"&&ru) opt.textContent=({auto:"🔄 Авто по погоде",snow:"❄️ Снег",rain:"🌧️ Дождь",clear:"☀️ Ясно",partly:"⛅ Переменная облачность",clouds:"☁️ Облачно",storm:"⛈️ Гроза",night:"🌙 Ночь",none:"Без анимации"}[v]||opt.textContent);
+    if(opt.parentElement.id==="weatherModeSelect") opt.textContent=(ru?{auto:"🔄 Авто по погоде",snow:"❄️ Снег",rain:"🌧️ Дождь",clear:"☀️ Ясно",partly:"⛅ Переменная облачность",clouds:"☁️ Облачно",storm:"⛈️ Гроза",night:"🌙 Ночь",none:"Без анимации"}:{auto:"🔄 Авто за погодою",snow:"❄️ Сніг",rain:"🌧️ Дощ",clear:"☀️ Ясно",partly:"⛅ Мінлива хмарність",clouds:"☁️ Хмарно",storm:"⛈️ Гроза",night:"🌙 Ніч",none:"Без анімації"})[v]||opt.textContent;
   });
   $("globalSettingsBtn").title=ru?"Настройки":"Налаштування";
   $("globalSettingsBtn").setAttribute("aria-label",ru?"Настройки":"Налаштування");

@@ -351,9 +351,6 @@
       color: var(--text-muted);
       overflow-wrap: anywhere;
     }
-    .sub-line.holiday-today{display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap;margin-top:6px;color:#fcd88b;font-size:clamp(11px,.95vw,13px);line-height:1.35}
-    .holiday-today-label{flex:0 0 auto;font-weight:800;color:#fbbf24}
-    .holiday-today-names{font-weight:650;color:var(--text-main);}
 
     .meta-chips {
       margin-top: 12px;
@@ -1036,7 +1033,6 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 <circle id="sec-arc" class="pulse-ring-progress" cx="34" cy="34" r="29" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="182.21" stroke-dashoffset="182.21"></circle>
 </svg><span id="clockSec" class="pulse-text">00</span></span><span id="alarmIndicator" class="alarm-indicator" aria-label="Будильник включён" title="Будильник включён" hidden>🔔</span></div>
     <div id="dateText" class="date-line">Завантаження дати...</div>
-    <div id="dayNoteText" class="sub-line"></div>
   </section>
 
   <section class="card card-weather" id="weatherCard" tabindex="0" role="button" aria-label="Открыть подробный прогноз">
@@ -1712,19 +1708,6 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         const holidays=allHolidays.filter(h=>showChurch||!h.church);
         const holidayMap=new Map();holidays.forEach(h=>{const names=holidayMap.get(h.date)||[];if(!names.includes(h.name))names.push(h.name);holidayMap.set(h.date,names);});
         const keyFor=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-        const dayNoteEl=document.getElementById("dayNoteText");
-        const todayHolidays=holidayMap.get(keyFor(now))||[];
-        dayNoteEl.classList.toggle("holiday-today",todayHolidays.length>0);
-        dayNoteEl.replaceChildren();
-        if(todayHolidays.length){
-          const label=document.createElement("span");
-          label.className="holiday-today-label";
-          label.textContent=en?"🇺🇦 Today:":ru?"🇺🇦 Сегодня:":"🇺🇦 Сьогодні:";
-          const names=document.createElement("span");
-          names.className="holiday-today-names";
-          names.textContent=todayHolidays.join(" • ");
-          dayNoteEl.append(label,names);
-        }
         const weekGrid=document.getElementById("weekGrid");
         weekGrid.innerHTML="";
         const frag=document.createDocumentFragment();

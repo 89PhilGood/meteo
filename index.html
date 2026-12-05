@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-05T20:15:00Z" />
+  <meta name="meteo-build" content="2026-12-05T20:30:00Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -563,6 +563,28 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 @keyframes alertPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.22)}50%{box-shadow:0 0 0 5px rgba(239,68,68,0)}}
 @media(max-width:520px){.alert-status{font-size:10px;padding:5px 7px}.ticker-card{gap:7px}.holiday-next{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.alert-status.active{animation:none}}
+/* Detailed weather forecast */
+.weather-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;color:var(--text-muted);font-size:clamp(11px,1vw,14px);line-height:1.3}
+.weather-quick span{background:var(--chip-bg);border:1px solid var(--card-border);border-radius:9px;padding:6px 8px;min-width:0}
+.weather-details-btn{align-self:flex-start;margin-top:2px;font-size:12px!important}
+.weather-modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:12px}
+.weather-modal.open{display:flex}
+.weather-modal-sheet{width:min(900px,100%);max-height:min(92dvh,900px);overflow:auto;background:var(--bg-color);color:var(--text-main);border:1px solid var(--card-border);border-radius:20px;padding:18px;box-shadow:0 18px 60px rgba(0,0,0,.5)}
+.weather-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:20px}
+.weather-modal-head button,.weather-city-search button{border:1px solid var(--card-border);background:var(--chip-bg);color:var(--text-main);border-radius:10px;padding:9px 12px}
+.weather-city-search{display:flex;gap:8px;margin-top:16px}
+.weather-city-search input{flex:1;min-width:0;background:var(--chip-bg);color:var(--text-main);border:1px solid var(--card-border);border-radius:10px;padding:10px 12px;font-size:15px}
+.weather-city-hint,.weather-source-note{color:var(--text-muted);font-size:12px;line-height:1.4;margin-top:8px}
+.weather-modal-sheet h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:20px 0 10px}
+.hourly-forecast{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x proximity}
+.hourly-item{flex:0 0 76px;text-align:center;background:var(--chip-bg);border:1px solid var(--card-border);border-radius:12px;padding:10px 6px;scroll-snap-align:start}
+.hourly-item strong{display:block;font-size:17px;margin:5px 0}
+.hourly-item span{display:block;color:var(--text-muted);font-size:11px;line-height:1.35}
+.daily-forecast{display:grid;gap:6px}
+.daily-item{display:grid;grid-template-columns:minmax(64px,1fr) 34px minmax(60px,.7fr) minmax(90px,1.2fr);gap:8px;align-items:center;background:var(--chip-bg);border:1px solid var(--card-border);border-radius:10px;padding:9px 11px;font-size:13px}
+.daily-item .muted{color:var(--text-muted)}
+@media(max-width:520px){.weather-modal{padding:6px}.weather-modal-sheet{padding:13px;border-radius:15px}.daily-item{grid-template-columns:minmax(54px,1fr) 28px minmax(52px,.7fr) minmax(72px,1fr);gap:5px;padding:8px 6px;font-size:11px}.weather-quick{font-size:11px}}
+
 </style>
 <!-- Ukraine air alerts and holiday calendar -->
 </head>
@@ -590,6 +612,8 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
     </div>
     <div class="weather-pill" id="weatherSummary"><span id="weatherEmoji">❄️</span><span id="weatherText">Київ • завантаження погоди...</span></div>
     <div class="weather-updated" id="weatherUpdated">Погода обновлена: --:--</div>
+    <div class="weather-quick" id="weatherQuick"><span id="weatherFeels">Ощущается: --°</span><span id="weatherHumidity">Влажность: --%</span><span id="weatherWind">Ветер: -- км/ч</span><span id="weatherRain">Осадки: --%</span></div>
+    <button type="button" class="chip muted weather-details-btn" id="openWeatherDetails">Подробный прогноз · 24 часа / 7 дней</button>
     <div class="weather-meta"><span class="chip muted" id="daylightDurationBadge">Тривалість дня: --:--</span></div>
     <div class="sun-row"><span id="sunriseText">🌅 Схід: --:--</span><span id="sunsetText">🌇 Захід: --:--</span></div>
     <svg class="sun-svg" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true">
@@ -634,6 +658,16 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   </section>
 </main>
 
+<div id="weatherDetailsModal" class="weather-modal" aria-hidden="true">
+  <div class="weather-modal-sheet" role="dialog" aria-modal="true" aria-labelledby="weatherModalTitle">
+    <div class="weather-modal-head"><strong id="weatherModalTitle">Погода и прогноз</strong><button type="button" id="closeWeatherDetails" aria-label="Закрыть">✕</button></div>
+    <div class="weather-city-search"><input id="weatherCityInput" type="search" placeholder="Введите город..." autocomplete="off"><button type="button" id="weatherCitySearch">Найти</button></div>
+    <div class="weather-city-hint" id="weatherCityHint">Выберите город, чтобы изменить прогноз.</div>
+    <h3 id="hourlyTitle">По часам · 24 часа</h3><div class="hourly-forecast" id="hourlyForecast"><span class="weather-city-hint">Загрузка прогноза…</span></div>
+    <h3 id="dailyTitle">На 7 дней</h3><div class="daily-forecast" id="dailyForecast"><span class="weather-city-hint">Загрузка прогноза…</span></div>
+    <p class="weather-source-note">Данные: Open-Meteo. Прогноз может отличаться от фактических условий.</p>
+  </div>
+</div>
 <button id="globalSettingsBtn" type="button" aria-label="Настройки" title="Настройки">⚙</button>
 <div id="globalSettings" aria-hidden="true">
  <div class="settings-sheet" role="dialog" aria-modal="true" aria-label="Настройки панели">
@@ -673,8 +707,9 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 
   <script>
     (function () {
-      const KYIV_LAT = 50.4501;
-      const KYIV_LON = 30.5234;
+      const DEFAULT_WEATHER_LOCATION = {name:"Київ",latitude:50.4501,longitude:30.5234,timezone:"Europe/Kyiv"};
+      let weatherLocation = DEFAULT_WEATHER_LOCATION;
+      try { const saved = JSON.parse(localStorage.getItem("meteoWeatherLocation")||"null"); if(saved && Number.isFinite(saved.latitude) && Number.isFinite(saved.longitude) && saved.name) weatherLocation=saved; } catch(e) {}
       const REFRESH_INTERVAL_MS = 30 * 60 * 1000;
       const getLang = () => { try { return JSON.parse(localStorage.getItem("meteoBentoSettings") || "{}").lang || "uk"; } catch(e) { return "uk"; } };
 
@@ -850,48 +885,69 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
       }
 
+      function weatherTemp(value){return typeof value==="number"?(value>0?"+":"")+Math.round(value)+"°":"--°";}
+      function weatherIcon(code,isDay=true){
+        if(code===0)return isDay?"☀️":"🌙";
+        if([1,2].includes(code))return "⛅";
+        if(code===3)return "☁️";
+        if([45,48].includes(code))return "🌫️";
+        if([51,53,55,56,57].includes(code))return "🌦️";
+        if([61,63,65,66,67,80,81,82].includes(code))return "🌧️";
+        if([71,73,75,77,85,86].includes(code))return "❄️";
+        if([95,96,99].includes(code))return "⛈️";
+        return "🌡️";
+      }
+      function renderForecast(data){
+        const ru=getLang()==="ru", hourly=data.hourly||{}, daily=data.daily||{};
+        const hTimes=hourly.time||[], hTemps=hourly.temperature_2m||[], hCodes=hourly.weather_code||[], hRain=hourly.precipitation_probability||[];
+        let start=hTimes.findIndex(t=>new Date(t).getTime()>=Date.now()-30*60*1000);if(start<0)start=0;
+        const hourlyEl=document.getElementById("hourlyForecast");
+        hourlyEl.innerHTML=hTimes.slice(start,start+24).map((time,n)=>{
+          const i=start+n,d=new Date(time),label=String(d.getHours()).padStart(2,"0")+":00";
+          return '<div class="hourly-item"><span>'+label+'</span><strong>'+weatherIcon(hCodes[i],true)+'</strong><strong>'+weatherTemp(hTemps[i])+'</strong><span>'+((ru?"Осадки ":"Опади ")+(hRain[i]??"--")+"%")+'</span></div>';
+        }).join("")||'<span class="weather-city-hint">'+(ru?"Нет почасовых данных":"Немає погодинних даних")+'</span>';
+        const names=ru?["Вс","Пн","Вт","Ср","Чт","Пт","Сб"]:["Нд","Пн","Вт","Ср","Чт","Пт","Сб"];
+        const dates=daily.time||[],max=daily.temperature_2m_max||[],min=daily.temperature_2m_min||[],codes=daily.weather_code||[];
+        document.getElementById("dailyForecast").innerHTML=dates.slice(0,7).map((date,i)=>{
+          const d=new Date(date+"T12:00:00"),day=i===0?(ru?"Сегодня":"Сьогодні"):names[d.getDay()];
+          return '<div class="daily-item"><strong>'+day+'</strong><span>'+weatherIcon(codes[i])+'</span><strong>'+weatherTemp(max[i])+' / '+weatherTemp(min[i])+'</strong><span class="muted">'+mapWeatherCodeToText(codes[i])+'</span></div>';
+        }).join("")||'<span class="weather-city-hint">'+(ru?"Нет прогноза":"Немає прогнозу")+'</span>';
+      }
       async function fetchWeatherAndSun() {
-        const url =
-          "https://api.open-meteo.com/v1/forecast?latitude=" + KYIV_LAT +
-          "&longitude=" + KYIV_LON +
-          "&current=temperature_2m,weather_code,is_day&daily=sunrise,sunset&timezone=Europe%2FKyiv&forecast_days=1";
-        const resp = await fetch(url, { cache: "no-store" });
-        if (!resp.ok) throw new Error("Weather HTTP " + resp.status);
-        const data = await resp.json();
-
-        const current = data.current || {};
-        const temp = typeof current.temperature_2m === "number"
-          ? (current.temperature_2m > 0 ? "+" + Math.round(current.temperature_2m) : String(Math.round(current.temperature_2m))) + "°C"
-          : "--°C";
-        const code = current.weather_code;
-        const desc = mapWeatherCodeToText(code);
-        autoDetectedMode = mapWeatherCodeToMode(code, current.is_day);
-
-        if (!isManualWeatherMode) {
-          applyWeatherMode(autoDetectedMode);
+        const loc=weatherLocation;
+        const params=new URLSearchParams({
+          latitude:String(loc.latitude),longitude:String(loc.longitude),timezone:loc.timezone||"auto",forecast_days:"7",
+          current:"temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,precipitation,weather_code,is_day",
+          hourly:"temperature_2m,apparent_temperature,precipitation_probability,weather_code",
+          daily:"sunrise,sunset,temperature_2m_max,temperature_2m_min,weather_code"
+        });
+        const resp=await fetch("https://api.open-meteo.com/v1/forecast?"+params.toString(),{cache:"no-store"});
+        if(!resp.ok)throw new Error("Weather HTTP "+resp.status);
+        const data=await resp.json(),current=data.current||{},ru=getLang()==="ru";
+        const temp=weatherTemp(current.temperature_2m)+"C",code=current.weather_code,desc=mapWeatherCodeToText(code);
+        autoDetectedMode=mapWeatherCodeToMode(code,current.is_day);
+        if(!isManualWeatherMode)applyWeatherMode(autoDetectedMode);
+        weatherTextEl.textContent=loc.name+" • "+temp+" • "+desc;
+        const heading=document.querySelector(".card-weather .weather-head .section-label");
+        if(heading)heading.textContent="ПОГОДА • "+loc.name.toLocaleUpperCase(ru?"ru-RU":"uk-UA");
+        const set=(id,label,value)=>{const el=document.getElementById(id);if(el)el.textContent=label+": "+value;};
+        set("weatherFeels",ru?"Ощущается":"Відчувається",weatherTemp(current.apparent_temperature)+"C");
+        set("weatherHumidity",ru?"Влажность":"Вологість",typeof current.relative_humidity_2m==="number"?current.relative_humidity_2m+"%":"--");
+        set("weatherWind",ru?"Ветер":"Вітер",typeof current.wind_speed_10m==="number"?Math.round(current.wind_speed_10m)+" км/ч":"--");
+        const times=data.hourly?.time||[],rain=data.hourly?.precipitation_probability||[];
+        const nextIndex=times.findIndex(t=>new Date(t).getTime()>=Date.now());
+        set("weatherRain",ru?"Вероятность осадков":"Імовірність опадів",nextIndex>=0&&typeof rain[nextIndex]==="number"?rain[nextIndex]+"%":"--");
+        renderForecast(data);
+        const daily=data.daily||{},sunriseIso=Array.isArray(daily.sunrise)?daily.sunrise[0]:null,sunsetIso=Array.isArray(daily.sunset)?daily.sunset[0]:null;
+        const srMin=parseIsoTimeToMinutes(sunriseIso),ssMin=parseIsoTimeToMinutes(sunsetIso);
+        if(srMin!==null&&ssMin!==null&&ssMin>srMin){
+          sunTimesMinutes={sunrise:srMin,sunset:ssMin};
+          document.getElementById("sunriseText").textContent=(ru?"🌅 Восход: ":"🌅 Схід: ")+formatMinutes(srMin);
+          document.getElementById("sunsetText").textContent=(ru?"🌇 Закат: ":"🌇 Захід: ")+formatMinutes(ssMin);
+          const diff=ssMin-srMin,dh=Math.floor(diff/60),dm=diff%60;
+          document.getElementById("daylightDurationBadge").textContent=ru?"Длительность дня: "+dh+" ч "+String(dm).padStart(2,"0")+" мин":"Тривалість дня: "+dh+" год "+String(dm).padStart(2,"0")+" хв";
         }
-        weatherTextEl.textContent = (getLang() === "ru" ? "Киев • " : "Київ • ") + temp + " • " + desc;
-
-        const daily = data.daily || {};
-        const sunriseIso = Array.isArray(daily.sunrise) ? daily.sunrise[0] : null;
-        const sunsetIso = Array.isArray(daily.sunset) ? daily.sunset[0] : null;
-        const srMin = parseIsoTimeToMinutes(sunriseIso);
-        const ssMin = parseIsoTimeToMinutes(sunsetIso);
-
-        if (srMin !== null && ssMin !== null && ssMin > srMin) {
-          sunTimesMinutes = { sunrise: srMin, sunset: ssMin };
-          const ru = getLang() === "ru";
-          document.getElementById("sunriseText").textContent = (ru ? "🌅 Восход: " : "🌅 Схід: ") + formatMinutes(srMin);
-          document.getElementById("sunsetText").textContent = (ru ? "🌇 Закат: " : "🌇 Захід: ") + formatMinutes(ssMin);
-          const diff = ssMin - srMin;
-          const dh = Math.floor(diff / 60);
-          const dm = diff % 60;
-          document.getElementById("daylightDurationBadge").textContent =
-            (ru ? "Длительность дня: " + dh + " ч " + String(dm).padStart(2, "0") + " мин" : "Тривалість дня: " + dh + " год " + String(dm).padStart(2, "0") + " хв");
-        }
-        const weatherUpdatedAt = Date.now();
-        try { localStorage.setItem(WEATHER_UPDATED_KEY, String(weatherUpdatedAt)); } catch(e) {}
-        renderWeatherUpdated(weatherUpdatedAt);
+        const updated=Date.now();try{localStorage.setItem(WEATHER_UPDATED_KEY,String(updated));}catch(e){}renderWeatherUpdated(updated);
       }
 
       let alertRegions = [];
@@ -1171,6 +1227,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         }
       });
 
+      window.addEventListener("meteo-weather-location-change",()=>{try{weatherLocation=JSON.parse(localStorage.getItem("meteoWeatherLocation")||"null")||DEFAULT_WEATHER_LOCATION;}catch(e){weatherLocation=DEFAULT_WEATHER_LOCATION;}refreshAllData();});
       applyWeatherMode("clear");
       tick();
       setInterval(tick, 1000);
@@ -1296,7 +1353,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 /* Automatic app updates for the iPhone Home Screen version */
 (function(){
   if (!('serviceWorker' in navigator)) return;
-  const BUILD = "2026-12-05T20:15:00Z";
+  const BUILD = "2026-12-05T20:30:00Z";
   let refreshing = false;
   let swRegistration = null;
   const updateServiceWorker = async () => {
@@ -1331,6 +1388,36 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
     checkPageVersion();
     updateServiceWorker();
   }, 10 * 60 * 1000);
+})();
+</script>
+
+<script>
+(function(){
+ const modal=document.getElementById("weatherDetailsModal"),open=document.getElementById("openWeatherDetails"),close=document.getElementById("closeWeatherDetails");
+ const input=document.getElementById("weatherCityInput"),search=document.getElementById("weatherCitySearch"),hint=document.getElementById("weatherCityHint");
+ const ru=()=>{try{return JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}").lang==="ru"}catch(e){return false}};
+ const show=()=>{modal.classList.add("open");modal.setAttribute("aria-hidden","false");input.focus()};
+ const hide=()=>{modal.classList.remove("open");modal.setAttribute("aria-hidden","true")};
+ open.addEventListener("click",show);close.addEventListener("click",hide);modal.addEventListener("click",e=>{if(e.target===modal)hide()});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")hide()});
+ async function findCity(){
+  const q=input.value.trim();if(!q)return;
+  hint.textContent=ru()?"Ищем город…":"Шукаємо місто…";search.disabled=true;
+  try{
+   const url="https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(q)+"&count=8&language="+(ru()?"ru":"uk")+"&format=json";
+   const res=await fetch(url,{cache:"no-store"});if(!res.ok)throw new Error("Geocoding HTTP "+res.status);
+   const data=await res.json(),results=data.results||[];
+   if(!results.length){hint.textContent=ru()?"Город не найден. Проверьте название.":"Місто не знайдено. Перевірте назву.";return;}
+   const chosen=results[0],name=[chosen.name,chosen.admin1,chosen.country].filter(Boolean).join(", ");
+   const loc={name,latitude:chosen.latitude,longitude:chosen.longitude,timezone:chosen.timezone||"auto"};
+   localStorage.setItem("meteoWeatherLocation",JSON.stringify(loc));
+   hint.textContent=(ru()?"Выбран город: ":"Обрано місто: ")+name;
+   window.dispatchEvent(new CustomEvent("meteo-weather-location-change",{detail:loc}));
+  }catch(e){hint.textContent=ru()?"Не удалось найти город. Проверьте интернет.":"Не вдалося знайти місто. Перевірте інтернет.";}
+  finally{search.disabled=false;}
+ }
+ search.addEventListener("click",findCity);input.addEventListener("keydown",e=>{if(e.key==="Enter")findCity()});
+ try{const loc=JSON.parse(localStorage.getItem("meteoWeatherLocation")||"null");if(loc&&loc.name)hint.textContent=(ru()?"Текущий город: ":"Поточне місто: ")+loc.name;}catch(e){}
 })();
 </script>
 

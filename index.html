@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-05T23:06:42.995Z" />
+  <meta name="meteo-build" content="2026-12-05T23:07:37.718Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -1734,7 +1734,26 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       }
 
       function getUkraineHolidays(year) {
-        const ru = getLang() === "ru";
+        const ru = getLang() === "ru", en = getLang() === "en";
+        const englishNames = {
+          "Новий рік":"New Year's Day","Богоявлення (Водохреще)":"Epiphany","День Соборності України":"Unity Day",
+          "Міжнародний день пам’яті жертв Голокосту":"International Holocaust Remembrance Day","День пам’яті Героїв Крут":"Kruty Heroes Remembrance Day",
+          "День святого Валентина":"Valentine's Day","День Героїв Небесної Сотні":"Heavenly Hundred Heroes Remembrance Day",
+          "Міжнародний день рідної мови":"International Mother Language Day","Міжнародний жіночий день":"International Women's Day",
+          "День народження Тараса Шевченка":"Taras Shevchenko's Birthday","День українського добровольця":"Ukrainian Volunteer Day",
+          "День Національної гвардії України":"National Guard of Ukraine Day","День Чорнобильської трагедії":"Chornobyl Disaster Remembrance Day",
+          "День прикордонника України":"Border Guard Day","День праці":"Labour Day","День пам’яті та перемоги над нацизмом":"Day of Remembrance and Victory over Nazism",
+          "Міжнародний день захисту дітей":"International Children's Day","День Конституції України":"Constitution Day of Ukraine",
+          "День Української Державності":"Ukrainian Statehood Day","Міжнародний день молоді":"International Youth Day",
+          "День Державного Прапора України":"State Flag Day of Ukraine","День Незалежності України":"Independence Day of Ukraine",
+          "День знань":"Knowledge Day","День захисників і захисниць України":"Defenders of Ukraine Day",
+          "День української писемності та мови":"Ukrainian Writing and Language Day","День Гідності та Свободи":"Dignity and Freedom Day",
+          "День апостола Андрія Первозваного":"St Andrew's Day","День Збройних Сил України":"Armed Forces Day of Ukraine",
+          "День святого Миколая":"St Nicholas Day","Різдво Христове":"Christmas Day","Переддень Нового року":"New Year's Eve",
+          "День матері":"Mother's Day","День вишиванки":"Vyshyvanka Day","День Києва":"Kyiv Day","День батька":"Father's Day",
+          "День працівників освіти":"Education Workers' Day","Вербна неділя":"Palm Sunday","Страсна п’ятниця":"Good Friday",
+          "Великдень":"Easter","Трійця":"Trinity Sunday"
+        };
         const fixed = [
           ["01-01","Новий рік","Новый год"],["01-06","Богоявлення (Водохреще)","Крещение Господне"],
           ["01-22","День Соборності України","День Соборности Украины"],["01-27","Міжнародний день пам’яті жертв Голокосту","Международный день памяти жертв Холокоста"],
@@ -1751,14 +1770,14 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           ["10-27","День української писемності та мови","День украинской письменности и языка"],["11-21","День Гідності та Свободи","День достоинства и свободы"],
           ["11-30","День апостола Андрія Первозваного","День апостола Андрея Первозванного"],["12-06","День Збройних Сил України","День Вооружённых сил Украины"],
           ["12-06","День святого Миколая","День святого Николая"],["12-25","Різдво Христове","Рождество Христово"],["12-31","Переддень Нового року","Канун Нового года"]
-        ].map(([md,uk,ruName])=>{const name=ru?ruName:uk;const churchNames=["Богоявлення","Богоявление","Крещение Господне","апостола Андр","апостола Андрей","святого Миколая","святого Николая","Різдво Христове","Рождество Христово"];return {date:year+"-"+md,name,church:churchNames.some(x=>name.includes(x))}});
+        ].map(([md,uk,ruName])=>{const churchNames=["Богоявлення","Богоявление","Крещение Господне","апостола Андр","апостола Андрей","святого Миколая","святого Николая","Різдво Христове","Рождество Христово"];const name=en?(englishNames[uk]||uk):ru?ruName:uk;return {date:year+"-"+md,name,church:churchNames.some(x=>uk.includes(x)||ruName.includes(x))}});
         const dateKey = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
         const nthWeekday = (month, weekday, nth) => { const first=new Date(year,month-1,1); return new Date(year,month-1,1+((weekday-first.getDay()+7)%7)+(nth-1)*7); };
         const lastWeekday = (month, weekday) => { const last=new Date(year,month,0); return new Date(year,month-1,last.getDate()-((last.getDay()-weekday+7)%7)); };
-        [[nthWeekday(5,0,2),"День матері","День матери"],[nthWeekday(5,4,3),"День вишиванки","День вышиванки"],[lastWeekday(5,0),"День Києва","День Киева"],[nthWeekday(6,0,3),"День батька","День отца"],[nthWeekday(10,0,1),"День працівників освіти","День работников образования"]].forEach(([d,uk,ruName])=>fixed.push({date:dateKey(d),name:ru?ruName:uk}));
+        [[nthWeekday(5,0,2),"День матері","День матери"],[nthWeekday(5,4,3),"День вишиванки","День вышиванки"],[lastWeekday(5,0),"День Києва","День Киева"],[nthWeekday(6,0,3),"День батька","День отца"],[nthWeekday(10,0,1),"День працівників освіти","День работников образования"]].forEach(([d,uk,ruName])=>fixed.push({date:dateKey(d),name:en?(englishNames[uk]||uk):ru?ruName:uk}));
         const easter=orthodoxEaster(year); const trinity=new Date(easter);trinity.setDate(trinity.getDate()+49);
         const palm=new Date(easter);palm.setDate(palm.getDate()-7); const friday=new Date(easter);friday.setDate(friday.getDate()-2);
-        fixed.push({date:dateKey(palm),name:ru?"Вербное воскресенье":"Вербна неділя",church:true},{date:dateKey(friday),name:ru?"Страстная пятница":"Страсна п’ятниця",church:true},{date:dateKey(easter),name:ru?"Пасха":"Великдень",church:true},{date:dateKey(trinity),name:ru?"Троица":"Трійця",church:true});
+        fixed.push({date:dateKey(palm),name:en?"Palm Sunday":ru?"Вербное воскресенье":"Вербна неділя",church:true},{date:dateKey(friday),name:en?"Good Friday":ru?"Страстная пятница":"Страсна п’ятниця",church:true},{date:dateKey(easter),name:en?"Easter":ru?"Пасха":"Великдень",church:true},{date:dateKey(trinity),name:en?"Trinity Sunday":ru?"Троица":"Трійця",church:true});
         return fixed.sort((a,b)=>a.date.localeCompare(b.date));
       }
 

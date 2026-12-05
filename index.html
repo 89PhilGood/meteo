@@ -2,6 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
+  <meta name="meteo-build" content="2026-12-05T17:18:00Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -1129,6 +1130,37 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  $("gsRefresh").addEventListener("click",()=>{loadNews();const refresh=$("refreshNowBtn");if(refresh)refresh.click()});
  $("gsWeather").addEventListener("click",()=>{$("toggleWeatherControlsBtn").click();close()});
  apply();loadNews();setInterval(loadNews,10*60*1000);
+})();
+</script>
+
+
+<script>
+/* Automatic app updates for the iPhone Home Screen version */
+(function(){
+  if (!('serviceWorker' in navigator)) return;
+  const BUILD = "2026-12-05T17:18:00Z";
+  let refreshing = false;
+  const checkPageVersion = async () => {
+    if (document.hidden) return;
+    try {
+      const response = await fetch(location.pathname + "?app-check=" + Date.now(), {cache:"no-store"});
+      if (!response.ok) return;
+      const html = await response.text();
+      const match = html.match(/<meta\\s+name=["']meteo-build["']\\s+content=["']([^"']+)["']/i);
+      if (match && match[1] !== BUILD && !refreshing) {
+        refreshing = true;
+        location.reload();
+      }
+    } catch (e) { /* Keep the running dashboard usable while offline. */ }
+  };
+  navigator.serviceWorker.register("./service-worker.js", {scope:"./", updateViaCache:"none"})
+    .then(registration => registration.update())
+    .catch(error => console.warn("App update check:", error));
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!refreshing) { refreshing = true; location.reload(); }
+  });
+  document.addEventListener("visibilitychange", checkPageVersion);
+  setInterval(checkPageVersion, 10 * 60 * 1000);
 })();
 </script>
 

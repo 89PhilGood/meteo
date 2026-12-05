@@ -1153,7 +1153,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   el.title=tr("Група ","Группа ","Group ")+group+"\n"+daySummary(today,tr("Сьогодні","Сегодня","Today"))+"\n"+daySummary(item.tomorrow,tr("Завтра","Завтра","Tomorrow"))+"\n"+tr("Оновлено: ","Обновлено: ","Updated: ")+updated+"\n"+tr("Дані YASNO; графік може змінюватися.","Данные YASNO; график может меняться.","YASNO data; schedule may change.");
  }
  async function load(){
-  if(loading||!navigator.onLine)return;loading=true;
+  if(loading)return;loading=true;
   try{
    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);let response;
    try{response=await fetch("./outage-schedules.json?ts="+Date.now(),{cache:"no-store",signal:controller.signal})}finally{clearTimeout(timeout)}
@@ -1470,13 +1470,13 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         if(lastWeatherError){
           try{
             const cached=JSON.parse(localStorage.getItem("meteoWeatherCache")||"null");
-            if(cached&&cached.data&&cached.data.current&&Date.now()-cached.savedAt<36*60*60*1000){data=cached.data;weatherCacheTime=cached.savedAt;lastWeatherError=null;}
+            if(cached&&cached.location===loc.name&&cached.data&&cached.data.current&&Date.now()-cached.savedAt<36*60*60*1000){data=cached.data;weatherCacheTime=cached.savedAt;lastWeatherError=null;}
           }catch(e){}
         }
         if(lastWeatherError)throw lastWeatherError;
         if(!weatherCacheTime){
           weatherCacheTime=Date.now();
-          try{localStorage.setItem("meteoWeatherCache",JSON.stringify({savedAt:weatherCacheTime,data}));}catch(e){}
+          try{localStorage.setItem("meteoWeatherCache",JSON.stringify({savedAt:weatherCacheTime,location:loc.name,data}));}catch(e){}
         }
         const current=data.current||{},ru=getLang()==="ru",en=getLang()==="en";
         const temp=weatherTemp(current.temperature_2m)+"C",code=current.weather_code,desc=mapWeatherCodeToText(code);
@@ -1611,11 +1611,12 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         const base=new Date(Number(parts[2]),Number(parts[1])-1,Number(parts[0]));
         if(Number.isNaN(base.getTime()))return {};
         let previous={};
-        for(let offset=1;offset<=7;offset++){
+        if(!navigator.onLine)return {};
+        for(let offset=1;offset<=5;offset++){
           const day=new Date(base);day.setDate(day.getDate()-offset);
           const dateParam=day.getFullYear()+String(day.getMonth()+1).padStart(2,"0")+String(day.getDate()).padStart(2,"0");
           try{
-            const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);
+            const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),5000);
             let response;
             try{response=await fetch("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?date="+dateParam+"&json",{cache:"no-store",signal:controller.signal});}
             finally{clearTimeout(timeout);}
@@ -1626,7 +1627,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
             if(usd&&eur&&typeof usd.rate==="number"&&typeof eur.rate==="number"){previous={USD:usd.rate,EUR:eur.rate,date:dateParam};break;}
           }catch(e){}
         }
-        try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),rates:previous}));}catch(e){}
+        if(Object.keys(previous).length)try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),rates:previous}));}catch(e){}
         return previous;
       }
 
@@ -2004,6 +2005,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  };
  const feeds={tsn:"https://tsn.ua/rss/full.rss",pravda:"https://www.pravda.com.ua/rss/"};
  let latestNewsText="";
+ try{const cached=JSON.parse(localStorage.getItem("meteoNewsCache")||"null");if(cached&&cached.feed===cfg.feed&&Date.now()-cached.savedAt<12*60*60*1000)latestNewsText=cached.text||""}catch(e){}
  const tickerDuration=()=>Math.max(30,210-(Number(cfg.speed)||100));
  const renderTicker=()=>{const out=$("output");if(!out)return;const custom=(cfg.customText||"").trim();const news=cfg.news?latestNewsText:"";out.textContent=[news,custom].filter(Boolean).join("   •   ");if(!out.textContent)out.textContent=cfg.lang==="en"?"Add your text in settings":cfg.lang==="ru"?"Добавьте свой текст в настройках":"Додайте власний текст у налаштуваннях";out.style.animationDuration=tickerDuration()+"s";};
  async function loadNews(){
@@ -2018,8 +2020,11 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
    const titles=(data.items||[]).map(x=>(x.title||"").trim()).filter(Boolean).slice(0,18);
    if(!titles.length)throw new Error("RSS пустой");
    latestNewsText=titles.join("   •   ");
+   try{localStorage.setItem("meteoNewsCache",JSON.stringify({savedAt:Date.now(),feed:cfg.feed,text:latestNewsText}))}catch(e){}
   }catch(e){
-   latestNewsText=(cfg.lang==="en"?"News temporarily unavailable • ":cfg.lang==="ru"?"Новости временно недоступны • ":"Новини тимчасово недоступні • ")+(cfg.feed==="tsn"?"TSN":cfg.lang==="en"?"Ukrainska Pravda":"Українська правда");
+   let cached=null;try{cached=JSON.parse(localStorage.getItem("meteoNewsCache")||"null")}catch(err){}
+   if(cached&&cached.feed===cfg.feed&&Date.now()-cached.savedAt<12*60*60*1000)latestNewsText=cached.text||"";
+   else latestNewsText=(cfg.lang==="en"?"News temporarily unavailable • ":cfg.lang==="ru"?"Новости временно недоступны • ":"Новини тимчасово недоступні • ")+(cfg.feed==="tsn"?"TSN":cfg.lang==="en"?"Ukrainska Pravda":"Українська правда");
    console.warn("News ticker:",e);
   }
   renderTicker();

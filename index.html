@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-05T19:09:53Z" />
+  <meta name="meteo-build" content="2026-12-05T22:45:00Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -1229,9 +1229,25 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           hourly:"temperature_2m,apparent_temperature,precipitation_probability,weather_code",
           daily:"sunrise,sunset,temperature_2m_max,temperature_2m_min,weather_code"
         });
-        const resp=await fetch("https://api.open-meteo.com/v1/forecast?"+params.toString(),{cache:"no-store"});
-        if(!resp.ok)throw new Error("Weather HTTP "+resp.status);
-        const data=await resp.json(),current=data.current||{},ru=getLang()==="ru";
+        const weatherUrl="https://api.open-meteo.com/v1/forecast?"+params.toString();
+        let data=null,lastWeatherError=null;
+        for(let attempt=0;attempt<2;attempt++){
+          const controller=new AbortController();
+          const timeout=window.setTimeout(()=>controller.abort(),15000);
+          try{
+            const resp=await fetch(weatherUrl,{cache:"no-store",signal:controller.signal});
+            if(!resp.ok)throw new Error("Weather HTTP "+resp.status);
+            data=await resp.json();
+            if(!data||!data.current)throw new Error("Weather response has no current data");
+            lastWeatherError=null;
+            break;
+          }catch(error){
+            lastWeatherError=error;
+            if(attempt===0)await new Promise(resolve=>window.setTimeout(resolve,900));
+          }finally{window.clearTimeout(timeout);}
+        }
+        if(lastWeatherError)throw lastWeatherError;
+        const current=data.current||{},ru=getLang()==="ru";
         const temp=weatherTemp(current.temperature_2m)+"C",code=current.weather_code,desc=mapWeatherCodeToText(code);
         autoDetectedMode=mapWeatherCodeToMode(code,current.is_day);
         if(!isManualWeatherMode)applyWeatherMode(autoDetectedMode);
@@ -1379,6 +1395,11 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           await fetchWeatherAndSun();
         } catch (e) {
           anyError = true;
+          const weatherUpdatedEl=document.getElementById("weatherUpdated");
+          if(weatherUpdatedEl){
+            weatherUpdatedEl.textContent=getLang()==="ru"?"Нет связи с погодным сервисом":"Немає зв’язку з погодним сервісом";
+            weatherUpdatedEl.title=String(e&&e.message?e.message:e);
+          }
         }
 
         try {

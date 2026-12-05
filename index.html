@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-05T17:18:00Z" />
+  <meta name="meteo-build" content="2026-12-05T17:25:30Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -940,7 +940,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           ["05-01","День праці","День труда"],["05-08","День пам’яті та перемоги над нацизмом","День памяти и победы над нацизмом"],
           ["06-28","День Конституції України","День Конституции Украины"],["07-15","День Української Державності","День Украинской Государственности"],
           ["08-24","День Незалежності України","День независимости Украины"],["10-01","День захисників і захисниць України","День защитников и защитниц Украины"],
-          ["11-21","День Гідності та Свободи","День достоинства и свободы"],["12-06","День Збройних Сил України","День Вооружённых сил Украины"],
+          ["11-21","День Гідності та Свободи","День достоинства и свободы"],["12-06","День Збройних Сил України","День Вооружённых сил Украины"],["12-06","День святого Миколая","День святого Николая"],
           ["12-25","Різдво Христове","Рождество Христово"]
         ].map(([md,uk,ruName])=>({date:year+"-"+md,name:ru?ruName:uk}));
         const easter=orthodoxEaster(year);
@@ -962,10 +962,10 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         document.getElementById("dateText").textContent = weekDaysFull[dayOfWeek] + ", " + now.getDate() + " " + monthGenitive[now.getMonth()] + " " + now.getFullYear() + (ru ? " г." : " р.");
         document.getElementById("calendarMonthLabel").textContent = (ru ? "Неделя • " : "Тиждень • ") + monthGenitive[now.getMonth()] + " " + now.getFullYear();
         const holidays=[...getUkraineHolidays(now.getFullYear()-1),...getUkraineHolidays(now.getFullYear()),...getUkraineHolidays(now.getFullYear()+1)];
-        const holidayMap=new Map(holidays.map(h=>[h.date,h.name]));
+        const holidayMap=new Map();holidays.forEach(h=>{const names=holidayMap.get(h.date)||[];if(!names.includes(h.name))names.push(h.name);holidayMap.set(h.date,names);});
         const keyFor=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
         const dayNoteEl=document.getElementById("dayNoteText");
-        const todayHoliday=holidayMap.get(keyFor(now));
+        const todayHoliday=(holidayMap.get(keyFor(now))||[]).join(" • ");
         dayNoteEl.textContent=todayHoliday?(ru?"🇺🇦 Сегодня: ":"🇺🇦 Сьогодні: ")+todayHoliday:"";
         const weekGrid=document.getElementById("weekGrid");
         weekGrid.innerHTML="";
@@ -973,7 +973,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         for(let i=0;i<7;i++){
           const d=new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()+i);
           const isToday=d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()&&d.getDate()===now.getDate();
-          const holiday=holidayMap.get(keyFor(d));
+          const holiday=(holidayMap.get(keyFor(d))||[]).join(" • ");
           const cell=document.createElement("div");
           cell.className="day-cell"+(isToday?" today":"")+(holiday?" has-holiday":"");
           if(holiday)cell.title=holiday;
@@ -987,7 +987,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         if(holidayEl){
           if(next){
             const parts=next.date.split("-");
-            holidayEl.textContent=(ru?"🇺🇦 Ближайшая дата: ":"🇺🇦 Найближче свято: ")+next.name+" • "+parts[2]+"."+parts[1];
+            const names=(holidayMap.get(next.date)||[next.name]).join(" • ");holidayEl.textContent=(ru?"🇺🇦 Ближайшая дата: ":"🇺🇦 Найближче свято: ")+names+" • "+parts[2]+"."+parts[1];
           }else holidayEl.textContent=ru?"🇺🇦 Праздники не найдены":"🇺🇦 Свята не знайдено";
         }
       }
@@ -1138,7 +1138,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 /* Automatic app updates for the iPhone Home Screen version */
 (function(){
   if (!('serviceWorker' in navigator)) return;
-  const BUILD = "2026-12-05T17:18:00Z";
+  const BUILD = "2026-12-05T17:25:30Z";
   let refreshing = false;
   const checkPageVersion = async () => {
     if (document.hidden) return;

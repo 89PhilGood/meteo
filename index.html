@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-06T02:00:00Z" />
+  <meta name="meteo-build" content="2026-12-06T02:55:00Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -450,7 +450,9 @@
     .day-name { font-size:clamp(11px,1.1vw,16px); }
     .day-num { font-size:clamp(19px,2.4vw,34px); }
     .rates-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
-    .rate-caption { color:var(--text-muted); font-size:clamp(13px,1.3vw,18px); margin-bottom:8px; }
+    .rate-caption { display:flex;align-items:center;gap:8px;color:var(--text-muted);font-size:clamp(13px,1.3vw,18px);margin-bottom:8px; }
+    .currency-badge{display:inline-flex;align-items:center;justify-content:center;width:clamp(23px,2vw,30px);height:clamp(23px,2vw,30px);border-radius:8px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.28);color:#7dd3fc;font-size:clamp(14px,1.4vw,19px);font-weight:800;line-height:1}
+    .card-finance .sub-line{margin-top:12px;line-height:1.35}
     .rate-main { font-size:clamp(22px,2.7vw,38px); }
     .fuel-head {display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
     .fuel-select {max-width:112px;min-width:0;padding:5px 7px;border-radius:9px;border:1px solid var(--card-border);background:var(--chip-bg);color:var(--text-main);font:inherit;font-size:12px}
@@ -846,7 +848,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
     .clock-heading { position:static; min-height:0; padding:0; margin:0 0 clamp(12px,2vh,22px); }
     .time-block { width:100%; max-width:100%; justify-content:center; align-items:baseline; gap:clamp(4px,.7vw,10px); }
     .card-clock .time-hm { font-size:clamp(58px,12vw,150px); line-height:.98; letter-spacing:-.065em; white-space:nowrap; }
-    .card-clock .time-sec { font-size:clamp(19px,3vw,38px); }
+    .card-clock .time-sec { font-size:clamp(19px,3vw,38px); align-self:center; transform:translateY(-.06em); }
     .card-clock .date-line { margin-top:clamp(12px,2vh,20px); text-align:center; font-size:clamp(15px,1.9vw,25px); }
     .card-clock .sub-line { text-align:center; font-size:clamp(11px,1.2vw,15px); }
     @media (max-width:520px) {
@@ -893,12 +895,12 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
     .card-weather{justify-content:center!important;padding:clamp(14px,2vw,26px)!important;gap:0!important}
     .card-weather .weather-head{display:none!important}
     .weather-layout{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(10px,1.5vw,20px);align-items:stretch;width:100%;min-width:0}
-    .weather-primary{display:flex;flex-direction:column;justify-content:space-between;gap:clamp(10px,2vh,22px);min-width:0;min-height:0}
+    .weather-primary{display:flex;flex-direction:column;justify-content:space-between;gap:clamp(10px,2vh,22px);min-width:0;min-height:0;height:100%}
     .weather-city{font-size:clamp(11px,1.05vw,15px);font-weight:650;text-transform:uppercase;letter-spacing:.12em;color:#38bdf8;line-height:1.3;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .weather-main{display:flex;align-items:center;gap:clamp(8px,1.1vw,16px);min-width:0}
     .weather-temp-main{font-size:clamp(42px,6.1vw,86px);font-weight:800;line-height:1;letter-spacing:-.065em;color:var(--text-main);font-variant-numeric:tabular-nums;white-space:nowrap}
-    .weather-icon{width:clamp(34px,4vw,52px);height:clamp(34px,4vw,52px);display:flex;align-items:center;justify-content:center;flex:0 0 auto;font-size:clamp(25px,3.1vw,40px);border-radius:14px;background:rgba(251,191,36,.10);border:1px solid rgba(251,191,36,.20)}
-    .weather-condition-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:clamp(7px,1vh,12px);border-top:1px solid var(--card-border);min-width:0}
+    .weather-icon{width:clamp(34px,4vw,52px);height:clamp(34px,4vw,52px);display:flex;align-items:center;justify-content:center;flex:0 0 auto;font-size:clamp(25px,3.1vw,40px);border-radius:14px;background:rgba(251,191,36,.10);border:1px solid rgba(251,191,36,.28);filter:drop-shadow(0 0 7px rgba(186,214,255,.20))}
+    .weather-condition-row{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding-top:clamp(7px,1vh,12px);margin-top:auto;border-top:1px solid var(--card-border);min-width:0}
     .weather-condition{font-size:clamp(11px,1.15vw,16px);font-weight:600;color:var(--text-main);line-height:1.25;white-space:normal;min-width:0}
     .card-weather .weather-updated{font-size:clamp(9px,.8vw,11px);color:var(--text-muted);white-space:nowrap;flex:0 0 auto;line-height:1.2;margin:0}
     .weather-sun-panel{display:flex;flex-direction:column;justify-content:center;gap:clamp(5px,.8vh,9px);padding:clamp(7px,.9vw,12px);background:var(--chip-bg);border:1px solid var(--card-border);border-radius:16px;min-width:0}
@@ -1004,10 +1006,10 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   <section class="card card-finance" id="financeCard">
     <div class="section-label">КУРСИ НБУ</div>
     <div class="rates-grid">
-      <div><div class="rate-caption">USD / UAH</div><div class="rate-main" id="usdRate">--.-- грн</div><div class="sub-line" id="usdNote">Оновлення з НБУ...</div></div>
-      <div><div class="rate-caption">EUR / UAH</div><div class="rate-main" id="eurRate">--.-- грн</div><div class="sub-line" id="eurNote">Оновлення з НБУ...</div></div>
-    </div>
-  </section>
+       <div><div class="rate-caption"><span class="currency-badge">$</span> USD / UAH</div><div class="rate-main" id="usdRate">--.-- грн</div><div class="sub-line" id="usdNote">Оновлення з НБУ...</div></div>
+       <div><div class="rate-caption"><span class="currency-badge">€</span> EUR / UAH</div><div class="rate-main" id="eurRate">--.-- грн</div><div class="sub-line" id="eurNote">Оновлення з НБУ...</div></div>
+     </div>
+   </section>
 
   <section class="card card-fuel market-hidden" id="fuelCard" aria-label="Цены на топливо">
     <div class="fuel-head">
@@ -1457,7 +1459,11 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       window.loadAlertRegions = loadAlertRegions;
 
       async function fetchNbuRates() {
-        const resp = await fetch("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json", { cache: "no-store" });
+        const controller=new AbortController();
+        const timeout=setTimeout(()=>controller.abort(),12000);
+        let resp;
+        try { resp=await fetch("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json", { cache:"no-store", signal:controller.signal }); }
+        finally { clearTimeout(timeout); }
         if (!resp.ok) throw new Error("NBU HTTP " + resp.status);
         const list = await resp.json();
         if (!Array.isArray(list)) throw new Error("NBU bad format");
@@ -1487,43 +1493,41 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         }
       }
 
+      let refreshQueued = false;
+      let refreshRetryTimer = null;
       async function refreshAllData(force = false) {
-        if (refreshInProgress || (document.hidden && !force)) return;
+        if (document.hidden && !force) return;
+        if (refreshInProgress) { if (force) refreshQueued = true; return; }
         refreshInProgress = true;
         syncChip.className = "chip warn";
         syncChip.textContent = getLang() === "ru" ? "● Обновление..." : "● Оновлення...";
         let anyError = false;
-
         try {
-          await fetchWeatherAndSun();
-        } catch (e) {
-          anyError = true;
-          const weatherUpdatedEl=document.getElementById("weatherUpdated");
-          if(weatherUpdatedEl){
-            weatherUpdatedEl.textContent=getLang()==="ru"?"Нет связи с погодным сервисом":"Немає зв’язку з погодним сервісом";
-            weatherUpdatedEl.title=String(e&&e.message?e.message:e);
+          try { await fetchWeatherAndSun(); }
+          catch (e) {
+            anyError = true;
+            const el=document.getElementById("weatherUpdated");
+            if(el){el.textContent=getLang()==="ru"?"Нет связи с погодным сервисом":"Немає зв’язку з погодним сервісом";el.title=String(e&&e.message?e.message:e);}
           }
+          try { await fetchNbuRates(); } catch (e) { anyError = true; }
+          try { await fetchAirAlert(); } catch (e) { anyError = true; }
+          const now = new Date();
+          const stamp = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+          lastUpdateChip.textContent = (getLang()==="ru"?"Проверено: ":"Перевірено: ")+stamp;
+          if (!anyError) {
+            syncChip.className="chip ok";
+            syncChip.textContent=getLang()==="ru"?"● Данные актуальны":"● Дані актуальні";
+            if(refreshRetryTimer){clearTimeout(refreshRetryTimer);refreshRetryTimer=null;}
+          } else {
+            syncChip.className="chip warn";
+            syncChip.textContent=getLang()==="ru"?"● Повторная попытка через 20 сек.":"● Повторна спроба через 20 с";
+            if(refreshRetryTimer)clearTimeout(refreshRetryTimer);
+            refreshRetryTimer=setTimeout(()=>{refreshRetryTimer=null;if(!document.hidden)refreshAllData(true);},20000);
+          }
+        } finally {
+          refreshInProgress = false;
+          if(refreshQueued){refreshQueued=false;refreshAllData(true);}
         }
-
-        try {
-          await fetchNbuRates();
-        } catch (e) {
-          anyError = true;
-        }
-        try { await fetchAirAlert(); } catch (e) { anyError = true; }
-
-        const now = new Date();
-        const stamp = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
-        lastUpdateChip.textContent = (getLang() === "ru" ? "Обновлено: " : "Оновлено: ") + stamp;
-
-        if (!anyError) {
-          syncChip.className = "chip ok";
-          syncChip.textContent = getLang() === "ru" ? "● Данные актуальны" : "● Дані актуальні";
-        } else {
-          syncChip.className = "chip warn";
-          syncChip.textContent = getLang() === "ru" ? "● Частичное обновление" : "● Часткове оновлення";
-        }
-        refreshInProgress = false;
       }
 
       function orthodoxEaster(year) {
@@ -1573,7 +1577,8 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         const dayOfWeek = now.getDay();
         const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
         const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + mondayOffset);
-        document.getElementById("dateText").textContent = weekDaysFull[dayOfWeek] + ", " + now.getDate() + " " + monthGenitive[now.getMonth()] + " " + now.getFullYear() + (ru ? " г." : " р.");
+        const dateLine = weekDaysFull[dayOfWeek] + ", " + now.getDate() + " " + monthGenitive[now.getMonth()] + " " + now.getFullYear() + (ru ? " г." : " р.");
+        document.getElementById("dateText").textContent = dateLine.charAt(0).toLocaleUpperCase(ru?"ru-RU":"uk-UA") + dateLine.slice(1);
         const monthNames = ru ? ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"] : ["Січень","Лютий","Березень","Квітень","Травень","Червень","Липень","Серпень","Вересень","Жовтень","Листопад","Грудень"];
         document.getElementById("calendarMonthLabel").textContent = monthNames[now.getMonth()] + " " + now.getFullYear();
         const seasonNames = ru ? ["Зима","Весна","Лето","Осень"] : ["Зима","Весна","Літо","Осінь"];
@@ -2193,7 +2198,8 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
     const date=document.getElementById("dateText");
     if(date){
       const lang=(document.documentElement.lang||"uk").toLowerCase();
-      date.textContent=new Intl.DateTimeFormat(lang.startsWith("ru")?"ru-RU":"uk-UA",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(now);
+      const formatted=new Intl.DateTimeFormat(lang.startsWith("ru")?"ru-RU":"uk-UA",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(now);
+      date.textContent=formatted.charAt(0).toLocaleUpperCase(lang.startsWith("ru")?"ru-RU":"uk-UA")+formatted.slice(1);
     }
   }
   updateDashboardClock();

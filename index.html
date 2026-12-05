@@ -1222,21 +1222,21 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       function renderWeatherUpdated(timestamp) {
         const el = document.getElementById("weatherUpdated");
         if (!el) return;
-        const ru = getLang() === "ru";
+        const ru = getLang() === "ru", en = getLang() === "en";
         if (!timestamp) {
-          el.textContent = ru ? "Погода ещё не обновлялась" : "Погода ще не оновлювалася";
+          el.textContent = en ? "Weather not updated yet" : ru ? "Погода ещё не обновлялась" : "Погода ще не оновлювалася";
           return;
         }
         const date = new Date(Number(timestamp));
         if (Number.isNaN(date.getTime())) {
-          el.textContent = ru ? "Время обновления неизвестно" : "Час оновлення невідомий";
+          el.textContent = en ? "Update time unknown" : ru ? "Время обновления неизвестно" : "Час оновлення невідомий";
           return;
         }
         const time = String(date.getHours()).padStart(2,"0") + ":" + String(date.getMinutes()).padStart(2,"0");
         const today = new Date();
         const sameDay = date.getFullYear()===today.getFullYear() && date.getMonth()===today.getMonth() && date.getDate()===today.getDate();
         const day = String(date.getDate()).padStart(2,"0") + "." + String(date.getMonth()+1).padStart(2,"0");
-        el.textContent = (ru ? "Погода обновлена: " : "Погоду оновлено: ") + (sameDay ? time : day + " " + time);
+        el.textContent = (en ? "Weather updated: " : ru ? "Погода обновлена: " : "Погоду оновлено: ") + (sameDay ? time : day + " " + time);
       }
       try { renderWeatherUpdated(localStorage.getItem(WEATHER_UPDATED_KEY)); } catch(e) { renderWeatherUpdated(null); }
       window.renderWeatherUpdated = renderWeatherUpdated;
@@ -1281,9 +1281,9 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       }
 
       function mapWeatherCodeToText(code) {
-        const ru = getLang() === "ru";
-        const labels = {0:["Ясно","Ясно"],1:["Переважно ясно","Преимущественно ясно"],2:["Мінлива хмарність","Переменная облачность"],3:["Хмарно","Облачно"],45:["Туман","Туман"],48:["Туман","Туман"],51:["Мряка","Морось"],53:["Мряка","Морось"],55:["Мряка","Морось"],61:["Дощ","Дождь"],63:["Дощ","Дождь"],65:["Дощ","Сильный дождь"],71:["Сніг","Снег"],73:["Сніг","Снег"],75:["Сніг","Сильный снег"],77:["Сніг","Снежные зёрна"],80:["Злива","Ливень"],81:["Злива","Ливень"],82:["Злива","Сильный ливень"],85:["Снігопад","Снегопад"],86:["Снігопад","Сильный снегопад"],95:["Гроза","Гроза"],96:["Гроза","Гроза"],99:["Гроза","Сильная гроза"]};
-        return (labels[code] || ["Погода","Погода"])[ru ? 1 : 0];
+        const ru = getLang() === "ru", en = getLang() === "en";
+        const labels = {0:["Ясно","Ясно","Clear"],1:["Переважно ясно","Преимущественно ясно","Mainly clear"],2:["Мінлива хмарність","Переменная облачность","Partly cloudy"],3:["Хмарно","Облачно","Overcast"],45:["Туман","Туман","Fog"],48:["Туман","Туман","Depositing rime fog"],51:["Мряка","Морось","Light drizzle"],53:["Мряка","Морось","Drizzle"],55:["Мряка","Морось","Dense drizzle"],61:["Дощ","Дождь","Light rain"],63:["Дощ","Дождь","Rain"],65:["Дощ","Сильный дождь","Heavy rain"],71:["Сніг","Снег","Light snow"],73:["Сніг","Снег","Snow"],75:["Сніг","Сильный снег","Heavy snow"],77:["Сніг","Снежные зёрна","Snow grains"],80:["Злива","Ливень","Rain showers"],81:["Злива","Ливень","Rain showers"],82:["Злива","Сильный ливень","Violent rain showers"],85:["Снігопад","Снегопад","Snow showers"],86:["Снігопад","Сильный снегопад","Heavy snow showers"],95:["Гроза","Гроза","Thunderstorm"],96:["Гроза","Гроза","Thunderstorm with hail"],99:["Гроза","Сильная гроза","Severe thunderstorm"]};
+        return (labels[code] || ["Погода","Погода","Weather"])[en ? 2 : ru ? 1 : 0];
       }
 
       function applyWeatherMode(mode) {
@@ -1374,13 +1374,13 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         return "🌡️";
       }
       function renderForecast(data){
-        const ru=getLang()==="ru", hourly=data.hourly||{}, daily=data.daily||{};
-        const names=ru?["Вс","Пн","Вт","Ср","Чт","Пт","Сб"]:["Нд","Пн","Вт","Ср","Чт","Пт","Сб"];
+        const ru=getLang()==="ru", en=getLang()==="en", hourly=data.hourly||{}, daily=data.daily||{};
+        const names=en?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]:ru?["Вс","Пн","Вт","Ср","Чт","Пт","Сб"]:["Нд","Пн","Вт","Ср","Чт","Пт","Сб"];
         const dates=daily.time||[],max=daily.temperature_2m_max||[],min=daily.temperature_2m_min||[],codes=daily.weather_code||[];
         document.getElementById("dailyForecast").innerHTML=dates.slice(0,5).map((date,i)=>{
-          const d=new Date(date+"T12:00:00"),day=i===0?(ru?"Сегодня":"Сьогодні"):names[d.getDay()];
+          const d=new Date(date+"T12:00:00"),day=i===0?(en?"Today":ru?"Сегодня":"Сьогодні"):names[d.getDay()];
           return '<div class="daily-item"><strong>'+day+'</strong><span>'+weatherIcon(codes[i])+'</span><strong>'+weatherTemp(max[i])+' / '+weatherTemp(min[i])+'</strong><span class="muted">'+mapWeatherCodeToText(codes[i])+'</span></div>';
-        }).join("")||'<span class="weather-city-hint">'+(ru?"Нет прогноза":"Немає прогнозу")+'</span>';
+        }).join("")||'<span class="weather-city-hint">'+(en?"No forecast available":ru?"Нет прогноза":"Немає прогнозу")+'</span>';
       }
       async function fetchWeatherAndSun() {
         const loc=weatherLocation;
@@ -1408,7 +1408,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           }finally{window.clearTimeout(timeout);}
         }
         if(lastWeatherError)throw lastWeatherError;
-        const current=data.current||{},ru=getLang()==="ru";
+        const current=data.current||{},ru=getLang()==="ru",en=getLang()==="en";
         const temp=weatherTemp(current.temperature_2m)+"C",code=current.weather_code,desc=mapWeatherCodeToText(code);
         autoDetectedMode=mapWeatherCodeToMode(code,current.is_day);
         if(!isManualWeatherMode)applyWeatherMode(autoDetectedMode);
@@ -1419,18 +1419,18 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         if(conditionEl)conditionEl.textContent=desc;
         if(emojiEl)emojiEl.textContent=weatherIcon(code,current.is_day===1);
         const sunriseLabel=document.getElementById("sunriseLabel"),sunsetLabel=document.getElementById("sunsetLabel"),daylightLabel=document.getElementById("daylightLabel");
-        if(sunriseLabel)sunriseLabel.textContent=ru?"Восход":"Схід";
-        if(sunsetLabel)sunsetLabel.textContent=ru?"Закат":"Захід";
-        if(daylightLabel)daylightLabel.textContent=ru?"День":"День";
+        if(sunriseLabel)sunriseLabel.textContent=en?"Sunrise":ru?"Sunrise":"Схід";
+        if(sunsetLabel)sunsetLabel.textContent=en?"Sunset":ru?"Закат":"Захід";
+        if(daylightLabel)daylightLabel.textContent=en?"Daylight":ru?"День":"День";
         const heading=document.querySelector(".card-weather .weather-head .section-label");
-        if(heading)heading.textContent="ПОГОДА • "+loc.name.toLocaleUpperCase(ru?"ru-RU":"uk-UA");
+        if(heading)heading.textContent=(en?"WEATHER • ": "ПОГОДА • ")+loc.name.toLocaleUpperCase(en?"en-US":ru?"ru-RU":"uk-UA");
         const set=(id,label,value)=>{const el=document.getElementById(id);if(el)el.textContent=label+": "+value;};
-        set("weatherFeels",ru?"Ощущается":"Відчувається",weatherTemp(current.apparent_temperature)+"C");
-        set("weatherHumidity",ru?"Влажность":"Вологість",typeof current.relative_humidity_2m==="number"?current.relative_humidity_2m+"%":"--");
-        set("weatherWind",ru?"Ветер":"Вітер",typeof current.wind_speed_10m==="number"?Math.round(current.wind_speed_10m)+" км/ч":"--");
+        set("weatherFeels",en?"Feels like":ru?"Ощущается":"Відчувається",weatherTemp(current.apparent_temperature)+"°C");
+        set("weatherHumidity",en?"Humidity":ru?"Влажность":"Вологість",typeof current.relative_humidity_2m==="number"?current.relative_humidity_2m+"%":"--");
+        set("weatherWind",en?"Wind":ru?"Ветер":"Вітер",typeof current.wind_speed_10m==="number"?Math.round(current.wind_speed_10m)+(en?" km/h":" км/ч"):"--");
         const times=data.hourly?.time||[],rain=data.hourly?.precipitation_probability||[];
         const nextIndex=times.findIndex(t=>new Date(t).getTime()>=Date.now());
-        set("weatherRain",ru?"Вероятность осадков":"Імовірність опадів",nextIndex>=0&&typeof rain[nextIndex]==="number"?rain[nextIndex]+"%":"--");
+        set("weatherRain",en?"Precipitation":ru?"Вероятность осадков":"Імовірність опадів",nextIndex>=0&&typeof rain[nextIndex]==="number"?rain[nextIndex]+"%":"--");
         renderForecast(data);
         const daily=data.daily||{},sunriseIso=Array.isArray(daily.sunrise)?daily.sunrise[0]:null,sunsetIso=Array.isArray(daily.sunset)?daily.sunset[0]:null;
         const srMin=parseIsoTimeToMinutes(sunriseIso),ssMin=parseIsoTimeToMinutes(sunsetIso);
@@ -1439,7 +1439,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           document.getElementById("sunriseText").textContent=formatMinutes(srMin);
           document.getElementById("sunsetText").textContent=formatMinutes(ssMin);
           const diff=ssMin-srMin,dh=Math.floor(diff/60),dm=diff%60;
-          document.getElementById("daylightDurationBadge").textContent=ru?dh+" ч "+String(dm).padStart(2,"0")+" мин":dh+" год "+String(dm).padStart(2,"0")+" хв";
+          document.getElementById("daylightDurationBadge").textContent=en?dh+" h "+String(dm).padStart(2,"0")+" min":ru?dh+" ч "+String(dm).padStart(2,"0")+" мин":dh+" год "+String(dm).padStart(2,"0")+" хв";
         }
         const updated=Date.now();try{localStorage.setItem(WEATHER_UPDATED_KEY,String(updated));}catch(e){}renderWeatherUpdated(updated);
       }
@@ -1495,17 +1495,17 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       async function fetchAirAlert() {
         const el=document.getElementById("airAlertStatus");
         if(!el)return;
-        const ru=getLang()==="ru";
+        const ru=getLang()==="ru", en=getLang()==="en";
         const slug=selectedAlertRegion();
         const region=alertRegions.find(x=>x.slug===slug);
-        const regionName=region?(ru?(region.name_en||region.name_uk||region.name):(region.name_uk||region.name)): (slug==="kyiv"?(ru?"Киев":"Київ"):slug);
+        const regionName=region?((ru||en)?(region.name_en||region.name_uk||region.name):(region.name_uk||region.name)): (slug==="kyiv"?(en?"Kyiv":ru?"Киев":"Київ"):slug);
         const requestId=++alertRequestId;
         const setState=(state,label)=>{
           if(requestId!==alertRequestId)return;
           el.className="alert-status "+state;
           document.body.classList.toggle("air-alert-active",state==="active");
           el.textContent=label;
-          el.title=ru?"Данные Tryvoha.online. Это информационный источник, не официальный канал оповещения. Сверяйтесь с сиренами и приложением «Воздушная тревога».":"Дані Tryvoha.online. Це інформаційне джерело, не офіційний канал оповіщення. Звіряйтеся із сиренами та застосунком «Повітряна тривога».";
+          el.title=en?"Data from Tryvoha.online. This is an informational source, not an official alert channel. Follow local sirens and official alerts.":ru?"Данные Tryvoha.online. Это информационный источник, не официальный канал оповещения. Сверяйтесь с сиренами и приложением «Воздушная тревога».":"Дані Tryvoha.online. Це інформаційне джерело, не офіційний канал оповіщення. Звіряйтеся із сиренами та застосунком «Повітряна тривога».";
           el.href="https://tryvoha.online/";
         };
         try{
@@ -1518,11 +1518,11 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
             (Array.isArray(data.districts)&&data.districts.some(x=>x&&(x.active===true||x.alert===true||x.status==="active")));
           const knownSafe=data.active_anywhere===false||data.active===false||data.alert===false||
             (Array.isArray(data.alerts)&&data.alerts.length===0);
-          if(active)setState("active",ru?"🔴 ТРЕВОГА • "+regionName.toLocaleUpperCase():"🔴 ТРИВОГА • "+regionName.toLocaleUpperCase());
-          else if(knownSafe)setState("safe",ru?"🟢 "+regionName.toLocaleUpperCase()+" • БЕЗ ТРЕВОГИ":"🟢 "+regionName.toLocaleUpperCase()+" • БЕЗ ТРИВОГИ");
-          else setState("unknown",ru?"◌ "+regionName.toLocaleUpperCase()+" • НЕТ ДАННЫХ":"◌ "+regionName.toLocaleUpperCase()+" • НЕМАЄ ДАНИХ");
+          if(active)setState("active",(en?"🔴 AIR RAID ALERT • ":ru?"🔴 ТРЕВОГА • ":"🔴 ТРИВОГА • ")+regionName.toLocaleUpperCase());
+          else if(knownSafe)setState("safe","🟢 "+regionName.toLocaleUpperCase()+(en?" • NO ALERT":ru?" • БЕЗ ТРЕВОГИ":" • БЕЗ ТРИВОГИ"));
+          else setState("unknown","◌ "+regionName.toLocaleUpperCase()+(en?" • NO DATA":ru?" • НЕТ ДАННЫХ":" • НЕМАЄ ДАНИХ"));
         }catch(error){
-          setState("unknown",ru?"◌ "+regionName.toLocaleUpperCase()+" • НЕТ СВЯЗИ":"◌ "+regionName.toLocaleUpperCase()+" • НЕМАЄ ЗВ’ЯЗКУ");
+          setState("unknown","◌ "+regionName.toLocaleUpperCase()+(en?" • OFFLINE":ru?" • НЕТ СВЯЗИ":" • НЕМАЄ ЗВ’ЯЗКУ"));
         }
       }
 

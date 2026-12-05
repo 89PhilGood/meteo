@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-06T04:35:00Z" />
+  <meta name="meteo-build" content="2026-12-06T05:00:00Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -206,6 +206,27 @@
       flex-direction: column;
       gap: 12px;
       animation: oledShift 28s ease-in-out infinite alternate;
+    }
+
+    /* Automatic night dimming and whole-dashboard air-alert frame */
+    .dashboard{transition:filter 1.6s ease}
+    body.dashboard-dim .dashboard{filter:brightness(.75)}
+    .dashboard::after{
+      content:"";position:absolute;inset:-5px;z-index:8;pointer-events:none;
+      border:2px solid rgba(239,68,68,0);border-radius:24px;
+      opacity:0;transition:opacity .35s ease;
+    }
+    body.air-alert-active .dashboard::after{
+      opacity:1;border-color:rgba(248,65,65,.9);
+      animation:dashboardAlertPulse 2s ease-in-out infinite;
+    }
+    @keyframes dashboardAlertPulse{
+      0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.12),inset 0 0 0 0 rgba(239,68,68,0)}
+      50%{box-shadow:0 0 0 7px rgba(239,68,68,.10),inset 0 0 18px rgba(239,68,68,.045)}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .dashboard{transition:none!important}
+      body.air-alert-active .dashboard::after{animation:none!important}
     }
 
     @keyframes oledShift {
@@ -1452,6 +1473,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         const setState=(state,label)=>{
           if(requestId!==alertRequestId)return;
           el.className="alert-status "+state;
+          document.body.classList.toggle("air-alert-active",state==="active");
           el.textContent=label;
           el.title=ru?"Данные Tryvoha.online. Это информационный источник, не официальный канал оповещения. Сверяйтесь с сиренами и приложением «Воздушная тревога».":"Дані Tryvoha.online. Це інформаційне джерело, не офіційний канал оповіщення. Звіряйтеся із сиренами та застосунком «Повітряна тривога».";
           el.href="https://tryvoha.online/";
@@ -2241,6 +2263,36 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   updateDashboardClock();
   window.setInterval(updateDashboardClock,1000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)updateDashboardClock()});
+})();
+</script>
+<!-- Automatic dimming: 23:00-07:00 or after 5 minutes without interaction -->
+<script>
+(function(){
+  const IDLE_LIMIT=5*60*1000;
+  let lastActivity=Date.now();
+  let lastPointerMove=0;
+  function updateDim(){
+    const now=new Date();
+    const hour=now.getHours();
+    const night=hour>=23||hour<7;
+    const idle=Date.now()-lastActivity>=IDLE_LIMIT;
+    document.body.classList.toggle("dashboard-dim",night||idle);
+  }
+  function activity(){
+    lastActivity=Date.now();
+    updateDim();
+  }
+  ["pointerdown","touchstart","keydown","wheel"].forEach(type=>{
+    window.addEventListener(type,activity,{passive:true});
+  });
+  window.addEventListener("pointermove",()=>{
+    const now=Date.now();
+    if(now-lastPointerMove<10000)return;
+    lastPointerMove=now;activity();
+  },{passive:true});
+  updateDim();
+  window.setInterval(updateDim,15000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)updateDim()});
 })();
 </script>
 <!-- ticker-gear-size-and-outage-position-v2 -->

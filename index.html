@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-05T19:09:27Z" />
+  <meta name="meteo-build" content="2026-12-05T19:09:43Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -843,6 +843,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   <label class="setting-row"><span id="gsOutageModeLabel">Способ настройки</span><select id="gsOutageMode"><option value="group">Выбрать группу вручную</option><option value="address">Найти по адресу</option></select></label>
   <div id="gsOutageGroupPanel">
    <label class="setting-row"><span id="gsOutageGroupLabel">Моя группа</span><select id="gsOutageGroup"></select></label>
+   <button type="button" class="fuel-find-btn" id="gsOutageUseGroup">Сохранить выбранную группу</button>
   </div>
   <div id="gsOutageAddressPanel" hidden>
    <label class="setting-row" id="gsOutageCityRow"><span id="gsOutageCityLabel">Город / населённый пункт</span><input id="gsOutageCity" type="text" placeholder="Например, Днепр"></label>
@@ -1934,6 +1935,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   $("gsOutageModeLabel").textContent=tr("Способ настройки","Спосіб налаштування");
   $("gsOutageGroupLabel").textContent=tr("Моя группа","Моя група");
   $("gsOutageFindAddress").textContent=tr("Определить группу по адресу","Визначити групу за адресою");
+  $("gsOutageUseGroup").textContent=tr("Сохранить выбранную группу","Зберегти вибрану групу");
   $("gsOutageCityLabel").textContent=tr("Город / населённый пункт","Місто / населений пункт");
   $("gsOutageStreetLabel").textContent=tr("Улица","Вулиця");
   $("gsOutageHouseLabel").textContent=tr("Дом","Будинок");
@@ -1979,8 +1981,9 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  function dateKey(date){return date.toLocaleDateString("en-CA",{timeZone:"Europe/Kyiv"})}
  function timeText(min){return String(Math.floor(min/60)).padStart(2,"0")+":"+String(min%60).padStart(2,"0")}
  function getCurrentState(entry,now){
-  if(!entry||!Array.isArray(entry.slots))return {kind:"unknown",status:entry?.status||"NoData"};
+  if(!entry)return {kind:"unknown",status:"NoData"};
   if(entry.status==="NoOutages")return {kind:"on",noOutages:true};
+  if(!Array.isArray(entry.slots))return {kind:"unknown",status:entry.status||"NoData"};
   if(entry.status==="EmergencyShutdowns")return {kind:"unknown",emergency:true};
   if(entry.status!=="ScheduleApplies")return {kind:"unknown",status:entry.status};
   const mins=now.getHours()*60+now.getMinutes();
@@ -2029,14 +2032,15 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   }catch(e){schedule=null;renderClock()}
   finally{loading=false;renderClock()}
  }
- cfg=read();cfg.region=providers[cfg.region]?cfg.region:"kyiv";cfg.mode=cfg.mode==="address"?"address":"group";cfg.group=String(cfg.group||"1.1");cfg.enabled=cfg.enabled!==false;
+ cfg=read();cfg.region=providers[cfg.region]?cfg.region:"kyiv";cfg.mode=cfg.mode==="address"?"address":"group";cfg.group=String(cfg.group||"1.1");cfg.enabled=cfg.enabled===true;
  $("gsOutageRegion").value=cfg.region;$("gsOutageMode").value=cfg.mode;
  updatePanels();
  $("gsOutageRegion").addEventListener("change",e=>{cfg.region=e.target.value;cfg.group=providers[cfg.region].groups[0];cfg.address="";schedule=null;save();updatePanels();loadSchedule(true)});
- $("gsOutageMode").addEventListener("change",e=>{cfg.mode=e.target.value;save();updatePanels()});
+ $("gsOutageMode").addEventListener("change",e=>{cfg.mode=e.target.value;if(cfg.mode==="address")cfg.enabled=false;save();updatePanels();renderClock()});
  $("gsOutageGroup").addEventListener("change",e=>{cfg.group=e.target.value;cfg.enabled=true;save();loadSchedule(true)});
  $("gsOutageFindAddress").addEventListener("click",findAddress);
- $("gsOutageFindAddress").addEventListener("click",()=>{cfg.enabled=true;save()});
+ $("gsOutageUseGroup").addEventListener("click",()=>{cfg.group=$("gsOutageGroup").value;cfg.mode="group";cfg.enabled=true;save();updatePanels();loadSchedule(true)});
+
  $("gsLang").addEventListener("change",()=>setTimeout(updatePanels,0));
  $("gsOutageRegion").addEventListener("change",()=>setTimeout(updatePanels,0));
  $("gsOutageMode").addEventListener("change",()=>setTimeout(updatePanels,0));

@@ -814,6 +814,51 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       .weather-condition{white-space:normal}
     }
 
+  
+    /* Weather layout follows the supplied two-column reference */
+    .card-weather{justify-content:center!important;padding:clamp(14px,2vw,26px)!important;gap:0!important}
+    .card-weather .weather-head{display:none!important}
+    .weather-layout{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(10px,1.5vw,20px);align-items:stretch;width:100%;min-width:0}
+    .weather-primary{display:flex;flex-direction:column;justify-content:space-between;gap:clamp(10px,2vh,22px);min-width:0;min-height:0}
+    .weather-city{font-size:clamp(11px,1.05vw,15px);font-weight:650;text-transform:uppercase;letter-spacing:.12em;color:#38bdf8;line-height:1.3;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .weather-main{display:flex;align-items:center;gap:clamp(8px,1.1vw,16px);min-width:0}
+    .weather-temp-main{font-size:clamp(42px,6.1vw,86px);font-weight:800;line-height:1;letter-spacing:-.065em;color:var(--text-main);font-variant-numeric:tabular-nums;white-space:nowrap}
+    .weather-icon{width:clamp(34px,4vw,52px);height:clamp(34px,4vw,52px);display:flex;align-items:center;justify-content:center;flex:0 0 auto;font-size:clamp(25px,3.1vw,40px);border-radius:14px;background:rgba(251,191,36,.10);border:1px solid rgba(251,191,36,.20)}
+    .weather-condition-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:clamp(7px,1vh,12px);border-top:1px solid var(--card-border);min-width:0}
+    .weather-condition{font-size:clamp(11px,1.15vw,16px);font-weight:600;color:var(--text-main);line-height:1.25;white-space:normal;min-width:0}
+    .card-weather .weather-updated{font-size:clamp(9px,.8vw,11px);color:var(--text-muted);white-space:nowrap;flex:0 0 auto;line-height:1.2;margin:0}
+    .weather-sun-panel{display:flex;flex-direction:column;justify-content:center;gap:clamp(5px,.8vh,9px);padding:clamp(7px,.9vw,12px);background:var(--chip-bg);border:1px solid var(--card-border);border-radius:16px;min-width:0}
+    .weather-sun-item{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:clamp(5px,.65vh,8px) clamp(6px,.7vw,10px);border:0;border-radius:10px;background:rgba(148,163,184,.08);min-width:0}
+    .weather-sun-label{display:flex;align-items:center;gap:6px;font-size:clamp(9px,.85vw,12px);font-weight:500;letter-spacing:0;color:var(--text-muted);white-space:nowrap}
+    .weather-dot{display:inline-block;width:7px;height:7px;border-radius:50%;flex:0 0 auto}
+    .sunrise-dot{background:#fbbf24}.sunset-dot{background:#f97316}
+    .weather-sun-item strong,.weather-daylight strong{font-size:clamp(10px,1vw,14px);font-weight:700;color:var(--text-main);font-variant-numeric:tabular-nums;white-space:nowrap}
+    .weather-daylight{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:clamp(6px,.7vh,9px) clamp(7px,.7vw,10px);border-radius:10px;background:rgba(14,165,233,.10);border:1px solid rgba(14,165,233,.20);font-size:clamp(9px,.85vw,12px);color:#38bdf8;min-width:0}
+    .card-weather .sun-svg{display:none!important}
+    @media (orientation:landscape) and (max-height:560px){
+      .card-weather{padding:9px 12px!important}
+      .weather-layout{gap:9px}
+      .weather-primary{gap:6px}
+      .weather-city{font-size:10px;margin-bottom:2px}
+      .weather-temp-main{font-size:clamp(38px,8vh,62px)}
+      .weather-icon{width:30px;height:30px;font-size:23px;border-radius:10px}
+      .weather-condition-row{padding-top:5px;gap:5px}
+      .weather-condition{font-size:11px}
+      .card-weather .weather-updated{font-size:8px}
+      .weather-sun-panel{padding:6px;gap:4px;border-radius:12px}
+      .weather-sun-item{padding:4px 5px}
+      .weather-sun-label{font-size:9px;gap:4px}
+      .weather-sun-item strong,.weather-daylight strong{font-size:10px}
+      .weather-daylight{padding:5px;font-size:9px}
+    }
+    @media (orientation:portrait) and (max-width:700px){
+      .weather-layout{grid-template-columns:minmax(0,1fr);gap:12px}
+      .weather-primary{gap:12px}
+      .weather-temp-main{font-size:clamp(60px,17vw,90px)}
+      .weather-sun-panel{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+      .weather-daylight{grid-column:1/-1}
+    }
+
   </style>
 <!-- Ukraine air alerts and holiday calendar -->
 </head>
@@ -839,24 +884,27 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
     <div class="weather-head">
       <div class="section-label">ПОГОДА • КИЇВ</div>
     </div>
-    <div class="weather-city" id="weatherCity">Київ</div>
-    <div class="weather-main">
-      <span id="weatherEmoji" class="weather-icon" aria-hidden="true">❄️</span>
-      <span id="weatherTempMain" class="weather-temp-main">--°</span>
+    <div class="weather-layout">
+      <div class="weather-primary">
+        <div>
+          <div class="weather-city" id="weatherCity">Київ, Україна</div>
+          <div class="weather-main">
+            <span id="weatherTempMain" class="weather-temp-main">--°</span>
+            <span id="weatherEmoji" class="weather-icon" aria-hidden="true">❄️</span>
+          </div>
+        </div>
+        <div class="weather-condition-row">
+          <span class="weather-condition" id="weatherCondition">Завантаження погоди...</span>
+          <span class="weather-updated" id="weatherUpdated">Оновлено: --:--</span>
+        </div>
+        <span id="weatherText" class="visually-hidden">Київ • завантаження погоди...</span>
+      </div>
+      <div class="weather-sun-panel">
+        <div class="weather-sun-item"><span class="weather-sun-label"><i class="weather-dot sunrise-dot"></i><span id="sunriseLabel">Схід</span></span><strong id="sunriseText">--:--</strong></div>
+        <div class="weather-sun-item"><span class="weather-sun-label"><i class="weather-dot sunset-dot"></i><span id="sunsetLabel">Захід</span></span><strong id="sunsetText">--:--</strong></div>
+        <div class="weather-daylight"><span id="daylightLabel">День</span><strong id="daylightDurationBadge">-- год -- хв</strong></div>
+      </div>
     </div>
-    <div class="weather-condition" id="weatherCondition">Завантаження погоди...</div>
-    <span id="weatherText" class="visually-hidden">Київ • завантаження погоди...</span>
-    <div class="weather-updated" id="weatherUpdated">Погода обновлена: --:--</div>
-    <div class="weather-sun-info">
-      <div class="weather-sun-item"><span class="weather-sun-label">СХІД</span><strong id="sunriseText">--:--</strong></div>
-      <div class="weather-sun-item"><span class="weather-sun-label">ЗАХІД</span><strong id="sunsetText">--:--</strong></div>
-      <div class="weather-daylight" id="daylightDurationBadge">Тривалість дня: --:--</div>
-    </div>
-    <svg class="sun-svg" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M 16 52 A 134 44 0 0 1 284 52" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2" stroke-dasharray="4 4" />
-      <path id="sunArcActive" d="M 16 52 A 134 44 0 0 1 284 52" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="420" stroke-dashoffset="420" />
-      <circle id="sunMarker" cx="16" cy="52" r="6" fill="#fbbf24" />
-    </svg>
   </section>
 
   <section class="card card-calendar">
@@ -1189,10 +1237,14 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         if(!isManualWeatherMode)applyWeatherMode(autoDetectedMode);
         weatherTextEl.textContent=loc.name+" • "+temp+" • "+desc;
         const cityEl=document.getElementById("weatherCity"),tempEl=document.getElementById("weatherTempMain"),conditionEl=document.getElementById("weatherCondition"),emojiEl=document.getElementById("weatherEmoji");
-        if(cityEl)cityEl.textContent=loc.name;
+        if(cityEl)cityEl.textContent=loc.name+(loc.name.toLowerCase().includes("укра")||loc.name.toLowerCase().includes("ukraine")?"":", Україна");
         if(tempEl)tempEl.textContent=temp;
         if(conditionEl)conditionEl.textContent=desc;
         if(emojiEl)emojiEl.textContent=weatherIcon(code,current.is_day===1);
+        const sunriseLabel=document.getElementById("sunriseLabel"),sunsetLabel=document.getElementById("sunsetLabel"),daylightLabel=document.getElementById("daylightLabel");
+        if(sunriseLabel)sunriseLabel.textContent=ru?"Восход":"Схід";
+        if(sunsetLabel)sunsetLabel.textContent=ru?"Закат":"Захід";
+        if(daylightLabel)daylightLabel.textContent=ru?"День":"День";
         const heading=document.querySelector(".card-weather .weather-head .section-label");
         if(heading)heading.textContent="ПОГОДА • "+loc.name.toLocaleUpperCase(ru?"ru-RU":"uk-UA");
         const set=(id,label,value)=>{const el=document.getElementById(id);if(el)el.textContent=label+": "+value;};
@@ -1207,10 +1259,10 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         const srMin=parseIsoTimeToMinutes(sunriseIso),ssMin=parseIsoTimeToMinutes(sunsetIso);
         if(srMin!==null&&ssMin!==null&&ssMin>srMin){
           sunTimesMinutes={sunrise:srMin,sunset:ssMin};
-          document.getElementById("sunriseText").textContent=(ru?"🌅 Восход: ":"🌅 Схід: ")+formatMinutes(srMin);
-          document.getElementById("sunsetText").textContent=(ru?"🌇 Закат: ":"🌇 Захід: ")+formatMinutes(ssMin);
+          document.getElementById("sunriseText").textContent=formatMinutes(srMin);
+          document.getElementById("sunsetText").textContent=formatMinutes(ssMin);
           const diff=ssMin-srMin,dh=Math.floor(diff/60),dm=diff%60;
-          document.getElementById("daylightDurationBadge").textContent=ru?"Длительность дня: "+dh+" ч "+String(dm).padStart(2,"0")+" мин":"Тривалість дня: "+dh+" год "+String(dm).padStart(2,"0")+" хв";
+          document.getElementById("daylightDurationBadge").textContent=ru?dh+" ч "+String(dm).padStart(2,"0")+" мин":dh+" год "+String(dm).padStart(2,"0")+" хв";
         }
         const updated=Date.now();try{localStorage.setItem(WEATHER_UPDATED_KEY,String(updated));}catch(e){}renderWeatherUpdated(updated);
       }

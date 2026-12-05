@@ -209,7 +209,7 @@
     }
 
     /* Automatic night dimming and whole-dashboard air-alert frame */
-    .dashboard{transition:filter 1.6s ease}
+    .dashboard{transition:filter 1.6s ease,transform 1.4s ease-in-out}
     body.dashboard-dim .dashboard{filter:brightness(.75)}
     /* A fixed dim layer is more reliable than filtering a transformed container on iOS */
     #nightDimOverlay{

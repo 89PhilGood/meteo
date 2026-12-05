@@ -659,6 +659,23 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   .card-weather .sun-row{flex-wrap:wrap}
   .card-weather .sun-svg{height:42px}
 }
+
+/* Clock tap opens the alarm panel */
+.card-clock{cursor:pointer}
+.card-clock:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#alarmModal{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.68)}
+#alarmModal.open{display:flex}
+.alarm-sheet{width:min(420px,100%);padding:22px;border:1px solid var(--card-border);border-radius:22px;background:var(--card-bg);color:var(--text-main);box-shadow:0 18px 60px rgba(0,0,0,.35)}
+.alarm-sheet h2{margin:0 0 16px;font-size:22px}
+.alarm-time{display:block;width:100%;box-sizing:border-box;margin:10px 0 16px;padding:12px;border:1px solid var(--card-border);border-radius:12px;background:var(--chip-bg);color:var(--text-main);font:inherit;font-size:32px;text-align:center}
+.alarm-actions{display:flex;gap:8px;flex-wrap:wrap}
+.alarm-actions button{flex:1;min-width:100px;padding:10px 12px;border:1px solid var(--card-border);border-radius:12px;background:var(--chip-bg);color:var(--text-main);font:inherit;cursor:pointer}
+.alarm-actions .primary{background:var(--accent);color:white;border-color:transparent}
+#alarmStatus{margin:0 0 14px;color:var(--text-muted);font-size:13px;line-height:1.4}
+#alarmRinging{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,10,20,.9);color:white;text-align:center}
+#alarmRinging.open{display:flex}
+#alarmRinging .alarm-sheet{background:#172033;color:white;border-color:#52617a}
+#alarmRinging .alarm-sheet h2{font-size:30px}
 </style>
 <!-- Ukraine air alerts and holiday calendar -->
 </head>
@@ -1418,7 +1435,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 /* Automatic app updates for the iPhone Home Screen version */
 (function(){
   if (!('serviceWorker' in navigator)) return;
-  const BUILD = "2026-12-05T21:20:00Z";
+  const BUILD = "2026-12-05T21:35:00Z";
   let refreshing = false;
   let swRegistration = null;
   const updateServiceWorker = async () => {
@@ -1501,5 +1518,68 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 })();
 </script>
 
+
+<div id="alarmModal" aria-hidden="true">
+ <div class="alarm-sheet" role="dialog" aria-modal="true" aria-labelledby="alarmTitle">
+  <h2 id="alarmTitle">Будильник</h2>
+  <input id="alarmTime" class="alarm-time" type="time" value="07:00" aria-label="Время будильника">
+  <p id="alarmStatus">Будильник выключен. Срабатывание возможно, пока страница открыта и устройство не приостановило её.</p>
+  <div class="alarm-actions">
+   <button type="button" class="primary" id="alarmSave">Включить</button>
+   <button type="button" id="alarmOff">Выключить</button>
+   <button type="button" id="alarmClose">Закрыть</button>
+  </div>
+ </div>
+</div>
+<div id="alarmRinging" aria-hidden="true">
+ <div class="alarm-sheet">
+  <h2>⏰ Пора вставать!</h2>
+  <p>Сработал будильник</p>
+  <div class="alarm-actions"><button type="button" class="primary" id="alarmStop">Остановить</button></div>
+ </div>
+</div>
+
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ const card=document.querySelector(".card-clock"),modal=$("alarmModal"),ring=$("alarmRinging"),time=$("alarmTime"),status=$("alarmStatus");
+ let alarm=null,lastFired="",audio=null,beepTimer=null;
+ try{alarm=JSON.parse(localStorage.getItem("meteoAlarm")||"null")}catch(e){}
+ const ru=()=>{try{return JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}").lang==="ru"}catch(e){return false}};
+ function render(){
+  const r=ru();$("alarmTitle").textContent=r?"Будильник":"Будильник";
+  $("alarmSave").textContent=alarm?.enabled?(r?"Изменить":"Змінити"):(r?"Включить":"Увімкнути");
+  $("alarmOff").textContent=r?"Выключить":"Вимкнути";
+  status.textContent=alarm?.enabled?(r?"Будильник установлен на ":"Будильник встановлено на ")+alarm.time:(r?"Будильник выключен. Он сработает, только если страница открыта и устройство не приостановило её.":"Будильник вимкнено. Він спрацює, лише якщо сторінка відкрита й пристрій не призупинив її.");
+  time.value=alarm?.time||"07:00";
+ }
+ function show(){render();modal.classList.add("open");modal.setAttribute("aria-hidden","false")}
+ function hide(){modal.classList.remove("open");modal.setAttribute("aria-hidden","true")}
+ function save(){localStorage.setItem("meteoAlarm",JSON.stringify(alarm));render()}
+ card.setAttribute("tabindex","0");card.setAttribute("role","button");card.setAttribute("aria-label","Открыть будильник");
+ card.addEventListener("click",e=>{if(e.target.closest("button,a,input,select"))return;show()});
+ card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();show()}});
+ $("alarmSave").addEventListener("click",()=>{if(!time.value)return;alarm={time:time.value,enabled:true};lastFired="";save();});
+ $("alarmOff").addEventListener("click",()=>{alarm={time:time.value||"07:00",enabled:false};save();});
+ $("alarmClose").addEventListener("click",hide);
+ modal.addEventListener("click",e=>{if(e.target===modal)hide()});
+ function stopSound(){if(beepTimer){clearInterval(beepTimer);beepTimer=null}try{if(audio){audio.close();audio=null}}catch(e){}}
+ function beep(){
+  try{
+   const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+   if(!audio)audio=new Ctx();if(audio.state==="suspended")audio.resume();
+   const osc=audio.createOscillator(),gain=audio.createGain();osc.type="sine";osc.frequency.value=880;
+   gain.gain.setValueAtTime(.001,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.18,audio.currentTime+.03);gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.35);
+   osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+.36);
+  }catch(e){}
+ }
+ function ringAlarm(){ring.classList.add("open");ring.setAttribute("aria-hidden","false");beep();beepTimer=setInterval(beep,1100);if(navigator.vibrate)navigator.vibrate([400,200,400,200,800]);}
+ function stop(){ring.classList.remove("open");ring.setAttribute("aria-hidden","true");stopSound();if(navigator.vibrate)navigator.vibrate(0)}
+ $("alarmStop").addEventListener("click",stop);
+ setInterval(()=>{if(!alarm?.enabled)return;const now=new Date(),key=now.toDateString()+" "+alarm.time;if(now.getHours().toString().padStart(2,"0")+":"+now.getMinutes().toString().padStart(2,"0")===alarm.time&&lastFired!==key){lastFired=key;ringAlarm()}},1000);
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"){hide();stop()}});
+ render();
+})();
+</script>
 </body>
 </html>

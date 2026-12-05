@@ -495,6 +495,7 @@
     }
 
   
+.alarm-indicator{display:inline-flex;align-items:center;justify-content:center;align-self:center;font-size:clamp(20px,2.8vw,38px);line-height:1;padding:7px;border-radius:50%;background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.38);filter:drop-shadow(0 0 7px rgba(251,191,36,.28));flex:0 0 auto}.alarm-indicator[hidden]{display:none!important}
 /* Restored global settings and news ticker */
 html[data-theme="light"] {
   --bg-color:#e9eef5; --card-bg:rgba(255,255,255,.94); --card-border:rgba(25,45,70,.14);
@@ -691,7 +692,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   <main class="dashboard">
   <section class="card card-clock">
     <div class="clock-heading"><div class="section-label">ЧАСЫ</div><button id="globalSettingsBtn" type="button" aria-label="Настройки" title="Настройки">⚙</button></div>
-    <div class="time-block"><span id="clockHM" class="time-hm">--:--</span><span id="clockSec" class="time-sec">:--</span></div>
+    <div class="time-block"><span id="clockHM" class="time-hm">--:--</span><span id="clockSec" class="time-sec">:--</span><span id="alarmIndicator" class="alarm-indicator" aria-label="Будильник включён" title="Будильник включён" hidden>🔔</span></div>
     <div id="dateText" class="date-line">Завантаження дати...</div>
     <div id="dayNoteText" class="sub-line"></div>
   </section>
@@ -1435,7 +1436,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 /* Automatic app updates for the iPhone Home Screen version */
 (function(){
   if (!('serviceWorker' in navigator)) return;
-  const BUILD = "2026-12-05T21:35:00Z";
+  const BUILD = "2026-12-05T21:50:00Z";
   let refreshing = false;
   let swRegistration = null;
   const updateServiceWorker = async () => {
@@ -1547,7 +1548,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  try{alarm=JSON.parse(localStorage.getItem("meteoAlarm")||"null")}catch(e){}
  const ru=()=>{try{return JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}").lang==="ru"}catch(e){return false}};
  function render(){
-  const r=ru();$("alarmTitle").textContent=r?"Будильник":"Будильник";
+  const r=ru();const indicator=$("alarmIndicator");indicator.hidden=!alarm?.enabled;indicator.title=alarm?.enabled?(r?"Будильник включён: ":"Будильник увімкнено: ")+alarm.time:(r?"Будильник выключен":"Будильник вимкнено");indicator.setAttribute("aria-label",indicator.title);$("alarmTitle").textContent=r?"Будильник":"Будильник";
   $("alarmSave").textContent=alarm?.enabled?(r?"Изменить":"Змінити"):(r?"Включить":"Увімкнути");
   $("alarmOff").textContent=r?"Выключить":"Вимкнути";
   status.textContent=alarm?.enabled?(r?"Будильник установлен на ":"Будильник встановлено на ")+alarm.time:(r?"Будильник выключен. Он сработает, только если страница открыта и устройство не приостановило её.":"Будильник вимкнено. Він спрацює, лише якщо сторінка відкрита й пристрій не призупинив її.");

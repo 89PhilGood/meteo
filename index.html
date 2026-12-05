@@ -1,2287 +1,450 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="ru">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>Метеостанція — Bento Grid & StandBy</title>
-<style>
-  :root {
-    --bg-main: #0b0f17;
-    --bg-grad: radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.14), transparent 45%),
-               radial-gradient(circle at 85% 20%, rgba(129, 140, 248, 0.12), transparent 50%),
-               linear-gradient(180deg, #0b0f17 0%, #070a10 100%);
-    --card-bg: rgba(20, 27, 41, 0.72);
-    --card-bg-strong: rgba(25, 34, 52, 0.96);
-    --card-border: rgba(255, 255, 255, 0.09);
-    --blur: blur(18px);
-    --text-main: #f3f6fb;
-    --text-muted: #94a3b8;
-    --accent: #38bdf8;
-    --accent-soft: rgba(56, 189, 248, 0.16);
-    --ok: #34d399;
-    --warn: #fbbf24;
-    --bad: #f87171;
-    --radius: 22px;
-    --gap: 14px;
-    --pad: 18px;
-    --clock-size: clamp(3.1rem, 7.2vw, 6.2rem);
-    --body-size: 15px;
-    --heading-size: 1.05rem;
-    --clock-weight: 300;
-    --body-weight: 400;
-    --heading-weight: 600;
-    --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-  }
-
-  body[data-theme="dark-slate"] {
-    --bg-main: #0b0f17;
-    --bg-grad: radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.13), transparent 45%),
-               radial-gradient(circle at 85% 20%, rgba(129, 140, 248, 0.11), transparent 50%),
-               linear-gradient(180deg, #0b0f17 0%, #070a10 100%);
-    --card-bg: rgba(20, 27, 41, 0.74);
-    --card-border: rgba(255, 255, 255, 0.09);
-    --blur: blur(18px);
-    --accent: #38bdf8;
-    --accent-soft: rgba(56, 189, 248, 0.16);
-  }
-
-  body[data-theme="oled-night"] {
-    --bg-main: #000000;
-    --bg-grad: #000000;
-    --card-bg: #0c0c0e;
-    --card-bg-strong: #141417;
-    --card-border: rgba(255, 159, 10, 0.22);
-    --blur: none;
-    --text-main: #ff9f0a;
-    --text-muted: #b37412;
-    --accent: #ffb340;
-    --accent-soft: rgba(255, 159, 10, 0.16);
-  }
-
-  body[data-theme="dark-glass"] {
-    --bg-main: #091220;
-    --bg-grad: radial-gradient(circle at 20% 0%, rgba(14, 165, 233, 0.26), transparent 48%),
-               radial-gradient(circle at 80% 100%, rgba(59, 130, 246, 0.2), transparent 52%),
-               linear-gradient(160deg, #0a1628 0%, #060b14 100%);
-    --card-bg: rgba(15, 29, 51, 0.56);
-    --card-border: rgba(125, 211, 252, 0.18);
-    --blur: blur(24px);
-    --accent: #7dd3fc;
-    --accent-soft: rgba(125, 211, 252, 0.18);
-  }
-
-  body[data-theme="contrast"] {
-    --bg-main: #050505;
-    --bg-grad: #050505;
-    --card-bg: #111111;
-    --card-bg-strong: #181818;
-    --card-border: rgba(255, 255, 255, 0.34);
-    --blur: none;
-    --text-main: #ffffff;
-    --text-muted: #d4d4d8;
-    --accent: #38bdf8;
-    --accent-soft: rgba(56, 189, 248, 0.22);
-  }
-
-  body[data-theme="emerald-forest"] {
-    --bg-main: #071310;
-    --bg-grad: radial-gradient(circle at 18% 12%, rgba(16, 185, 129, 0.18), transparent 48%),
-               radial-gradient(circle at 82% 85%, rgba(45, 212, 191, 0.12), transparent 50%),
-               linear-gradient(180deg, #071310 0%, #040b09 100%);
-    --card-bg: rgba(13, 30, 26, 0.76);
-    --card-bg-strong: rgba(17, 38, 33, 0.96);
-    --card-border: rgba(52, 211, 153, 0.16);
-    --blur: blur(18px);
-    --text-main: #ecfdf5;
-    --text-muted: #86efac;
-    --accent: #34d399;
-    --accent-soft: rgba(52, 211, 153, 0.18);
-  }
-
-  body[data-theme="warm-sunset"] {
-    --bg-main: #150d0c;
-    --bg-grad: radial-gradient(circle at 15% 10%, rgba(251, 146, 60, 0.2), transparent 48%),
-               radial-gradient(circle at 85% 85%, rgba(244, 63, 94, 0.14), transparent 52%),
-               linear-gradient(180deg, #150d0c 0%, #0c0707 100%);
-    --card-bg: rgba(34, 20, 18, 0.76);
-    --card-bg-strong: rgba(42, 25, 22, 0.96);
-    --card-border: rgba(251, 146, 60, 0.18);
-    --blur: blur(18px);
-    --text-main: #fff7ed;
-    --text-muted: #fdba74;
-    --accent: #fb923c;
-    --accent-soft: rgba(251, 146, 60, 0.18);
-  }
-
-  body[data-theme="nordic-ice"] {
-    --bg-main: #0c131d;
-    --bg-grad: radial-gradient(circle at 20% 15%, rgba(165, 243, 252, 0.14), transparent 48%),
-               radial-gradient(circle at 85% 20%, rgba(196, 181, 253, 0.12), transparent 50%),
-               linear-gradient(180deg, #0c131d 0%, #080d14 100%);
-    --card-bg: rgba(22, 32, 46, 0.76);
-    --card-bg-strong: rgba(27, 40, 57, 0.96);
-    --card-border: rgba(165, 243, 252, 0.16);
-    --blur: blur(18px);
-    --text-main: #f0f9ff;
-    --text-muted: #bae6fd;
-    --accent: #67e8f9;
-    --accent-soft: rgba(103, 232, 249, 0.17);
-  }
-
-  body[data-theme="custom"] {
-    --bg-grad: radial-gradient(circle at 20% 10%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 50%),
-               linear-gradient(180deg, var(--bg-main) 0%, #05070c 100%);
-  }
-
-  body[data-weather-mood="clear"] {
-    --weather-glow: radial-gradient(circle at 75% 20%, rgba(251, 191, 36, 0.15), transparent 55%);
-  }
-  body[data-weather-mood="cloudy"] {
-    --weather-glow: radial-gradient(circle at 70% 25%, rgba(148, 163, 184, 0.14), transparent 55%);
-  }
-  body[data-weather-mood="rain"] {
-    --weather-glow: radial-gradient(circle at 70% 20%, rgba(56, 189, 248, 0.18), transparent 58%);
-  }
-  body[data-weather-mood="night"] {
-    --weather-glow: radial-gradient(circle at 75% 20%, rgba(99, 102, 241, 0.15), transparent 55%);
-  }
-
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  html, body {
-    min-height: 100%;
-    background-color: var(--bg-main);
-    background-image: var(--bg-grad);
-    color: var(--text-main);
-    font-family: var(--font-family);
-    font-size: var(--body-size);
-    font-weight: var(--body-weight);
-    line-height: 1.45;
-    overflow-x: hidden;
-  }
-
-  body.night-dimmed {
-    filter: brightness(0.56) saturate(0.8);
-    transition: filter 1s ease;
-  }
-
-  body.no-effects,
-  body.no-effects * {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    box-shadow: none !important;
-  }
-
-  .app-shell {
-    height: 100dvh;
-    max-height: 100dvh;
-    overflow: hidden;
-    padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap);
-    max-width: 1680px;
-    margin: 0 auto;
-    transition: transform 0.6s ease;
-    will-change: transform;
-  }
-
-  .topbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 6px 4px;
-    font-size: 0.85rem;
-    color: var(--text-muted);
-  }
-
-  .topbar-left, .topbar-right {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 11px;
-    border-radius: 999px;
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    backdrop-filter: var(--blur);
-    -webkit-backdrop-filter: var(--blur);
-    color: var(--text-main);
-    font-size: 0.82rem;
-    cursor: pointer;
-    transition: background 0.2s ease, border-color 0.2s ease, opacity 0.25s ease;
-  }
-
-  .pill:hover {
-    border-color: var(--accent);
-  }
-
-  .pill.active-accent {
-    background: var(--accent-soft);
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-
-  .pill.quiet-btn {
-    opacity: 0.65;
-  }
-  .pill.quiet-btn:hover {
-    opacity: 1;
-  }
-
-  .status-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--ok);
-    flex-shrink: 0;
-  }
-  .status-dot.stale { background: var(--warn); }
-  .status-dot.offline { background: var(--bad); }
-
-  .rows-stack {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap);
-    flex: 1;
-    min-height: 0;
-  }
-
-  .rows-stack > section:not(.hidden-widget) {
-    flex: 1 1 0;
-    min-height: 0;
-  }
-
-  .rows-stack > .row-clock:not(.hidden-widget) {
-    flex: 0 0 auto;
-  }
-
-  .bento-card {
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    border-radius: var(--radius);
-    padding: clamp(10px, 1.4vh, var(--pad));
-    backdrop-filter: var(--blur);
-    -webkit-backdrop-filter: var(--blur);
-    position: relative;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-
-  .bento-card.hidden-widget {
-    display: none !important;
-  }
-
-  .bento-card h2, .bento-card h3 {
-    font-size: var(--heading-size);
-    font-weight: var(--heading-weight);
-  }
-
-  .row-clock {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    align-items: center;
-    gap: 20px;
-  }
-
-  .clock-time {
-    font-size: var(--clock-size);
-    font-weight: var(--clock-weight);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.02em;
-    line-height: 1.02;
-    user-select: none;
-  }
-
-  .clock-seconds {
-    font-size: 0.42em;
-    color: var(--text-muted);
-    margin-left: 6px;
-    font-weight: 400;
-  }
-
-  .clock-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 0;
-  }
-
-  .date-line {
-    font-size: clamp(1.05rem, 2vw, 1.45rem);
-    font-weight: var(--heading-weight);
-  }
-
-  .holiday-line {
-    font-size: 0.92rem;
-    color: var(--accent);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .clock-badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 2px;
-  }
-
-  .badge-tag {
-    font-size: 0.8rem;
-    padding: 4px 10px;
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid var(--card-border);
-    color: var(--text-muted);
-  }
-
-  .weather-card::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: var(--weather-glow, transparent);
-    pointer-events: none;
-  }
-
-  body.no-effects .weather-card::before {
-    display: none;
-  }
-
-  .weather-grid {
-    display: grid;
-    grid-template-columns: 1.15fr 1fr 1.1fr;
-    gap: 18px;
-    align-items: center;
-    position: relative;
-    z-index: 1;
-  }
-
-  .weather-main {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-
-  .weather-icon-big {
-    font-size: clamp(2.4rem, 4vw, 3.6rem);
-    line-height: 1;
-  }
-
-  .temp-now {
-    font-size: clamp(2.1rem, 4vw, 3.3rem);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.05;
-  }
-
-  .weather-city-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .city-title {
-    font-size: 1.15rem;
-    font-weight: var(--heading-weight);
-  }
-
-  .weather-desc {
-    color: var(--text-muted);
-    font-size: 0.92rem;
-  }
-
-  .weather-metrics {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px 14px;
-  }
-
-  .metric-box {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 7px 11px;
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.035);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    font-size: 0.88rem;
-  }
-
-  .metric-label { color: var(--text-muted); }
-  .metric-val { font-weight: 600; font-variant-numeric: tabular-nums; }
-
-  .aqi-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 3px 9px;
-    border-radius: 999px;
-    font-size: 0.8rem;
-    font-weight: 600;
-  }
-  .aqi-good { background: rgba(52, 211, 153, 0.16); color: var(--ok); }
-  .aqi-mod  { background: rgba(251, 191, 36, 0.16); color: var(--warn); }
-  .aqi-poor { background: rgba(248, 113, 113, 0.18); color: var(--bad); }
-
-  .sun-box {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .sun-times {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.85rem;
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .sun-svg {
-    width: 100%;
-    height: 62px;
-    overflow: visible;
-  }
-
-  .hourly-strip {
-    display: grid;
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-    gap: 8px;
-    margin-top: 14px;
-    padding-top: 12px;
-    border-top: 1px solid var(--card-border);
-    position: relative;
-    z-index: 1;
-  }
-
-  .hourly-strip.hidden-hourly {
-    display: none !important;
-  }
-
-  .hour-cell {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 3px;
-    padding: 8px 6px;
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.03);
-    font-size: 0.82rem;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .hour-time { color: var(--text-muted); font-size: 0.78rem; }
-  .hour-temp { font-weight: 600; font-size: 0.94rem; }
-  .hour-pop { font-size: 0.74rem; color: var(--accent); }
-
-  .row-finance-cal {
-    display: grid;
-    grid-template-columns: 1fr 1.6fr;
-    gap: var(--gap);
-  }
-
-  .row-finance-cal > .bento-card {
-    height: 100%;
-  }
-
-  .row-finance-cal.single-col {
-    grid-template-columns: 1fr;
-  }
-
-  .rates-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    margin-top: 10px;
-  }
-
-  .rate-item {
-    padding: 12px 14px;
-    border-radius: 16px;
-    background: rgba(255, 255, 255, 0.035);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .rate-code { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; }
-  .rate-val { font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .rate-diff { font-size: 0.82rem; font-variant-numeric: tabular-nums; }
-  .diff-up { color: var(--ok); }
-  .diff-down { color: var(--bad); }
-  .diff-flat { color: var(--text-muted); }
-
-  .calendar-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-  }
-
-  .week-grid {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .day-cell {
-    padding: 10px 6px;
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid transparent;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .day-cell.is-today {
-    background: var(--accent-soft);
-    border-color: var(--accent);
-  }
-
-  .day-name { font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; }
-  .day-num { font-size: 1.1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .day-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--accent);
-    margin: 0 auto;
-    opacity: 0;
-  }
-  .day-cell.has-holiday .day-dot { opacity: 1; }
-
-  .ticker-card {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .ticker-top {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .ticker-controls {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .icon-btn {
-    padding: 5px 10px;
-    border-radius: 10px;
-    border: 1px solid var(--card-border);
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--text-main);
-    font-size: 0.82rem;
-    cursor: pointer;
-  }
-
-  .icon-btn:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-
-  .ticker-body {
-    transition: opacity 0.35s ease;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .ticker-body.fading { opacity: 0.15; }
-
-  .ticker-title {
-    font-size: 1.08rem;
-    font-weight: var(--heading-weight);
-    line-height: 1.4;
-    white-space: normal;
-    word-break: break-word;
-  }
-
-  .ticker-desc {
-    font-size: 0.92rem;
-    color: var(--text-muted);
-    line-height: 1.4;
-    white-space: normal;
-    word-break: break-word;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  .ticker-meta {
-    font-size: 0.78rem;
-    color: var(--text-muted);
-    opacity: 0.85;
-  }
-
-  .ticker-progress-wrap {
-    height: 3px;
-    width: 100%;
-    background: rgba(255, 255, 255, 0.07);
-    border-radius: 999px;
-    overflow: hidden;
-  }
-
-  .ticker-progress-bar {
-    height: 100%;
-    width: 0%;
-    background: var(--accent);
-    transition: width 0.2s linear;
-  }
-
-  body.focus-mode .row-finance-cal,
-  body.focus-mode .ticker-card,
-  body.focus-mode .hourly-strip,
-  body.focus-mode .holiday-line {
-    display: none !important;
-  }
-
-  body.focus-mode .rows-stack { justify-content: center; }
-  body.focus-mode .clock-time { font-size: clamp(4.2rem, 12vw, 9rem); }
-
-  body.orient-portrait .row-clock { grid-template-columns: 1fr; gap: 10px; }
-  body.orient-portrait .weather-grid,
-  body.orient-portrait .row-finance-cal { grid-template-columns: 1fr; }
-  body.orient-portrait .hourly-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-
-  body.dev-phone.orient-landscape {
-    --gap: 8px;
-    --pad: 12px;
-    --clock-size: clamp(2.4rem, 8vh, 4rem);
-  }
-
-  body.dev-phone.orient-landscape .hourly-strip {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-    margin-top: 8px;
-    padding-top: 8px;
-  }
-
-  body.dev-tv {
-    --gap: 20px;
-    --pad: 24px;
-    --body-size: 19px;
-    --heading-size: 1.35rem;
-    --clock-size: clamp(4.5rem, 9vw, 8.5rem);
-  }
-
-  body[data-profile="iphone-land"] .row-clock { grid-template-columns: auto 1fr; --gap: 8px; --pad: 12px; --clock-size: clamp(2.4rem, 8vh, 4rem); }
-  body[data-profile="iphone-land"] .weather-grid { grid-template-columns: 1.1fr 1fr 1fr; }
-  body[data-profile="iphone-land"] .row-finance-cal { grid-template-columns: 1fr 1.4fr; }
-
-  body[data-profile="iphone-port"] .row-clock,
-  body[data-profile="iphone-port"] .weather-grid,
-  body[data-profile="iphone-port"] .row-finance-cal { grid-template-columns: 1fr; }
-  body[data-profile="iphone-port"] .hourly-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-
-  body[data-profile="tablet-land"] .weather-grid { grid-template-columns: 1.15fr 1fr 1.1fr; }
-  body[data-profile="tablet-land"] .row-finance-cal { grid-template-columns: 1fr 1.5fr; }
-
-  body[data-profile="tablet-port"] .weather-grid,
-  body[data-profile="tablet-port"] .row-finance-cal { grid-template-columns: 1fr; }
-
-  body[data-profile="desktop-land"] .row-clock { grid-template-columns: auto 1fr; }
-  body[data-profile="desktop-land"] .weather-grid { grid-template-columns: 1.15fr 1fr 1.1fr; }
-  body[data-profile="desktop-land"] .row-finance-cal { grid-template-columns: 1fr 1.6fr; }
-
-  body[data-profile="tv-land"] {
-    --gap: 20px;
-    --pad: 24px;
-    --body-size: 19px;
-    --heading-size: 1.35rem;
-    --clock-size: clamp(4.5rem, 9vw, 8.5rem);
-  }
-
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.72);
-    backdrop-filter: blur(8px);
-    z-index: 50;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-  }
-  .modal-backdrop.open { display: flex; }
-
-  .modal-panel {
-    width: 100%;
-    max-width: 820px;
-    max-height: 88dvh;
-    overflow-y: auto;
-    background: var(--card-bg-strong);
-    border: 1px solid var(--card-border);
-    border-radius: 24px;
-    padding: 20px;
-    color: var(--text-main);
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-  }
-
-  .modal-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid var(--card-border);
-    padding-bottom: 12px;
-  }
-
-  .settings-section {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .settings-section-title {
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: var(--accent);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
-
-  .preset-bar, .source-chips-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .preset-chip, .source-chip {
-    padding: 6px 12px;
-    border-radius: 999px;
-    border: 1px solid var(--card-border);
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--text-main);
-    font-size: 0.82rem;
-    cursor: pointer;
-  }
-
-  .preset-chip:hover,
-  .preset-chip.active,
-  .source-chip.enabled {
-    background: var(--accent-soft);
-    border-color: var(--accent);
-    color: var(--accent);
-    font-weight: 600;
-  }
-
-  .theme-swatches {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 8px;
-  }
-
-  .swatch-card {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 10px;
-    border-radius: 12px;
-    border: 1px solid var(--card-border);
-    background: rgba(255, 255, 255, 0.03);
-    color: var(--text-main);
-    font-size: 0.84rem;
-    cursor: pointer;
-    text-align: left;
-  }
-
-  .swatch-card.active {
-    border-color: var(--accent);
-    background: var(--accent-soft);
-  }
-
-  .swatch-dot {
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    flex-shrink: 0;
-  }
-
-  .settings-grid-2 {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 10px;
-  }
-
-  .switch-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    padding: 9px 12px;
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.04);
-    font-size: 0.9rem;
-  }
-
-  select, input[type="text"], input[type="time"], input[type="range"] {
-    background: rgba(10, 15, 25, 0.85);
-    color: var(--text-main);
-    border: 1px solid var(--card-border);
-    border-radius: 10px;
-    padding: 7px 10px;
-    font-size: 0.88rem;
-  }
-
-  input[type="color"] {
-    width: 40px;
-    height: 30px;
-    border: 1px solid var(--card-border);
-    border-radius: 8px;
-    background: transparent;
-    cursor: pointer;
-    padding: 0;
-  }
-
-  .range-wrap {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .range-val {
-    font-size: 0.8rem;
-    color: var(--text-muted);
-    min-width: 40px;
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .city-search-box { display: flex; gap: 8px; }
-  .city-search-box input { flex: 1; }
-
-  .city-results {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 6px;
-  }
-
-  .btn-primary {
-    background: var(--accent);
-    color: #061018;
-    border: none;
-    border-radius: 12px;
-    padding: 8px 14px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  .btn-danger {
-    background: rgba(248, 113, 113, 0.16);
-    color: var(--bad);
-    border: 1px solid rgba(248, 113, 113, 0.35);
-    border-radius: 12px;
-    padding: 8px 14px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .alarm-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 22px;
-    padding: 24px;
-    text-align: center;
-    background: radial-gradient(circle at 50% 30%, rgba(251, 146, 60, 0.35), rgba(15, 23, 42, 0.96) 75%);
-  }
-  .alarm-overlay.active { display: flex; }
-  .alarm-big-time {
-    font-size: clamp(4rem, 14vw, 8.5rem);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
-  .alarm-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-    justify-content: center;
-  }
-  .alarm-btn {
-    padding: 16px 28px;
-    border-radius: 18px;
-    font-size: 1.15rem;
-    font-weight: 700;
-    border: none;
-    cursor: pointer;
-  }
-  .alarm-snooze {
-    background: rgba(255, 255, 255, 0.16);
-    color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-  }
-  .alarm-stop {
-    background: #f97316;
-    color: #090d16;
-  }
-
-  @media (max-width: 900px) {
-    .weather-grid, .row-finance-cal { grid-template-columns: 1fr; }
-    .hourly-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Дисплей</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #000000;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    .screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 28px 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: oledShift 24s ease-in-out infinite alternate;
+      z-index: 1;
+    }
+
+    /* Слой анимированной погоды */
+    .weather-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+      opacity: 0.75;
+    }
+
+    .sun-glow {
+      position: absolute;
+      top: -60px;
+      right: -60px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 204, 64, 0.35) 0%, rgba(255, 165, 0, 0.08) 55%, transparent 75%);
+      animation: sunPulse 7s ease-in-out infinite alternate;
+      display: none;
+    }
+
+    .moon-glow {
+      position: absolute;
+      top: 28px;
+      right: 36px;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, rgba(226, 238, 255, 0.55), rgba(148, 175, 224, 0.12) 65%, transparent 80%);
+      box-shadow: 0 0 36px rgba(180, 205, 255, 0.22);
+      animation: moonFloat 8s ease-in-out infinite alternate;
+      display: none;
+    }
+
+    .cloud {
+      position: absolute;
+      border-radius: 999px;
+      background: rgba(185, 202, 225, 0.14);
+      filter: blur(1px);
+      display: none;
+    }
+
+    .cloud::before,
+    .cloud::after {
+      content: "";
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+
+    .cloud.c1 {
+      top: 10%;
+      left: -180px;
+      width: 150px;
+      height: 44px;
+      animation: cloudDrift 38s linear infinite;
+    }
+
+    .cloud.c1::before {
+      width: 66px;
+      height: 66px;
+      top: -28px;
+      left: 22px;
+    }
+
+    .cloud.c1::after {
+      width: 50px;
+      height: 50px;
+      top: -18px;
+      left: 68px;
+    }
+
+    .cloud.c2 {
+      top: 22%;
+      left: -240px;
+      width: 190px;
+      height: 52px;
+      opacity: 0.7;
+      animation: cloudDrift 52s linear -18s infinite;
+    }
+
+    .cloud.c2::before {
+      width: 82px;
+      height: 82px;
+      top: -34px;
+      left: 30px;
+    }
+
+    .cloud.c2::after {
+      width: 62px;
+      height: 62px;
+      top: -22px;
+      left: 88px;
+    }
+
+    .particle {
+      position: absolute;
+      top: -24px;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .particle.rain {
+      width: 2px;
+      height: 16px;
+      border-radius: 2px;
+      background: linear-gradient(to bottom, transparent, rgba(125, 196, 255, 0.65));
+      animation: rainFall linear infinite;
+    }
+
+    .particle.snow {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(240, 248, 255, 0.8);
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.45);
+      animation: snowFall linear infinite;
+    }
+
+    .lightning-flash {
+      position: fixed;
+      inset: 0;
+      background: rgba(210, 230, 255, 0.14);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 0;
+      display: none;
+    }
+
+    /* Активация погодных режимов */
+    body.weather-clear .sun-glow,
+    body.weather-partly .sun-glow,
+    body.weather-partly .cloud.c1 {
+      display: block;
+    }
+
+    body.weather-night .moon-glow {
+      display: block;
+    }
+
+    body.weather-clouds .cloud,
+    body.weather-rain .cloud,
+    body.weather-snow .cloud,
+    body.weather-storm .cloud {
+      display: block;
+    }
+
+    body.weather-storm .lightning-flash {
+      display: block;
+      animation: lightningPulse 9s infinite;
+    }
+
+    @keyframes sunPulse {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      100% { transform: scale(1.08); opacity: 1; }
+    }
+
+    @keyframes moonFloat {
+      0% { transform: translateY(0px); opacity: 0.75; }
+      100% { transform: translateY(8px); opacity: 1; }
+    }
+
+    @keyframes cloudDrift {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(calc(100vw + 320px)); }
+    }
+
+    @keyframes rainFall {
+      0% {
+        transform: translate3d(0, -24px, 0);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.85;
+      }
+      100% {
+        transform: translate3d(-28px, calc(100vh + 32px), 0);
+        opacity: 0;
+      }
+    }
+
+    @keyframes snowFall {
+      0% {
+        transform: translate3d(0, -20px, 0);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.9;
+      }
+      50% {
+        transform: translate3d(18px, 50vh, 0);
+      }
+      100% {
+        transform: translate3d(-14px, calc(100vh + 24px), 0);
+        opacity: 0;
+      }
+    }
+
+    @keyframes lightningPulse {
+      0%, 92%, 96%, 100% { opacity: 0; }
+      93% { opacity: 1; }
+      94% { opacity: 0.1; }
+      95% { opacity: 0.85; }
+    }
+
+    /* Компактная строка погоды (появляется при задании погоды) */
+    .weather-badge {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      font-size: clamp(14px, 1.5vw, 20px);
+      line-height: 1.2;
+      color: #e5e7eb;
+    }
+
+    .weather-badge.visible {
+      display: inline-flex;
+    }
+
+    .weather-icon {
+      font-size: 1.25em;
+    }
+
+    .content {
+      width: 100%;
+      max-width: 960px;
+      max-height: 100%;
+      overflow: hidden;
+      white-space: pre-line;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      font-size: clamp(18px, 2.4vw, 32px);
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    @keyframes oledShift {
+      0% {
+        transform: translate(-3px, -2px);
+      }
+      50% {
+        transform: translate(3px, 2px);
+      }
+      100% {
+        transform: translate(-2px, 3px);
+      }
+    }
+
+    @media (orientation: landscape) and (max-height: 500px) {
+      .screen {
+        padding: 18px 40px;
+      }
+
+      .content {
+        font-size: clamp(16px, 3.2vh, 26px);
+        line-height: 1.4;
+      }
+    }
+  </style>
 </head>
-<body data-theme="dark-slate" data-profile="auto" data-weather-mood="cloudy">
-<div class="app-shell" id="appShell">
-  <header class="topbar">
-    <div class="topbar-left">
-      <span class="pill" id="freshnessPill" title="Стан оновлення даних">
-        <span class="status-dot" id="freshnessDot"></span>
-        <span id="freshnessText">Оновлення…</span>
-      </span>
-      <span class="pill" id="orientPill">
-        <span id="orientLabel">Авто</span>
-      </span>
-      <span class="pill" id="batteryPill" style="display:none;">
-        <span id="batteryText">🔋 --%</span>
-      </span>
-    </div>
-
-    <div class="topbar-right">
-      <button class="pill" id="focusBtn" title="Режим мінімалізму">Тільки годинник і погода</button>
-      <button class="pill" id="wakeLockBtn" title="Утримувати екран увімкненим">Екран: Авто</button>
-      <button class="pill" id="alarmQuickBtn" title="Статус будильника">⏰ <span id="alarmBadgeTime">07:00</span></button>
-      <button class="pill quiet-btn" id="openSettingsBtn" title="Налаштування">⚙ Налаштування</button>
-    </div>
-  </header>
-
-  <main class="rows-stack">
-    <section class="bento-card row-clock" id="cardClock">
-      <div class="clock-time" id="clockDisplay">00:00<span class="clock-seconds" id="clockSec">:00</span></div>
-      <div class="clock-meta">
-        <div class="date-line" id="dateDisplay">Субота, 5 грудня 2026</div>
-        <div class="holiday-line" id="holidayDisplay">🇺🇦 Сьогодні: Міжнародний день волонтера</div>
-        <div class="clock-badges">
-          <span class="badge-tag" id="cityBadge">Київ</span>
-          <span class="badge-tag" id="alarmStateTag">Будильник вимкнено</span>
-          <span class="badge-tag" id="pixelShiftTag">OLED Shift: активний</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="bento-card weather-card" id="cardWeather">
-      <div class="weather-grid">
-        <div class="weather-main">
-          <div class="weather-icon-big" id="weatherIcon">⛅</div>
-          <div>
-            <div class="weather-city-row">
-              <span class="city-title" id="weatherCity">Київ</span>
-              <span class="weather-desc" id="weatherDesc">Завантаження погоди…</span>
-            </div>
-            <div class="temp-now" id="weatherTemp">--°</div>
-            <div class="weather-desc">Відчувається як <strong id="weatherFeels">--°</strong></div>
-          </div>
-        </div>
-
-        <div class="weather-metrics">
-          <div class="metric-box">
-            <span class="metric-label">Повітря / AQI</span>
-            <span class="aqi-pill aqi-good" id="aqiBadge">AQI --</span>
-          </div>
-          <div class="metric-box">
-            <span class="metric-label">PM2.5</span>
-            <span class="metric-val" id="pm25Val">-- мкг/м³</span>
-          </div>
-          <div class="metric-box">
-            <span class="metric-label">Вологість / Тиск</span>
-            <span class="metric-val" id="humPressVal">--% · -- гПа</span>
-          </div>
-          <div class="metric-box">
-            <span class="metric-label">Вітер</span>
-            <span class="metric-val" id="windVal">-- м/с</span>
-          </div>
-        </div>
-
-        <div class="sun-box">
-          <div class="sun-times">
-            <span>🌅 Схід: <strong id="sunriseVal">--:--</strong></span>
-            <span>🌇 Захід: <strong id="sunsetVal">--:--</strong></span>
-          </div>
-          <svg class="sun-svg" viewBox="0 0 240 62" aria-label="Сонячний цикл">
-            <path d="M 16 54 A 104 44 0 0 1 224 54" fill="none" stroke="rgba(148,163,184,0.28)" stroke-width="2.5" stroke-dasharray="4 4" />
-            <path id="sunArcActive" d="M 16 54 A 104 44 0 0 1 120 10" fill="none" stroke="var(--accent)" stroke-width="3" />
-            <line x1="8" y1="54" x2="232" y2="54" stroke="rgba(148,163,184,0.2)" stroke-width="1.5" />
-            <circle id="sunDot" cx="120" cy="10" r="6.5" fill="#fbbf24" stroke="#0b0f17" stroke-width="2" />
-          </svg>
-        </div>
-      </div>
-
-      <div class="hourly-strip" id="hourlyStrip"></div>
-    </section>
-
-    <section class="row-finance-cal" id="rowFinanceCal">
-      <div class="bento-card" id="cardRates">
-        <div class="calendar-header">
-          <h2>Курс валют НБУ</h2>
-          <span class="badge-tag" id="nbuDateTag">UAH ₴</span>
-        </div>
-        <div class="rates-list" id="ratesList">
-          <div class="rate-item">
-            <span class="rate-code">USD / UAH</span>
-            <span class="rate-val" id="usdRate">--.--</span>
-            <span class="rate-diff diff-flat" id="usdDiff">—</span>
-          </div>
-          <div class="rate-item">
-            <span class="rate-code">EUR / UAH</span>
-            <span class="rate-val" id="eurRate">--.--</span>
-            <span class="rate-diff diff-flat" id="eurDiff">—</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="bento-card" id="cardCalendar">
-        <div class="calendar-header">
-          <h2 id="calMonthTitle">Календар тижня</h2>
-          <span class="badge-tag" id="calWeekHint">Пн–Нд</span>
-        </div>
-        <div class="week-grid" id="weekGrid"></div>
-      </div>
-    </section>
-
-    <section class="bento-card ticker-card" id="cardTicker">
-      <div class="ticker-top">
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <h2 id="tickerCategoryTitle">Новини та інфострічка</h2>
-          <span class="badge-tag" id="tickerCounter">1 / 1</span>
-        </div>
-        <div class="ticker-controls">
-          <button class="icon-btn" id="tickerPrevBtn" title="Попереднє">◀</button>
-          <button class="icon-btn" id="tickerPauseBtn" title="Пауза / Продовжити">⏸ Пауза</button>
-          <button class="icon-btn" id="tickerNextBtn" title="Наступне">▶</button>
-        </div>
-      </div>
-      <div class="ticker-body" id="tickerBody">
-        <div class="ticker-title" id="tickerTitle">Завантаження стрічки…</div>
-        <div class="ticker-desc" id="tickerDesc">Підключаємо джерела новин, фактів та корисних нотаток.</div>
-        <div class="ticker-meta" id="tickerMeta">Джерело: —</div>
-      </div>
-      <div class="ticker-progress-wrap">
-        <div class="ticker-progress-bar" id="tickerProgress"></div>
-      </div>
-    </section>
-  </main>
-</div>
-
-<div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
-  <div class="modal-panel">
-    <div class="modal-head">
-      <h2 id="settingsHeading">Налаштування метеостанції</h2>
-      <button class="icon-btn" id="closeSettingsBtn">✕ Закрити</button>
-    </div>
-
-    <div class="settings-section">
-      <div class="settings-section-title">Готові сценарії під настрій</div>
-      <div class="preset-bar" id="presetBar">
-        <button class="preset-chip" data-preset="standby-bed">🌙 Тумбочка / StandBy</button>
-        <button class="preset-chip" data-preset="morning-desk">☀️ Робочий стіл</button>
-        <button class="preset-chip" data-preset="tv-dashboard">📺 Інфопанель на ТВ</button>
-        <button class="preset-chip" data-preset="clean-clock">⏱ Мінімум лишнього</button>
-      </div>
-    </div>
-
-    <div class="settings-section">
-      <div class="settings-section-title">Кольорові схеми та свої кольори</div>
-      <div class="theme-swatches" id="themeSwatches">
-        <button class="swatch-card" data-theme-val="dark-slate"><span class="swatch-dot" style="background:#38bdf8;"></span>Dark Slate</button>
-        <button class="swatch-card" data-theme-val="oled-night"><span class="swatch-dot" style="background:#ff9f0a;"></span>OLED Night</button>
-        <button class="swatch-card" data-theme-val="dark-glass"><span class="swatch-dot" style="background:#7dd3fc;"></span>Dark Glass</button>
-        <button class="swatch-card" data-theme-val="contrast"><span class="swatch-dot" style="background:#ffffff;"></span>High Contrast</button>
-        <button class="swatch-card" data-theme-val="emerald-forest"><span class="swatch-dot" style="background:#34d399;"></span>Emerald Forest</button>
-        <button class="swatch-card" data-theme-val="warm-sunset"><span class="swatch-dot" style="background:#fb923c;"></span>Warm Sunset</button>
-        <button class="swatch-card" data-theme-val="nordic-ice"><span class="swatch-dot" style="background:#67e8f9;"></span>Nordic Ice</button>
-        <button class="swatch-card" data-theme-val="custom"><span class="swatch-dot" id="customSwatchDot" style="background:#a855f7;"></span>Своя схема</button>
-      </div>
-
-      <div class="settings-grid-2">
-        <div class="switch-row">
-          <span>Колір акценту</span>
-          <input type="color" id="optCustomAccent" value="#a855f7" />
-        </div>
-        <div class="switch-row">
-          <span>Колір фону</span>
-          <input type="color" id="optCustomBg" value="#0c0a16" />
-        </div>
-        <div class="switch-row">
-          <span>Колір тексту</span>
-          <input type="color" id="optCustomText" value="#f5f3ff" />
-        </div>
-        <div class="switch-row">
-          <span>Колір карток</span>
-          <input type="color" id="optCustomCard" value="#19152b" />
-        </div>
-      </div>
-    </div>
-
-    <div class="settings-section">
-      <div class="settings-section-title">Джерела новин (RSS)</div>
-      <div class="source-chips-grid" id="sourceChipsGrid"></div>
-      <div class="city-search-box">
-        <input type="text" id="customRssName" placeholder="Назва джерела (наприклад: Суспільне)" />
-        <input type="text" id="customRssUrl" placeholder="Посилання на RSS-стрічку (https://...)" />
-        <button class="btn-primary" id="addRssBtn">+ Додати</button>
-      </div>
-    </div>
-
-    <div class="settings-section">
-      <div class="settings-section-title">Які блоки показувати</div>
-      <div class="settings-grid-2">
-        <div class="switch-row">
-          <span>Годинник і дата</span>
-          <input type="checkbox" id="optShowClock" checked />
-        </div>
-        <div class="switch-row">
-          <span>Погода та повітря</span>
-          <input type="checkbox" id="optShowWeather" checked />
-        </div>
-        <div class="switch-row">
-          <span>Погодинний прогноз</span>
-          <input type="checkbox" id="optShowHourly" checked />
-        </div>
-        <div class="switch-row">
-          <span>Курси валют НБУ</span>
-          <input type="checkbox" id="optShowRates" checked />
-        </div>
-        <div class="switch-row">
-          <span>Календар тижня</span>
-          <input type="checkbox" id="optShowCalendar" checked />
-        </div>
-        <div class="switch-row">
-          <span>Стрічка новин і фактів</span>
-          <input type="checkbox" id="optShowTicker" checked />
-        </div>
-      </div>
-    </div>
-
-    <div class="settings-section">
-      <div class="settings-section-title">Шрифт, екран і поведінка</div>
-      <div class="settings-grid-2">
-        <div class="switch-row">
-          <span>Профіль пристрою</span>
-          <select id="optProfile">
-            <option value="auto">Авто (Горизонт / Вертикаль)</option>
-            <option value="iphone-land">iPhone · Горизонтально</option>
-            <option value="iphone-port">iPhone · Вертикально</option>
-            <option value="tablet-land">Планшет · Горизонтально</option>
-            <option value="tablet-port">Планшет · Вертикально</option>
-            <option value="desktop-land">Комп'ютер · Горизонтально</option>
-            <option value="tv-land">ТВ / Великий екран</option>
-          </select>
-        </div>
-        <div class="switch-row">
-          <span>Шрифт</span>
-          <select id="optFont">
-            <option value='-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif'>Системний</option>
-            <option value='Arial, sans-serif'>Arial</option>
-            <option value='Verdana, sans-serif'>Verdana</option>
-            <option value='Georgia, serif'>Georgia</option>
-            <option value='ui-monospace, SFMono-Regular, Menlo, monospace'>Моноширинний</option>
-            <option value='"Trebuchet MS", sans-serif'>Trebuchet</option>
-          </select>
-        </div>
-        <div class="switch-row">
-          <span>24-годинний формат</span>
-          <input type="checkbox" id="opt24h" checked />
-        </div>
-        <div class="switch-row">
-          <span>Показувати секунди</span>
-          <input type="checkbox" id="optSeconds" checked />
-        </div>
-        <div class="switch-row">
-          <span>Автоприглушення вночі (23:00–06:30)</span>
-          <input type="checkbox" id="optNightDim" checked />
-        </div>
-        <div class="switch-row">
-          <span>Атмосферні ефекти погоди</span>
-          <input type="checkbox" id="optWeatherEffects" checked />
-        </div>
-        <div class="switch-row">
-          <span>OLED Pixel Shift</span>
-          <input type="checkbox" id="optPixelShift" checked />
-        </div>
-        <div class="switch-row">
-          <span>Режим стрічки</span>
-          <select id="optTickerMode">
-            <option value="mixed">Усе разом</option>
-            <option value="news">Лише новини</option>
-            <option value="facts">Цікаві факти</option>
-            <option value="quotes">Крилаті фрази</option>
-            <option value="jokes">Анекдоти</option>
-          </select>
-        </div>
-      </div>
-    </div>
-
-    <div class="settings-section">
-      <div class="settings-section-title">Розміри, відступи та таймінги</div>
-      <div class="settings-grid-2">
-        <div class="switch-row">
-          <span>Розмір тексту</span>
-          <div class="range-wrap">
-            <input type="range" id="optTextScale" min="13" max="22" step="1" />
-            <span class="range-val" id="valTextScale">15px</span>
-          </div>
-        </div>
-        <div class="switch-row">
-          <span>Скруглення карток</span>
-          <div class="range-wrap">
-            <input type="range" id="optRadius" min="8" max="32" step="2" />
-            <span class="range-val" id="valRadius">22px</span>
-          </div>
-        </div>
-        <div class="switch-row">
-          <span>Інтервал між картками</span>
-          <div class="range-wrap">
-            <input type="range" id="optGap" min="6" max="28" step="2" />
-            <span class="range-val" id="valGap">14px</span>
-          </div>
-        </div>
-        <div class="switch-row">
-          <span>Інтервал стрічки</span>
-          <div class="range-wrap">
-            <input type="range" id="optTickerSec" min="6" max="30" step="2" />
-            <span class="range-val" id="valTickerSec">12с</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="settings-section">
-      <div class="settings-section-title">Місто та погода (Open-Meteo)</div>
-      <div class="city-search-box">
-        <input type="text" id="citySearchInput" placeholder="Введіть місто (наприклад: Київ, Львів, Варшава)..." />
-        <button class="btn-primary" id="citySearchBtn">Знайти</button>
-      </div>
-      <div class="city-results" id="cityResults"></div>
-    </div>
-
-    <div class="settings-section">
-      <div class="settings-section-title">Будильник</div>
-      <div class="settings-grid-2">
-        <div class="switch-row">
-          <span>Увімкнути будильник</span>
-          <input type="checkbox" id="optAlarmEnabled" />
-        </div>
-        <div class="switch-row">
-          <span>Час спрацювання</span>
-          <input type="time" id="optAlarmTime" value="07:00" />
-        </div>
-        <div class="switch-row">
-          <span>Мелодія</span>
-          <select id="optAlarmSound">
-            <option value="classic">Класичний сигнал</option>
-            <option value="soft">М'який підйом</option>
-            <option value="digital">Цифровий імпульс</option>
-          </select>
-        </div>
-        <div class="switch-row">
-          <span>Перевірка</span>
-          <button class="icon-btn" id="testAlarmBtn">🔔 Тест будильника</button>
-        </div>
-      </div>
-    </div>
-
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-top:8px; border-top:1px solid var(--card-border);">
-      <button class="btn-danger" id="resetSettingsBtn">Скинути налаштування</button>
-      <button class="btn-primary" id="forceRefreshBtn">↻ Оновити дані зараз</button>
-    </div>
+<body class="weather-snow">
+  <div class="weather-layer" id="weatherLayer" aria-hidden="true">
+    <div class="sun-glow"></div>
+    <div class="moon-glow"></div>
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
   </div>
-</div>
+  <div class="lightning-flash" aria-hidden="true"></div>
 
-<div class="alarm-overlay" id="alarmOverlay">
-  <div style="font-size:1.1rem; letter-spacing:0.06em; text-transform:uppercase; color:#fed7aa;">Будильник</div>
-  <div class="alarm-big-time" id="alarmOverlayTime">07:00</div>
-  <div id="alarmWeatherSummary" style="font-size:1.1rem; color:#fde68a;">Київ</div>
-  <div class="alarm-actions">
-    <button class="alarm-btn alarm-snooze" id="snoozeAlarmBtn">💤 Відкласти на 5 хв</button>
-    <button class="alarm-btn alarm-stop" id="stopAlarmBtn">☀️ Вимкнути</button>
+  <div class="screen">
+    <div id="weatherBadge" class="weather-badge">
+      <span id="weatherIcon" class="weather-icon">❄️</span>
+      <span id="weatherInfo"></span>
+    </div>
+    <div id="output" class="content">Готово к работе.</div>
   </div>
-</div>
 
-<script>
-(function() {
-  const STORAGE_KEY = "meteo_bento_standby_v4";
-  const CACHE_KEY = "meteo_bento_cache_v4";
+  <script>
+    (function () {
+      const el = document.getElementById("output");
+      const weatherLayer = document.getElementById("weatherLayer");
+      const weatherBadge = document.getElementById("weatherBadge");
+      const weatherIcon = document.getElementById("weatherIcon");
+      const weatherInfo = document.getElementById("weatherInfo");
 
-  const DEFAULT_FEEDS = [
-    { id: "ukrinform", name: "Укрінформ", url: "https://www.ukrinform.ua/rss/news", enabled: true },
-    { id: "bbc-ua", name: "BBC Україна", url: "https://feeds.bbci.co.uk/ukrainian/rss.xml", enabled: true },
-    { id: "suspilne", name: "Суспільне Новини", url: "https://suspilne.media/rss/all.xml", enabled: true },
-    { id: "pravda", name: "Українська правда", url: "https://www.pravda.com.ua/rss/", enabled: true },
-    { id: "nv", name: "NV Новини", url: "https://nv.ua/ukr/rss/all.xml", enabled: false },
-    { id: "liga", name: "Ліга.net", url: "https://www.liga.net/ua/all/rss.xml", enabled: false }
-  ];
-
-  const DEFAULT_STATE = {
-    theme: "dark-slate",
-    customAccent: "#a855f7",
-    customBg: "#0c0a16",
-    customText: "#f5f3ff",
-    customCard: "#19152b",
-    profile: "auto",
-    font: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif',
-    hour24: true,
-    showSeconds: true,
-    nightDim: true,
-    weatherEffects: true,
-    pixelShift: true,
-    showClock: true,
-    showWeather: true,
-    showHourly: true,
-    showRates: true,
-    showCalendar: true,
-    showTicker: true,
-    textScale: 15,
-    radius: 22,
-    gap: 14,
-    tickerSec: 12,
-    tickerMode: "mixed",
-    feeds: DEFAULT_FEEDS.map(f => ({ ...f })),
-    city: { name: "Київ", lat: 50.4501, lon: 30.5234 },
-    alarmEnabled: false,
-    alarmTime: "07:00",
-    alarmSound: "classic"
-  };
-
-  let state = loadState();
-  let cache = loadCache();
-  let tickerItems = [];
-  let tickerIndex = 0;
-  let tickerPaused = false;
-  let tickerElapsed = 0;
-  let lastAlarmMinute = "";
-  let snoozeUntil = null;
-  let audioCtx = null;
-  let alarmInterval = null;
-  let wakeLockSentinel = null;
-
-  const HOLIDAYS_UA = {
-    "01-01": "Новий рік",
-    "02-14": "День святого Валентина",
-    "03-08": "Міжнародний жіночий день",
-    "05-01": "День праці",
-    "05-08": "День пам'яті та перемоги над нацизмом",
-    "06-28": "День Конституції України",
-    "07-15": "День Української Державності",
-    "08-24": "День Незалежності України",
-    "10-01": "День захисників і захисниць України",
-    "12-05": "Міжнародний день волонтера",
-    "12-06": "День Збройних Сил України",
-    "12-25": "Різдво Христове"
-  };
-
-  const EXTRA_ITEMS = [
-    { type: "facts", title: "Атмосферний тиск і погода", desc: "Стабільний тиск у межах 1013–1022 гПа зазвичай супроводжується спокійною погодою без різких фронтів.", meta: "Факт • Метеорологія" },
-    { type: "facts", title: "PM2.5 — дрібнодисперсний пил", desc: "Частинки діаметром до 2.5 мікрометра здатні довго утримуватися в повітрі в безвітряну погоду та під час температурних інверсій.", meta: "Факт • Екологія" },
-    { type: "quotes", title: "Практичний фокус", desc: "Найкращий інтерфейс — той, який віддає потрібну інформацію за два секунди й не вимагає зайвих дій.", meta: "Цитата • Дизайн систем" },
-    { type: "jokes", title: "Ранковий прогноз", desc: "Синоптики обіцяють мінливу хмарність: уранці прохолодно, вдень — як пощастить, а ввечері точно настане ніч.", meta: "Гумор • Зранку до вечора" }
-  ];
-
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return { ...DEFAULT_STATE, city: { ...DEFAULT_STATE.city }, feeds: DEFAULT_FEEDS.map(f => ({ ...f })) };
-      const parsed = JSON.parse(raw);
-      const feeds = Array.isArray(parsed.feeds) && parsed.feeds.length
-        ? parsed.feeds
-        : DEFAULT_FEEDS.map(f => ({ ...f }));
-      return {
-        ...DEFAULT_STATE,
-        ...parsed,
-        city: { ...DEFAULT_STATE.city, ...(parsed.city || {}) },
-        feeds
+      const WEATHER_MODES = ["clear", "night", "partly", "clouds", "rain", "snow", "storm", "none"];
+      const ICONS = {
+        clear: "☀️",
+        night: "🌙",
+        partly: "⛅",
+        clouds: "☁️",
+        rain: "🌧️",
+        snow: "❄️",
+        storm: "⛈️",
+        none: ""
       };
-    } catch {
-      return { ...DEFAULT_STATE, city: { ...DEFAULT_STATE.city }, feeds: DEFAULT_FEEDS.map(f => ({ ...f })) };
-    }
-  }
 
-  function saveState() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-  }
-
-  function loadCache() {
-    try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "{}"); } catch { return {}; }
-  }
-
-  function saveCache() {
-    try { localStorage.setItem(CACHE_KEY, JSON.stringify(cache)); } catch {}
-  }
-
-  function renderSourceChips() {
-    const container = document.getElementById("sourceChipsGrid");
-    container.innerHTML = "";
-    for (const f of state.feeds) {
-      const chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = `source-chip${f.enabled ? " enabled" : ""}`;
-      chip.textContent = `${f.enabled ? "✓" : "+"} ${f.name}`;
-      chip.title = f.url;
-      chip.addEventListener("click", () => {
-        f.enabled = !f.enabled;
-        saveState();
-        renderSourceChips();
-        rebuildTickerList();
-        if (f.enabled) fetchNewsFeed();
-      });
-      container.appendChild(chip);
-    }
-  }
-
-  function applyCustomColors() {
-    const root = document.documentElement;
-    if (state.theme === "custom") {
-      root.style.setProperty("--accent", state.customAccent);
-      root.style.setProperty("--accent-soft", state.customAccent + "29");
-      root.style.setProperty("--bg-main", state.customBg);
-      root.style.setProperty("--text-main", state.customText);
-      root.style.setProperty("--card-bg", state.customCard + "cc");
-      root.style.setProperty("--card-bg-strong", state.customCard);
-    } else {
-      root.style.removeProperty("--accent");
-      root.style.removeProperty("--accent-soft");
-      root.style.removeProperty("--bg-main");
-      root.style.removeProperty("--text-main");
-      root.style.removeProperty("--card-bg");
-      root.style.removeProperty("--card-bg-strong");
-    }
-    document.getElementById("customSwatchDot").style.background = state.customAccent;
-  }
-
-  function applyWidgetVisibility() {
-    document.getElementById("cardClock").classList.toggle("hidden-widget", !state.showClock);
-    document.getElementById("cardWeather").classList.toggle("hidden-widget", !state.showWeather);
-    document.getElementById("hourlyStrip").classList.toggle("hidden-hourly", !state.showHourly);
-    document.getElementById("cardRates").classList.toggle("hidden-widget", !state.showRates);
-    document.getElementById("cardCalendar").classList.toggle("hidden-widget", !state.showCalendar);
-    document.getElementById("cardTicker").classList.toggle("hidden-widget", !state.showTicker);
-
-    const bothHidden = !state.showRates && !state.showCalendar;
-    document.getElementById("rowFinanceCal").classList.toggle("hidden-widget", bothHidden);
-    const singleVisible = state.showRates !== state.showCalendar;
-    document.getElementById("rowFinanceCal").classList.toggle("single-col", singleVisible);
-  }
-
-  function applySettingsToUI() {
-    document.body.setAttribute("data-theme", state.theme);
-    document.body.setAttribute("data-profile", state.profile);
-    applyCustomColors();
-
-    const root = document.documentElement;
-    root.style.setProperty("--font-family", state.font);
-    root.style.setProperty("--body-size", state.textScale + "px");
-    root.style.setProperty("--radius", state.radius + "px");
-    root.style.setProperty("--gap", state.gap + "px");
-    document.body.classList.toggle("no-effects", !state.weatherEffects);
-
-    document.querySelectorAll(".swatch-card").forEach(btn => {
-      btn.classList.toggle("active", btn.getAttribute("data-theme-val") === state.theme);
-    });
-
-    renderSourceChips();
-
-    document.getElementById("optCustomAccent").value = state.customAccent;
-    document.getElementById("optCustomBg").value = state.customBg;
-    document.getElementById("optCustomText").value = state.customText;
-    document.getElementById("optCustomCard").value = state.customCard;
-
-    document.getElementById("optShowClock").checked = state.showClock;
-    document.getElementById("optShowWeather").checked = state.showWeather;
-    document.getElementById("optShowHourly").checked = state.showHourly;
-    document.getElementById("optShowRates").checked = state.showRates;
-    document.getElementById("optShowCalendar").checked = state.showCalendar;
-    document.getElementById("optShowTicker").checked = state.showTicker;
-
-    document.getElementById("optProfile").value = state.profile;
-    document.getElementById("optFont").value = state.font;
-    document.getElementById("opt24h").checked = state.hour24;
-    document.getElementById("optSeconds").checked = state.showSeconds;
-    document.getElementById("optNightDim").checked = state.nightDim;
-    document.getElementById("optWeatherEffects").checked = state.weatherEffects;
-    document.getElementById("optPixelShift").checked = state.pixelShift;
-    document.getElementById("optTickerMode").value = state.tickerMode;
-
-    document.getElementById("optTextScale").value = state.textScale;
-    document.getElementById("valTextScale").textContent = state.textScale + "px";
-    document.getElementById("optRadius").value = state.radius;
-    document.getElementById("valRadius").textContent = state.radius + "px";
-    document.getElementById("optGap").value = state.gap;
-    document.getElementById("valGap").textContent = state.gap + "px";
-    document.getElementById("optTickerSec").value = state.tickerSec;
-    document.getElementById("valTickerSec").textContent = state.tickerSec + "с";
-
-    document.getElementById("optAlarmEnabled").checked = state.alarmEnabled;
-    document.getElementById("optAlarmTime").value = state.alarmTime;
-    document.getElementById("optAlarmSound").value = state.alarmSound;
-
-    document.getElementById("cityBadge").textContent = state.city.name;
-    document.getElementById("weatherCity").textContent = state.city.name;
-    document.getElementById("alarmBadgeTime").textContent = state.alarmTime;
-    document.getElementById("alarmStateTag").textContent = state.alarmEnabled
-      ? `Будильник: ${state.alarmTime}`
-      : "Будильник вимкнено";
-    document.getElementById("pixelShiftTag").textContent = state.pixelShift
-      ? "OLED Shift: активний"
-      : "OLED Shift: вимкнено";
-
-    applyWidgetVisibility();
-    detectOrientationAndDevice();
-    updateNightDim();
-    rebuildTickerList();
-  }
-
-  function applyPreset(presetName) {
-    if (presetName === "standby-bed") {
-      Object.assign(state, {
-        theme: "oled-night",
-        nightDim: true,
-        pixelShift: true,
-        showClock: true,
-        showWeather: true,
-        showHourly: false,
-        showRates: false,
-        showCalendar: false,
-        showTicker: false,
-        textScale: 16
-      });
-    } else if (presetName === "morning-desk") {
-      Object.assign(state, {
-        theme: "nordic-ice",
-        nightDim: false,
-        showClock: true,
-        showWeather: true,
-        showHourly: true,
-        showRates: true,
-        showCalendar: true,
-        showTicker: true,
-        textScale: 15
-      });
-    } else if (presetName === "tv-dashboard") {
-      Object.assign(state, {
-        theme: "contrast",
-        profile: "tv-land",
-        showClock: true,
-        showWeather: true,
-        showHourly: true,
-        showRates: true,
-        showCalendar: true,
-        showTicker: true,
-        textScale: 19
-      });
-    } else if (presetName === "clean-clock") {
-      Object.assign(state, {
-        theme: "dark-slate",
-        showClock: true,
-        showWeather: true,
-        showHourly: false,
-        showRates: false,
-        showCalendar: false,
-        showTicker: false
-      });
-    }
-    saveState();
-    applySettingsToUI();
-  }
-
-  function detectOrientationAndDevice() {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    const isLandscape = window.matchMedia("(orientation: landscape)").matches || w >= h;
-
-    document.body.classList.toggle("orient-landscape", isLandscape);
-    document.body.classList.toggle("orient-portrait", !isLandscape);
-
-    const isPhone = Math.min(w, h) < 700;
-    const isTablet = !isPhone && Math.max(w, h) <= 1366 && w < 1440;
-    const isTv = w >= 1700 || h >= 1050;
-
-    document.body.classList.toggle("dev-phone", isPhone);
-    document.body.classList.toggle("dev-tablet", isTablet);
-    document.body.classList.toggle("dev-tv", isTv);
-
-    const orientText = isLandscape ? "Горизонтально" : "Вертикально";
-    const devText = isTv ? "ТВ" : isPhone ? "Телефон" : isTablet ? "Планшет" : "ПК";
-    document.getElementById("orientLabel").textContent = `${devText} · ${orientText}`;
-  }
-
-  function updateNightDim() {
-    if (!state.nightDim) {
-      document.body.classList.remove("night-dimmed");
-      return;
-    }
-    const now = new Date();
-    const mins = now.getHours() * 60 + now.getMinutes();
-    const isNightWindow = mins >= 23 * 60 || mins < 6 * 60 + 30;
-    document.body.classList.toggle("night-dimmed", isNightWindow);
-  }
-
-  function formatHolidayInfo(dateObj) {
-    const mmdd = String(dateObj.getMonth() + 1).padStart(2, "0") + "-" + String(dateObj.getDate()).padStart(2, "0");
-    const tomorrow = new Date(dateObj.getTime() + 86400000);
-    const tomMmdd = String(tomorrow.getMonth() + 1).padStart(2, "0") + "-" + String(tomorrow.getDate()).padStart(2, "0");
-
-    if (HOLIDAYS_UA[mmdd]) return `🇺🇦 Сьогодні: ${HOLIDAYS_UA[mmdd]}`;
-    if (HOLIDAYS_UA[tomMmdd]) return `🇺🇦 Завтра: ${HOLIDAYS_UA[tomMmdd]}`;
-    return "🇺🇦 Звичайний день • Слава Україні";
-  }
-
-  function updateClockAndCalendar() {
-    const now = new Date();
-    let hours = now.getHours();
-    const mins = String(now.getMinutes()).padStart(2, "0");
-    const secs = String(now.getSeconds()).padStart(2, "0");
-
-    let timeStr = "";
-    if (state.hour24) {
-      timeStr = `${String(hours).padStart(2, "0")}:${mins}`;
-    } else {
-      const suffix = hours >= 12 ? "PM" : "AM";
-      const h12 = hours % 12 || 12;
-      timeStr = `${h12}:${mins} ${suffix}`;
-    }
-
-    const clockEl = document.getElementById("clockDisplay");
-    clockEl.firstChild.nodeValue = timeStr;
-    const secEl = document.getElementById("clockSec");
-    secEl.style.display = state.showSeconds ? "inline" : "none";
-    secEl.textContent = `:${secs}`;
-
-    const dateFormatted = new Intl.DateTimeFormat("uk-UA", {
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-      year: "numeric"
-    }).format(now);
-    document.getElementById("dateDisplay").textContent = dateFormatted.charAt(0).toUpperCase() + dateFormatted.slice(1);
-    document.getElementById("holidayDisplay").textContent = formatHolidayInfo(now);
-
-    const monthTitle = new Intl.DateTimeFormat("uk-UA", { month: "long", year: "numeric" }).format(now);
-    document.getElementById("calMonthTitle").textContent = monthTitle.charAt(0).toUpperCase() + monthTitle.slice(1);
-
-    const dayOfWeek = (now.getDay() + 6) % 7;
-    const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dayOfWeek);
-    const dayNames = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд"];
-    const weekGrid = document.getElementById("weekGrid");
-    weekGrid.innerHTML = "";
-
-    for (let i = 0; i < 7; i++) {
-      const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
-      const isToday = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
-      const mmdd = String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-      const hasHoliday = Boolean(HOLIDAYS_UA[mmdd]);
-
-      const cell = document.createElement("div");
-      cell.className = `day-cell${isToday ? " is-today" : ""}${hasHoliday ? " has-holiday" : ""}`;
-      if (hasHoliday) cell.title = HOLIDAYS_UA[mmdd];
-      cell.innerHTML = `
-        <span class="day-name">${dayNames[i]}</span>
-        <span class="day-num">${d.getDate()}</span>
-        <span class="day-dot"></span>
-      `;
-      weekGrid.appendChild(cell);
-    }
-
-    const currentHHMM = `${String(now.getHours()).padStart(2, "0")}:${mins}`;
-    if (state.alarmEnabled && currentHHMM === state.alarmTime && lastAlarmMinute !== currentHHMM) {
-      lastAlarmMinute = currentHHMM;
-      triggerAlarm();
-    }
-    if (snoozeUntil && Date.now() >= snoozeUntil) {
-      snoozeUntil = null;
-      triggerAlarm();
-    }
-
-    updateSunArc(now);
-    updateNightDim();
-  }
-
-  function weatherCodeToInfo(code, isDay = true) {
-    if (code === 0) return { icon: isDay ? "☀️" : "🌙", text: isDay ? "Ясно" : "Ясна ніч", mood: isDay ? "clear" : "night" };
-    if ([1, 2].includes(code)) return { icon: isDay ? "⛅" : "☁️", text: "Мінлива хмарність", mood: "cloudy" };
-    if (code === 3) return { icon: "☁️", text: "Хмарно", mood: "cloudy" };
-    if ([45, 48].includes(code)) return { icon: "🌫️", text: "Туман", mood: "cloudy" };
-    if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) return { icon: "🌧️", text: "Дощ", mood: "rain" };
-    if ([71, 73, 75, 77, 85, 86].includes(code)) return { icon: "❄️", text: "Сніг", mood: "cloudy" };
-    if ([95, 96, 99].includes(code)) return { icon: "⛈️", text: "Гроза", mood: "rain" };
-    return { icon: "🌤️", text: "Погода", mood: "cloudy" };
-  }
-
-  let currentSunWindow = { sunrise: null, sunset: null };
-
-  function updateSunArc(now) {
-    const sunDot = document.getElementById("sunDot");
-    const sunArcActive = document.getElementById("sunArcActive");
-    if (!currentSunWindow.sunrise || !currentSunWindow.sunset) return;
-
-    const rise = new Date(currentSunWindow.sunrise).getTime();
-    const set = new Date(currentSunWindow.sunset).getTime();
-    const t = Math.max(0, Math.min(1, (now.getTime() - rise) / Math.max(1, set - rise)));
-
-    const angle = Math.PI * (1 - t);
-    const cx = 120 + 104 * Math.cos(angle);
-    const cy = 54 - 44 * Math.sin(angle);
-    sunDot.setAttribute("cx", cx.toFixed(1));
-    sunDot.setAttribute("cy", cy.toFixed(1));
-
-    const totalLen = sunArcActive.getTotalLength ? sunArcActive.getTotalLength() : 220;
-    sunArcActive.style.strokeDasharray = totalLen;
-    sunArcActive.style.strokeDashoffset = (totalLen * (1 - t)).toFixed(1);
-  }
-
-  function renderWeather(data, airData) {
-    if (!data || !data.current) return;
-    const cur = data.current;
-    const info = weatherCodeToInfo(cur.weather_code, Boolean(cur.is_day));
-
-    document.body.setAttribute("data-weather-mood", info.mood);
-    document.getElementById("weatherIcon").textContent = info.icon;
-    document.getElementById("weatherCity").textContent = state.city.name;
-    document.getElementById("weatherDesc").textContent = info.text;
-    document.getElementById("weatherTemp").textContent = `${Math.round(cur.temperature_2m)}°`;
-    document.getElementById("weatherFeels").textContent = `${Math.round(cur.apparent_temperature)}°`;
-    document.getElementById("humPressVal").textContent = `${Math.round(cur.relative_humidity_2m)}% · ${Math.round(cur.pressure_msl)} гПа`;
-    document.getElementById("windVal").textContent = `${(cur.wind_speed_10m / 3.6).toFixed(1)} м/с`;
-
-    if (data.daily && data.daily.sunrise && data.daily.sunset) {
-      currentSunWindow.sunrise = data.daily.sunrise[0];
-      currentSunWindow.sunset = data.daily.sunset[0];
-      const sr = new Date(currentSunWindow.sunrise);
-      const ss = new Date(currentSunWindow.sunset);
-      document.getElementById("sunriseVal").textContent = `${String(sr.getHours()).padStart(2, "0")}:${String(sr.getMinutes()).padStart(2, "0")}`;
-      document.getElementById("sunsetVal").textContent = `${String(ss.getHours()).padStart(2, "0")}:${String(ss.getMinutes()).padStart(2, "0")}`;
-      updateSunArc(new Date());
-    }
-
-    const aqiBadge = document.getElementById("aqiBadge");
-    const pm25El = document.getElementById("pm25Val");
-    if (airData && airData.current) {
-      const aqi = airData.current.european_aqi;
-      const pm25 = airData.current.pm2_5;
-      aqiBadge.textContent = aqi != null ? `AQI ${Math.round(aqi)}` : "AQI —";
-      aqiBadge.className = "aqi-pill " + (aqi <= 40 ? "aqi-good" : aqi <= 80 ? "aqi-mod" : "aqi-poor");
-      pm25El.textContent = pm25 != null ? `${Number(pm25).toFixed(1)} мкг/м³` : "—";
-    } else {
-      aqiBadge.textContent = "AQI —";
-      pm25El.textContent = "—";
-    }
-
-    const strip = document.getElementById("hourlyStrip");
-    strip.innerHTML = "";
-    if (data.hourly && Array.isArray(data.hourly.time)) {
-      const nowMs = Date.now();
-      let startIdx = data.hourly.time.findIndex(t => new Date(t).getTime() >= nowMs - 1800000);
-      if (startIdx < 0) startIdx = 0;
-
-      for (let i = startIdx; i < Math.min(startIdx + 8, data.hourly.time.length); i++) {
-        const dt = new Date(data.hourly.time[i]);
-        const hLabel = `${String(dt.getHours()).padStart(2, "0")}:00`;
-        const hInfo = weatherCodeToInfo(data.hourly.weather_code[i], dt.getHours() >= 7 && dt.getHours() < 20);
-        const temp = Math.round(data.hourly.temperature_2m[i]);
-        const pop = data.hourly.precipitation_probability ? data.hourly.precipitation_probability[i] : 0;
-
-        const cell = document.createElement("div");
-        cell.className = "hour-cell";
-        cell.innerHTML = `
-          <span class="hour-time">${hLabel}</span>
-          <span>${hInfo.icon}</span>
-          <span class="hour-temp">${temp}°</span>
-          <span class="hour-pop">${pop > 0 ? pop + "%" : "—"}</span>
-        `;
-        strip.appendChild(cell);
+      function clearParticles() {
+        weatherLayer.querySelectorAll(".particle").forEach((node) => node.remove());
       }
-    }
-  }
 
-  function renderRates(nbuData) {
-    if (!nbuData || !nbuData.usd) return;
-    document.getElementById("nbuDateTag").textContent = nbuData.date || "НБУ";
-
-    function fillRate(obj, valId, diffId) {
-      if (!obj) return;
-      document.getElementById(valId).textContent = Number(obj.rate).toFixed(2) + " ₴";
-      const diffEl = document.getElementById(diffId);
-      if (obj.diff == null || Math.abs(obj.diff) < 0.005) {
-        diffEl.textContent = "— без змін";
-        diffEl.className = "rate-diff diff-flat";
-      } else if (obj.diff > 0) {
-        diffEl.textContent = `▲ +${obj.diff.toFixed(2)}`;
-        diffEl.className = "rate-diff diff-up";
-      } else {
-        diffEl.textContent = `▼ ${obj.diff.toFixed(2)}`;
-        diffEl.className = "rate-diff diff-down";
-      }
-    }
-
-    fillRate(nbuData.usd, "usdRate", "usdDiff");
-    fillRate(nbuData.eur, "eurRate", "eurDiff");
-  }
-
-  function rebuildTickerList() {
-    const enabledIds = new Set(state.feeds.filter(f => f.enabled).map(f => f.id));
-    const store = cache.newsByFeed || {};
-    const news = [];
-    for (const id of enabledIds) {
-      if (Array.isArray(store[id])) {
-        news.push(...store[id]);
-      }
-    }
-    const combined = [...news, ...EXTRA_ITEMS];
-    if (state.tickerMode === "news") {
-      tickerItems = news.length ? news : EXTRA_ITEMS;
-    } else if (state.tickerMode === "mixed") {
-      tickerItems = combined;
-    } else {
-      const filtered = combined.filter(it => it.type === state.tickerMode);
-      tickerItems = filtered.length ? filtered : combined;
-    }
-    if (tickerIndex >= tickerItems.length) tickerIndex = 0;
-    renderTickerItem();
-  }
-
-  function renderTickerItem() {
-    if (!tickerItems.length) return;
-    const item = tickerItems[tickerIndex];
-    const body = document.getElementById("tickerBody");
-    body.classList.add("fading");
-    setTimeout(() => {
-      document.getElementById("tickerTitle").textContent = item.title || "Повідомлення";
-      document.getElementById("tickerDesc").textContent = item.desc || "";
-      document.getElementById("tickerMeta").textContent = item.meta || "Стрічка";
-      document.getElementById("tickerCounter").textContent = `${tickerIndex + 1} / ${tickerItems.length}`;
-      body.classList.remove("fading");
-    }, 160);
-  }
-
-  async function fetchWeatherAndAir() {
-    const { lat, lon } = state.city;
-    const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,pressure_msl,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability&daily=sunrise,sunset&timezone=auto&forecast_days=2`;
-    const airUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=european_aqi,pm2_5&timezone=auto`;
-
-    const [wRes, aRes] = await Promise.allSettled([fetch(weatherUrl), fetch(airUrl)]);
-    if (wRes.status === "fulfilled" && wRes.value.ok) {
-      const wJson = await wRes.value.json();
-      cache.weather = wJson;
-      if (aRes.status === "fulfilled" && aRes.value.ok) {
-        cache.air = await aRes.value.json();
-      }
-      cache.updatedAt = Date.now();
-      saveCache();
-      renderWeather(cache.weather, cache.air);
-      return true;
-    }
-    throw new Error("Weather fetch failed");
-  }
-
-  function formatYmd(d) {
-    return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
-  }
-
-  async function fetchNbuRates() {
-    const today = new Date();
-    const prev = new Date(today.getTime() - 86400000);
-    const urlToday = `https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?date=${formatYmd(today)}&json`;
-    const urlPrev = `https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?date=${formatYmd(prev)}&json`;
-
-    const [r1, r2] = await Promise.all([fetch(urlToday), fetch(urlPrev)]);
-    if (!r1.ok) throw new Error("NBU fetch failed");
-    const listToday = await r1.json();
-    const listPrev = r2.ok ? await r2.json() : [];
-
-    const findCur = (arr, code) => arr.find(x => x.cc === code);
-    const usdNow = findCur(listToday, "USD");
-    const eurNow = findCur(listToday, "EUR");
-    const usdPrev = findCur(listPrev, "USD");
-    const eurPrev = findCur(listPrev, "EUR");
-
-    const parsed = {
-      date: usdNow?.exchangedate || new Date().toLocaleDateString("uk-UA"),
-      usd: usdNow ? { rate: usdNow.rate, diff: usdPrev ? usdNow.rate - usdPrev.rate : null } : null,
-      eur: eurNow ? { rate: eurNow.rate, diff: eurPrev ? eurNow.rate - eurPrev.rate : null } : null
-    };
-    cache.nbu = parsed;
-    cache.updatedAt = Date.now();
-    saveCache();
-    renderRates(parsed);
-  }
-
-  async function fetchNewsFeed() {
-    const enabledFeeds = state.feeds.filter(f => f.enabled);
-    if (!enabledFeeds.length) return;
-
-    cache.newsByFeed = cache.newsByFeed || {};
-    let anyLoaded = false;
-
-    for (const feed of enabledFeeds) {
-      try {
-        const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(feed.url)}`;
-        const resp = await fetch(proxyUrl);
-        if (!resp.ok) continue;
-        const xmlText = await resp.text();
-        const doc = new DOMParser().parseFromString(xmlText, "text/xml");
-        const items = Array.from(doc.querySelectorAll("item")).slice(0, 5);
-        const parsed = [];
-        for (const it of items) {
-          const title = (it.querySelector("title")?.textContent || "").trim();
-          const rawDesc = (it.querySelector("description")?.textContent || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-          const pubDate = (it.querySelector("pubDate")?.textContent || "").trim();
-          if (title) {
-            parsed.push({
-              type: "news",
-              title,
-              desc: rawDesc || "Натисніть стрілку або дочекайтеся наступного повідомлення у стрічці.",
-              meta: `Новини • ${feed.name}${pubDate ? " • " + pubDate.slice(0, 16) : ""}`
-            });
+      function spawnParticles(type, count) {
+        clearParticles();
+        const fragment = document.createDocumentFragment();
+        for (let i = 0; i < count; i++) {
+          const p = document.createElement("span");
+          p.className = `particle ${type}`;
+          const left = (Math.random() * 100).toFixed(2);
+          const duration = type === "rain"
+            ? (0.75 + Math.random() * 0.65).toFixed(2) + "s"
+            : (5.5 + Math.random() * 5.5).toFixed(2) + "s";
+          const delay = (-Math.random() * 8).toFixed(2) + "s";
+          p.style.left = left + "%";
+          p.style.animationDuration = duration;
+          p.style.animationDelay = delay;
+          if (type === "snow") {
+            const size = (3 + Math.random() * 4).toFixed(1) + "px";
+            p.style.width = size;
+            p.style.height = size;
           }
+          fragment.appendChild(p);
         }
-        if (parsed.length) {
-          cache.newsByFeed[feed.id] = parsed;
-          anyLoaded = true;
-        }
-      } catch {}
-    }
-
-    if (anyLoaded) {
-      cache.updatedAt = Date.now();
-      saveCache();
-      rebuildTickerList();
-    }
-  }
-
-  function updateFreshnessBadge(isError = false) {
-    const dot = document.getElementById("freshnessDot");
-    const text = document.getElementById("freshnessText");
-    if (!cache.updatedAt) {
-      dot.className = "status-dot offline";
-      text.textContent = "Немає даних";
-      return;
-    }
-    const minsAgo = Math.floor((Date.now() - cache.updatedAt) / 60000);
-    if (isError || minsAgo >= 60) {
-      dot.className = "status-dot stale";
-      text.textContent = `Кеш (${minsAgo} хв тому)`;
-    } else {
-      dot.className = "status-dot";
-      text.textContent = minsAgo === 0 ? "Щойно оновлено" : `Оновлено ${minsAgo} хв тому`;
-    }
-  }
-
-  async function refreshAllData() {
-    let anyErr = false;
-    try { await fetchWeatherAndAir(); } catch { anyErr = true; }
-    try { await fetchNbuRates(); } catch { anyErr = true; }
-    try { await fetchNewsFeed(); } catch { anyErr = true; }
-    updateFreshnessBadge(anyErr);
-  }
-
-  async function toggleWakeLock() {
-    const btn = document.getElementById("wakeLockBtn");
-    if (!("wakeLock" in navigator)) {
-      btn.textContent = "Екран: Не підтримується";
-      return;
-    }
-    try {
-      if (wakeLockSentinel) {
-        await wakeLockSentinel.release();
-        wakeLockSentinel = null;
-        btn.classList.remove("active-accent");
-        btn.textContent = "Екран: Авто";
-      } else {
-        wakeLockSentinel = await navigator.wakeLock.request("screen");
-        btn.classList.add("active-accent");
-        btn.textContent = "Екран: Увімкнено";
-        wakeLockSentinel.addEventListener("release", () => {
-          wakeLockSentinel = null;
-          btn.classList.remove("active-accent");
-          btn.textContent = "Екран: Авто";
-        });
+        weatherLayer.appendChild(fragment);
       }
-    } catch {
-      btn.textContent = "Екран: Помилка";
-    }
-  }
 
-  if (navigator.getBattery) {
-    navigator.getBattery().then(bat => {
-      const pill = document.getElementById("batteryPill");
-      const txt = document.getElementById("batteryText");
-      pill.style.display = "inline-flex";
-      const renderBat = () => {
-        const pct = Math.round(bat.level * 100);
-        txt.textContent = `${bat.charging ? "⚡" : "🔋"} ${pct}%`;
+      function detectMode(conditionText) {
+        const s = (conditionText || "").toLowerCase();
+        if (s.includes("гроз") || s.includes("молн") || s.includes("storm") || s.includes("thunder")) return "storm";
+        if (s.includes("снег") || s.includes("снегопад") || s.includes("snow") || s.includes("метел")) return "snow";
+        if (s.includes("дожд") || s.includes("ливень") || s.includes("rain") || s.includes("морос")) return "rain";
+        if (s.includes("перемен") || s.includes("облачно с проясн") || s.includes("partly")) return "partly";
+        if (s.includes("облач") || s.includes("пасмур") || s.includes("cloud") || s.includes("туман")) return "clouds";
+        if (s.includes("ноч") || s.includes("night") || s.includes("лун")) return "night";
+        if (s.includes("ясно") || s.includes("солн") || s.includes("clear") || s.includes("sun")) return "clear";
+        return "snow";
+      }
+
+      window.setWeather = function (optionsOrCondition, tempText) {
+        let mode = "snow";
+        let label = "";
+        let customIcon = "";
+
+        if (typeof optionsOrCondition === "string") {
+          const lower = optionsOrCondition.toLowerCase().trim();
+          if (WEATHER_MODES.includes(lower)) {
+            mode = lower;
+          } else {
+            mode = detectMode(optionsOrCondition);
+            label = optionsOrCondition;
+          }
+          if (tempText !== undefined && tempText !== null && String(tempText).trim() !== "") {
+            label = label ? `${label}, ${tempText}` : String(tempText);
+          }
+        } else if (optionsOrCondition && typeof optionsOrCondition === "object") {
+          const c = optionsOrCondition.condition || optionsOrCondition.mode || "";
+          const cLower = String(c).toLowerCase().trim();
+          mode = WEATHER_MODES.includes(cLower) ? cLower : detectMode(c);
+          const parts = [];
+          if (optionsOrCondition.city) parts.push(optionsOrCondition.city);
+          if (optionsOrCondition.temp !== undefined && optionsOrCondition.temp !== null) {
+            const t = String(optionsOrCondition.temp).trim();
+            parts.push(/^[+-]?\d/.test(t) && !t.includes("°") ? `${t}°C` : t);
+          }
+          if (optionsOrCondition.description) parts.push(optionsOrCondition.description);
+          label = parts.join(" • ");
+          customIcon = optionsOrCondition.icon || "";
+        }
+
+        document.body.classList.remove(...WEATHER_MODES.map((m) => `weather-${m}`));
+        document.body.classList.add(`weather-${mode}`);
+        clearParticles();
+
+        if (mode === "rain") {
+          spawnParticles("rain", 42);
+        } else if (mode === "snow") {
+          spawnParticles("snow", 32);
+        } else if (mode === "storm") {
+          spawnParticles("rain", 48);
+        }
+
+        if (label) {
+          weatherIcon.textContent = customIcon || ICONS[mode] || "🌤️";
+          weatherInfo.textContent = label;
+          weatherBadge.classList.add("visible");
+        } else {
+          weatherInfo.textContent = "";
+          weatherBadge.classList.remove("visible");
+        }
       };
-      renderBat();
-      bat.addEventListener("levelchange", renderBat);
-      bat.addEventListener("chargingchange", renderBat);
-    }).catch(() => {});
-  }
 
-  function playAlarmBeep() {
-    try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = state.alarmSound === "soft" ? "sine" : state.alarmSound === "digital" ? "square" : "triangle";
-      osc.frequency.setValueAtTime(state.alarmSound === "soft" ? 523.25 : 880, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.65);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + 0.7);
-    } catch {}
-  }
+      window.setDisplayText = function (rawText) {
+        if (typeof rawText !== "string") {
+          el.textContent = "";
+          return;
+        }
+        const normalized = rawText
+          .replace(/\r\n|\r|\n/g, "
+")
+          .replace(/
+|/g, "
+");
+        el.textContent = normalized;
+      };
 
-  function triggerAlarm() {
-    document.getElementById("alarmOverlayTime").textContent = state.alarmTime;
-    const tempText = document.getElementById("weatherTemp").textContent;
-    const descText = document.getElementById("weatherDesc").textContent;
-    document.getElementById("alarmWeatherSummary").textContent = `${state.city.name} • ${tempText}, ${descText}`;
-    document.getElementById("alarmOverlay").classList.add("active");
-    playAlarmBeep();
-    clearInterval(alarmInterval);
-    alarmInterval = setInterval(playAlarmBeep, 1500);
-  }
-
-  function stopAlarm() {
-    document.getElementById("alarmOverlay").classList.remove("active");
-    clearInterval(alarmInterval);
-    alarmInterval = null;
-  }
-
-  async function searchCity() {
-    const q = document.getElementById("citySearchInput").value.trim();
-    const resBox = document.getElementById("cityResults");
-    if (!q) return;
-    resBox.innerHTML = "Пошук…";
-    try {
-      const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=uk&format=json`);
-      const data = await r.json();
-      resBox.innerHTML = "";
-      if (!data.results || !data.results.length) {
-        resBox.textContent = "Нічого не знайдено";
-        return;
-      }
-      for (const place of data.results) {
-        const b = document.createElement("button");
-        b.className = "icon-btn";
-        b.textContent = `${place.name}${place.country ? ", " + place.country : ""}`;
-        b.addEventListener("click", () => {
-          state.city = { name: place.name, lat: place.latitude, lon: place.longitude };
-          saveState();
-          applySettingsToUI();
-          refreshAllData();
-          resBox.innerHTML = "";
-        });
-        resBox.appendChild(b);
-      }
-    } catch {
-      resBox.textContent = "Помилка пошуку";
-    }
-  }
-
-  document.getElementById("addRssBtn").addEventListener("click", () => {
-    const nameInput = document.getElementById("customRssName");
-    const urlInput = document.getElementById("customRssUrl");
-    const name = nameInput.value.trim();
-    const url = urlInput.value.trim();
-    if (!name || !url.startsWith("http")) return;
-    const id = "custom-" + Date.now();
-    state.feeds.push({ id, name, url, enabled: true });
-    saveState();
-    nameInput.value = "";
-    urlInput.value = "";
-    renderSourceChips();
-    fetchNewsFeed();
-  });
-
-  document.getElementById("openSettingsBtn").addEventListener("click", () => {
-    document.getElementById("settingsModal").classList.add("open");
-  });
-  document.getElementById("closeSettingsBtn").addEventListener("click", () => {
-    document.getElementById("settingsModal").classList.remove("open");
-  });
-  document.getElementById("focusBtn").addEventListener("click", () => {
-    const active = document.body.classList.toggle("focus-mode");
-    document.getElementById("focusBtn").classList.toggle("active-accent", active);
-  });
-  document.getElementById("wakeLockBtn").addEventListener("click", toggleWakeLock);
-  document.getElementById("alarmQuickBtn").addEventListener("click", () => {
-    document.getElementById("settingsModal").classList.add("open");
-  });
-
-  document.querySelectorAll(".swatch-card").forEach(btn => {
-    btn.addEventListener("click", () => {
-      state.theme = btn.getAttribute("data-theme-val");
-      saveState();
-      applySettingsToUI();
-    });
-  });
-
-  document.querySelectorAll(".preset-chip").forEach(btn => {
-    btn.addEventListener("click", () => {
-      applyPreset(btn.getAttribute("data-preset"));
-    });
-  });
-
-  const bindSetting = (id, key, prop = "value", transform = v => v) => {
-    document.getElementById(id).addEventListener("input", e => {
-      state[key] = transform(e.target[prop]);
-      saveState();
-      applySettingsToUI();
-    });
-    document.getElementById(id).addEventListener("change", e => {
-      state[key] = transform(e.target[prop]);
-      saveState();
-      applySettingsToUI();
-    });
-  };
-
-  bindSetting("optCustomAccent", "customAccent");
-  bindSetting("optCustomBg", "customBg");
-  bindSetting("optCustomText", "customText");
-  bindSetting("optCustomCard", "customCard");
-
-  bindSetting("optShowClock", "showClock", "checked");
-  bindSetting("optShowWeather", "showWeather", "checked");
-  bindSetting("optShowHourly", "showHourly", "checked");
-  bindSetting("optShowRates", "showRates", "checked");
-  bindSetting("optShowCalendar", "showCalendar", "checked");
-  bindSetting("optShowTicker", "showTicker", "checked");
-
-  bindSetting("optProfile", "profile");
-  bindSetting("optFont", "font");
-  bindSetting("opt24h", "hour24", "checked");
-  bindSetting("optSeconds", "showSeconds", "checked");
-  bindSetting("optNightDim", "nightDim", "checked");
-  bindSetting("optWeatherEffects", "weatherEffects", "checked");
-  bindSetting("optPixelShift", "pixelShift", "checked");
-  bindSetting("optTickerMode", "tickerMode");
-
-  bindSetting("optTextScale", "textScale", "value", Number);
-  bindSetting("optRadius", "radius", "value", Number);
-  bindSetting("optGap", "gap", "value", Number);
-  bindSetting("optTickerSec", "tickerSec", "value", Number);
-
-  bindSetting("optAlarmEnabled", "alarmEnabled", "checked");
-  bindSetting("optAlarmTime", "alarmTime");
-  bindSetting("optAlarmSound", "alarmSound");
-
-  document.getElementById("citySearchBtn").addEventListener("click", searchCity);
-  document.getElementById("citySearchInput").addEventListener("keydown", e => {
-    if (e.key === "Enter") searchCity();
-  });
-  document.getElementById("testAlarmBtn").addEventListener("click", triggerAlarm);
-  document.getElementById("snoozeAlarmBtn").addEventListener("click", () => {
-    stopAlarm();
-    snoozeUntil = Date.now() + 5 * 60000;
-  });
-  document.getElementById("stopAlarmBtn").addEventListener("click", stopAlarm);
-
-  document.getElementById("resetSettingsBtn").addEventListener("click", () => {
-    state = {
-      ...DEFAULT_STATE,
-      city: { ...DEFAULT_STATE.city },
-      feeds: DEFAULT_FEEDS.map(f => ({ ...f }))
-    };
-    saveState();
-    applySettingsToUI();
-    refreshAllData();
-  });
-
-  document.getElementById("forceRefreshBtn").addEventListener("click", () => {
-    refreshAllData();
-  });
-
-  document.getElementById("tickerPrevBtn").addEventListener("click", () => {
-    if (!tickerItems.length) return;
-    tickerIndex = (tickerIndex - 1 + tickerItems.length) % tickerItems.length;
-    tickerElapsed = 0;
-    renderTickerItem();
-  });
-
-  document.getElementById("tickerNextBtn").addEventListener("click", () => {
-    if (!tickerItems.length) return;
-    tickerIndex = (tickerIndex + 1) % tickerItems.length;
-    tickerElapsed = 0;
-    renderTickerItem();
-  });
-
-  document.getElementById("tickerPauseBtn").addEventListener("click", e => {
-    tickerPaused = !tickerPaused;
-    e.target.textContent = tickerPaused ? "▶ Далі" : "⏸ Пауза";
-  });
-
-  setInterval(() => {
-    if (!tickerPaused && tickerItems.length > 1) {
-      tickerElapsed += 0.2;
-      const total = Math.max(4, state.tickerSec);
-      if (tickerElapsed >= total) {
-        tickerElapsed = 0;
-        tickerIndex = (tickerIndex + 1) % tickerItems.length;
-        renderTickerItem();
-      }
-      const pct = Math.min(100, (tickerElapsed / total) * 100);
-      document.getElementById("tickerProgress").style.width = pct + "%";
-    }
-  }, 200);
-
-  setInterval(() => {
-    if (!state.pixelShift) {
-      document.getElementById("appShell").style.transform = "";
-      return;
-    }
-    const dx = Math.round((Math.random() * 6 - 3));
-    const dy = Math.round((Math.random() * 6 - 3));
-    document.getElementById("appShell").style.transform = `translate(${dx}px, ${dy}px)`;
-  }, 8 * 60 * 1000);
-
-  window.addEventListener("resize", detectOrientationAndDevice);
-  window.addEventListener("orientationchange", detectOrientationAndDevice);
-
-  applySettingsToUI();
-  if (cache.weather) renderWeather(cache.weather, cache.air);
-  if (cache.nbu) renderRates(cache.nbu);
-  updateFreshnessBadge(false);
-  updateClockAndCalendar();
-  refreshAllData();
-
-  setInterval(updateClockAndCalendar, 1000);
-  setInterval(refreshAllData, 15 * 60 * 1000);
-  setInterval(() => updateFreshnessBadge(false), 60000);
-})();
-</script>
+      // Инициализируем лёгкий снегопад по умолчанию без блокировки основного текста
+      spawnParticles("snow", 26);
+    })();
+  </script>
 </body>
 </html>

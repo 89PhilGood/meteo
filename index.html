@@ -124,6 +124,7 @@ body[data-device="tv"] .card{padding:2.5vw}
 @keyframes dataPulse{0%,100%{box-shadow:0 0 0 0 rgba(86,214,160,0)}35%{box-shadow:0 0 0 2px rgba(86,214,160,.22)}}
 .weather-extra{display:flex;gap:8px 12px;flex-wrap:wrap;margin-top:9px;color:var(--muted);font-size:clamp(10px,1.2vw,15px)}
 .weather-extra b{color:var(--text);font-weight:600}
+.astro-strip{display:flex;gap:8px 14px;flex-wrap:wrap;margin-top:8px;color:var(--muted);font-size:clamp(10px,1.2vw,15px)}
 
 /* Full-screen live weather atmosphere */
 #weatherFX{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:0;transition:opacity 1s ease}
@@ -155,7 +156,7 @@ body[data-weather="storm"].lightning-flash::after{content:"";position:fixed;inse
     <div class="metric"><b id="pressure">--</b><span>Тиск, гПа</span></div>
     <div class="metric"><b id="wind">--</b><span>Вітер, км/год</span></div>
    </div>
-   <div class="forecast" id="forecast"></div><div class="weather-extra" id="weatherExtra"><span>🌫️ AQI <b id="aqi">--</b></span><span>PM2.5 <b id="pm25">--</b></span><span>Порывы <b id="gust">--</b></span><span>Направление <b id="windDir">--</b></span></div>
+   <div class="forecast" id="forecast"></div><div class="weather-extra" id="weatherExtra"><span>🌅 <span id="sunriseLabel">Схід</span> <b id="sunrise">--:--</b></span><span>🌇 <span id="sunsetLabel">Захід</span> <b id="sunset">--:--</b></span><span id="moonInfo">🌙 <span id="moonName">Місяць</span> <b id="moonPhase">--</b></span><span>🌫️ AQI <b id="aqi">--</b></span><span>PM2.5 <b id="pm25">--</b></span><span>Порывы <b id="gust">--</b></span><span>Направление <b id="windDir">--</b></span></div>
   </div>
   <div class="card" id="c-rates"><h2>Курс НБУ</h2><div class="rates" id="rbox">Завантаження…</div></div>
  </section>
@@ -364,15 +365,35 @@ window.addEventListener('resize',resizeWeatherFX,{passive:true});
 window.addEventListener('orientationchange',()=>setTimeout(resizeWeatherFX,180));
 startWeatherFX();
 
+function moonDetails(date=new Date()){
+ const synodic=29.530588853,epoch=Date.UTC(2000,0,6,18,14),days=(date.getTime()-epoch)/86400000;
+ const phase=((days/synodic)%1+1)%1,illumination=(1-Math.cos(2*Math.PI*phase))/2;
+ const names={
+  uk:['Новий місяць','Зростаючий серп','Перша чверть','Зростаючий опуклий','Повня','Спадаючий опуклий','Остання чверть','Спадаючий серп'],
+  ru:['Новолуние','Растущий серп','Первая четверть','Растущая луна','Полнолуние','Убывающая луна','Последняя четверть','Убывающий серп'],
+  en:['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Last quarter','Waning crescent']
+ };
+ const index=Math.min(7,Math.floor(phase*8)),icons=['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'];
+ return {name:(names[S.language]||names.uk)[index],icon:icons[index],illumination:Math.round(illumination*100)};
+}
+function updateSunMoon(daily){
+ const locale=({uk:'uk-UA',ru:'ru-RU',en:'en-US'})[S.language]||'uk-UA';
+ const fmt=value=>value?new Date(value).toLocaleTimeString(locale,{hour:'2-digit',minute:'2-digit',hour12:false}):'--:--';
+ $('sunrise').textContent=fmt(daily.sunrise?.[0]);$('sunset').textContent=fmt(daily.sunset?.[0]);
+ const moon=moonDetails();$('moonName').textContent=moon.icon+' '+moon.name;$('moonPhase').textContent=moon.illumination+'%';
+ $('sunriseLabel').textContent=({uk:'Схід',ru:'Восход',en:'Sunrise'})[S.language];
+ $('sunsetLabel').textContent=({uk:'Захід',ru:'Закат',en:'Sunset'})[S.language];
+}
 async function weather(){
  const c=CITIES[S.city]||CITIES.kyiv;$('cityname').textContent=CITY_NAMES[S.city]?.[S.language]||c[0];$('wdesc').textContent=({uk:'Завантаження…',ru:'Загрузка…',en:'Loading…'})[S.language]||'Завантаження…';
  try{
-  const url='https://api.open-meteo.com/v1/forecast?latitude='+c[1]+'&longitude='+c[2]+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=3';
+  const url='https://api.open-meteo.com/v1/forecast?latitude='+c[1]+'&longitude='+c[2]+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=auto&forecast_days=3';
   const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json(),v=j.current;
   $('temp').textContent=Math.round(v.temperature_2m)+'°';$('wdesc').textContent=({uk:WCODE[v.weather_code],ru:({0:'Ясно',1:'Преимущественно ясно',2:'Переменная облачность',3:'Облачно',45:'Туман',48:'Изморозь',51:'Морось',53:'Морось',55:'Морось',61:'Дождь',63:'Дождь',65:'Сильный дождь',71:'Снег',73:'Снег',75:'Сильный снег',80:'Ливень',81:'Ливень',82:'Сильный ливень',85:'Снегопад',86:'Сильный снегопад',95:'Гроза',96:'Гроза с градом',99:'Гроза с градом'}[v.weather_code]||'Погода обновлена'),en:({0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Cloudy',45:'Fog',48:'Rime fog',51:'Drizzle',53:'Drizzle',55:'Drizzle',61:'Rain',63:'Rain',65:'Heavy rain',71:'Snow',73:'Snow',75:'Heavy snow',80:'Showers',81:'Showers',82:'Heavy showers',85:'Snowfall',86:'Heavy snowfall',95:'Thunderstorm',96:'Thunderstorm with hail',99:'Thunderstorm with hail'}[v.weather_code]||'Weather updated')})[S.language]||WCODE[v.weather_code]||'Погода оновлена';
   $('feels').textContent=({uk:'Відчувається як ',ru:'Ощущается как ',en:'Feels like '})[S.language]+Math.round(v.apparent_temperature)+'°';
   $('humidity').textContent=Math.round(v.relative_humidity_2m)+'%';$('pressure').textContent=Math.round(v.surface_pressure);
   $('wind').textContent=Math.round(v.wind_speed_10m);$('gust').textContent=Math.round(v.wind_gusts_10m||0)+' км/ч';$('windDir').textContent=windDirection(v.wind_direction_10m);$('weatherIcon').textContent=weatherEmoji(v.weather_code,v.is_day);setWeatherScene(v.weather_code);$('c-weather').classList.remove('updated');void $('c-weather').offsetWidth;$('c-weather').classList.add('updated');
+  updateSunMoon(j.daily);
   $('forecast').innerHTML=j.daily.time.slice(1).map((t,i)=>'<span>'+DAYS[new Date(t+'T12:00:00').getDay()]+' '+Math.round(j.daily.temperature_2m_min[i+1])+'° / '+Math.round(j.daily.temperature_2m_max[i+1])+'°</span>').join('');
  }catch(e){setWeatherScene(-1);$('wdesc').textContent=({uk:'Немає зв’язку з погодним сервісом',ru:'Нет связи с погодным сервисом',en:'Weather service unavailable'})[S.language];$('feels').textContent='';console.warn('Weather:',e)}
 }

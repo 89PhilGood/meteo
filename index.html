@@ -1569,7 +1569,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 
         const usd = list.find((item) => item && item.cc === "USD");
         const eur = list.find((item) => item && item.cc === "EUR");
-        const ru = getLang() === "ru";
+        const ru = getLang() === "ru", en = getLang() === "en";
         const previousRates = await fetchNbuPreviousRates((usd||eur||{}).exchangedate);
         const renderTrend = (id,current,previous) => {
           const el=document.getElementById(id);
@@ -1582,24 +1582,24 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           el.hidden=false;
         };
         const rateNote = (dateText) => {
-          if (!dateText) return "Курс НБУ";
+          if (!dateText) return en ? "NBU exchange rate" : "Курс НБУ";
           const parts = dateText.split(".");
           const rateDate = parts.length === 3 ? new Date(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0])) : null;
           const today = new Date();
           today.setHours(0, 0, 0, 0);
           if (rateDate && !Number.isNaN(rateDate.getTime()) && rateDate > today) {
-            return (ru ? "Действует с " : "Діє з ") + parts.slice(0, 2).join(".");
+            return (en ? "Effective from " : ru ? "Действует с " : "Діє з ") + parts.slice(0, 2).join(".");
           }
-          return "Курс НБУ на " + dateText;
+          return (en ? "NBU rate as of " : "Курс НБУ на ") + dateText;
         };
 
         if (usd && typeof usd.rate === "number") {
-          document.getElementById("usdRate").textContent = usd.rate.toFixed(2) + " грн";
+          document.getElementById("usdRate").textContent = usd.rate.toFixed(2) + (en ? " UAH" : " грн");
           document.getElementById("usdNote").textContent = rateNote(usd.exchangedate);
           renderTrend("usdTrend",usd.rate,previousRates.USD);
         }
         if (eur && typeof eur.rate === "number") {
-          document.getElementById("eurRate").textContent = eur.rate.toFixed(2) + " грн";
+          document.getElementById("eurRate").textContent = eur.rate.toFixed(2) + (en ? " UAH" : " грн");
           document.getElementById("eurNote").textContent = rateNote(eur.exchangedate);
           renderTrend("eurTrend",eur.rate,previousRates.EUR);
         }
@@ -1612,23 +1612,23 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         if (refreshInProgress) { if (force) refreshQueued = true; return; }
         refreshInProgress = true;
         syncChip.className = "chip warn";
-        syncChip.textContent = getLang() === "ru" ? "● Обновление..." : "● Оновлення...";
+        syncChip.textContent = getLang() === "en" ? "● Updating..." : getLang() === "ru" ? "● Обновление..." : "● Оновлення...";
         let anyError = false;
         try {
           try { await fetchWeatherAndSun(); }
           catch (e) {
             anyError = true;
             const el=document.getElementById("weatherUpdated");
-            if(el){el.textContent=getLang()==="ru"?"Нет связи с погодным сервисом":"Немає зв’язку з погодним сервісом";el.title=String(e&&e.message?e.message:e);}
+            if(el){el.textContent=getLang()==="en"?"Weather service unavailable":getLang()==="ru"?"Нет связи с погодным сервисом":"Немає зв’язку з погодним сервісом";el.title=String(e&&e.message?e.message:e);}
           }
           try { await fetchNbuRates(); } catch (e) { anyError = true; }
           try { await fetchAirAlert(); } catch (e) { anyError = true; }
           const now = new Date();
           const stamp = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
-          lastUpdateChip.textContent = (getLang()==="ru"?"Обновлено: ":"Оновлено: ")+stamp;
+          lastUpdateChip.textContent = (getLang()==="en"?"Updated: ":getLang()==="ru"?"Обновлено: ":"Оновлено: ")+stamp;
           if (!anyError) {
             syncChip.className="chip ok";
-            syncChip.textContent=getLang()==="ru"?"● Данные актуальны":"● Дані актуальні";
+            syncChip.textContent=getLang()==="en"?"● Data is up to date":getLang()==="ru"?"● Данные актуальны":"● Дані актуальні";
             if(refreshRetryTimer){clearTimeout(refreshRetryTimer);refreshRetryTimer=null;}
           } else {
             syncChip.className="chip warn";

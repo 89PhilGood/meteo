@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-05T23:20:00Z" />
+  <meta name="meteo-build" content="2026-12-06T00:10:00Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -1540,7 +1540,9 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         const monthNames = ru ? ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"] : ["Січень","Лютий","Березень","Квітень","Травень","Червень","Липень","Серпень","Вересень","Жовтень","Листопад","Грудень"];
         document.getElementById("calendarMonthLabel").textContent = monthNames[now.getMonth()] + " " + now.getFullYear();
         const seasonNames = ru ? ["Зима","Весна","Лето","Осень"] : ["Зима","Весна","Літо","Осінь"];
-        document.getElementById("calendarSeason").textContent = seasonNames[Math.floor(now.getMonth()/3)];
+        const month = now.getMonth();
+        const seasonIndex = (month === 11 || month <= 1) ? 0 : month <= 4 ? 1 : month <= 7 ? 2 : 3;
+        document.getElementById("calendarSeason").textContent = seasonNames[seasonIndex];
         const isoThursday = new Date(now.getFullYear(),now.getMonth(),now.getDate());
         isoThursday.setDate(isoThursday.getDate() + 3 - ((isoThursday.getDay()+6)%7));
         const isoYearStart = new Date(isoThursday.getFullYear(),0,1);

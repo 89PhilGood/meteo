@@ -415,6 +415,79 @@
       .two-col { grid-template-columns: 1fr; }
       .card { padding: 14px; }
     }
+  
+    /* Bento dashboard layout */
+    body { padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+    .dashboard {
+      max-width: none; min-height: calc(100dvh - 16px); height: calc(100dvh - 16px);
+      display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+      grid-template-rows: repeat(2,minmax(0,1fr)) auto; gap: 10px;
+      animation: none; align-content: stretch;
+    }
+    .dashboard > .card { min-width:0; min-height:0; padding: clamp(12px,1.8vw,24px); border-radius:22px; overflow:hidden; display:flex; flex-direction:column; justify-content:center; }
+    .card-clock { grid-column:1; grid-row:1; }
+    .card-weather { grid-column:2; grid-row:1; gap:12px; }
+    .card-calendar { grid-column:1; grid-row:2; }
+    .card-finance { grid-column:2; grid-row:2; }
+    .time-block { gap:8px; }
+    .time-hm { font-size:clamp(64px,10vw,150px); letter-spacing:-.055em; }
+    .time-sec { font-size:clamp(22px,3vw,42px); }
+    .date-line { font-size:clamp(17px,2vw,27px); margin-top:18px; }
+    .section-label { font-size:clamp(12px,1.15vw,16px); letter-spacing:.12em; }
+    .weather-head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .weather-pill { font-size:clamp(17px,2vw,28px); padding:12px 16px; }
+    .weather-meta { display:flex; }
+    .sun-row { font-size:clamp(13px,1.25vw,17px); margin:4px 0 0; }
+    .sun-svg { height:clamp(48px,7vh,82px); flex:none; }
+    .week-grid { gap:clamp(4px,.8vw,10px); margin-top:16px; }
+    .day-cell { padding:clamp(8px,1.5vh,18px) 3px; gap:8px; border-radius:14px; }
+    .day-name { font-size:clamp(11px,1.1vw,16px); }
+    .day-num { font-size:clamp(19px,2.4vw,34px); }
+    .rates-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .rate-caption { color:var(--text-muted); font-size:clamp(13px,1.3vw,18px); margin-bottom:8px; }
+    .rate-main { font-size:clamp(26px,3.3vw,48px); }
+    .ticker-card { grid-column:1 / -1; grid-row:3; min-width:0; min-height:44px; display:flex; align-items:center; gap:12px; padding:8px 12px; border:1px solid var(--card-border); border-radius:14px; background:var(--card-bg); overflow:hidden; }
+    .ticker-label { font-size:11px; font-weight:800; letter-spacing:.14em; color:var(--accent); }
+    .ticker-track { flex:1; min-width:0; overflow:hidden; white-space:nowrap; }
+    .ticker-track .custom-message { display:inline-block; font-size:13px; line-height:1.3; white-space:nowrap; animation:tickerScroll 24s linear infinite; }
+    @keyframes tickerScroll { 0% { transform:translateX(100%); } 100% { transform:translateX(-100%); } }
+    .ticker-card .chip { font-size:11px; padding:5px 8px; white-space:nowrap; }
+    .weather-settings { margin-top:0; padding:10px!important; border-radius:12px!important; background:rgba(4,8,16,.94)!important; }
+    .weather-settings .controls-bar { margin-top:6px; }
+    .weather-settings select,.weather-settings button { max-width:100%; }
+    @media (orientation:portrait) and (max-width:700px) {
+      body { overflow-y:auto; }
+      .dashboard { height:auto; min-height:calc(100dvh - 16px); grid-template-columns:minmax(0,1fr); grid-template-rows:auto; }
+      .card-clock,.card-weather,.card-calendar,.card-finance,.ticker-card { grid-column:1; grid-row:auto; }
+      .dashboard > .card { min-height:190px; }
+      .card-clock { min-height:230px!important; }
+      .time-hm { font-size:clamp(76px,22vw,112px); }
+      .card-weather { min-height:250px!important; }
+      .card-calendar { min-height:190px!important; }
+      .card-finance { min-height:180px!important; }
+      .ticker-card { min-height:48px; }
+    }
+    @media (orientation:landscape) and (max-height:560px) {
+      .dashboard { gap:7px; grid-template-rows:minmax(0,1fr) minmax(0,1fr) 38px; }
+      .dashboard > .card { padding:10px 14px; border-radius:16px; }
+      .time-hm { font-size:clamp(54px,12vh,86px); }
+      .date-line { margin-top:8px; font-size:16px; }
+      .week-grid { margin-top:8px; gap:4px; }
+      .day-cell { padding:6px 2px; gap:3px; }
+      .day-num { font-size:20px; }
+      .sun-svg { height:42px; }
+      .ticker-card { min-height:36px; }
+      .ticker-track .custom-message { font-size:11px; }
+    }
+    @media (min-width:1100px) {
+      .dashboard { gap:14px; }
+      .dashboard > .card { padding:clamp(20px,2vw,34px); }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      .ticker-track .custom-message { animation:none; }
+      .dashboard { animation:none; }
+    }
+
   </style>
 </head>
 <body class="weather-snow">
@@ -427,87 +500,60 @@
   <div class="lightning-flash" aria-hidden="true"></div>
 
   <main class="dashboard">
-    <div class="chips-row">
-      <span class="chip ok" id="syncChip">● Автооновлення увімкнено</span>
-      <span class="chip muted" id="lastUpdateChip">Оновлено: --:--</span>
-      <button type="button" class="chip muted" id="refreshNowBtn">Оновити зараз</button>
+  <section class="card card-clock">
+    <div class="section-label">ЧАСЫ</div>
+    <div class="time-block"><span id="clockHM" class="time-hm">--:--</span><span id="clockSec" class="time-sec">:--</span></div>
+    <div id="dateText" class="date-line">Завантаження дати...</div>
+    <div id="dayNoteText" class="sub-line"></div>
+  </section>
+
+  <section class="card card-weather">
+    <div class="weather-head">
+      <div class="section-label">ПОГОДА • КИЇВ</div>
       <button type="button" class="chip muted" id="toggleWeatherControlsBtn">Налаштування</button>
     </div>
-
-    <div class="card" id="weatherSettingsPanel" style="display: none;">
-      <div class="section-label">Ручне керування та OLED Shift</div>
+    <div class="weather-pill" id="weatherSummary"><span id="weatherEmoji">❄️</span><span id="weatherText">Київ • завантаження погоди...</span></div>
+    <div class="weather-meta"><span class="chip muted" id="daylightDurationBadge">Тривалість дня: --:--</span></div>
+    <div class="sun-row"><span id="sunriseText">🌅 Схід: --:--</span><span id="sunsetText">🌇 Захід: --:--</span></div>
+    <svg class="sun-svg" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M 16 52 A 134 44 0 0 1 284 52" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2" stroke-dasharray="4 4" />
+      <path id="sunArcActive" d="M 16 52 A 134 44 0 0 1 284 52" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="420" stroke-dashoffset="420" />
+      <circle id="sunMarker" cx="16" cy="52" r="6" fill="#fbbf24" />
+    </svg>
+    <div class="card weather-settings" id="weatherSettingsPanel" style="display:none">
+      <div class="section-label">Анімація погоди та OLED Shift</div>
       <div class="controls-bar">
         <select id="weatherModeSelect" aria-label="Режим погоди">
-          <option value="auto">🔄 Авто за погодою</option>
-          <option value="snow">❄️ Сніг</option>
-          <option value="rain">🌧️ Дощ</option>
-          <option value="clear">☀️ Ясно</option>
-          <option value="partly">⛅ Мінлива хмарність</option>
-          <option value="clouds">☁️ Хмарно</option>
-          <option value="storm">⛈️ Гроза</option>
-          <option value="night">🌙 Ніч</option>
-          <option value="none">Без анімації</option>
+          <option value="auto">🔄 Авто за погодою</option><option value="snow">❄️ Сніг</option><option value="rain">🌧️ Дощ</option>
+          <option value="clear">☀️ Ясно</option><option value="partly">⛅ Мінлива хмарність</option><option value="clouds">☁️ Хмарно</option>
+          <option value="storm">⛈️ Гроза</option><option value="night">🌙 Ніч</option><option value="none">Без анімації</option>
         </select>
         <button type="button" class="mini-btn" id="toggleOledBtn">OLED Shift: активний</button>
       </div>
     </div>
+  </section>
 
-    <section class="card">
-      <div class="clock-top">
-        <div class="time-block">
-          <span id="clockHM" class="time-hm">--:--</span>
-          <span id="clockSec" class="time-sec">:--</span>
-        </div>
-        <div class="weather-pill" id="weatherSummary">
-          <span id="weatherEmoji">❄️</span>
-          <span id="weatherText">Київ • завантаження погоди...</span>
-        </div>
-      </div>
+  <section class="card card-calendar">
+    <div class="section-label" id="calendarMonthLabel">КАЛЕНДАР</div>
+    <div class="week-grid" id="weekGrid"></div>
+  </section>
 
-      <div id="dateText" class="date-line">Завантаження дати...</div>
-      <div id="dayNoteText" class="sub-line"></div>
+  <section class="card card-finance">
+    <div class="section-label">КУРСИ НБУ</div>
+    <div class="rates-grid">
+      <div><div class="rate-caption">USD / UAH</div><div class="rate-main" id="usdRate">--.-- грн</div><div class="sub-line" id="usdNote">Оновлення з НБУ...</div></div>
+      <div><div class="rate-caption">EUR / UAH</div><div class="rate-main" id="eurRate">--.-- грн</div><div class="sub-line" id="eurNote">Оновлення з НБУ...</div></div>
+    </div>
+  </section>
 
-      <div class="meta-chips">
-        <span class="chip muted">Київ</span>
-        <span class="chip muted" id="daylightDurationBadge">Тривалість дня: --:--</span>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="section-label" id="calendarMonthLabel">Календар</div>
-      <div class="week-grid" id="weekGrid"></div>
-    </section>
-
-    <section class="two-col">
-      <div class="card">
-        <div class="section-label">USD / UAH (НБУ)</div>
-        <div class="rate-main" id="usdRate">--.-- грн</div>
-        <div class="sub-line" id="usdNote">Оновлення з НБУ...</div>
-      </div>
-      <div class="card">
-        <div class="section-label">EUR / UAH (НБУ)</div>
-        <div class="rate-main" id="eurRate">--.-- грн</div>
-        <div class="sub-line" id="eurNote">Оновлення з НБУ...</div>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="sun-row">
-        <span id="sunriseText">🌅 Схід: --:--</span>
-        <span id="sunsetText">🌇 Захід: --:--</span>
-      </div>
-      <svg class="sun-svg" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M 16 52 A 134 44 0 0 1 284 52" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2" stroke-dasharray="4 4" />
-        <path id="sunArcActive" d="M 16 52 A 134 44 0 0 1 284 52" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="420" stroke-dashoffset="420" />
-        <circle id="sunMarker" cx="16" cy="52" r="6" fill="#fbbf24" />
-      </svg>
-    </section>
-
-    <section class="card">
-      <div class="section-label">Статус та нотатки</div>
-      <div id="output" class="custom-message">Дані оновлюються автоматично кожні 30 хвилин.</div>
-    </section>
-  </main>
+  <section class="ticker-card">
+    <div class="ticker-label">LIVE</div>
+    <div class="ticker-track"><div id="output" class="custom-message">Дані оновлюються автоматично кожні 30 хвилин.</div></div>
+    <span class="chip muted" id="syncChip">● Автооновлення увімкнено</span>
+    <span class="chip muted" id="lastUpdateChip">Оновлено: --:--</span>
+    <button type="button" class="chip muted" id="refreshNowBtn">↻</button>
+  </section>
+</main>
 
   <script>
     (function () {
@@ -540,7 +586,7 @@
       };
 
       let currentMode = null;
-      let autoDetectedMode = "snow";
+      let autoDetectedMode = "clear";
       let isManualWeatherMode = false;
       let oledEnabled = true;
       let sunTimesMinutes = { sunrise: 7 * 60 + 41, sunset: 15 * 60 + 55 };
@@ -600,7 +646,7 @@
       }
 
       function applyWeatherMode(mode) {
-        const validMode = WEATHER_MODES.includes(mode) ? mode : "snow";
+        const validMode = WEATHER_MODES.includes(mode) ? mode : "clear";
         if (currentMode !== validMode) {
           document.body.classList.remove(...WEATHER_MODES.map((m) => "weather-" + m));
           document.body.classList.add("weather-" + validMode);
@@ -610,7 +656,7 @@
           else if (validMode === "storm") spawnParticles("rain", 46);
           currentMode = validMode;
         }
-        weatherEmojiEl.textContent = ICONS[validMode] || "❄️";
+        weatherEmojiEl.textContent = ICONS[validMode] || "✨";
       }
 
       window.setWeather = function (optionsOrCondition, tempText) {
@@ -877,7 +923,7 @@
         }
       });
 
-      applyWeatherMode("snow");
+      applyWeatherMode("clear");
       tick();
       setInterval(tick, 1000);
       refreshAllData();

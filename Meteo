@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Метеостанція</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #000; color: #e8e8e8; font-family: -apple-system, Helvetica, Arial, sans-serif; overflow: hidden; }
+  .wrap { display: grid; height: 100%; padding: 16px; gap: 12px; grid-template-rows: auto auto 1fr auto; }
+  .clock { text-align: center; }
+  .time { font-size: 22vw; font-weight: 200; line-height: 1; letter-spacing: -2px; }
+  .date { font-size: 5vw; color: #8aa; margin-top: 4px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card { background: #111; border-radius: 16px; padding: 14px; }
+  .card h2 { font-size: 3.2vw; color: #678; font-weight: 500; text-transform: uppercase; margin-bottom: 6px; }
+  .temp { font-size: 12vw; font-weight: 300; }
+  .small { font-size: 3.6vw; color: #aab; }
+  .rate { font-size: 6vw; margin: 4px 0; }
+  .cal { font-size: 3vw; width: 100%; text-align: center; border-collapse: collapse; }
+  .cal td, .cal th { padding: 3px 0; }
+  .cal th { color: #678; font-weight: 400; }
+  .cal .today { background: #2a6; color: #000; border-radius: 50%; }
+  .ticker { white-space: nowrap; overflow: hidden; background: #111; border-radius: 12px; padding: 10px 0; }
+  .ticker span { display: inline-block; padding-left: 100%; font-size: 4vw; animation: run 120s linear infinite; }
+  @keyframes run { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="clock">
+    <div class="time" id="time">--:--</div>
+    <div class="date" id="date"></div>
+  </div>
+  <div class="row">
+    <div class="card"><h2>Київ</h2><div class="temp" id="temp">--°</div><div class="small" id="wdesc"></div><div class="small" id="wdays"></div></div>
+    <div class="card"><h2>Курс НБУ</h2><div class="rate" id="usd">USD --</div><div class="rate" id="eur">EUR --</div></div>
+  </div>
+  <div class="card"><h2 id="mname"></h2><table class="cal" id="cal"></table></div>
+  <div class="ticker"><span id="news">Завантаження новин...</span></div>
+</div>
+<script>
+const WCODE = {0:'Ясно',1:'Переважно ясно',2:'Мінлива хмарність',3:'Хмарно',45:'Туман',48:'Паморозь',51:'Мряка',61:'Дощ',63:'Дощ',65:'Сильний дощ',71:'Сніг',73:'Сніг',75:'Сильний сніг',80:'Злива',95:'Гроза'};
+const DAYS = ['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
+
+function tick() {
+  const d = new Date();
+  document.getElementById('time').textContent = d.toLocaleTimeString('uk-UA', {hour:'2-digit', minute:'2-digit'});
+  document.getElementById('date').textContent = d.toLocaleDateString('uk-UA', {weekday:'long', day:'numeric', month:'long'});
+}
+
+function calendar() {
+  const d = new Date(), y = d.getFullYear(), m = d.getMonth();
+  document.getElementById('mname').textContent = d.toLocaleDateString('uk-UA', {month:'long', year:'numeric'});
+  const first = (new Date(y, m, 1).getDay() + 6) % 7;
+  const total = new Date(y, m + 1, 0).getDate();
+  let h = '<tr>' + ['Пн','Вт','Ср','Чт','Пт','Сб','Нд'].map(x => '<th>' + x + '</th>').join('') + '</tr><tr>';
+  for (let i = 0; i < first; i++) h += '<td></td>';
+  for (let day = 1; day <= total; day++) {
+    if ((first + day - 1) % 7 === 0 && day > 1) h += '</tr><tr>';
+    h += '<td' + (day === d.getDate() ? ' class="today"' : '') + '>' + day + '</td>';
+  }
+  document.getElementById('cal').innerHTML = h + '</tr>';
+}
+
+async function weather() {
+  try {
+    const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=50.45&longitude=30.52&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=3');
+    const j = await r.json();
+    document.getElementById('temp').textContent = Math.round(j.current.temperature_2m) + '°';
+    document.getElementById('wdesc').textContent = WCODE[j.current.weather_code] || '';
+    document.getElementById('wdays').textContent = j.daily.time.map((t, i) => DAYS[new Date(t).getDay()] + ' ' + Math.round(j.daily.temperature_2m_min[i]) + '..' + Math.round(j.daily.temperature_2m_max[i])).slice(1).join('  ');
+  } catch (e) {}
+}
+
+async function rates() {
+  try {
+    const r = await fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json');
+    const j = await r.json();
+    const get = c => j.find(x => x.cc === c).rate.toFixed(2);
+    document.getElementById('usd').textContent = 'USD ' + get('USD');
+    document.getElementById('eur').textContent = 'EUR ' + get('EUR');
+  } catch (e) {}
+}
+
+async function news() {
+  try {
+    const feed = encodeURIComponent('https://tsn.ua/rss/full.rss');
+    const r = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + feed);
+    const j = await r.json();
+    document.getElementById('news').textContent = j.items.slice(0, 15).map(x => x.title).join('   •   ');
+  } catch (e) {}
+}
+
+tick(); calendar(); weather(); rates(); news();
+setInterval(tick, 1000);
+setInterval(calendar, 3600000);
+setInterval(weather, 900000);
+setInterval(rates, 3600000);
+setInterval(news, 600000);
+</script>
+</body>
+</html>

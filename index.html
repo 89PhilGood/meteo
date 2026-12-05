@@ -711,6 +711,21 @@ body[data-theme="light"] #c-weather .sun-times{background:rgba(255,255,255,.28);
   .ticker{grid-area:ticker!important;grid-column:1/-1!important;width:100%!important;height:34px!important;min-height:34px!important}
 }
 
+
+/* Ensure named grid placement wins over legacy direct-child auto placement. */
+@media (min-width:651px) and (orientation:landscape){
+ .left > .clockbox{grid-area:clock!important}
+ .left > #c-cal{grid-area:calendar!important}
+ .right > #c-weather{grid-area:weather!important}
+ .right > #c-rates{grid-area:rates!important}
+}
+@media (max-width:650px) and (orientation:portrait){
+ .left > .clockbox{grid-area:clock!important}
+ .left > #c-cal{grid-area:calendar!important}
+ .right > #c-weather{grid-area:weather!important}
+ .right > #c-rates{grid-area:rates!important}
+}
+
 </style>
 </head>
 <body>

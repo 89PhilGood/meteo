@@ -498,30 +498,19 @@
     .fuel-network-list.fuel-network-muted {opacity:.82}
 
 
-    .power-outage-clock {display:flex;align-items:center;gap:6px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;flex:0 1 auto;margin-top:9px;padding:6px 9px;border:1px solid var(--card-border);border-radius:9px;background:var(--chip-bg);font-size:clamp(10px,.95vw,13px);line-height:1.25;color:var(--text-muted);font-weight:650;overflow:hidden}
-    .power-outage-icon {flex:0 0 auto;font-size:14px}
-    .ticker-card .power-outage-clock {order:0;width:auto;max-width:42%;min-width:0;flex:0 1 42%;margin:0;padding:4px 7px;font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden}
-    .ticker-card #powerOutageText {display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
-    .ticker-card .power-outage-icon {font-size:13px}
-    #powerOutageText {display:block;flex:1 1 0;width:0;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:normal;overflow-wrap:anywhere;word-break:normal}
-    @media (orientation:portrait) and (max-width:700px){
-      .card-clock {min-height:280px!important;justify-content:flex-start!important;padding-top:16px!important}
-      .card-clock .date-line {margin-top:10px}
-      .card-clock .power-outage-clock {width:100%;max-width:100%;margin-top:10px;padding:8px 9px;font-size:13px;line-height:1.35;flex:0 0 auto}
-      .card-clock #powerOutageText {white-space:normal;text-overflow:clip}
-      .card-weather .weather-pill {font-size:clamp(20px,5.2vw,27px);line-height:1.35;padding:13px 15px}
-      .card-weather .weather-updated {font-size:13px;line-height:1.4}
-      .card-weather .weather-meta .chip {font-size:13px;padding:7px 10px}
-    }
+    .clock-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:0 0 auto;min-width:0}
+    .clock-actions #globalSettingsBtn{flex:0 0 auto;margin:0}
+    .power-outage-clock{display:flex;align-items:center;gap:5px;width:clamp(112px,18vw,190px);height:34px;min-width:0;box-sizing:border-box;margin:0;padding:4px 7px;border:1px solid var(--card-border);border-radius:9px;background:var(--chip-bg);font-size:clamp(9px,1vw,12px);line-height:1.15;color:var(--text-muted);font-weight:700;overflow:hidden;cursor:default}
+    .power-outage-icon{flex:0 0 auto;font-size:13px}
+    #powerOutageText{display:block;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;overflow-wrap:normal}
+    .power-outage-clock[hidden]{display:none!important}
+    @media (orientation:portrait) and (max-width:700px){.card-weather .weather-pill{font-size:clamp(20px,5.2vw,27px);line-height:1.35;padding:13px 15px}.card-weather .weather-updated{font-size:13px;line-height:1.4}.card-weather .weather-meta .chip{font-size:13px;padding:7px 10px}}
     .card-weather .sun-svg {display:none!important}
     .card-weather .weather-pill {font-size:clamp(19px,2.2vw,30px);line-height:1.35}
     .power-outage-clock.is-off {color:#fca5a5;border-color:rgba(248,113,113,.45)}
     .power-outage-clock.is-on {color:#86efac}
     .power-outage-clock.is-possible {color:#fcd34d}
     .power-outage-clock.is-unknown {color:var(--text-muted)}
-    #gsOutageAddressPanel[hidden],#gsOutageGroupPanel[hidden] {display:none!important}
-    #gsOutageAddressPanel .setting-row input {max-width:58%;min-width:0}
-    #gsOutageAddressResult {margin:6px 0 10px}
     .ticker-card { grid-column:1 / -1; grid-row:3; min-width:0; min-height:44px; height:44px; box-sizing:border-box; display:flex; flex-wrap:nowrap; align-items:center; gap:8px; padding:5px 10px; border:1px solid var(--card-border); border-radius:14px; background:var(--card-bg); overflow:hidden; }
     .ticker-label { font-size:11px; font-weight:800; letter-spacing:.14em; color:var(--accent); }
     .ticker-track { flex:1; min-width:0; overflow:hidden; white-space:nowrap; }
@@ -767,7 +756,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 
   <main class="dashboard">
   <section class="card card-clock">
-    <div class="clock-heading"><div class="section-label">ЧАСЫ</div><button id="globalSettingsBtn" type="button" aria-label="Настройки" title="Настройки">⚙</button></div>
+    <div class="clock-heading"><div class="section-label">ЧАСЫ</div><div class="clock-actions"><div id="powerOutageClock" class="power-outage-clock" aria-live="polite"><span class="power-outage-icon">⚡</span><span id="powerOutageText">График отключений не настроен</span></div><button id="globalSettingsBtn" type="button" aria-label="Настройки" title="Настройки">⚙</button></div></div>
     <div class="time-block"><span id="clockHM" class="time-hm">--:--</span><span id="clockSec" class="time-sec">:--</span><span id="alarmIndicator" class="alarm-indicator" aria-label="Будильник включён" title="Будильник включён" hidden>🔔</span></div>
     <div id="dateText" class="date-line">Завантаження дати...</div>
     <div id="dayNoteText" class="sub-line"></div>
@@ -816,7 +805,6 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 
   <section class="ticker-card">
     <a class="alert-status unknown" id="airAlertStatus" href="https://tryvoha.online/" target="_blank" rel="noopener" aria-label="Статус повітряної тривоги">◌ Тривоги: завантаження</a>
-    <div id="powerOutageClock" class="power-outage-clock" aria-live="polite"><span class="power-outage-icon">⚡</span><span id="powerOutageText">График отключений не настроен</span></div>
     <div class="ticker-label">LIVE</div>
     <div class="ticker-track"><div id="output" class="custom-message">Дані оновлюються автоматично кожні 30 хвилин.</div></div>
     <span class="chip muted" id="syncChip">● Автооновлення увімкнено</span>
@@ -856,18 +844,11 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
    <p class="settings-note" id="gsFuelNote">Цены отдельных станций показываются только если источник их предоставляет. Иначе используется средняя цена сети.</p>
   </div>
   <h3 id="gsOutageTitle">Отключения электроэнергии</h3>
+  <label class="setting-row"><span id="gsOutageShowLabel">Показывать блок отключений</span><input id="gsOutageShow" type="checkbox" checked></label>
   <label class="setting-row"><span id="gsOutageRegionLabel">Регион / оператор</span><select id="gsOutageRegion"><option value="kyiv">Киев · ДТЭК КЭМ</option><option value="dnipro">Днепропетровская область · ДТЭК</option><option value="cek">Днепропетровская область · ЦЭК</option></select></label>
-  <label class="setting-row"><span id="gsOutageModeLabel">Способ настройки</span><select id="gsOutageMode"><option value="group">Выбрать группу вручную</option><option value="address">Найти по адресу</option></select></label>
   <div id="gsOutageGroupPanel">
    <label class="setting-row"><span id="gsOutageGroupLabel">Моя группа</span><select id="gsOutageGroup"></select></label>
    <button type="button" class="fuel-find-btn" id="gsOutageUseGroup">Сохранить выбранную группу</button>
-  </div>
-  <div id="gsOutageAddressPanel" hidden>
-   <label class="setting-row" id="gsOutageCityRow"><span id="gsOutageCityLabel">Город / населённый пункт</span><input id="gsOutageCity" type="text" placeholder="Например, Днепр"></label>
-   <label class="setting-row"><span id="gsOutageStreetLabel">Улица</span><input id="gsOutageStreet" type="text" placeholder="Название улицы"></label>
-   <label class="setting-row"><span id="gsOutageHouseLabel">Дом</span><input id="gsOutageHouse" type="text" placeholder="Номер дома"></label>
-   <button type="button" class="fuel-find-btn" id="gsOutageFindAddress">Определить группу по адресу</button>
-   <p class="settings-note" id="gsOutageAddressResult">Введите адрес и нажмите кнопку.</p>
   </div>
   <p class="settings-note" id="gsOutageNote">Данные YASNO. Пока подключены Киев и Днепропетровская область (ДТЭК / ЦЭК). Если график не опубликован, приложение не будет угадывать время.</p>
   <h3>Внешний вид</h3>
@@ -1937,76 +1918,15 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   sel.value=p.groups.includes(old)?old:p.groups[0];cfg.group=sel.value;
  }
  function updatePanels(){
-  const byAddress=cfg.mode==="address";
-  $("gsOutageGroupPanel").hidden=byAddress;
-  $("gsOutageAddressPanel").hidden=!byAddress;
-  $("gsOutageCityRow").hidden=!provider().city;
   $("gsOutageRegion").value=cfg.region||"kyiv";
-  $("gsOutageMode").value=cfg.mode||"group";
   updateGroupOptions();
-  $("gsOutageCity").placeholder=tr("Например, Днепр","Наприклад, Дніпро");
-  $("gsOutageStreet").placeholder=tr("Название улицы","Назва вулиці");
-  $("gsOutageHouse").placeholder=tr("Номер дома","Номер будинку");
+  $("gsOutageShow").checked=cfg.show!==false;
   $("gsOutageTitle").textContent=tr("Отключения электроэнергии","Відключення електроенергії");
+  $("gsOutageShowLabel").textContent=tr("Показывать блок отключений","Показувати блок відключень");
   $("gsOutageRegionLabel").textContent=tr("Регион / оператор","Регіон / оператор");
-  $("gsOutageModeLabel").textContent=tr("Способ настройки","Спосіб налаштування");
   $("gsOutageGroupLabel").textContent=tr("Моя группа","Моя група");
-  $("gsOutageFindAddress").textContent=tr("Определить группу по адресу","Визначити групу за адресою");
   $("gsOutageUseGroup").textContent=tr("Сохранить выбранную группу","Зберегти вибрану групу");
-  $("gsOutageCityLabel").textContent=tr("Город / населённый пункт","Місто / населений пункт");
-  $("gsOutageStreetLabel").textContent=tr("Улица","Вулиця");
-  $("gsOutageHouseLabel").textContent=tr("Дом","Будинок");
   $("gsOutageNote").textContent=tr("Данные YASNO. Пока подключены Киев и Днепропетровская область (ДТЭК / ЦЭК). Если график не опубликован, приложение не будет угадывать время.","Дані YASNO. Поки підключені Київ і Дніпропетровська область (ДТЕК / ЦЕК). Якщо графік не опублікований, застосунок не вгадуватиме час.");
- }
- async function api(path,params={}){
-  const url=BASE+path+"?"+new URLSearchParams(params);
-  const r=await fetch(url,{headers:{Accept:"application/json"},cache:"no-store"});
-  if(!r.ok)throw new Error("HTTP "+r.status);
-  return r.json();
- }
- function normalizeAddressName(value){
-  return String(value??"").toLocaleLowerCase("uk").replace(/\s+/g," ").trim()
-   .replace(/^(?:вул(?:иця)?|улица|ул\.?|просп(?:ект)?|пр-т|пров(?:улок)?|бульв(?:ар)?|бул\.?|пл(?:оща)?|наб(?:ережна)?)\.?\s*/u,"")
-   .replace(/[’'\u2019]/g,"");
- }
- function pickChoice(list,query){
-  if(!Array.isArray(list))return null;
-  const found=list.filter(x=>x&&/^[0-9]{1,12}$/.test(String(x.id))&&typeof x.value==="string");
-  const q=normalizeAddressName(query);
-  if(!found.length||!q)return null;
-  const exact=found.filter(x=>normalizeAddressName(x.value)===q);
-  if(exact.length===1)return exact[0];
-  if(exact.length>1)return null;
-  return found.length===1?found[0]:null;
- }
- async function findAddress(){
-  const p=provider(),city=$("gsOutageCity").value.trim(),street=$("gsOutageStreet").value.trim(),house=$("gsOutageHouse").value.trim(),result=$("gsOutageAddressResult");
-  if((p.city&&city.length<3)||street.length<3||!house){result.textContent=tr("Для поиска нужны город (если требуется), улица от 3 символов и номер дома.","Для пошуку потрібні місто (якщо потрібно), вулиця від 3 символів і номер будинку.");return}
-  const btn=$("gsOutageFindAddress");btn.disabled=true;result.textContent=tr("Ищем адрес в справочнике…","Шукаємо адресу в довіднику…");
-  try{
-   const base={regionId:String(p.region),dsoId:String(p.dso)};let cityId=null;
-   if(p.city){
-    const cities=await api("/addresses/v2/cities",{...base,query:city});
-    const c=pickChoice(cities,city);if(!c)throw new Error(tr("Город не найден. Уточните название.","Місто не знайдено. Уточніть назву."));cityId=String(c.id);
-   }
-   const streetQuery=street.replace(/^(?:вул(?:иця)?|улица|ул\.?|просп(?:ект)?|пр-т|пров(?:улок)?|бульв(?:ар)?|бул\.?|пл(?:оща)?|наб(?:ережна)?)\.?\s*/iu,"").trim();
-   const streetParams={...base,query:streetQuery};if(cityId)streetParams.cityId=cityId;
-   const streets=await api("/addresses/v2/streets",streetParams);
-   const st=pickChoice(streets,street);if(!st)throw new Error(tr("Не удалось однозначно определить улицу. Введите только название без «улица/проспект» или уточните его.","Не вдалося однозначно визначити вулицю. Введіть лише назву без «вулиця/проспект» або уточніть її."));
-   const houseParams={...base,streetId:String(st.id),query:house};if(cityId)houseParams.cityId=cityId;
-   let houses=await api("/addresses/v2/houses",houseParams);
-   let h=pickChoice(houses,house);
-   if(!h&&/^\d+$/u.test(house)){
-    const numericMatches=(Array.isArray(houses)?houses:[]).filter(x=>x&&String(x.value||"").replace(/\D/g,"")===house);
-    if(numericMatches.length===1)h=numericMatches[0];
-   }
-   if(!h)throw new Error(tr("Дом не найден однозначно. Проверьте номер и корпус (букву укажите кириллицей, например 8А).","Будинок не знайдено однозначно. Перевірте номер і корпус (літеру вкажіть кирилицею, наприклад 8А)."));
-   const groupResult=await api("/addresses/v2/group",{...base,streetId:String(st.id),houseId:String(h.id),...(cityId?{cityId}:{})});
-   if(!Number.isInteger(groupResult.group)||!Number.isInteger(groupResult.subgroup))throw new Error(tr("Оператор не вернул группу для этого адреса.","Оператор не повернув групу для цієї адреси."));
-   cfg.group=groupResult.group+"."+groupResult.subgroup;cfg.mode="group";cfg.enabled=true;cfg.address=[city,street,house].filter(Boolean).join(", ");save();updatePanels();await loadSchedule(true);
-   result.textContent=tr("Найдена группа ","Знайдена група ")+cfg.group+" · "+esc(cfg.address);
-  }catch(e){result.textContent=e.message||tr("Не удалось определить группу. Попробуйте позже.","Не вдалося визначити групу. Спробуйте пізніше.")}
-  finally{btn.disabled=false}
  }
  function dateKey(date){return date.toLocaleDateString("en-CA",{timeZone:"Europe/Kyiv"})}
  function timeText(min){return String(Math.floor(min/60)).padStart(2,"0")+":"+String(min%60).padStart(2,"0")}
@@ -2025,6 +1945,8 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  }
  function renderClock(){
   const box=$("powerOutageClock"),text=$("powerOutageText");if(!box||!text)return;
+  box.hidden=cfg.show===false;
+  if(box.hidden)return;
   box.classList.remove("is-off","is-on","is-possible","is-unknown");
   if(!cfg.enabled){text.textContent=tr("Отключения: настройте группу в ⚙","Відключення: налаштуйте групу в ⚙");box.classList.add("is-unknown");return}
   if(loading&&!schedule){text.textContent=tr("Загружаем график отключений…","Завантажуємо графік відключень…");box.classList.add("is-unknown");return}
@@ -2052,7 +1974,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  }
  async function loadSchedule(force=false){
   if(loading)return;
-  if(!cfg.enabled){renderClock();return}
+  if(!cfg.enabled||cfg.show===false){renderClock();return}
   if(!force&&Date.now()-lastFetch<180000)return;
   loading=true;renderClock();
   try{
@@ -2065,19 +1987,14 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   }catch(e){schedule=null;renderClock()}
   finally{loading=false;renderClock()}
  }
- cfg=read();cfg.region=providers[cfg.region]?cfg.region:"kyiv";cfg.mode=cfg.mode==="address"?"address":"group";cfg.group=String(cfg.group||"1.1");cfg.enabled=cfg.enabled===true;
- $("gsOutageRegion").value=cfg.region;$("gsOutageMode").value=cfg.mode;
+ cfg=read();cfg.region=providers[cfg.region]?cfg.region:"kyiv";cfg.group=String(cfg.group||"1.1");cfg.enabled=cfg.enabled===true;cfg.show=cfg.show!==false;delete cfg.mode;delete cfg.address;
  updatePanels();
- $("gsOutageRegion").addEventListener("change",e=>{cfg.region=e.target.value;cfg.group=providers[cfg.region].groups[0];cfg.address="";schedule=null;save();updatePanels();loadSchedule(true)});
- $("gsOutageMode").addEventListener("change",e=>{cfg.mode=e.target.value;if(cfg.mode==="address")cfg.enabled=false;save();updatePanels();renderClock()});
+ $("gsOutageShow").addEventListener("change",e=>{cfg.show=e.target.checked;save();renderClock();if(cfg.show)loadSchedule(true)});
+ $("gsOutageRegion").addEventListener("change",e=>{cfg.region=e.target.value;cfg.group=providers[cfg.region].groups[0];schedule=null;save();updatePanels();loadSchedule(true)});
  $("gsOutageGroup").addEventListener("change",e=>{cfg.group=e.target.value;cfg.enabled=true;save();loadSchedule(true)});
- $("gsOutageFindAddress").addEventListener("click",findAddress);
- $("gsOutageUseGroup").addEventListener("click",()=>{cfg.group=$("gsOutageGroup").value;cfg.mode="group";cfg.enabled=true;save();updatePanels();loadSchedule(true)});
-
+ $("gsOutageUseGroup").addEventListener("click",()=>{cfg.group=$("gsOutageGroup").value;cfg.enabled=true;cfg.show=true;$("gsOutageShow").checked=true;save();updatePanels();loadSchedule(true)});
  $("gsLang").addEventListener("change",()=>setTimeout(updatePanels,0));
  $("gsOutageRegion").addEventListener("change",()=>setTimeout(updatePanels,0));
- $("gsOutageMode").addEventListener("change",()=>setTimeout(updatePanels,0));
- if(cfg.mode==="address"&&!cfg.address){cfg.enabled=false;save()}
  renderClock();loadSchedule(true);
  setInterval(()=>loadSchedule(true),180000);
  setInterval(renderClock,15000);

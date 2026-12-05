@@ -630,6 +630,87 @@ body[data-theme="light"] #c-weather .sun-times{background:rgba(255,255,255,.28);
   #c-weather .sun-times{margin-top:0!important}
 }
 
+
+/* Four equal dashboard panels */
+@media (min-width:651px) and (orientation:landscape){
+  html,body{height:100%;overflow:hidden}
+  .wrap{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto!important;
+    grid-template-areas:"clock weather" "calendar rates" "ticker ticker"!important;
+    gap:10px!important;
+    padding:10px!important;
+    height:100dvh!important;
+    min-height:0!important;
+  }
+  .left,.right{display:contents!important}
+  .clockbox,#c-weather,#c-cal,#c-rates,.ticker{
+    grid-area:auto!important;
+    width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+    margin:0!important;align-self:stretch!important;justify-self:stretch!important;
+    border-radius:18px!important;overflow:hidden!important;
+  }
+  .clockbox{grid-area:clock!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;
+    background:var(--card)!important;padding:10px!important;gap:5px!important}
+  #c-weather{grid-area:weather!important;display:flex!important;flex-direction:column;justify-content:center;padding:12px!important}
+  #c-cal{grid-area:calendar!important;display:flex!important;flex-direction:column;justify-content:center;padding:12px!important}
+  #c-rates{grid-area:rates!important;display:flex!important;flex-direction:column;align-items:stretch;justify-content:center;
+    padding:14px!important;gap:12px!important}
+  #c-rates h2{font-size:clamp(12px,1.5vw,17px)!important;margin:0!important;text-align:center}
+  #c-rates .rates{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px!important;align-items:center}
+  #c-rates .rate{font-size:clamp(18px,2.2vw,30px)!important;text-align:center;padding:10px 4px;
+    border-radius:12px;background:color-mix(in srgb,var(--text) 5%,transparent)}
+  .time{font-size:clamp(42px,8.5vw,12vh)!important;line-height:1!important}
+  .time.sec{font-size:clamp(34px,6vw,9vh)!important}
+  .date{font-size:clamp(12px,1.7vw,2.5vh)!important}
+  #c-weather h2,#c-cal h2{font-size:clamp(11px,1.35vw,16px)!important;margin-bottom:8px!important}
+  #c-weather .weather-main{gap:10px!important;justify-content:center}
+  #c-weather .weather-scene{width:clamp(38px,5vw,64px)!important;height:clamp(38px,5vw,64px)!important}
+  #c-weather .weather-icon{font-size:clamp(34px,5vw,58px)!important}
+  #c-weather .temp{font-size:clamp(42px,6.5vw,76px)!important}
+  #c-weather .weather-summary{font-size:clamp(12px,1.5vw,18px)!important}
+  #c-weather .sun-times{margin-top:10px!important;padding:8px!important;gap:6px!important}
+  #c-weather .sun-time b{font-size:clamp(15px,2vw,22px)!important}
+  #c-weather .sun-symbol{font-size:20px!important}
+  #c-cal #mname{text-align:center}
+  #c-cal .cal{font-size:clamp(12px,1.7vw,19px)!important}
+  #c-cal .cal td,#c-cal .cal th{padding:4px 0!important}
+  #c-cal .holiday-list{font-size:clamp(9px,1vw,12px)!important;margin-top:5px!important}
+  .ticker{grid-area:ticker!important;height:32px!important;min-height:32px!important;padding:5px 0!important;border-radius:10px!important}
+  .ticker span{font-size:clamp(12px,1.5vw,17px)!important}
+}
+@media (max-width:650px) and (orientation:portrait){
+  .wrap{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-template-rows:repeat(2,minmax(210px,1fr)) auto!important;
+    grid-template-areas:"clock weather" "calendar rates" "ticker ticker"!important;
+    height:auto!important;min-height:100dvh!important;overflow-y:auto!important;gap:8px!important;padding:8px!important}
+  .left,.right{display:contents!important}
+  .clockbox,#c-weather,#c-cal,#c-rates{width:100%!important;min-width:0!important;min-height:210px!important;
+    height:auto!important;margin:0!important;border-radius:16px!important;overflow:hidden!important}
+  .clockbox{grid-area:clock!important;display:flex!important;align-items:center;justify-content:center;flex-direction:column;
+    background:var(--card)!important;padding:8px!important}
+  #c-weather{grid-area:weather!important;padding:10px!important;display:flex!important;justify-content:center;flex-direction:column}
+  #c-cal{grid-area:calendar!important;padding:10px!important;display:flex!important;flex-direction:column;justify-content:center}
+  #c-rates{grid-area:rates!important;display:flex!important;flex-direction:column;justify-content:center;gap:10px!important;padding:10px!important}
+  #c-rates .rates{display:grid!important;grid-template-columns:1fr!important;gap:8px!important}
+  #c-rates .rate{text-align:center;font-size:clamp(15px,4vw,22px)!important}
+  .time{font-size:clamp(32px,10vw,48px)!important}
+  .time.sec{font-size:clamp(28px,8vw,40px)!important}
+  .date{font-size:11px!important}
+  #c-weather .temp{font-size:clamp(32px,9vw,48px)!important}
+  #c-weather .weather-icon{font-size:32px!important}
+  #c-weather .weather-scene{width:38px!important;height:38px!important}
+  #c-weather .weather-summary{font-size:11px!important}
+  #c-weather .sun-times{margin-top:8px!important;padding:6px!important}
+  #c-weather .sun-time b{font-size:14px!important}
+  #c-weather .sun-label{font-size:9px!important}
+  #c-cal .cal{font-size:12px!important}
+  #c-cal .cal td,#c-cal .cal th{padding:4px 0!important}
+  #c-cal .holiday-list{font-size:9px!important}
+  .ticker{grid-area:ticker!important;grid-column:1/-1!important;width:100%!important;height:34px!important;min-height:34px!important}
+}
+
 </style>
 </head>
 <body>

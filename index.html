@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-05T19:04:49Z" />
+  <meta name="meteo-build" content="2026-12-05T19:09:27Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -498,6 +498,16 @@
     .fuel-network-list.fuel-network-muted {opacity:.82}
 
 
+    .power-outage-clock {display:flex;align-items:center;gap:6px;min-width:0;margin-top:9px;padding:6px 9px;border:1px solid var(--card-border);border-radius:9px;background:var(--chip-bg);font-size:clamp(10px,.95vw,13px);line-height:1.25;color:var(--text-muted);font-weight:650;overflow:hidden}
+    .power-outage-icon {flex:0 0 auto;font-size:14px}
+    #powerOutageText {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .power-outage-clock.is-off {color:#fca5a5;border-color:rgba(248,113,113,.45)}
+    .power-outage-clock.is-on {color:#86efac}
+    .power-outage-clock.is-possible {color:#fcd34d}
+    .power-outage-clock.is-unknown {color:var(--text-muted)}
+    #gsOutageAddressPanel[hidden],#gsOutageGroupPanel[hidden] {display:none!important}
+    #gsOutageAddressPanel .setting-row input {max-width:58%;min-width:0}
+    #gsOutageAddressResult {margin:6px 0 10px}
     .ticker-card { grid-column:1 / -1; grid-row:3; min-width:0; min-height:44px; display:flex; align-items:center; gap:12px; padding:8px 12px; border:1px solid var(--card-border); border-radius:14px; background:var(--card-bg); overflow:hidden; }
     .ticker-label { font-size:11px; font-weight:800; letter-spacing:.14em; color:var(--accent); }
     .ticker-track { flex:1; min-width:0; overflow:hidden; white-space:nowrap; }
@@ -744,6 +754,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
     <div class="time-block"><span id="clockHM" class="time-hm">--:--</span><span id="clockSec" class="time-sec">:--</span><span id="alarmIndicator" class="alarm-indicator" aria-label="Будильник включён" title="Будильник включён" hidden>🔔</span></div>
     <div id="dateText" class="date-line">Завантаження дати...</div>
     <div id="dayNoteText" class="sub-line"></div>
+    <div id="powerOutageClock" class="power-outage-clock" aria-live="polite"><span class="power-outage-icon">⚡</span><span id="powerOutageText">График отключений не настроен</span></div>
   </section>
 
   <section class="card card-weather" id="weatherCard" tabindex="0" role="button" aria-label="Открыть подробный прогноз">
@@ -827,6 +838,20 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
    <div id="gsFuelStations" class="fuel-stations-list"></div>
    <p class="settings-note" id="gsFuelNote">Цены отдельных станций показываются только если источник их предоставляет. Иначе используется средняя цена сети.</p>
   </div>
+  <h3 id="gsOutageTitle">Отключения электроэнергии</h3>
+  <label class="setting-row"><span id="gsOutageRegionLabel">Регион / оператор</span><select id="gsOutageRegion"><option value="kyiv">Киев · ДТЭК КЭМ</option><option value="dnipro">Днепропетровская область · ДТЭК</option><option value="cek">Днепропетровская область · ЦЭК</option></select></label>
+  <label class="setting-row"><span id="gsOutageModeLabel">Способ настройки</span><select id="gsOutageMode"><option value="group">Выбрать группу вручную</option><option value="address">Найти по адресу</option></select></label>
+  <div id="gsOutageGroupPanel">
+   <label class="setting-row"><span id="gsOutageGroupLabel">Моя группа</span><select id="gsOutageGroup"></select></label>
+  </div>
+  <div id="gsOutageAddressPanel" hidden>
+   <label class="setting-row" id="gsOutageCityRow"><span id="gsOutageCityLabel">Город / населённый пункт</span><input id="gsOutageCity" type="text" placeholder="Например, Днепр"></label>
+   <label class="setting-row"><span id="gsOutageStreetLabel">Улица</span><input id="gsOutageStreet" type="text" placeholder="Название улицы"></label>
+   <label class="setting-row"><span id="gsOutageHouseLabel">Дом</span><input id="gsOutageHouse" type="text" placeholder="Номер дома"></label>
+   <button type="button" class="fuel-find-btn" id="gsOutageFindAddress">Определить группу по адресу</button>
+   <p class="settings-note" id="gsOutageAddressResult">Введите адрес и нажмите кнопку.</p>
+  </div>
+  <p class="settings-note" id="gsOutageNote">Данные YASNO. Пока подключены Киев и Днепропетровская область (ДТЭК / ЦЭК). Если график не опубликован, приложение не будет угадывать время.</p>
   <h3>Внешний вид</h3>
   <label class="setting-row"><span>Тема</span><select id="gsTheme"><option value="dark">Тёмная</option><option value="light">Светлая</option></select></label>
   <label class="setting-row"><span>Цветовая схема</span><select id="gsPalette">
@@ -1868,5 +1893,158 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 })();
 </script>
 
+<script>
+/* Power outage schedule: YASNO public API for Kyiv and Dnipropetrovsk */
+(function(){
+ const $=id=>document.getElementById(id);
+ const KEY="meteoOutageSettings";
+ const BASE="https://app.yasno.ua/api/blackout-service/public/shutdowns";
+ const providers={
+  kyiv:{region:25,dso:902,name:{ru:"Киев · ДТЭК КЭМ",uk:"Київ · ДТЕК КЕМ"},groups:Array.from({length:60},(_,i)=>(i+1)+".1"),city:false},
+  dnipro:{region:3,dso:301,name:{ru:"Днепропетровская область · ДТЭК",uk:"Дніпропетровська область · ДТЕК"},groups:Array.from({length:18},(_,i)=>(i+1)+".1"),city:true},
+  cek:{region:3,dso:303,name:{ru:"Днепропетровская область · ЦЭК",uk:"Дніпропетровська область · ЦЕК"},groups:Array.from({length:6},(_,i)=>[1,2].map(n=>(i+1)+"."+n)).flat(),city:true}
+ };
+ let cfg={},schedule=null,loading=false,lastFetch=0;
+ const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return {}}};
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}};
+ const ru=()=>{try{return JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}").lang==="ru"}catch(e){return false}};
+ const tr=(r,u)=>ru()?r:u;
+ const provider=()=>providers[cfg.region]||providers.kyiv;
+ const group=()=>String(cfg.group||"1.1");
+ const esc=s=>String(s??"").slice(0,120);
+ function updateGroupOptions(){
+  const sel=$("gsOutageGroup"),p=provider();if(!sel)return;
+  const old=group();sel.innerHTML="";
+  p.groups.forEach(g=>{const o=document.createElement("option");o.value=g;o.textContent=g;sel.append(o)});
+  sel.value=p.groups.includes(old)?old:p.groups[0];cfg.group=sel.value;
+ }
+ function updatePanels(){
+  const byAddress=cfg.mode==="address";
+  $("gsOutageGroupPanel").hidden=byAddress;
+  $("gsOutageAddressPanel").hidden=!byAddress;
+  $("gsOutageCityRow").hidden=!provider().city;
+  $("gsOutageRegion").value=cfg.region||"kyiv";
+  $("gsOutageMode").value=cfg.mode||"group";
+  updateGroupOptions();
+  $("gsOutageCity").placeholder=tr("Например, Днепр","Наприклад, Дніпро");
+  $("gsOutageStreet").placeholder=tr("Название улицы","Назва вулиці");
+  $("gsOutageHouse").placeholder=tr("Номер дома","Номер будинку");
+  $("gsOutageTitle").textContent=tr("Отключения электроэнергии","Відключення електроенергії");
+  $("gsOutageRegionLabel").textContent=tr("Регион / оператор","Регіон / оператор");
+  $("gsOutageModeLabel").textContent=tr("Способ настройки","Спосіб налаштування");
+  $("gsOutageGroupLabel").textContent=tr("Моя группа","Моя група");
+  $("gsOutageFindAddress").textContent=tr("Определить группу по адресу","Визначити групу за адресою");
+  $("gsOutageCityLabel").textContent=tr("Город / населённый пункт","Місто / населений пункт");
+  $("gsOutageStreetLabel").textContent=tr("Улица","Вулиця");
+  $("gsOutageHouseLabel").textContent=tr("Дом","Будинок");
+  $("gsOutageNote").textContent=tr("Данные YASNO. Пока подключены Киев и Днепропетровская область (ДТЭК / ЦЭК). Если график не опубликован, приложение не будет угадывать время.","Дані YASNO. Поки підключені Київ і Дніпропетровська область (ДТЕК / ЦЕК). Якщо графік не опублікований, застосунок не вгадуватиме час.");
+ }
+ async function api(path,params={}){
+  const url=BASE+path+"?"+new URLSearchParams(params);
+  const r=await fetch(url,{headers:{Accept:"application/json"},cache:"no-store"});
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  return r.json();
+ }
+ function pickChoice(list,query){
+  if(!Array.isArray(list))return null;
+  const q=String(query).trim().toLocaleLowerCase("uk");
+  const found=list.filter(x=>x&&/^[0-9]{1,12}$/.test(String(x.id))&&typeof x.value==="string");
+  return found.find(x=>x.value.trim().toLocaleLowerCase("uk")===q)
+   ||found.find(x=>x.value.toLocaleLowerCase("uk").includes(q))
+   ||(found.length===1?found[0]:null);
+ }
+ async function findAddress(){
+  const p=provider(),city=$("gsOutageCity").value.trim(),street=$("gsOutageStreet").value.trim(),house=$("gsOutageHouse").value.trim(),result=$("gsOutageAddressResult");
+  if((p.city&&city.length<3)||street.length<3||!house){result.textContent=tr("Для поиска нужны город (если требуется), улица от 3 символов и номер дома.","Для пошуку потрібні місто (якщо потрібно), вулиця від 3 символів і номер будинку.");return}
+  const btn=$("gsOutageFindAddress");btn.disabled=true;result.textContent=tr("Ищем адрес в справочнике…","Шукаємо адресу в довіднику…");
+  try{
+   const base={regionId:String(p.region),dsoId:String(p.dso)};let cityId=null;
+   if(p.city){
+    const cities=await api("/addresses/v2/cities",{...base,query:city});
+    const c=pickChoice(cities,city);if(!c)throw new Error(tr("Город не найден. Уточните название.","Місто не знайдено. Уточніть назву."));cityId=String(c.id);
+   }
+   const streetParams={...base,query:street};if(cityId)streetParams.cityId=cityId;
+   const streets=await api("/addresses/v2/streets",streetParams);
+   const st=pickChoice(streets,street);if(!st)throw new Error(tr("Улица не найдена. Проверьте написание.","Вулицю не знайдено. Перевірте написання."));
+   const houseParams={...base,streetId:String(st.id),query:house};if(cityId)houseParams.cityId=cityId;
+   const houses=await api("/addresses/v2/houses",houseParams);
+   const h=pickChoice(houses,house);if(!h)throw new Error(tr("Дом не найден. Проверьте номер и корпус.","Будинок не знайдено. Перевірте номер і корпус."));
+   const groupResult=await api("/addresses/v2/group",{...base,streetId:String(st.id),houseId:String(h.id),...(cityId?{cityId}:{})});
+   if(!Number.isInteger(groupResult.group)||!Number.isInteger(groupResult.subgroup))throw new Error(tr("Оператор не вернул группу для этого адреса.","Оператор не повернув групу для цієї адреси."));
+   cfg.group=groupResult.group+"."+groupResult.subgroup;cfg.mode="group";cfg.address=[city,street,house].filter(Boolean).join(", ");save();updatePanels();await loadSchedule(true);
+   result.textContent=tr("Найдена группа ","Знайдена група ")+cfg.group+" · "+esc(cfg.address);
+  }catch(e){result.textContent=e.message||tr("Не удалось определить группу. Попробуйте позже.","Не вдалося визначити групу. Спробуйте пізніше.")}
+  finally{btn.disabled=false}
+ }
+ function dateKey(date){return date.toLocaleDateString("en-CA",{timeZone:"Europe/Kyiv"})}
+ function timeText(min){return String(Math.floor(min/60)).padStart(2,"0")+":"+String(min%60).padStart(2,"0")}
+ function getCurrentState(entry,now){
+  if(!entry||!Array.isArray(entry.slots))return {kind:"unknown",status:entry?.status||"NoData"};
+  if(entry.status==="NoOutages")return {kind:"on",noOutages:true};
+  if(entry.status==="EmergencyShutdowns")return {kind:"unknown",emergency:true};
+  if(entry.status!=="ScheduleApplies")return {kind:"unknown",status:entry.status};
+  const mins=now.getHours()*60+now.getMinutes();
+  const slots=entry.slots.filter(x=>Number.isFinite(x.start)&&Number.isFinite(x.end)&&x.start>=0&&x.end<=1440&&x.start<x.end).sort((a,b)=>a.start-b.start);
+  const active=slots.find(x=>mins>=x.start&&mins<x.end);
+  const next=slots.find(x=>x.start>mins&&x.type!=="NotPlanned");
+  if(active&&active.type!=="NotPlanned")return {kind:active.type==="Definite"?"off":"possible",until:active.end,next};
+  return {kind:"on",next};
+ }
+ function renderClock(){
+  const box=$("powerOutageClock"),text=$("powerOutageText");if(!box||!text)return;
+  box.classList.remove("is-off","is-on","is-possible","is-unknown");
+  if(!cfg.enabled){text.textContent=tr("Отключения: настройте группу в ⚙","Відключення: налаштуйте групу в ⚙");box.classList.add("is-unknown");return}
+  if(loading&&!schedule){text.textContent=tr("Загружаем график отключений…","Завантажуємо графік відключень…");box.classList.add("is-unknown");return}
+  if(!schedule){text.textContent=tr("График отключений временно недоступен","Графік відключень тимчасово недоступний");box.classList.add("is-unknown");return}
+  const now=new Date(),today=schedule[group()]?.today,tomorrow=schedule[group()]?.tomorrow;
+  const state=getCurrentState(today,now);
+  const updated=schedule[group()]?.updatedOn;
+  if(state.kind==="unknown"){
+   text.textContent=state.emergency?tr("Аварийные отключения · график не действует","Аварійні відключення · графік не діє"):state.status==="WaitingForSchedule"?tr("График на сегодня ещё не опубликован","Графік на сьогодні ще не опублікований"):tr("Нет подтверждённого графика на сегодня","Немає підтвердженого графіка на сьогодні");
+   box.classList.add("is-unknown");return;
+  }
+  if(state.kind==="off"||state.kind==="possible"){
+   const until=state.until!=null?timeText(state.until):"";
+   text.textContent=state.kind==="off"?(tr("Света нет · ориентир до ","Світла немає · орієнтовно до ")+until):(tr("Возможно отключение до ","Можливе відключення до ")+until);
+   box.classList.add(state.kind==="off"?"is-off":"is-possible");return;
+  }
+  if(state.next){
+   const label=state.next.type==="Definite"?tr("Отключение ","Відключення "):tr("Возможное отключение ","Можливе відключення ");
+   text.textContent=tr("Свет есть · ","Світло є · ")+label+timeText(state.next.start);
+  }else if(tomorrow&&Array.isArray(tomorrow.slots)){
+   const next=tomorrow.slots.find(x=>x.type!=="NotPlanned");
+   text.textContent=next?tr("Свет есть · завтра отключение ","Світло є · завтра відключення ")+timeText(next.start):tr("Свет есть · отключений не запланировано","Світло є · відключень не заплановано");
+  }else text.textContent=tr("Свет есть · отключений не запланировано","Світло є · відключень не заплановано");
+  box.classList.add("is-on");
+ }
+ async function loadSchedule(force=false){
+  if(loading)return;
+  if(!cfg.enabled){renderClock();return}
+  if(!force&&Date.now()-lastFetch<180000)return;
+  loading=true;renderClock();
+  try{
+   const p=provider(),data=await api("/regions/"+p.region+"/dsos/"+p.dso+"/planned-outages");
+   if(!data||typeof data!=="object"||Array.isArray(data))throw new Error("Invalid schedule");
+   schedule=data;lastFetch=Date.now();renderClock();
+  }catch(e){schedule=null;renderClock()}
+  finally{loading=false;renderClock()}
+ }
+ cfg=read();cfg.region=providers[cfg.region]?cfg.region:"kyiv";cfg.mode=cfg.mode==="address"?"address":"group";cfg.group=String(cfg.group||"1.1");cfg.enabled=cfg.enabled!==false;
+ $("gsOutageRegion").value=cfg.region;$("gsOutageMode").value=cfg.mode;
+ updatePanels();
+ $("gsOutageRegion").addEventListener("change",e=>{cfg.region=e.target.value;cfg.group=providers[cfg.region].groups[0];cfg.address="";schedule=null;save();updatePanels();loadSchedule(true)});
+ $("gsOutageMode").addEventListener("change",e=>{cfg.mode=e.target.value;save();updatePanels()});
+ $("gsOutageGroup").addEventListener("change",e=>{cfg.group=e.target.value;cfg.enabled=true;save();loadSchedule(true)});
+ $("gsOutageFindAddress").addEventListener("click",findAddress);
+ $("gsOutageFindAddress").addEventListener("click",()=>{cfg.enabled=true;save()});
+ $("gsLang").addEventListener("change",()=>setTimeout(updatePanels,0));
+ $("gsOutageRegion").addEventListener("change",()=>setTimeout(updatePanels,0));
+ $("gsOutageMode").addEventListener("change",()=>setTimeout(updatePanels,0));
+ if(cfg.mode==="address"&&!cfg.address){cfg.enabled=false;save()}
+ renderClock();loadSchedule(true);
+ setInterval(()=>loadSchedule(true),180000);
+ setInterval(renderClock,15000);
+})();
+</script>
 </body>
 </html>

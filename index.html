@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-06T04:00:00Z" />
+  <meta name="meteo-build" content="2026-12-06T04:20:00Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -363,6 +363,11 @@
       overflow-wrap: anywhere;
     }
 
+    .rate-value-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 10px;min-width:0}
+    .rate-trend{font-size:clamp(11px,1.1vw,14px);font-weight:750;white-space:nowrap;line-height:1.2}
+    .rate-trend.up{color:#22c55e}
+    .rate-trend.down{color:#ef4444}
+    .rate-trend.flat{color:var(--text-muted)}
     .rate-main {
       font-size: clamp(20px, 4.5vw, 28px);
       font-weight: 700;
@@ -1030,8 +1035,8 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   <section class="card card-finance" id="financeCard">
     <div class="section-label">КУРСИ НБУ</div>
     <div class="rates-grid">
-       <div><div class="rate-caption"><span class="currency-badge">$</span> USD / UAH</div><div class="rate-main" id="usdRate">--.-- грн</div><div class="sub-line" id="usdNote">Оновлення з НБУ...</div></div>
-       <div><div class="rate-caption"><span class="currency-badge">€</span> EUR / UAH</div><div class="rate-main" id="eurRate">--.-- грн</div><div class="sub-line" id="eurNote">Оновлення з НБУ...</div></div>
+       <div><div class="rate-caption"><span class="currency-badge">$</span> USD / UAH</div><div class="rate-value-row"><div class="rate-main" id="usdRate">--.-- грн</div><span class="rate-trend" id="usdTrend" hidden></span></div><div class="sub-line" id="usdNote">Оновлення з НБУ...</div></div>
+       <div><div class="rate-caption"><span class="currency-badge">€</span> EUR / UAH</div><div class="rate-value-row"><div class="rate-main" id="eurRate">--.-- грн</div><span class="rate-trend" id="eurTrend" hidden></span></div><div class="sub-line" id="eurNote">Оновлення з НБУ...</div></div>
      </div>
    </section>
 
@@ -1472,6 +1477,34 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       window.fetchAirAlert = fetchAirAlert;
       window.loadAlertRegions = loadAlertRegions;
 
+      async function fetchNbuPreviousRates(rateDateText) {
+        if(!rateDateText)return {};
+        const cacheKey="meteoNbuPrevious:"+rateDateText;
+        try{const cached=JSON.parse(localStorage.getItem(cacheKey)||"null");if(cached&&Date.now()-cached.savedAt<24*60*60*1000)return cached.rates||{};}catch(e){}
+        const parts=rateDateText.split(".");
+        if(parts.length!==3)return {};
+        const base=new Date(Number(parts[2]),Number(parts[1])-1,Number(parts[0]));
+        if(Number.isNaN(base.getTime()))return {};
+        let previous={};
+        for(let offset=1;offset<=7;offset++){
+          const day=new Date(base);day.setDate(day.getDate()-offset);
+          const dateParam=String(day.getDate()).padStart(2,"0")+String(day.getMonth()+1).padStart(2,"0")+day.getFullYear();
+          try{
+            const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);
+            let response;
+            try{response=await fetch("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?date="+dateParam+"&json",{cache:"no-store",signal:controller.signal});}
+            finally{clearTimeout(timeout);}
+            if(!response.ok)continue;
+            const rows=await response.json();
+            if(!Array.isArray(rows))continue;
+            const usd=rows.find(x=>x&&x.cc==="USD"),eur=rows.find(x=>x&&x.cc==="EUR");
+            if(usd&&eur&&typeof usd.rate==="number"&&typeof eur.rate==="number"){previous={USD:usd.rate,EUR:eur.rate,date:dateParam};break;}
+          }catch(e){}
+        }
+        try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),rates:previous}));}catch(e){}
+        return previous;
+      }
+
       async function fetchNbuRates() {
         const controller=new AbortController();
         const timeout=setTimeout(()=>controller.abort(),12000);
@@ -1485,6 +1518,17 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         const usd = list.find((item) => item && item.cc === "USD");
         const eur = list.find((item) => item && item.cc === "EUR");
         const ru = getLang() === "ru";
+        const previousRates = await fetchNbuPreviousRates((usd||eur||{}).exchangedate);
+        const renderTrend = (id,current,previous) => {
+          const el=document.getElementById(id);
+          if(!el)return;
+          if(typeof current!=="number"||typeof previous!=="number"){el.hidden=true;el.textContent="";return;}
+          const delta=Math.round((current-previous)*100)/100;
+          const amount=(delta>0?"+":"")+delta.toFixed(2);
+          el.className="rate-trend "+(delta>0?"up":delta<0?"down":"flat");
+          el.textContent=(delta>0?"▲ ":delta<0?"▼ ":"• ")+amount;
+          el.hidden=false;
+        };
         const rateNote = (dateText) => {
           if (!dateText) return "Курс НБУ";
           const parts = dateText.split(".");
@@ -1500,10 +1544,12 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         if (usd && typeof usd.rate === "number") {
           document.getElementById("usdRate").textContent = usd.rate.toFixed(2) + " грн";
           document.getElementById("usdNote").textContent = rateNote(usd.exchangedate);
+          renderTrend("usdTrend",usd.rate,previousRates.USD);
         }
         if (eur && typeof eur.rate === "number") {
           document.getElementById("eurRate").textContent = eur.rate.toFixed(2) + " грн";
           document.getElementById("eurNote").textContent = rateNote(eur.exchangedate);
+          renderTrend("eurTrend",eur.rate,previousRates.EUR);
         }
       }
 

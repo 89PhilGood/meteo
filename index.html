@@ -779,7 +779,42 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       .card-clock .time-hm { font-size:clamp(54px,11.8vw,88px); }
       .card-clock .time-sec { font-size:clamp(17px,3vw,25px); }
     }
-</style>
+
+    /* Weather card redesigned to match the clean clock and calendar typography */
+    .card-weather{justify-content:space-between!important;gap:clamp(5px,1.1vh,12px)!important;padding:clamp(14px,2.2vw,28px)!important}
+    .card-weather .weather-head{display:none!important}
+    .weather-city{font-size:clamp(14px,1.35vw,19px);font-weight:650;letter-spacing:.02em;color:var(--text-muted);line-height:1.2}
+    .weather-main{display:flex;align-items:center;gap:clamp(10px,1.5vw,20px);min-width:0}
+    .weather-icon{font-size:clamp(42px,5.5vw,76px);line-height:1;flex:0 0 auto;filter:drop-shadow(0 3px 12px rgba(0,0,0,.14))}
+    .weather-temp-main{font-size:clamp(58px,8.2vw,116px);font-weight:750;line-height:.95;letter-spacing:-.075em;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .weather-condition{font-size:clamp(16px,1.8vw,25px);font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .card-weather .weather-updated{font-size:clamp(10px,1vw,13px);line-height:1.25;color:var(--text-muted);margin:0;white-space:nowrap}
+    .weather-sun-info{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;align-items:center;margin-top:auto}
+    .weather-sun-item{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;border:1px solid var(--card-border);border-radius:12px;background:var(--chip-bg);min-width:0}
+    .weather-sun-label{font-size:clamp(10px,.95vw,13px);font-weight:700;letter-spacing:.1em;color:var(--text-muted)}
+    .weather-sun-item strong{font-size:clamp(16px,1.8vw,24px);font-weight:700;font-variant-numeric:tabular-nums}
+    .weather-daylight{grid-column:1/-1;font-size:clamp(11px,1.05vw,14px);color:var(--text-muted);line-height:1.3}
+    .card-weather .sun-svg{display:none!important}
+    @media (orientation:landscape) and (max-height:560px){
+      .card-weather{gap:4px!important;padding:9px 14px!important}
+      .weather-city{font-size:12px}
+      .weather-icon{font-size:clamp(30px,5vh,48px)}
+      .weather-temp-main{font-size:clamp(48px,10vh,72px)}
+      .weather-condition{font-size:clamp(13px,2.4vh,18px)}
+      .card-weather .weather-updated{font-size:9px}
+      .weather-sun-info{gap:5px 8px}
+      .weather-sun-item{padding:5px 8px}
+      .weather-sun-item strong{font-size:16px}
+      .weather-daylight{font-size:10px}
+    }
+    @media (orientation:portrait) and (max-width:700px){
+      .card-weather{min-height:250px!important;gap:10px!important}
+      .weather-temp-main{font-size:clamp(68px,19vw,104px)}
+      .weather-icon{font-size:clamp(48px,13vw,68px)}
+      .weather-condition{white-space:normal}
+    }
+
+  </style>
 <!-- Ukraine air alerts and holiday calendar -->
 </head>
 <body class="weather-snow">
@@ -804,10 +839,19 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
     <div class="weather-head">
       <div class="section-label">ПОГОДА • КИЇВ</div>
     </div>
-    <div class="weather-pill" id="weatherSummary"><span id="weatherEmoji">❄️</span><span id="weatherText">Київ • завантаження погоди...</span></div>
+    <div class="weather-city" id="weatherCity">Київ</div>
+    <div class="weather-main">
+      <span id="weatherEmoji" class="weather-icon" aria-hidden="true">❄️</span>
+      <span id="weatherTempMain" class="weather-temp-main">--°</span>
+    </div>
+    <div class="weather-condition" id="weatherCondition">Завантаження погоди...</div>
+    <span id="weatherText" class="visually-hidden">Київ • завантаження погоди...</span>
     <div class="weather-updated" id="weatherUpdated">Погода обновлена: --:--</div>
-    <div class="weather-meta"><span class="chip muted" id="daylightDurationBadge">Тривалість дня: --:--</span></div>
-    <div class="sun-row"><span id="sunriseText">🌅 Схід: --:--</span><span id="sunsetText">🌇 Захід: --:--</span></div>
+    <div class="weather-sun-info">
+      <div class="weather-sun-item"><span class="weather-sun-label">СХІД</span><strong id="sunriseText">--:--</strong></div>
+      <div class="weather-sun-item"><span class="weather-sun-label">ЗАХІД</span><strong id="sunsetText">--:--</strong></div>
+      <div class="weather-daylight" id="daylightDurationBadge">Тривалість дня: --:--</div>
+    </div>
     <svg class="sun-svg" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true">
       <path d="M 16 52 A 134 44 0 0 1 284 52" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2" stroke-dasharray="4 4" />
       <path id="sunArcActive" d="M 16 52 A 134 44 0 0 1 284 52" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="420" stroke-dashoffset="420" />
@@ -1144,6 +1188,11 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         autoDetectedMode=mapWeatherCodeToMode(code,current.is_day);
         if(!isManualWeatherMode)applyWeatherMode(autoDetectedMode);
         weatherTextEl.textContent=loc.name+" • "+temp+" • "+desc;
+        const cityEl=document.getElementById("weatherCity"),tempEl=document.getElementById("weatherTempMain"),conditionEl=document.getElementById("weatherCondition"),emojiEl=document.getElementById("weatherEmoji");
+        if(cityEl)cityEl.textContent=loc.name;
+        if(tempEl)tempEl.textContent=temp;
+        if(conditionEl)conditionEl.textContent=desc;
+        if(emojiEl)emojiEl.textContent=weatherIcon(code,current.is_day===1);
         const heading=document.querySelector(".card-weather .weather-head .section-label");
         if(heading)heading.textContent="ПОГОДА • "+loc.name.toLocaleUpperCase(ru?"ru-RU":"uk-UA");
         const set=(id,label,value)=>{const el=document.getElementById(id);if(el)el.textContent=label+": "+value;};

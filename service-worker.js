@@ -1,4 +1,4 @@
-const CACHE_NAME = "meteo-shell-v7";
+const CACHE_NAME = "meteo-shell-v8";
 
 self.addEventListener("install", event => {
   self.skipWaiting();
@@ -15,8 +15,27 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   const request = event.request;
   const url = new URL(request.url);
-  if (request.method !== "GET" || url.origin !== self.location.origin || request.mode !== "navigate") return;
+  if (request.method !== "GET" || url.origin !== self.location.origin) return;
 
+  const dataRequest = /\\/(fuel-prices|outage-schedules)\\.json$/.test(url.pathname);
+  if (dataRequest) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cacheKey = new Request(url.origin + url.pathname);
+      try {
+        const response = await fetch(new Request(request, { cache: "no-store" }));
+        if (response && response.ok) await cache.put(cacheKey, response.clone());
+        return response;
+      } catch (error) {
+        const cached = await cache.match(cacheKey);
+        if (cached) return cached;
+        throw error;
+      }
+    })());
+    return;
+  }
+
+  if (request.mode !== "navigate") return;
   event.respondWith((async () => {
     try {
       const response = await fetch(new Request(request, { cache: "no-store" }));

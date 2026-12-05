@@ -496,15 +496,6 @@
     .fuel-favorites-heading:has(+ .fuel-favorite-list:empty) {display:none}
     .fuel-network-list {min-height:0}
     .fuel-network-list.fuel-network-muted {opacity:.82}
-
-
-    .clock-heading{position:relative;min-height:100px;padding-bottom:18px;box-sizing:border-box}
-    .clock-actions{position:absolute;top:42px;right:0;display:flex;flex-direction:column;align-items:flex-end;gap:5px;min-width:0;max-width:100%;z-index:2}
-    .clock-actions #globalSettingsBtn{order:0;flex:0 0 40px;margin:0}
-    .power-outage-clock{transform:translateX(-8px);order:1;display:flex;align-items:center;gap:5px;width:clamp(180px,24vw,240px);max-width:100%;min-height:34px;height:auto;min-width:0;box-sizing:border-box;margin:0;padding:5px 8px;border:1px solid var(--card-border);border-radius:9px;background:var(--chip-bg);font-size:clamp(10px,1vw,12px);line-height:1.2;color:var(--text-muted);font-weight:700;overflow:hidden;cursor:default;white-space:normal}
-    .power-outage-icon{flex:0 0 auto;font-size:13px}
-    #powerOutageText{display:block;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:clip;white-space:normal;overflow-wrap:anywhere}
-    .power-outage-clock[hidden]{display:none!important}
     @media (orientation:portrait) and (max-width:700px){.card-weather .weather-pill{font-size:clamp(20px,5.2vw,27px);line-height:1.35;padding:13px 15px}.card-weather .weather-updated{font-size:13px;line-height:1.4}.card-weather .weather-meta .chip{font-size:13px;padding:7px 10px}}
     .card-weather .sun-svg {display:none!important}
     .card-weather .weather-pill {font-size:clamp(19px,2.2vw,30px);line-height:1.35}
@@ -773,6 +764,19 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   letter-spacing: .12em;
 }
 
+
+    /* Большие часы: размер ограничен шириной карточки, края остаются свободными */
+    .card-clock { padding:clamp(14px,2.2vw,28px)!important; gap:0; }
+    .clock-heading { position:static; min-height:0; padding:0; margin:0 0 clamp(12px,2vh,22px); }
+    .time-block { width:100%; max-width:100%; justify-content:center; align-items:baseline; gap:clamp(4px,.7vw,10px); }
+    .card-clock .time-hm { font-size:clamp(58px,12vw,150px); line-height:.98; letter-spacing:-.065em; white-space:nowrap; }
+    .card-clock .time-sec { font-size:clamp(19px,3vw,38px); }
+    .card-clock .date-line { margin-top:clamp(12px,2vh,20px); text-align:center; font-size:clamp(15px,1.9vw,25px); }
+    .card-clock .sub-line { text-align:center; font-size:clamp(11px,1.2vw,15px); }
+    @media (max-width:520px) {
+      .card-clock .time-hm { font-size:clamp(54px,11.8vw,88px); }
+      .card-clock .time-sec { font-size:clamp(17px,3vw,25px); }
+    }
 </style>
 <!-- Ukraine air alerts and holiday calendar -->
 </head>
@@ -787,7 +791,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 
   <main class="dashboard">
   <section class="card card-clock">
-    <div class="clock-heading"><div class="section-label">ЧАСЫ</div><div class="clock-actions"><div id="powerOutageClock" class="power-outage-clock" aria-live="polite"><span class="power-outage-icon">⚡</span><span id="powerOutageText">График отключений не настроен</span></div></div></div>
+    <div class="clock-heading"><div class="section-label">ЧАСЫ</div></div>
     <div class="time-block"><span id="clockHM" class="time-hm">--:--</span><span id="clockSec" class="time-sec">:--</span><span id="alarmIndicator" class="alarm-indicator" aria-label="Будильник включён" title="Будильник включён" hidden>🔔</span></div>
     <div id="dateText" class="date-line">Завантаження дати...</div>
     <div id="dayNoteText" class="sub-line"></div>
@@ -875,18 +879,6 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
    <div id="gsFuelStations" class="fuel-stations-list"></div>
    <p class="settings-note" id="gsFuelNote">Цены отдельных станций показываются только если источник их предоставляет. Иначе используется средняя цена сети.</p>
   </div>
-  <h3 id="gsOutageTitle">Отключения электроэнергии</h3>
-  <label class="setting-row"><span id="gsOutageShowLabel">Показывать блок отключений</span><input id="gsOutageShow" type="checkbox" checked></label>
-  <label class="setting-row"><span id="gsOutageRegionLabel">Регион / оператор</span><select id="gsOutageRegion"><option value="kyiv">Киев · ДТЭК КЭМ</option><option value="dnipro">Днепропетровская область · ДТЭК</option><option value="cek">Днепропетровская область · ЦЭК</option></select></label>
-  <div id="gsOutageGroupPanel">
-   <label class="setting-row"><span id="gsOutageGroupLabel">Моя группа</span><select id="gsOutageGroup"></select></label>
-   <button type="button" class="fuel-find-btn" id="gsOutageUseGroup">Сохранить выбранную группу</button>
-  </div>
-  <div id="gsOutageAddressPanel" hidden>
-   <p class="settings-note">Для Киева действуют индивидуальные графики по адресу, старые группы не подходят.</p>
-   <a class="fuel-find-btn" href="https://www.dtek-kem.com.ua/ua/shutdowns" target="_blank" rel="noopener">Открыть график ДТЕК по адресу</a>
-  </div>
-  <p class="settings-note" id="gsOutageNote">Данные YASNO. Для Днепропетровской области доступны графики по группам.</p>
   <h3>Внешний вид</h3>
   <label class="setting-row"><span>Тема</span><select id="gsTheme"><option value="dark">Тёмная</option><option value="light">Светлая</option></select></label>
   <label class="setting-row"><span>Цветовая схема</span><select id="gsPalette">
@@ -1928,121 +1920,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 })();
 </script>
 
-<script>
-/* Power outage schedule: YASNO public API for Kyiv and Dnipropetrovsk */
-(function(){
- const $=id=>document.getElementById(id);
- const KEY="meteoOutageSettings";
- const BASE="https://app.yasno.ua/api/blackout-service/public/shutdowns";
- const providers={
-  kyiv:{region:25,dso:902,name:{ru:"Киев · ДТЭК КЭМ",uk:"Київ · ДТЕК КЕМ"},groups:Array.from({length:60},(_,i)=>(i+1)+".1"),city:false},
-  dnipro:{region:3,dso:301,name:{ru:"Днепропетровская область · ДТЭК",uk:"Дніпропетровська область · ДТЕК"},groups:Array.from({length:18},(_,i)=>(i+1)+".1"),city:true},
-  cek:{region:3,dso:303,name:{ru:"Днепропетровская область · ЦЭК",uk:"Дніпропетровська область · ЦЕК"},groups:Array.from({length:6},(_,i)=>[1,2].map(n=>(i+1)+"."+n)).flat(),city:true}
- };
- let cfg={},schedule=null,loading=false,lastFetch=0;
- const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return {}}};
- const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}};
- const ru=()=>{try{return JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}").lang==="ru"}catch(e){return false}};
- const tr=(r,u)=>ru()?r:u;
- const provider=()=>providers[cfg.region]||providers.kyiv;
- const group=()=>String(cfg.group||"1.1");
- const esc=s=>String(s??"").slice(0,120);
- function updateGroupOptions(){
-  const sel=$("gsOutageGroup"),p=provider();if(!sel)return;
-  const old=group();sel.innerHTML="";
-  p.groups.forEach(g=>{const o=document.createElement("option");o.value=g;o.textContent=g;sel.append(o)});
-  sel.value=p.groups.includes(old)?old:p.groups[0];cfg.group=sel.value;
- }
- function updatePanels(){
-  $("gsOutageRegion").value=cfg.region||"kyiv";
-  updateGroupOptions();
-  const individualKyiv=cfg.region==="kyiv";
-  $("gsOutageGroupPanel").hidden=individualKyiv;
-  $("gsOutageAddressPanel").hidden=!individualKyiv;
-  $("gsOutageShow").checked=cfg.show!==false;
-  $("gsOutageTitle").textContent=tr("Отключения электроэнергии","Відключення електроенергії");
-  $("gsOutageShowLabel").textContent=tr("Показывать блок отключений","Показувати блок відключень");
-  $("gsOutageRegionLabel").textContent=tr("Регион / оператор","Регіон / оператор");
-  $("gsOutageGroupLabel").textContent=tr("Моя группа","Моя група");
-  $("gsOutageUseGroup").textContent=tr("Сохранить выбранную группу","Зберегти вибрану групу");
-  $("gsOutageNote").textContent=individualKyiv
-   ?tr("Киев: индивидуальный график формируется для каждого дома. Старые группы не используются.","Київ: індивідуальний графік формується для кожного будинку. Старі групи не використовуються.")
-   :tr("Данные YASNO. Для Днепропетровской области доступны графики по группам.","Дані YASNO. Для Дніпропетровської області доступні графіки за групами.");
- }
- function dateKey(date){return date.toLocaleDateString("en-CA",{timeZone:"Europe/Kyiv"})}
- function timeText(min){return String(Math.floor(min/60)).padStart(2,"0")+":"+String(min%60).padStart(2,"0")}
- function getCurrentState(entry,now){
-  if(!entry)return {kind:"unknown",status:"NoData"};
-  if(entry.status==="NoOutages")return {kind:"on",noOutages:true};
-  if(!Array.isArray(entry.slots))return {kind:"unknown",status:entry.status||"NoData"};
-  if(entry.status==="EmergencyShutdowns")return {kind:"unknown",emergency:true};
-  if(entry.status!=="ScheduleApplies")return {kind:"unknown",status:entry.status};
-  const mins=now.getHours()*60+now.getMinutes();
-  const slots=entry.slots.filter(x=>Number.isFinite(x.start)&&Number.isFinite(x.end)&&x.start>=0&&x.end<=1440&&x.start<x.end).sort((a,b)=>a.start-b.start);
-  const active=slots.find(x=>mins>=x.start&&mins<x.end);
-  const next=slots.find(x=>x.start>mins&&x.type!=="NotPlanned");
-  if(active&&active.type!=="NotPlanned")return {kind:active.type==="Definite"?"off":"possible",until:active.end,next};
-  return {kind:"on",next};
- }
- function renderClock(){
-  const box=$("powerOutageClock"),text=$("powerOutageText");if(!box||!text)return;
-  box.hidden=cfg.show===false;
-  if(box.hidden)return;
-  box.classList.remove("is-off","is-on","is-possible","is-unknown");
-  if(cfg.region==="kyiv"){text.textContent=tr("Киев · индивидуальный график по адресу","Київ · індивідуальний графік за адресою");box.classList.add("is-unknown");return}
-  if(!cfg.enabled){text.textContent=tr("Отключения: настройте группу в ⚙","Відключення: налаштуйте групу в ⚙");box.classList.add("is-unknown");return}
-  if(loading&&!schedule){text.textContent=tr("Загружаем график отключений…","Завантажуємо графік відключень…");box.classList.add("is-unknown");return}
-  if(!schedule){text.textContent=tr("График отключений временно недоступен","Графік відключень тимчасово недоступний");box.classList.add("is-unknown");return}
-  const now=new Date(),today=schedule[group()]?.today,tomorrow=schedule[group()]?.tomorrow;
-  const state=getCurrentState(today,now);
-  const updated=schedule[group()]?.updatedOn;
-  if(state.kind==="unknown"){
-   text.textContent=state.emergency?tr("Аварийные отключения · график не действует","Аварійні відключення · графік не діє"):state.status==="WaitingForSchedule"?tr("График на сегодня ещё не опубликован","Графік на сьогодні ще не опублікований"):tr("Нет подтверждённого графика на сегодня","Немає підтвердженого графіка на сьогодні");
-   box.classList.add("is-unknown");return;
-  }
-  if(state.kind==="off"||state.kind==="possible"){
-   const until=state.until!=null?timeText(state.until):"";
-   text.textContent=state.kind==="off"?(tr("Света нет · ориентир до ","Світла немає · орієнтовно до ")+until):(tr("Возможно отключение до ","Можливе відключення до ")+until);
-   box.classList.add(state.kind==="off"?"is-off":"is-possible");return;
-  }
-  if(state.next){
-   const label=state.next.type==="Definite"?tr("Отключение ","Відключення "):tr("Возможное отключение ","Можливе відключення ");
-   text.textContent=tr("Свет есть · ","Світло є · ")+label+timeText(state.next.start);
-  }else if(tomorrow&&Array.isArray(tomorrow.slots)){
-   const next=tomorrow.slots.find(x=>x.type!=="NotPlanned");
-   text.textContent=next?tr("Свет есть · завтра отключение ","Світло є · завтра відключення ")+timeText(next.start):tr("Свет есть · отключений не запланировано","Світло є · відключень не заплановано");
-  }else text.textContent=tr("Свет есть · отключений не запланировано","Світло є · відключень не заплановано");
-  box.classList.add("is-on");
- }
- async function loadSchedule(force=false){
-  if(loading)return;
-  if(cfg.region==="kyiv"){schedule=null;renderClock();return}
-  if(!cfg.enabled||cfg.show===false){renderClock();return}
-  if(!force&&Date.now()-lastFetch<180000)return;
-  loading=true;renderClock();
-  try{
-   const p=provider(),url="./outage-schedules.json?ts="+Date.now();
-   const response=await fetch(url,{cache:"no-store"});
-   if(!response.ok)throw new Error("Schedule cache HTTP "+response.status);
-   const payload=await response.json(),data=payload?.schedules?.[p.region+"-"+p.dso];
-   if(!data||typeof data!=="object"||Array.isArray(data))throw new Error(payload?.errors?.[p.region+"-"+p.dso]||"Schedule cache has no data");
-   schedule=data;lastFetch=Date.now();renderClock();
-  }catch(e){schedule=null;renderClock()}
-  finally{loading=false;renderClock()}
- }
- cfg=read();cfg.region=providers[cfg.region]?cfg.region:"kyiv";cfg.group=String(cfg.group||"1.1");cfg.enabled=cfg.enabled===true;cfg.show=cfg.show!==false;delete cfg.mode;delete cfg.address;
- updatePanels();
- $("gsOutageShow").addEventListener("change",e=>{cfg.show=e.target.checked;save();renderClock();if(cfg.show)loadSchedule(true)});
- $("gsOutageRegion").addEventListener("change",e=>{cfg.region=e.target.value;cfg.group=providers[cfg.region].groups[0];schedule=null;save();updatePanels();loadSchedule(true)});
- $("gsOutageGroup").addEventListener("change",e=>{cfg.group=e.target.value;cfg.enabled=true;save();loadSchedule(true)});
- $("gsOutageUseGroup").addEventListener("click",()=>{cfg.group=$("gsOutageGroup").value;cfg.enabled=true;cfg.show=true;$("gsOutageShow").checked=true;save();updatePanels();loadSchedule(true)});
- $("gsLang").addEventListener("change",()=>setTimeout(updatePanels,0));
- $("gsOutageRegion").addEventListener("change",()=>setTimeout(updatePanels,0));
- renderClock();loadSchedule(true);
- setInterval(()=>loadSchedule(true),180000);
- setInterval(renderClock,15000);
-})();
-</script>
+
 <!-- Restore stable dashboard layout -->
 <!-- ticker-gear-size-and-outage-position-v2 -->
 </body>

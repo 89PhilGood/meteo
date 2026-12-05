@@ -97,33 +97,6 @@ jobs:
               raise SystemExit("YASNO did not return any outage schedules")
           PY
 
-      - name: Probe DTEK Kyiv address API
-        run: |
-          python -m pip install --quiet dtek-blackout-client==0.2.1
-          python - <<'PY'
-          import asyncio, json
-          from dtek_client import DtekClient
-          async def main():
-              async with DtekClient("kem") as client:
-                  streets = await client.get_streets()
-                  names = [s.name for s in streets]
-                  matches = [s for s in names if "лісківська" in s.lower()]
-                  print("DTEK_STREET_COUNT:", len(names))
-                  print("DTEK_STREET_MATCHES:", json.dumps(matches, ensure_ascii=False))
-                  result = {"source":"DTEK Kyiv City Networks","streets":names,"matches":matches}
-                  if matches:
-                      response = await client.get_home_num("м. Київ", matches[0])
-                      raw = response.model_dump(mode="json")
-                      result["street"] = matches[0]
-                      result["home_response"] = raw
-                      print("DTEK_HOUSE_COUNT:", len(raw.get("houses", {})))
-                      print("DTEK_HOUSE_14:", json.dumps(raw.get("houses", {}).get("14"), ensure_ascii=False))
-                      print("DTEK_FACT_KEYS:", list((raw.get("fact") or {}).keys())[:5])
-                  with open("dtek-probe.json", "w", encoding="utf-8") as f:
-                      json.dump(result, f, ensure_ascii=False, separators=(",", ":"))
-          asyncio.run(main())
-          PY
-
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:

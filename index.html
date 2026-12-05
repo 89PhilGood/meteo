@@ -1188,7 +1188,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       const DEFAULT_WEATHER_LOCATION = {name:"Київ",latitude:50.4501,longitude:30.5234,timezone:"Europe/Kyiv"};
       let weatherLocation = DEFAULT_WEATHER_LOCATION;
       // Fixed forecast location: Kyiv. City search is intentionally disabled.
-      const REFRESH_INTERVAL_MS = 10 * 60 * 1000;
+      const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
       let refreshInProgress = false;
       const getLang = () => { try { return JSON.parse(localStorage.getItem("meteoBentoSettings") || "{}").lang || "uk"; } catch(e) { return "uk"; } };
 

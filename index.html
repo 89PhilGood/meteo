@@ -212,6 +212,55 @@ body[data-weather="storm"].lightning-flash::after{content:"";position:fixed;inse
   .ticker span { font-size: 13px; }
 }
 
+
+/* Final mobile alignment: explicit grid areas keep calendar and ticker in view. */
+@media (max-width: 650px) and (orientation: portrait) {
+  .wrap {
+    display: grid;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    grid-template-areas: "left" "right" "ticker";
+    align-items: start;
+    justify-items: stretch;
+  }
+  .left { grid-area: left; width: 100%; min-width: 0; align-items: stretch; }
+  #c-cal { width: 100%; min-width: 0; margin: 0; }
+  #cal { width: 100%; table-layout: fixed; }
+  .right { grid-area: right; width: 100%; min-width: 0; }
+  #c-weather, #c-rates { width: 100%; min-width: 0; }
+  .ticker {
+    grid-area: ticker;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    margin: 0 0 8px;
+    align-self: stretch;
+  }
+}
+@media (min-width: 651px) and (max-width: 900px) and (orientation: landscape) {
+  .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas: "left right" "ticker ticker";
+    align-items: stretch;
+  }
+  .left { grid-area: left; width: 100%; min-width: 0; }
+  #c-cal { width: 100%; min-width: 0; }
+  #cal { width: 100%; table-layout: fixed; }
+  .right { grid-area: right; width: 100%; min-width: 0; }
+  .ticker {
+    grid-area: ticker;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 34px;
+    margin: 0;
+  }
+}
+
 </style>
 </head>
 <body>

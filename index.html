@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-05T23:07:37.718Z" />
+  <meta name="meteo-build" content="2026-12-05T23:08:02.799Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -1177,7 +1177,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
     <div class="weather-modal-head"><strong id="weatherModalTitle">Погода и прогноз</strong><button type="button" id="closeWeatherDetails" aria-label="Закрыть">✕</button></div>
     <div class="weather-quick" id="weatherQuick"><span id="weatherFeels">Ощущается: --°</span><span id="weatherHumidity">Влажность: --%</span><span id="weatherWind">Ветер: -- км/ч</span><span id="weatherRain">Осадки: --%</span></div>
     <h3 id="dailyTitle">Прогноз на 5 днів</h3><div class="daily-forecast" id="dailyForecast"><span class="weather-city-hint">Загрузка прогноза…</span></div>
-    <p class="weather-source-note">Данные: Open-Meteo. Прогноз может отличаться от фактических условий.</p>
+    <p class="weather-source-note" id="weatherSourceNote">Данные: Open-Meteo. Прогноз может отличаться от фактических условий.</p>
   </div>
 </div>
 <div id="globalSettings" aria-hidden="true">
@@ -1890,12 +1890,17 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         }
       });
 
+      const updateOledButton=()=>{
+        const ru=getLang()==="ru",en=getLang()==="en";
+        toggleOledBtn.textContent="OLED Shift: "+(en?(oledEnabled?"on":"off"):ru?(oledEnabled?"активен":"выключен"):(oledEnabled?"активний":"вимкнено"));
+      };
+      window.addEventListener("meteo-language-change",updateOledButton);
       toggleOledBtn.addEventListener("click", function () {
         oledEnabled = !oledEnabled;
         document.querySelector(".dashboard").style.animation = oledEnabled
           ? "oledShift 28s ease-in-out infinite alternate"
           : "none";
-        toggleOledBtn.textContent = "OLED Shift: " + (oledEnabled ? "активний" : "вимкнено");
+        updateOledButton();
       });
 
       refreshNowBtn.addEventListener("click", function () {
@@ -1918,6 +1923,10 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       window.addEventListener("meteo-weather-location-change",()=>{try{weatherLocation=JSON.parse(localStorage.getItem("meteoWeatherLocation")||"null")||DEFAULT_WEATHER_LOCATION;}catch(e){weatherLocation=DEFAULT_WEATHER_LOCATION;}refreshAllData(true);});
       window.addEventListener("meteo-calendar-date-change",()=>{const now=new Date();renderCalendar(now);updateSunArc(now);});
       applyWeatherMode("clear");
+      if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)oledEnabled=false;
+      const dashboard=document.querySelector(".dashboard");
+      if(dashboard)dashboard.style.animation=oledEnabled?"oledShift 28s ease-in-out infinite alternate":"none";
+      updateOledButton();
       tick();
       setInterval(tick, 60 * 1000);
       refreshAllData(true);
@@ -1966,7 +1975,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   document.querySelectorAll("#gsTheme option,#gsFont option,#weatherModeSelect option").forEach(opt=>{
     const v=opt.value;
     if(opt.parentElement.id==="gsTheme") opt.textContent=en?(v==="dark"?"Dark":"Light"):ru?(v==="dark"?"Тёмная":"Светлая"):(v==="dark"?"Темна":"Світла");
-    if(opt.parentElement.id==="gsFont") opt.textContent=ru?({system:"Системный","monospace":"Моноширинный"}[v]||opt.textContent):({system:"Системний","monospace":"Моноширинний"}[v]||opt.textContent);
+    if(opt.parentElement.id==="gsFont") opt.textContent=en?({system:"System",monospace:"Monospace"}[v]||opt.textContent):ru?({system:"Системный",monospace:"Моноширинный"}[v]||opt.textContent):({system:"Системний",monospace:"Моноширинний"}[v]||opt.textContent);
     if(opt.parentElement.id==="weatherModeSelect") opt.textContent=(en?{auto:"🔄 Automatic",snow:"❄️ Snow",rain:"🌧️ Rain",clear:"☀️ Clear",partly:"⛅ Partly cloudy",clouds:"☁️ Cloudy",storm:"⛈️ Thunderstorm",night:"🌙 Night",none:"No animation"}:ru?{auto:"🔄 Авто по погоде",snow:"❄️ Снег",rain:"🌧️ Дождь",clear:"☀️ Ясно",partly:"⛅ Переменная облачность",clouds:"☁️ Облачно",storm:"⛈️ Гроза",night:"🌙 Ночь",none:"Без анимации"}:{auto:"🔄 Авто за погодою",snow:"❄️ Сніг",rain:"🌧️ Дощ",clear:"☀️ Ясно",partly:"⛅ Мінлива хмарність",clouds:"☁️ Хмарно",storm:"⛈️ Гроза",night:"🌙 Ніч",none:"Без анімації"})[v]||opt.textContent;
   });
   $("globalSettingsBtn").title=en?"Settings":ru?"Настройки":"Налаштування";
@@ -1981,7 +1990,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   if(en){
    const byId={
     "sunriseLabel":"Sunrise","sunsetLabel":"Sunset","daylightLabel":"Daylight",
-    "holidayCaption":"Upcoming holidays","weatherModalTitle":"Weather in Kyiv","dailyTitle":"5-day forecast",
+    "holidayCaption":"Upcoming holidays","weatherModalTitle":"Weather in Kyiv","dailyTitle":"5-day forecast","weatherSourceNote":"Data: Open-Meteo. Forecast may differ from actual conditions.",
     "weatherFeels":"Feels like: --°","weatherHumidity":"Humidity: --%","weatherWind":"Wind: -- km/h","weatherRain":"Precipitation: --%",
     "gsFuelFavoritesHeading":"Favorite stations",
     "gsTextColorLabel":"Text color","gsBgColorLabel":"Background color","gsCustomBgLabel":"Custom background (photo)",

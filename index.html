@@ -2279,9 +2279,14 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   $("fuelTitle").textContent=en?"FUEL PRICES":ru?"ЦЕНЫ НА ТОПЛИВО":"ЦІНИ НА ПАЛЬНЕ";
   renderNetworkOptions();renderPrices();renderStationPicker();
  }
+ function fuelDiagnostic(message){
+  const box=$("fuelNetworkList");
+  if(box){box.textContent="Диагностика топлива: "+message;box.style.whiteSpace="pre-wrap";box.style.overflowWrap="anywhere"}
+ }
  async function loadPrices(){
-  if(loadingPrices)return;
+  if(loadingPrices){fuelDiagnostic("загрузка уже выполняется; повторный запуск пропущен");return}
   loadingPrices=true;
+  fuelDiagnostic("запуск загрузчика…");
   let lastError=null;
   try{
    for(let attempt=0;attempt<3;attempt++){
@@ -2296,10 +2301,14 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
      }
      const url=new URL(appPath+"fuel-prices.json",location.origin);
      url.searchParams.set("ts",String(Date.now()));
+     fuelDiagnostic("запрос: "+url.href+" · попытка "+(attempt+1)+"/3");
      const request=(async()=>{
       const response=await fetch(url.href,{cache:"no-store",signal:controller.signal});
+      fuelDiagnostic("ответ сервера: HTTP "+response.status+" · "+url.pathname);
       if(!response.ok)throw new Error("HTTP "+response.status);
-      return await response.json();
+      const parsed=await response.json();
+      fuelDiagnostic("JSON получен, записей: "+(Array.isArray(parsed?.prices)?parsed.prices.length:"неверный формат"));
+      return parsed;
      })();
      const data=await Promise.race([request,new Promise((_,reject)=>{
       timer=setTimeout(()=>{controller.abort();reject(new Error("Fuel data request timed out"));},12000);
@@ -2313,9 +2322,11 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
      $("gsFuelType").value=currentFuel();
      renderNetworkOptions();
      renderPrices();
+     fuelDiagnostic("успешно загружено: "+priceRows.length+" записей");
      return;
     }catch(e){
      lastError=e&&e.name==="AbortError"?new Error("Fuel data request timed out"):e;
+     fuelDiagnostic("ошибка, попытка "+(attempt+1)+"/3: "+(lastError?.message||String(lastError)));
      if(attempt<2)await new Promise(resolve=>setTimeout(resolve,900*(attempt+1)));
     }finally{
      if(timer)clearTimeout(timer);
@@ -2342,6 +2353,8 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
    if(settingsBox)settingsBox.textContent=isEn()?"Network list is temporarily unavailable.":isRu()?"Список сетей временно недоступен.":"Список мереж тимчасово недоступний.";
   }finally{
    loadingPrices=false;
+   const box=$("fuelNetworkList");
+   if(box && box.textContent.includes("Диагностика топлива:"))fuelDiagnostic("загрузчик завершил работу");
   }
  }
  function unwrapStationData(data){

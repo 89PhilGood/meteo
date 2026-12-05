@@ -1815,6 +1815,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       });
 
       window.addEventListener("meteo-weather-location-change",()=>{try{weatherLocation=JSON.parse(localStorage.getItem("meteoWeatherLocation")||"null")||DEFAULT_WEATHER_LOCATION;}catch(e){weatherLocation=DEFAULT_WEATHER_LOCATION;}refreshAllData(true);});
+      window.addEventListener("meteo-calendar-date-change",()=>{const now=new Date();renderCalendar(now);updateSunArc(now);});
       applyWeatherMode("clear");
       tick();
       setInterval(tick, 1000);
@@ -2280,6 +2281,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 <!-- Independent clock heartbeat: keeps the clock running even if another widget script fails -->
 <script>
 (function(){
+  let lastCalendarDate="";
   function updateDashboardClock(){
     const now=new Date();
     const hm=document.getElementById("clockHM");
@@ -2322,11 +2324,10 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         sec.dataset.second=nextSeconds;
       }
     }
-    const date=document.getElementById("dateText");
-    if(date){
-      const lang=(document.documentElement.lang||"uk").toLowerCase();
-      const formatted=new Intl.DateTimeFormat(lang.startsWith("ru")?"ru-RU":"uk-UA",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(now);
-      date.textContent=formatted.charAt(0).toLocaleUpperCase(lang.startsWith("ru")?"ru-RU":"uk-UA")+formatted.slice(1);
+    const calendarDate=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+    if(calendarDate!==lastCalendarDate){
+      lastCalendarDate=calendarDate;
+      window.dispatchEvent(new Event("meteo-calendar-date-change"));
     }
   }
   updateDashboardClock();

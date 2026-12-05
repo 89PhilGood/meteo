@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-05T19:42:00Z" />
+  <meta name="meteo-build" content="2026-12-05T18:30:00Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -437,6 +437,7 @@
     .section-label { font-size:clamp(12px,1.15vw,16px); letter-spacing:.12em; }
     .weather-head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
     .weather-pill { font-size:clamp(17px,2vw,28px); padding:12px 16px; }
+    .weather-updated { font-size:clamp(11px,1.05vw,14px); color:var(--text-muted); margin-top:-5px; }
     .weather-meta { display:flex; }
     .sun-row { font-size:clamp(13px,1.25vw,17px); margin:4px 0 0; }
     .sun-svg { height:clamp(48px,7vh,82px); flex:none; }
@@ -580,6 +581,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       <button type="button" class="chip muted" id="toggleWeatherControlsBtn">Налаштування</button>
     </div>
     <div class="weather-pill" id="weatherSummary"><span id="weatherEmoji">❄️</span><span id="weatherText">Київ • завантаження погоди...</span></div>
+    <div class="weather-updated" id="weatherUpdated">Погода обновлена: --:--</div>
     <div class="weather-meta"><span class="chip muted" id="daylightDurationBadge">Тривалість дня: --:--</span></div>
     <div class="sun-row"><span id="sunriseText">🌅 Схід: --:--</span><span id="sunsetText">🌇 Захід: --:--</span></div>
     <svg class="sun-svg" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true">
@@ -692,6 +694,28 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       let isManualWeatherMode = false;
       let oledEnabled = true;
       let sunTimesMinutes = { sunrise: 7 * 60 + 41, sunset: 15 * 60 + 55 };
+      const WEATHER_UPDATED_KEY = "meteoWeatherUpdatedAt";
+      function renderWeatherUpdated(timestamp) {
+        const el = document.getElementById("weatherUpdated");
+        if (!el) return;
+        const ru = getLang() === "ru";
+        if (!timestamp) {
+          el.textContent = ru ? "Погода ещё не обновлялась" : "Погода ще не оновлювалася";
+          return;
+        }
+        const date = new Date(Number(timestamp));
+        if (Number.isNaN(date.getTime())) {
+          el.textContent = ru ? "Время обновления неизвестно" : "Час оновлення невідомий";
+          return;
+        }
+        const time = String(date.getHours()).padStart(2,"0") + ":" + String(date.getMinutes()).padStart(2,"0");
+        const today = new Date();
+        const sameDay = date.getFullYear()===today.getFullYear() && date.getMonth()===today.getMonth() && date.getDate()===today.getDate();
+        const day = String(date.getDate()).padStart(2,"0") + "." + String(date.getMonth()+1).padStart(2,"0");
+        el.textContent = (ru ? "Погода обновлена: " : "Погоду оновлено: ") + (sameDay ? time : day + " " + time);
+      }
+      try { renderWeatherUpdated(localStorage.getItem(WEATHER_UPDATED_KEY)); } catch(e) { renderWeatherUpdated(null); }
+      window.renderWeatherUpdated = renderWeatherUpdated;
 
       function clearParticles() {
         weatherLayer.querySelectorAll(".particle").forEach((n) => n.remove());
@@ -852,6 +876,9 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           document.getElementById("daylightDurationBadge").textContent =
             (ru ? "Длительность дня: " + dh + " ч " + String(dm).padStart(2, "0") + " мин" : "Тривалість дня: " + dh + " год " + String(dm).padStart(2, "0") + " хв");
         }
+        const weatherUpdatedAt = Date.now();
+        try { localStorage.setItem(WEATHER_UPDATED_KEY, String(weatherUpdatedAt)); } catch(e) {}
+        renderWeatherUpdated(weatherUpdatedAt);
       }
 
       let alertRegions = [];
@@ -1225,8 +1252,12 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 /* Automatic app updates for the iPhone Home Screen version */
 (function(){
   if (!('serviceWorker' in navigator)) return;
-  const BUILD = "2026-12-05T19:42:00Z";
+  const BUILD = "2026-12-05T18:30:00Z";
   let refreshing = false;
+  let swRegistration = null;
+  const updateServiceWorker = async () => {
+    try { if (swRegistration) await swRegistration.update(); } catch (e) { /* Retry on the next check. */ }
+  };
   const checkPageVersion = async () => {
     if (document.hidden) return;
     try {
@@ -1241,13 +1272,21 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
     } catch (e) { /* Keep the running dashboard usable while offline. */ }
   };
   navigator.serviceWorker.register("./service-worker.js", {scope:"./", updateViaCache:"none"})
-    .then(registration => registration.update())
+    .then(registration => { swRegistration = registration; return registration.update(); })
     .catch(error => console.warn("App update check:", error));
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (!refreshing) { refreshing = true; location.reload(); }
   });
-  document.addEventListener("visibilitychange", checkPageVersion);
-  setInterval(checkPageVersion, 10 * 60 * 1000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      checkPageVersion();
+      updateServiceWorker();
+    }
+  });
+  setInterval(() => {
+    checkPageVersion();
+    updateServiceWorker();
+  }, 10 * 60 * 1000);
 })();
 </script>
 

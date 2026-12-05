@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-05T22:45:00Z" />
+  <meta name="meteo-build" content="2026-12-05T23:05:00Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -1375,14 +1375,26 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 
         const usd = list.find((item) => item && item.cc === "USD");
         const eur = list.find((item) => item && item.cc === "EUR");
+        const ru = getLang() === "ru";
+        const rateNote = (dateText) => {
+          if (!dateText) return "Курс НБУ";
+          const parts = dateText.split(".");
+          const rateDate = parts.length === 3 ? new Date(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0])) : null;
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          if (rateDate && !Number.isNaN(rateDate.getTime()) && rateDate > today) {
+            return (ru ? "Действует с " : "Діє з ") + parts.slice(0, 2).join(".");
+          }
+          return "Курс НБУ на " + dateText;
+        };
 
         if (usd && typeof usd.rate === "number") {
           document.getElementById("usdRate").textContent = usd.rate.toFixed(2) + " грн";
-          document.getElementById("usdNote").textContent = "Курс НБУ" + (usd.exchangedate ? " на " + usd.exchangedate : "");
+          document.getElementById("usdNote").textContent = rateNote(usd.exchangedate);
         }
         if (eur && typeof eur.rate === "number") {
           document.getElementById("eurRate").textContent = eur.rate.toFixed(2) + " грн";
-          document.getElementById("eurNote").textContent = "Курс НБУ" + (eur.exchangedate ? " на " + eur.exchangedate : "");
+          document.getElementById("eurNote").textContent = rateNote(eur.exchangedate);
         }
       }
 

@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-06T05:00:00Z" />
+  <meta name="meteo-build" content="2026-12-06T05:20:00Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -211,6 +211,13 @@
     /* Automatic night dimming and whole-dashboard air-alert frame */
     .dashboard{transition:filter 1.6s ease}
     body.dashboard-dim .dashboard{filter:brightness(.75)}
+    /* A fixed dim layer is more reliable than filtering a transformed container on iOS */
+    #nightDimOverlay{
+      position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.25);
+      opacity:0;pointer-events:none;transition:opacity 1.6s ease;
+    }
+    body.dashboard-dim #nightDimOverlay{opacity:1}
+    @media(prefers-reduced-motion:reduce){#nightDimOverlay{transition:none!important}}
     .dashboard::after{
       content:"";position:absolute;inset:-5px;z-index:8;pointer-events:none;
       border:2px solid rgba(239,68,68,0);border-radius:24px;
@@ -2282,9 +2289,11 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
     lastActivity=Date.now();
     updateDim();
   }
-  ["pointerdown","touchstart","keydown","wheel"].forEach(type=>{
-    window.addEventListener(type,activity,{passive:true});
+  ["pointerdown","pointerup","touchstart","touchend","keydown","wheel"].forEach(type=>{
+    window.addEventListener(type,activity,{passive:true,capture:true});
   });
+  window.addEventListener("pageshow",activity);
+  window.addEventListener("focus",activity);
   window.addEventListener("pointermove",()=>{
     const now=Date.now();
     if(now-lastPointerMove<10000)return;
@@ -2295,6 +2304,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)updateDim()});
 })();
 </script>
+<div id="nightDimOverlay" aria-hidden="true"></div>
 <!-- ticker-gear-size-and-outage-position-v2 -->
 </body>
 </html>

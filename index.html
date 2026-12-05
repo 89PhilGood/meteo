@@ -1764,9 +1764,14 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 
         const marker = document.getElementById("sunMarker");
         const activePath = document.getElementById("sunArcActive");
-        marker.setAttribute("cx", cx.toFixed(1));
-        marker.setAttribute("cy", cy.toFixed(1));
-        activePath.style.strokeDashoffset = String((420 * (1 - progress)).toFixed(1));
+        // The compact dashboard may omit this optional SVG decoration.
+        if (marker) {
+          marker.setAttribute("cx", cx.toFixed(1));
+          marker.setAttribute("cy", cy.toFixed(1));
+        }
+        if (activePath) {
+          activePath.style.strokeDashoffset = String((420 * (1 - progress)).toFixed(1));
+        }
       }
 
       function tick() {

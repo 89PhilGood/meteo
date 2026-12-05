@@ -1,77 +1,169 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang='uk'>
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
+<meta name='apple-mobile-web-app-capable' content='yes'>
+<meta name='apple-mobile-web-app-status-bar-style' content='black-translucent'>
 <title>Метеостанція</title>
 <style>
+  :root { --bg: #000000; --card: #111111; --text: #e8e8e8; --date: #88aaaa; --accent: #22aa66; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; background: #000; color: #e8e8e8; font-family: -apple-system, Helvetica, Arial, sans-serif; overflow: hidden; }
-  .wrap { display: grid; height: 100%; padding: 16px; gap: 12px; grid-template-rows: auto auto 1fr auto; }
-  .clock { text-align: center; }
-  .time { font-size: 22vw; font-weight: 200; line-height: 1; letter-spacing: -2px; }
-  .date { font-size: 5vw; color: #8aa; margin-top: 4px; }
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .card { background: #111; border-radius: 16px; padding: 14px; }
-  .card h2 { font-size: 3.2vw; color: #678; font-weight: 500; text-transform: uppercase; margin-bottom: 6px; }
-  .temp { font-size: 12vw; font-weight: 300; }
-  .small { font-size: 3.6vw; color: #aab; }
-  .rate { font-size: 6vw; margin: 4px 0; }
-  .cal { font-size: 3vw; width: 100%; text-align: center; border-collapse: collapse; }
-  .cal td, .cal th { padding: 3px 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: -apple-system, Helvetica, Arial, sans-serif; overflow: hidden; }
+  .wrap { height: 100%; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto; gap: 2.5vh 2vw; padding: 3vh max(2vw, env(safe-area-inset-right)) 3vh max(2vw, env(safe-area-inset-left)); }
+  .wrap.one { grid-template-columns: 1fr; }
+  .wrap.nonews { grid-template-rows: 1fr; }
+  .left { display: flex; flex-direction: column; justify-content: space-around; min-height: 0; }
+  .right { display: grid; grid-auto-rows: 1fr; gap: 2.5vh; min-height: 0; }
+  .time { font-size: 30vh; font-weight: 200; line-height: 1; text-align: center; }
+  .time.sec { font-size: 22vh; }
+  .big .time { font-size: 48vh; }
+  .big .time.sec { font-size: 34vh; }
+  .date { font-size: 5.5vh; color: var(--date); text-align: center; }
+  .card { background: var(--card); border-radius: 2.5vh; padding: 2vh 2.5vh; min-height: 0; overflow: hidden; }
+  .card h2 { font-size: 3vh; color: #678; font-weight: 500; text-transform: uppercase; margin-bottom: 0.8vh; }
+  .wrow { display: flex; align-items: center; gap: 3vw; }
+  .temp { font-size: 15vh; font-weight: 300; line-height: 1; }
+  .small { font-size: 4.2vh; color: #aab; line-height: 1.3; }
+  .rate { font-size: 8vh; line-height: 1.2; }
+  .many .rate { font-size: 5vh; }
+  .cal { font-size: 3vh; width: 100%; text-align: center; border-collapse: collapse; }
+  .cal td, .cal th { padding: 0.3vh 0; }
   .cal th { color: #678; font-weight: 400; }
-  .cal .today { background: #2a6; color: #000; border-radius: 50%; }
-  .ticker { white-space: nowrap; overflow: hidden; background: #111; border-radius: 12px; padding: 10px 0; }
-  .ticker span { display: inline-block; padding-left: 100%; font-size: 4vw; animation: run 120s linear infinite; }
+  .cal .today { background: var(--accent); color: #000; border-radius: 1vh; }
+  .ticker { grid-column: 1 / -1; white-space: nowrap; overflow: hidden; background: var(--card); border-radius: 2vh; padding: 1.8vh 0; }
+  .ticker span { display: inline-block; padding-left: 100%; font-size: 4.5vh; }
   @keyframes run { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+  #gear { position: fixed; top: max(1vh, env(safe-area-inset-top)); right: max(1vw, env(safe-area-inset-right)); width: 9vh; height: 9vh; border: 0; border-radius: 50%; background: transparent; color: var(--text); font-size: 6vh; opacity: 0.25; z-index: 5; }
+  #panel { position: fixed; inset: 0; background: rgba(0,0,0,0.95); overflow-y: auto; z-index: 10; font-size: 16px; color: #e8e8e8; }
+  #panel[hidden] { display: none; }
+  .pin { max-width: 560px; margin: 0 auto; padding: 14px max(16px, env(safe-area-inset-left)) 40px; }
+  .ptop { display: flex; justify-content: space-between; align-items: center; font-size: 20px; margin-bottom: 8px; }
+  #panel h3 { font-size: 13px; color: #789; text-transform: uppercase; margin: 18px 0 6px; font-weight: 500; }
+  #panel label { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid #222; }
+  #panel input[type=checkbox] { width: 22px; height: 22px; }
+  #panel input[type=color] { width: 54px; height: 32px; border: 0; padding: 0; background: none; }
+  #panel input[type=range] { width: 50%; }
+  #panel select, #panel button { font-size: 16px; padding: 8px 12px; border-radius: 10px; border: 1px solid #333; background: #1a1a1a; color: #e8e8e8; }
+  #panel select { width: 100%; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="clock">
-    <div class="time" id="time">--:--</div>
-    <div class="date" id="date"></div>
+<div class='wrap' id='wrap'>
+  <div class='left'>
+    <div>
+      <div class='time' id='time'>--:--</div>
+      <div class='date' id='date'></div>
+    </div>
+    <div class='card' id='c-cal'><h2 id='mname'></h2><table class='cal' id='cal'></table></div>
   </div>
-  <div class="row">
-    <div class="card"><h2>Київ</h2><div class="temp" id="temp">--°</div><div class="small" id="wdesc"></div><div class="small" id="wdays"></div></div>
-    <div class="card"><h2>Курс НБУ</h2><div class="rate" id="usd">USD --</div><div class="rate" id="eur">EUR --</div></div>
+  <div class='right' id='right'>
+    <div class='card' id='c-weather'>
+      <h2 id='cityname'>Київ</h2>
+      <div class='wrow'>
+        <div class='temp' id='temp'>--°</div>
+        <div><div class='small' id='wdesc'></div><div class='small' id='wdays'></div></div>
+      </div>
+    </div>
+    <div class='card' id='c-rates'><h2>Курс НБУ</h2><div id='rbox'></div></div>
   </div>
-  <div class="card"><h2 id="mname"></h2><table class="cal" id="cal"></table></div>
-  <div class="ticker"><span id="news">Завантаження новин...</span></div>
+  <div class='ticker' id='ticker'><span id='ntext'>Завантаження новин...</span></div>
 </div>
+
+<button id='gear'>⚙</button>
+<div id='panel' hidden>
+  <div class='pin'>
+    <div class='ptop'><b>Настройки</b><button id='closebtn'>Готово</button></div>
+    <h3>Что показывать</h3>
+    <label>Погода <input type='checkbox' data-show='weather'></label>
+    <label>Курс валют <input type='checkbox' data-show='rates'></label>
+    <label>Календарь <input type='checkbox' data-show='calendar'></label>
+    <label>Новости <input type='checkbox' data-show='news'></label>
+    <label>Секунды в часах <input type='checkbox' id='seconds'></label>
+    <h3>Город для погоды</h3>
+    <select id='city'></select>
+    <h3>Валюты</h3>
+    <div id='curs'></div>
+    <h3>Новости</h3>
+    <select id='feed'></select>
+    <label>Скорость строки <span><input type='range' id='speed' min='30' max='400' step='10'> <span id='speedv'></span></span></label>
+    <h3>Цвета</h3>
+    <div id='colors'></div>
+    <h3>&nbsp;</h3>
+    <button id='reset'>Сбросить всё</button>
+  </div>
+</div>
+
 <script>
-const WCODE = {0:'Ясно',1:'Переважно ясно',2:'Мінлива хмарність',3:'Хмарно',45:'Туман',48:'Паморозь',51:'Мряка',61:'Дощ',63:'Дощ',65:'Сильний дощ',71:'Сніг',73:'Сніг',75:'Сильний сніг',80:'Злива',95:'Гроза'};
+const $ = id => document.getElementById(id);
+const WCODE = {0:'Ясно',1:'Переважно ясно',2:'Мінлива хмарність',3:'Хмарно',45:'Туман',48:'Памороз',51:'Мряка',53:'Мряка',55:'Мряка',61:'Дощ',63:'Дощ',65:'Сильний дощ',71:'Сніг',73:'Сніг',75:'Сильний сніг',77:'Крупа',80:'Злива',81:'Злива',82:'Сильна злива',85:'Снігопад',86:'Сильний снігопад',95:'Гроза',96:'Гроза з градом',99:'Гроза з градом'};
 const DAYS = ['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
+const CITIES = {kyiv:['Київ',50.45,30.52], lviv:['Львів',49.84,24.03], kharkiv:['Харків',49.99,36.23], odesa:['Одеса',46.48,30.73], dnipro:['Дніпро',48.46,35.05]};
+const FEEDS = {tsn:['ТСН','https://tsn.ua/rss/full.rss'], pravda:['Українська правда','https://www.pravda.com.ua/rss/']};
+const CURS = ['USD','EUR','PLN','GBP'];
+const COLORS = {bg:'Фон', card:'Карточки', text:'Основной текст', date:'Дата', accent:'Выделение сегодня'};
+const DEF = {show:{weather:true, rates:true, calendar:true, news:true}, seconds:false, city:'kyiv', cur:['USD','EUR'], feed:'tsn', speed:100, colors:{bg:'#000000', card:'#111111', text:'#e8e8e8', date:'#88aaaa', accent:'#22aa66'}};
+
+function load() {
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem('meteo') || '{}'); } catch (e) {}
+  const d = JSON.parse(JSON.stringify(DEF));
+  const show = Object.assign(d.show, s.show);
+  const colors = Object.assign(d.colors, s.colors);
+  return Object.assign(d, s, {show: show, colors: colors});
+}
+function save() {
+  try { localStorage.setItem('meteo', JSON.stringify(S)); } catch (e) {}
+}
+let S = load();
+
+function apply() {
+  const st = document.documentElement.style;
+  for (const k in S.colors) st.setProperty('--' + k, S.colors[k]);
+  const rightOn = S.show.weather || S.show.rates;
+  $('c-weather').style.display = S.show.weather ? '' : 'none';
+  $('c-rates').style.display = S.show.rates ? '' : 'none';
+  $('right').style.display = rightOn ? '' : 'none';
+  $('c-cal').style.display = S.show.calendar ? '' : 'none';
+  $('ticker').style.display = S.show.news ? '' : 'none';
+  $('wrap').classList.toggle('one', !rightOn);
+  $('wrap').classList.toggle('nonews', !S.show.news);
+  $('wrap').classList.toggle('big', !rightOn && !S.show.calendar);
+  $('time').classList.toggle('sec', S.seconds);
+  tick();
+}
 
 function tick() {
   const d = new Date();
-  document.getElementById('time').textContent = d.toLocaleTimeString('uk-UA', {hour:'2-digit', minute:'2-digit'});
-  document.getElementById('date').textContent = d.toLocaleDateString('uk-UA', {weekday:'long', day:'numeric', month:'long'});
+  const o = {hour:'2-digit', minute:'2-digit'};
+  if (S.seconds) o.second = '2-digit';
+  $('time').textContent = d.toLocaleTimeString('uk-UA', o);
+  $('date').textContent = d.toLocaleDateString('uk-UA', {weekday:'long', day:'numeric', month:'long'});
 }
 
 function calendar() {
   const d = new Date(), y = d.getFullYear(), m = d.getMonth();
-  document.getElementById('mname').textContent = d.toLocaleDateString('uk-UA', {month:'long', year:'numeric'});
+  $('mname').textContent = d.toLocaleDateString('uk-UA', {month:'long', year:'numeric'});
   const first = (new Date(y, m, 1).getDay() + 6) % 7;
   const total = new Date(y, m + 1, 0).getDate();
   let h = '<tr>' + ['Пн','Вт','Ср','Чт','Пт','Сб','Нд'].map(x => '<th>' + x + '</th>').join('') + '</tr><tr>';
   for (let i = 0; i < first; i++) h += '<td></td>';
   for (let day = 1; day <= total; day++) {
     if ((first + day - 1) % 7 === 0 && day > 1) h += '</tr><tr>';
-    h += '<td' + (day === d.getDate() ? ' class="today"' : '') + '>' + day + '</td>';
+    h += '<td' + (day === d.getDate() ? ' class=today' : '') + '>' + day + '</td>';
   }
-  document.getElementById('cal').innerHTML = h + '</tr>';
+  $('cal').innerHTML = h + '</tr>';
 }
 
 async function weather() {
+  const c = CITIES[S.city] || CITIES.kyiv;
+  $('cityname').textContent = c[0];
   try {
-    const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=50.45&longitude=30.52&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=3');
+    const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + c[1] + '&longitude=' + c[2] + '&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=3');
     const j = await r.json();
-    document.getElementById('temp').textContent = Math.round(j.current.temperature_2m) + '°';
-    document.getElementById('wdesc').textContent = WCODE[j.current.weather_code] || '';
-    document.getElementById('wdays').textContent = j.daily.time.map((t, i) => DAYS[new Date(t).getDay()] + ' ' + Math.round(j.daily.temperature_2m_min[i]) + '..' + Math.round(j.daily.temperature_2m_max[i])).slice(1).join('  ');
+    $('temp').textContent = Math.round(j.current.temperature_2m) + '°';
+    $('wdesc').textContent = WCODE[j.current.weather_code] || '';
+    $('wdays').innerHTML = j.daily.time.map((t, i) => DAYS[new Date(t).getDay()] + ' ' + Math.round(j.daily.temperature_2m_min[i]) + '..' + Math.round(j.daily.temperature_2m_max[i])).slice(1).join('<br>');
   } catch (e) {}
 }
 
@@ -79,22 +171,90 @@ async function rates() {
   try {
     const r = await fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json');
     const j = await r.json();
-    const get = c => j.find(x => x.cc === c).rate.toFixed(2);
-    document.getElementById('usd').textContent = 'USD ' + get('USD');
-    document.getElementById('eur').textContent = 'EUR ' + get('EUR');
+    $('rbox').className = S.cur.length > 2 ? 'many' : '';
+    $('rbox').innerHTML = S.cur.map(cc => {
+      const x = j.find(i => i.cc === cc);
+      return x ? '<div class=rate>' + cc + ' ' + x.rate.toFixed(2) + '</div>' : '';
+    }).join('');
   } catch (e) {}
+}
+
+async function viaRss2Json(url) {
+  const r = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(url));
+  const j = await r.json();
+  return j.items.map(x => x.title);
+}
+
+async function viaProxy(url) {
+  const r = await fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(url));
+  const xml = new DOMParser().parseFromString(await r.text(), 'text/xml');
+  return [...xml.querySelectorAll('item > title')].map(x => x.textContent);
+}
+
+function setSpeed() {
+  const el = $('ntext');
+  el.style.animation = 'run ' + (el.offsetWidth / S.speed) + 's linear infinite';
 }
 
 async function news() {
-  try {
-    const feed = encodeURIComponent('https://tsn.ua/rss/full.rss');
-    const r = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + feed);
-    const j = await r.json();
-    document.getElementById('news').textContent = j.items.slice(0, 15).map(x => x.title).join('   •   ');
-  } catch (e) {}
+  const url = (FEEDS[S.feed] || FEEDS.tsn)[1];
+  for (const loader of [viaRss2Json, viaProxy]) {
+    try {
+      const titles = await loader(url);
+      if (titles.length) {
+        $('ntext').textContent = titles.slice(0, 20).join('   •   ');
+        setSpeed();
+        return;
+      }
+    } catch (e) {}
+  }
 }
 
-tick(); calendar(); weather(); rates(); news();
+function buildPanel() {
+  document.querySelectorAll('[data-show]').forEach(el => {
+    el.checked = S.show[el.dataset.show];
+    el.onchange = () => { S.show[el.dataset.show] = el.checked; save(); apply(); };
+  });
+  $('seconds').checked = S.seconds;
+  $('seconds').onchange = () => { S.seconds = $('seconds').checked; save(); apply(); };
+
+  $('city').innerHTML = Object.keys(CITIES).map(k => '<option value=' + k + '>' + CITIES[k][0] + '</option>').join('');
+  $('city').value = S.city;
+  $('city').onchange = () => { S.city = $('city').value; save(); weather(); };
+
+  $('curs').innerHTML = CURS.map(c => '<label>' + c + '<input type=checkbox value=' + c + '></label>').join('');
+  document.querySelectorAll('#curs input').forEach(el => {
+    el.checked = S.cur.includes(el.value);
+    el.onchange = () => {
+      S.cur = [...document.querySelectorAll('#curs input')].filter(i => i.checked).map(i => i.value);
+      save(); rates();
+    };
+  });
+
+  $('feed').innerHTML = Object.keys(FEEDS).map(k => '<option value=' + k + '>' + FEEDS[k][0] + '</option>').join('');
+  $('feed').value = S.feed;
+  $('feed').onchange = () => { S.feed = $('feed').value; save(); news(); };
+
+  $('speed').value = S.speed;
+  $('speedv').textContent = S.speed;
+  $('speed').oninput = () => { S.speed = +$('speed').value; $('speedv').textContent = S.speed; save(); setSpeed(); };
+
+  $('colors').innerHTML = Object.keys(COLORS).map(k => '<label>' + COLORS[k] + '<input type=color data-color=' + k + '></label>').join('');
+  document.querySelectorAll('[data-color]').forEach(el => {
+    el.value = S.colors[el.dataset.color];
+    el.oninput = () => { S.colors[el.dataset.color] = el.value; save(); apply(); };
+  });
+
+  $('reset').onclick = () => {
+    S = JSON.parse(JSON.stringify(DEF));
+    save(); buildPanel(); apply(); weather(); rates(); news();
+  };
+}
+
+$('gear').onclick = () => { $('panel').hidden = false; };
+$('closebtn').onclick = () => { $('panel').hidden = true; };
+
+buildPanel(); apply(); calendar(); weather(); rates(); news();
 setInterval(tick, 1000);
 setInterval(calendar, 3600000);
 setInterval(weather, 900000);

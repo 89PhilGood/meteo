@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-05T23:05:00Z" />
+  <meta name="meteo-build" content="2026-12-05T23:20:00Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -765,6 +765,47 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 }
 
 
+
+    /* Calendar: refreshed compact week-strip design */
+    .card-calendar { gap:0!important; justify-content:flex-start!important; padding:clamp(12px,1.6vw,20px)!important; }
+    .calendar-head { display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:clamp(10px,1.2vw,16px);min-width:0; }
+    .calendar-heading { display:flex;align-items:center;gap:9px;min-width:0;font-size:clamp(13px,1.35vw,18px);font-weight:700;letter-spacing:-.02em; }
+    .calendar-separator { width:4px;height:4px;border-radius:50%;background:var(--text-muted);opacity:.65;flex:0 0 auto; }
+    .calendar-season { color:var(--text-muted);font-size:.82em;font-weight:500; }
+    .calendar-week-number { flex:0 0 auto;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.045);border:1px solid var(--card-border);color:var(--text-muted);font-size:clamp(10px,.9vw,12px);font-weight:600;white-space:nowrap; }
+    .card-calendar .week-grid { margin:0 0 clamp(10px,1.2vw,16px)!important;gap:clamp(4px,.55vw,8px)!important; }
+    .card-calendar .day-cell { min-width:0;padding:clamp(7px,1.05vh,13px) 2px!important;gap:2px!important;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.045);transition:border-color .2s,background .2s; }
+    .card-calendar .day-name { font-size:clamp(9px,.78vw,11px)!important;font-weight:700;letter-spacing:.08em;color:var(--text-muted); }
+    .card-calendar .day-num { font-size:clamp(16px,1.75vw,25px)!important;font-weight:750;line-height:1.2; }
+    .card-calendar .day-cell.outside-month { background:rgba(255,255,255,.018);border-color:transparent; }
+    .card-calendar .day-cell.outside-month .day-name,.card-calendar .day-cell.outside-month .day-num { color:var(--text-muted);opacity:.48; }
+    .card-calendar .day-cell.weekend:not(.today) { background:rgba(251,191,36,.045);border-color:rgba(251,191,36,.12); }
+    .card-calendar .day-cell.weekend:not(.today) .day-name { color:rgba(252,211,77,.78); }
+    .card-calendar .day-cell.weekend:not(.today) .day-num { color:#fde7ae; }
+    .card-calendar .day-cell.today { background:rgba(56,189,248,.13)!important;border:1px solid rgba(56,189,248,.55)!important;box-shadow:0 0 18px rgba(56,189,248,.09); }
+    .card-calendar .day-cell.today .day-name { color:#7dd3fc; }
+    .card-calendar .day-cell.today .day-num { color:#fff;font-weight:850; }
+    .calendar-day-dot { width:5px;height:5px;border-radius:50%;background:transparent;margin-top:3px; }
+    .day-cell.today .calendar-day-dot { width:6px;height:6px;background:#38bdf8;box-shadow:0 0 7px rgba(56,189,248,.8); }
+    .day-cell.has-holiday .calendar-day-dot { background:#fbbf24;box-shadow:0 0 6px rgba(251,191,36,.65); }
+    .day-cell.today.has-holiday .calendar-day-dot { background:linear-gradient(90deg,#38bdf8 50%,#fbbf24 50%); }
+    .holiday-next { display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;margin-top:auto;padding:clamp(9px,1.1vw,14px);border-radius:14px;background:rgba(4,8,16,.58);border:1px solid var(--card-border); }
+    .holiday-accent { width:5px;height:32px;display:flex;flex-direction:column;overflow:hidden;border-radius:5px;flex:0 0 5px; }
+    .holiday-accent span { flex:1; }.holiday-accent span:first-child { background:#0057b7; }.holiday-accent span:last-child { background:#ffd700; }
+    .holiday-copy { flex:1;min-width:0; }
+    .holiday-caption { color:var(--text-muted);font-size:clamp(9px,.82vw,11px);font-weight:600;margin-bottom:3px; }
+    .holiday-name { color:var(--text-main);font-size:clamp(11px,1.05vw,14px);font-weight:700;line-height:1.3;overflow-wrap:anywhere; }
+    .holiday-date { display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;padding:6px 9px;border-radius:10px;background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.22);color:#fcd88b;font-size:clamp(9px,.85vw,11px);font-weight:700;white-space:nowrap; }
+    .holiday-date-dot { width:6px;height:6px;border-radius:50%;background:#fbbf24;flex:0 0 auto; }
+    @media (orientation:portrait) and (max-width:700px) {
+      .card-calendar { min-height:190px!important; }
+      .calendar-head { margin-bottom:12px; }
+      .card-calendar .day-cell { padding:10px 2px!important; }
+      .holiday-next { gap:8px; }
+      .holiday-name { font-size:12px; }
+      .holiday-date { padding:6px 7px; }
+    }
+
     /* Убираем дублирующие названия виджетов: назначение блоков очевидно по содержимому */
     .dashboard > .card .section-label { display:none!important; }
     /* Большие часы: размер ограничен шириной карточки, края остаются свободными */
@@ -908,9 +949,23 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   </section>
 
   <section class="card card-calendar">
-    <div class="section-label" id="calendarMonthLabel">КАЛЕНДАР</div>
+    <div class="calendar-head">
+      <div class="calendar-heading">
+        <span id="calendarMonthLabel">Грудень 2026</span>
+        <span class="calendar-separator"></span>
+        <span class="calendar-season" id="calendarSeason">Зима</span>
+      </div>
+      <span class="calendar-week-number" id="calendarWeekNumber">Тиждень 49</span>
+    </div>
     <div class="week-grid" id="weekGrid"></div>
-    <div class="holiday-next" id="holidayNext">🇺🇦 Завантаження свят…</div>
+    <div class="holiday-next" id="holidayNext">
+      <div class="holiday-accent"><span></span><span></span></div>
+      <div class="holiday-copy">
+        <div class="holiday-caption" id="holidayCaption">Найближчі свята</div>
+        <div class="holiday-name" id="holidayName">Завантаження свят…</div>
+      </div>
+      <div class="holiday-date" id="holidayDate"></div>
+    </div>
   </section>
 
   <section class="card card-finance" id="financeCard">
@@ -1482,7 +1537,15 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
         const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + mondayOffset);
         document.getElementById("dateText").textContent = weekDaysFull[dayOfWeek] + ", " + now.getDate() + " " + monthGenitive[now.getMonth()] + " " + now.getFullYear() + (ru ? " г." : " р.");
-        document.getElementById("calendarMonthLabel").textContent = (ru ? "Неделя • " : "Тиждень • ") + monthGenitive[now.getMonth()] + " " + now.getFullYear();
+        const monthNames = ru ? ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"] : ["Січень","Лютий","Березень","Квітень","Травень","Червень","Липень","Серпень","Вересень","Жовтень","Листопад","Грудень"];
+        document.getElementById("calendarMonthLabel").textContent = monthNames[now.getMonth()] + " " + now.getFullYear();
+        const seasonNames = ru ? ["Зима","Весна","Лето","Осень"] : ["Зима","Весна","Літо","Осінь"];
+        document.getElementById("calendarSeason").textContent = seasonNames[Math.floor(now.getMonth()/3)];
+        const isoThursday = new Date(now.getFullYear(),now.getMonth(),now.getDate());
+        isoThursday.setDate(isoThursday.getDate() + 3 - ((isoThursday.getDay()+6)%7));
+        const isoYearStart = new Date(isoThursday.getFullYear(),0,1);
+        const isoWeek = Math.ceil((((isoThursday-isoYearStart)/86400000)+1)/7);
+        document.getElementById("calendarWeekNumber").textContent = (ru ? "Неделя " : "Тиждень ") + isoWeek;
         const allHolidays=[...getUkraineHolidays(now.getFullYear()-1),...getUkraineHolidays(now.getFullYear()),...getUkraineHolidays(now.getFullYear()+1)];
         const showChurch=(()=>{try{return JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}").church!==false}catch(e){return true}})();
         const holidays=allHolidays.filter(h=>showChurch||!h.church);
@@ -1497,22 +1560,37 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         for(let i=0;i<7;i++){
           const d=new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()+i);
           const isToday=d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()&&d.getDate()===now.getDate();
+          const isWeekend=i>=5;
           const holiday=(holidayMap.get(keyFor(d))||[]).join(" • ");
           const cell=document.createElement("div");
-          cell.className="day-cell"+(isToday?" today":"")+(holiday?" has-holiday":"");
+          cell.className="day-cell"+(isToday?" today":"")+(holiday?" has-holiday":"")+(isWeekend&&!isToday?" weekend":"")+(d.getMonth()!==now.getMonth()?" outside-month":"");
           if(holiday)cell.title=holiday;
           const dn=document.createElement("span");dn.className="day-name";dn.textContent=weekDaysShort[i];
           const num=document.createElement("span");num.className="day-num";num.textContent=String(d.getDate());
-          cell.appendChild(dn);cell.appendChild(num);frag.appendChild(cell);
+          const dot=document.createElement("span");dot.className="calendar-day-dot";
+          cell.appendChild(dn);cell.appendChild(num);cell.appendChild(dot);frag.appendChild(cell);
         }
         weekGrid.appendChild(frag);
         const next=holidays.filter(h=>h.date>=keyFor(now)).sort((a,b)=>a.date.localeCompare(b.date))[0];
-        const holidayEl=document.getElementById("holidayNext");
-        if(holidayEl){
-          if(next){
-            const parts=next.date.split("-");
-            const names=(holidayMap.get(next.date)||[next.name]).join(" • ");holidayEl.textContent=(ru?"🇺🇦 Ближайшая дата: ":"🇺🇦 Найближче свято: ")+names+" • "+parts[2]+"."+parts[1];
-          }else holidayEl.textContent=ru?"🇺🇦 Праздники не найдены":"🇺🇦 Свята не знайдено";
+        const holidayCaption=document.getElementById("holidayCaption");
+        const holidayName=document.getElementById("holidayName");
+        const holidayDate=document.getElementById("holidayDate");
+        if(holidayCaption)holidayCaption.textContent=ru?"Ближайшие праздники":"Найближчі свята";
+        if(next){
+          const parts=next.date.split("-");
+          const names=(holidayMap.get(next.date)||[next.name]).join(" • ");
+          holidayName.textContent=names;
+          const nextDate=new Date(Number(parts[0]),Number(parts[1])-1,Number(parts[2]));
+          const todayDate=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+          const daysAway=Math.round((nextDate-todayDate)/86400000);
+          const dateLabel=daysAway===0?(ru?"Сегодня":"Сьогодні"):daysAway===1?(ru?"Завтра":"Завтра"):(ru?"Через ":"Через ")+daysAway+(ru?" дн.":" дн.");
+          holidayDate.innerHTML="";
+          const dot=document.createElement("span");dot.className="holiday-date-dot";
+          const label=document.createElement("span");label.textContent=dateLabel+" • "+parts[2]+"."+parts[1];
+          holidayDate.append(dot,label);
+        }else{
+          holidayName.textContent=ru?"Праздники не найдены":"Свята не знайдено";
+          holidayDate.textContent="";
         }
       }
 

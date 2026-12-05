@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-05T17:33:31Z" />
+  <meta name="meteo-build" content="2026-12-05T17:33:38Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -1203,7 +1203,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  $("gsFont").addEventListener("change",e=>{cfg.font=e.target.value;save();apply()});
  $("gsScale").addEventListener("input",e=>{cfg.scale=+e.target.value;save();apply()});
  $("gsNewsOn").addEventListener("change",e=>{cfg.news=e.target.checked;save();apply()});
- $("gsAlertRegion").addEventListener("change",e=>{try{localStorage.setItem("meteoAlertRegion",e.target.value)}catch(err){};fetchAirAlert()});
+ $("gsAlertRegion").addEventListener("change",e=>{try{localStorage.setItem("meteoAlertRegion",e.target.value)}catch(err){};window.fetchAirAlert()});
  $("gsChurchOn").addEventListener("change",e=>{cfg.church=e.target.checked;save();window.dispatchEvent(new Event("meteo-holidays-settings"))});
  $("gsFeed").addEventListener("change",e=>{cfg.feed=e.target.value;save();loadNews()});
  $("gsSpeed").addEventListener("input",e=>{cfg.speed=+e.target.value;save();apply()});
@@ -1218,7 +1218,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 /* Automatic app updates for the iPhone Home Screen version */
 (function(){
   if (!('serviceWorker' in navigator)) return;
-  const BUILD = "2026-12-05T17:33:31Z";
+  const BUILD = "2026-12-05T17:33:38Z";
   let refreshing = false;
   const checkPageVersion = async () => {
     if (document.hidden) return;

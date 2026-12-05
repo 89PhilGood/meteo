@@ -1412,9 +1412,10 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         const temp=weatherTemp(current.temperature_2m)+"C",code=current.weather_code,desc=mapWeatherCodeToText(code);
         autoDetectedMode=mapWeatherCodeToMode(code,current.is_day);
         if(!isManualWeatherMode)applyWeatherMode(autoDetectedMode);
-        weatherTextEl.textContent=loc.name+" • "+temp+" • "+desc;
+        const displayCity=en&&/^(київ|kyiv)$/i.test(loc.name)?"Kyiv":loc.name;
+        weatherTextEl.textContent=displayCity+" • "+temp+" • "+desc;
         const cityEl=document.getElementById("weatherCity"),tempEl=document.getElementById("weatherTempMain"),conditionEl=document.getElementById("weatherCondition"),emojiEl=document.getElementById("weatherEmoji");
-        if(cityEl)cityEl.textContent=loc.name+(loc.name.toLowerCase().includes("укра")||loc.name.toLowerCase().includes("ukraine")?"":", Україна");
+        if(cityEl)cityEl.textContent=displayCity+(en?", Ukraine":loc.name.toLowerCase().includes("укра")||loc.name.toLowerCase().includes("ukraine")?"":", Україна");
         if(tempEl)tempEl.textContent=temp;
         if(conditionEl)conditionEl.textContent=desc;
         if(emojiEl)emojiEl.textContent=weatherIcon(code,current.is_day===1);
@@ -1423,7 +1424,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         if(sunsetLabel)sunsetLabel.textContent=en?"Sunset":ru?"Закат":"Захід";
         if(daylightLabel)daylightLabel.textContent=en?"Daylight":ru?"День":"День";
         const heading=document.querySelector(".card-weather .weather-head .section-label");
-        if(heading)heading.textContent=(en?"WEATHER • ": "ПОГОДА • ")+loc.name.toLocaleUpperCase(en?"en-US":ru?"ru-RU":"uk-UA");
+        if(heading)heading.textContent=(en?"WEATHER • ": "ПОГОДА • ")+displayCity.toLocaleUpperCase(en?"en-US":ru?"ru-RU":"uk-UA");
         const set=(id,label,value)=>{const el=document.getElementById(id);if(el)el.textContent=label+": "+value;};
         set("weatherFeels",en?"Feels like":ru?"Ощущается":"Відчувається",weatherTemp(current.apparent_temperature)+"°C");
         set("weatherHumidity",en?"Humidity":ru?"Влажность":"Вологість",typeof current.relative_humidity_2m==="number"?current.relative_humidity_2m+"%":"--");
@@ -2149,6 +2150,8 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  const readSettings=()=>{try{return JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")}catch(e){return {}}};
  const writeSettings=()=>{try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings))}catch(e){}};
  const isRu=()=>readSettings().lang==="ru";
+ const isEn=()=>readSettings().lang==="en";
+ const fuelCity=()=>{const name=weatherLoc().name;return isEn()&&/^(київ|kyiv)$/i.test(name)?"Kyiv":name};
  const fmt=n=>Number(n).toLocaleString("uk-UA",{minimumFractionDigits:2,maximumFractionDigits:2});
  const currentFuel=()=>fuels[settings.fuelType]?settings.fuelType:"a95";
  const selected=()=>Array.isArray(settings.fuelNetworks)?settings.fuelNetworks:[];
@@ -2160,8 +2163,8 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  function availableNetworks(){return [...new Set(priceRows.map(x=>x.network).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"uk"))}
  function setDefaultsIfNeeded(){if(Array.isArray(settings.fuelNetworks)&&settings.fuelNetworks.length)return;const names=availableNetworks(),preferred=["OKKO","WOG","UPG","SOCAR","Укрнафта","БРСМ","KLO","Motto"],chosen=names.filter(n=>preferred.some(p=>n.toLocaleLowerCase("uk").includes(p.toLocaleLowerCase("uk"))));settings.fuelNetworks=chosen.length?chosen:names.slice(0,7);writeSettings()}
  function renderNetworkOptions(){
-  const box=$("gsFuelNetworks");if(!box)return;const ru=isRu(),names=availableNetworks(),chosen=selected();
-  if(!names.length){box.textContent=ru?"Список сетей пока недоступен.":"Список мереж поки недоступний.";return}
+  const box=$("gsFuelNetworks");if(!box)return;const ru=isRu(),en=isEn(),names=availableNetworks(),chosen=selected();
+  if(!names.length){box.textContent=en?"Network list is currently unavailable.":ru?"Список сетей пока недоступен.":"Список мереж поки недоступний.";return}
   box.innerHTML="";
   names.forEach(name=>{const label=document.createElement("label");label.className="fuel-network-option";const input=document.createElement("input");input.type="checkbox";input.value=name;input.checked=chosen.includes(name);const text=document.createElement("span");text.textContent=name;input.addEventListener("change",()=>{const set=new Set(selected());if(input.checked)set.add(name);else set.delete(name);settings.fuelNetworks=[...set];writeSettings();renderPrices()});label.append(input,text);box.append(label)})
  }
@@ -2202,8 +2205,8 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  }
  function renderStationPicker(){
   const box=$("gsFuelStations"),hint=$("gsFuelStationHint");if(!box||!hint)return;
-  const ru=isRu(),query=($("gsFuelStationSearch")?.value||"").trim().toLocaleLowerCase("uk"),fav=new Set(getFavorites().map(x=>x.id));
-  const loc=weatherLoc();hint.textContent=stationLoading?(ru?"Ищем АЗС возле ":"Шукаємо АЗС біля ")+loc.name+"…":stations.length?(ru?"Найдено АЗС рядом с ":"Знайдено АЗС поблизу ")+loc.name+": "+stations.length:(ru?"Нажмите кнопку, чтобы загрузить заправки возле ":"Натисніть кнопку, щоб завантажити АЗС поблизу ")+loc.name+".";
+  const ru=isRu(),en=isEn(),query=($("gsFuelStationSearch")?.value||"").trim().toLocaleLowerCase("uk"),fav=new Set(getFavorites().map(x=>x.id));
+  const loc=weatherLoc(),city=fuelCity();hint.textContent=stationLoading?(en?"Searching for stations near ":ru?"Ищем АЗС возле ":"Шукаємо АЗС біля ")+city+"…":stations.length?(en?"Found stations near ":ru?"Найдено АЗС рядом с ":"Знайдено АЗС поблизу ")+city+": "+stations.length:(en?"Tap to load fuel stations near ":ru?"Нажмите кнопку, чтобы загрузить заправки возле ":"Натисніть кнопку, щоб завантажити АЗС поблизу ")+city+".");
   box.innerHTML="";
   const shown=stations.filter(x=>(x.name+" "+x.network+" "+x.address).toLocaleLowerCase("uk").includes(query)).slice(0,120);
   if(!shown.length){if(!stationLoading){const empty=document.createElement("div");empty.className="fuel-station-hint";empty.textContent=ru?"Заправки не найдены. Попробуйте обновить список или изменить город в настройках погоды.":"АЗС не знайдено. Спробуйте оновити список або змінити місто в налаштуваннях погоди.";box.append(empty)}return}
@@ -2241,24 +2244,24 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  }
  function renderPrices(){
   const box=$("fuelNetworkList"),caption=$("fuelTypeCaption"),updated=$("fuelUpdated");if(!box)return;
-  const ru=isRu(),fuel=currentFuel(),fuelName=fuels[fuel][ru?"ru":"uk"];
-  if(caption)caption.textContent=fuelName+" · грн/л";
+  const ru=isRu(),en=isEn(),fuel=currentFuel(),fuelName=fuels[fuel][ru?"ru":"uk"];
+  if(caption)caption.textContent=(en?({a95:"A-95",a95plus:"A-95+",dp:"Diesel",dpplus:"Diesel+",gaz:"Autogas"}[fuel]):fuelName)+" · "+(en?"UAH/L":"грн/л");
   const favorites=getFavorites();
-  if(favorites.length){box.classList.add("fuel-network-muted");box.innerHTML='<div class="fuel-sub">'+(ru?"Ниже показаны средние цены по выбранным сетям.":"Нижче показані середні ціни за обраними мережами.")+'</div>'}
+  if(favorites.length){box.classList.add("fuel-network-muted");box.innerHTML='<div class="fuel-sub">'+(en?"Average prices for selected fuel station networks are shown below.":ru?"Ниже показаны средние цены по выбранным сетям.":"Нижче показані середні ціни за обраними мережами.")+'</div>'}
   else{box.classList.remove("fuel-network-muted");box.innerHTML=""}
   const names=selected(),rows=priceRows.filter(x=>x.fuel===fuel&&names.includes(x.network)&&Number.isFinite(Number(x.avg_uah))).sort((a,b)=>Number(a.avg_uah)-Number(b.avg_uah));
-  if(!loaded){box.innerHTML+='<div class="fuel-sub">'+(ru?"Загружаем цены…":"Завантажуємо ціни…")+'</div>';return}
-  if(!favorites.length&&!rows.length){box.innerHTML='<div class="fuel-sub">'+(ru?"Для выбранных сетей пока нет цены на этот вид топлива.":"Для вибраних мереж поки немає ціни на цей вид пального.")+'</div>';return}
+  if(!loaded){box.innerHTML+='<div class="fuel-sub">'+(en?"Loading prices…":ru?"Загружаем цены…":"Завантажуємо ціни…")+'</div>';return}
+  if(!favorites.length&&!rows.length){box.innerHTML='<div class="fuel-sub">'+(en?"No prices available for this fuel type at the selected networks.":ru?"Для выбранных сетей пока нет цены на этот вид топлива.":"Для вибраних мереж поки немає ціни на цей вид пального.")+'</div>';return}
   rows.slice(0,favorites.length?3:6).forEach(row=>{
    const wrap=document.createElement("div"),line=document.createElement("div");line.className="fuel-network-row";
    const name=document.createElement("span");name.className="fuel-network-name";
    const badge=document.createElement("b");badge.className="fuel-network-brand";badge.textContent=brandCode(row.network);
    const label=document.createElement("span");label.textContent=row.network;name.append(badge,label);
    const price=document.createElement("strong");price.className="fuel-network-price";price.textContent=fmt(row.avg_uah)+" ₴";line.append(name,price);wrap.append(line);
-   const meta=document.createElement("div");meta.className="fuel-network-meta";meta.textContent=(ru?"Средняя цена сети · ":"Середня ціна мережі · ")+(row.date||"");wrap.append(meta);box.append(wrap);
+   const meta=document.createElement("div");meta.className="fuel-network-meta";meta.textContent=(en?"Network average · ":ru?"Средняя цена сети · ":"Середня ціна мережі · ")+(row.date||"");wrap.append(meta);box.append(wrap);
   });
   const date=rows.map(x=>x.date).filter(Boolean).sort().slice(-1)[0]||"";
-  if(updated)updated.textContent=(ru?"Пальне UA: станции · АЗС24: цены сетей":"Пальне UA: АЗС · АЗС24: ціни мереж")+(date?" · "+date:"");
+  if(updated)updated.textContent=(en?"Fuel UA: stations · AZS24: network prices":ru?"Пальне UA: станции · АЗС24: цены сетей":"Пальне UA: АЗС · АЗС24: ціни мереж")+(date?" · "+date:"");
   renderFavoriteStations();
  }
  function updateLabels(){
@@ -2269,10 +2272,10 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   $("gsFuelStationsTitle").textContent=en?"Choose individual stations":ru?"Выбрать отдельные АЗС":"Обрати окремі АЗС";
   $("gsFuelFindStations").textContent=en?"Find stations near weather location":ru?"Найти АЗС возле города погоды":"Знайти АЗС біля міста погоди";
   $("gsFuelStationSearch").placeholder=en?"Search by name or address":ru?"Поиск по названию или адресу":"Пошук за назвою або адресою";
-  $("gsFuelNote").textContent=ru?"Точная цена станции отображается только при наличии таких данных. В остальных случаях показывается средняя цена сети.":"Точна ціна станції відображається лише за наявності таких даних. В інших випадках показується середня ціна мережі.";
-  $("gsFuelType").options[2].text=ru?"Дизель":"Дизель";
-  $("gsFuelType").options[3].text=ru?"Дизель+":"Дизель+";
-  $("gsFuelType").options[4].text=ru?"Автогаз":"Автогаз";
+  $("gsFuelNote").textContent=en?"Individual station prices are shown only when available. Otherwise, the network average is displayed.":ru?"Точная цена станции отображается только при наличии таких данных. В остальных случаях показывается средняя цена сети.":"Точна ціна станції відображається лише за наявності таких даних. В інших випадках показується середня ціна мережі.";
+  $("gsFuelType").options[2].text=en?"Diesel":"Дизель";
+  $("gsFuelType").options[3].text=en?"Diesel+":"Дизель+";
+  $("gsFuelType").options[4].text=en?"Autogas":"Автогаз";
   $("fuelTitle").textContent=en?"FUEL PRICES":ru?"ЦЕНЫ НА ТОПЛИВО":"ЦІНИ НА ПАЛЬНЕ";
   renderNetworkOptions();renderPrices();renderStationPicker();
  }

@@ -468,6 +468,30 @@ body[data-theme="light"] #c-rates h2,body[data-theme="light"] #c-rates .rate,bod
 }
 
 
+/* Fix nested grid placement: clear legacy named areas from the previous layout. */
+@media (min-width:651px) and (orientation:landscape) {
+  .left > .clockbox,
+  .left > #c-cal,
+  .right > #c-weather,
+  .right > #c-rates {
+    grid-area:auto!important;
+    min-width:0;
+  }
+  .left {
+    display:grid!important;
+    grid-template-rows:minmax(0,.82fr) minmax(0,1.18fr)!important;
+    min-height:0;
+  }
+  .right {
+    display:grid!important;
+    grid-template-rows:minmax(0,1fr) auto!important;
+    min-height:0;
+  }
+  .left > #c-cal,
+  .right > #c-weather,
+  .right > #c-rates {align-self:stretch}
+}
+
 /* One-week calendar presentation */
 #c-cal #cal[data-view="week"]{height:100%;min-height:0}
 #c-cal #cal[data-view="week"] tr:first-child{height:30%}

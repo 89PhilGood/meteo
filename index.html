@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-06T05:20:00Z" />
+  <meta name="meteo-build" content="2026-12-06T05:55:00Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -303,11 +303,18 @@
       font-weight: 500;
     }
 
-    /* Subtle 150ms fade for each clock-second change */
-    .time-sec.second-tick{animation:secondTickFade 150ms ease-out both}
-    @keyframes secondTickFade{
-      from{opacity:.35;transform:translateY(2px)}
-      to{opacity:1;transform:translateY(0)}
+    /* Natural, restrained transition for each clock-second change */
+    .time-sec{
+      display:inline-block;
+      font-variant-numeric:tabular-nums;
+      transform-origin:50% 60%;
+      backface-visibility:hidden;
+    }
+    .time-sec.second-tick{animation:secondTickFlow 260ms cubic-bezier(.22,.8,.25,1) both}
+    @keyframes secondTickFlow{
+      0%{opacity:.45;transform:translate3d(0,3px,0);filter:blur(.7px)}
+      65%{opacity:1;transform:translate3d(0,-.0px,0);filter:blur(0)}
+      100%{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}
     }
     @media(prefers-reduced-motion:reduce){
       .time-sec.second-tick{animation:none!important}

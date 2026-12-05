@@ -10,22 +10,22 @@
 <style>
 :root {
   --bg:#080b10; --card:#141a22; --text:#edf2f7; --muted:#91a0b2;
-  --accent:#56d6a0; --radius:22px; --font-scale:1; --gap:18px;
+  --accent:#56d6a0; --radius:22px; --font-scale:1; --gap:18px; --weight:400; --clock-weight:200; --heading-weight:600;
   --font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:var(--bg);color:var(--text);font-family:var(--font);overflow:hidden}
-body{font-size:calc(16px * var(--font-scale))}
+body{font-size:calc(16px * var(--font-scale));font-weight:var(--weight)}
 button,input,select{font:inherit}
 .wrap{height:100%;width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:var(--gap);padding:max(18px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
 .left{display:flex;flex-direction:column;justify-content:space-around;min-height:0;gap:12px}
 .right{display:grid;grid-template-rows:1.25fr .75fr;gap:var(--gap);min-height:0}
 .clockbox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2vh}
-.time{font-size:clamp(72px,17vw,30vh);font-weight:200;letter-spacing:-.065em;line-height:.95;font-variant-numeric:tabular-nums;white-space:nowrap}
+.time{font-size:clamp(72px,17vw,30vh);font-weight:var(--clock-weight);letter-spacing:-.065em;line-height:.95;font-variant-numeric:tabular-nums;white-space:nowrap}
 .time.sec{font-size:clamp(58px,13vw,22vh)}
 .date{font-size:clamp(17px,3vw,5.5vh);color:var(--muted);text-align:center}
 .card{background:var(--card);border-radius:var(--radius);padding:clamp(14px,2vh,24px);min-height:0;overflow:hidden}
-.card h2{font-size:clamp(12px,1.8vw,2.7vh);color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.12em;margin-bottom:1.2vh}
+.card h2{font-size:clamp(12px,1.8vw,2.7vh);color:var(--muted);font-weight:var(--heading-weight);text-transform:uppercase;letter-spacing:.12em;margin-bottom:1.2vh}
 .weather-main{display:flex;align-items:center;gap:2vw;min-height:0}
 .temp{font-size:clamp(64px,10vw,16vh);font-weight:250;line-height:1;letter-spacing:-.06em;white-space:nowrap}
 .weather-summary{font-size:clamp(16px,2.5vw,4vh);color:var(--muted);line-height:1.35}
@@ -56,7 +56,7 @@ button,input,select{font:inherit}
 #panel[hidden]{display:none}
 .settings{max-width:760px;margin:0 auto;padding:16px max(18px,env(safe-area-inset-left)) 48px}
 .ptop{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:10px 0 16px;background:rgba(3,6,10,.96);z-index:2;font-size:20px}
-#panel h3{font-size:12px;color:var(--accent);text-transform:uppercase;letter-spacing:.12em;margin:24px 0 8px;font-weight:650}
+#panel h3{font-size:12px;color:var(--accent);text-transform:uppercase;letter-spacing:.12em;margin:24px 0 8px;font-weight:var(--heading-weight)}
 .setting{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.08);min-height:48px}
 .setting small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
 #panel input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
@@ -99,6 +99,20 @@ button,input,select{font:inherit}
  .ticker{grid-column:1}
  .metrics{grid-template-columns:repeat(3,1fr)}
 }
+
+/* Device layout presets */
+body[data-device="iphone-landscape"] .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+body[data-device="iphone-portrait"] .wrap{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;overflow:auto}
+body[data-device="iphone-portrait"] .left{min-height:34vh}
+body[data-device="iphone-portrait"] .right{grid-template-rows:1fr 1fr}
+body[data-device="tablet-landscape"] .wrap{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;padding:2.5vw;gap:2vw}
+body[data-device="tablet-portrait"] .wrap{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;overflow:auto;padding:3vw}
+body[data-device="tablet-portrait"] .left{min-height:32vh}
+body[data-device="desktop"] .wrap{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);padding:2vw;gap:1.5vw}
+body[data-device="desktop"] .time{font-size:clamp(100px,13vw,34vh)}
+body[data-device="tv"] .wrap{grid-template-columns:1fr 1fr;gap:2.2vw;padding:3vw}
+body[data-device="tv"]{font-size:1.25rem}
+body[data-device="tv"] .card{padding:2.5vw}
 </style>
 </head>
 <body>
@@ -139,6 +153,12 @@ button,input,select{font:inherit}
   <label class="setting">Автоприглушение ночью <input type="checkbox" id="night"></label>
   <label class="setting">Не гасить экран (если поддерживается) <input type="checkbox" id="wake"></label>
   <h3>Внешний вид</h3>
+  <label class="setting">Жирность основного текста <span><input type="range" id="weight" min="300" max="800" step="100"><b id="weightV"></b></span></label>
+  <label class="setting">Жирность часов <span><input type="range" id="clockWeight" min="100" max="700" step="100"><b id="clockWeightV"></b></span></label>
+  <label class="setting">Жирность заголовков <span><input type="range" id="headingWeight" min="300" max="800" step="100"><b id="headingWeightV"></b></span></label>
+  <label class="setting">Язык приложения <select id="language"><option value="uk">Українська</option><option value="ru">Русский</option><option value="en">English</option></select></label>
+  <h3>Устройство</h3>
+  <label class="setting">Профиль экрана <select id="device"><option value="iphone-landscape">iPhone · горизонтально</option><option value="iphone-portrait">iPhone · вертикально</option><option value="tablet-landscape">Планшет · горизонтально</option><option value="tablet-portrait">Планшет · вертикально</option><option value="desktop">Компьютер</option><option value="tv">Телевизор / большой экран</option><option value="auto">Автоматически</option></select></label>
   <label class="setting">Шрифт <select id="font"><option value="system">Системный</option><option value="arial">Arial</option><option value="verdana">Verdana</option><option value="georgia">Georgia</option><option value="mono">Моноширинный</option><option value="trebuchet">Trebuchet</option></select></label>
   <label class="setting">Размер текста <span><input type="range" id="fontScale" min="0.8" max="1.3" step="0.05"><b id="fontScaleV"></b></span></label>
   <label class="setting">Размер часов <span><input type="range" id="clockScale" min="0.75" max="1.25" step="0.05"><b id="clockScaleV"></b></span></label>
@@ -164,14 +184,16 @@ const CITIES={kyiv:['Київ',50.45,30.52],lviv:['Львів',49.84,24.03],khar
 const FEEDS={tsn:['ТСН','https://tsn.ua/rss/full.rss'],pravda:['Українська правда','https://www.pravda.com.ua/rss/']};
 const CURS=['USD','EUR','PLN','GBP'];
 const COLOR_LABELS={bg:'Фон',card:'Карточки',text:'Основной текст',muted:'Вторичный текст',accent:'Акцент'};
-const DEF={show:{weather:true,rates:true,calendar:true,news:true},showDate:true,showHolidays:true,seconds:false,hour24:true,compact:false,night:false,wake:false,city:'kyiv',cur:['USD','EUR'],feed:'tsn',speed:100,font:'system',fontScale:1,clockScale:1,radius:22,gap:18,colors:{bg:'#080b10',card:'#141a22',text:'#edf2f7',muted:'#91a0b2',accent:'#56d6a0'}};
+const DEF={language:'uk',device:'iphone-landscape',weight:400,clockWeight:200,headingWeight:600,show:{weather:true,rates:true,calendar:true,news:true},showDate:true,showHolidays:true,seconds:false,hour24:true,compact:false,night:false,wake:false,city:'kyiv',cur:['USD','EUR'],feed:'tsn',speed:100,font:'system',fontScale:1,clockScale:1,radius:22,gap:18,colors:{bg:'#080b10',card:'#141a22',text:'#edf2f7',muted:'#91a0b2',accent:'#56d6a0'}};
 function load(){try{const saved=JSON.parse(localStorage.getItem('meteo')||'{}');return {...structuredClone(DEF),...saved,show:{...DEF.show,...saved.show},colors:{...DEF.colors,...saved.colors}}}catch(e){return JSON.parse(JSON.stringify(DEF))}}
 let S=load(),wakeLock=null,nightTimer=null;
 function save(){try{localStorage.setItem('meteo',JSON.stringify(S))}catch(e){console.warn('Не удалось сохранить настройки',e)}}
+
+function applyDevice(){if((S.device||'auto')==='auto')document.body.dataset.device=matchMedia('(orientation:landscape)').matches?'iphone-landscape':'iphone-portrait'}
 function apply(){
  const root=document.documentElement.style;
  Object.entries(S.colors).forEach(([k,v])=>root.setProperty('--'+k,v));
- root.setProperty('--font-scale',S.fontScale);root.setProperty('--radius',S.radius+'px');root.setProperty('--gap',S.gap+'px');
+ root.setProperty('--font-scale',S.fontScale);root.setProperty('--radius',S.radius+'px');root.setProperty('--gap',S.gap+'px');root.setProperty('--weight',S.weight||400);root.setProperty('--clock-weight',S.clockWeight||200);root.setProperty('--heading-weight',S.headingWeight||600);document.body.dataset.device=S.device||'auto';document.documentElement.lang=S.language||'uk';applyDevice();
  const fonts={system:'-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',arial:'Arial, sans-serif',verdana:'Verdana, sans-serif',georgia:'Georgia, serif',mono:'ui-monospace, SFMono-Regular, Consolas, monospace',trebuchet:'"Trebuchet MS", sans-serif'};
  root.setProperty('--font',fonts[S.font]||fonts.system);
  $('time').style.transform='scale('+S.clockScale+')';
@@ -186,8 +208,8 @@ function apply(){
 function tick(){
  const d=new Date(),opts={hour:'2-digit',minute:'2-digit',hour12:!S.hour24};
  if(S.seconds)opts.second='2-digit';
- $('time').textContent=d.toLocaleTimeString('uk-UA',opts);
- $('date').textContent=d.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long'});
+ $('time').textContent=d.toLocaleTimeString(({uk:'uk-UA',ru:'ru-RU',en:'en-US'})[S.language]||'uk-UA',opts);
+ $('date').textContent=d.toLocaleDateString(({uk:'uk-UA',ru:'ru-RU',en:'en-US'})[S.language]||'uk-UA',{weekday:'long',day:'numeric',month:'long'});
 }
 function orthodoxEaster(year){
  const a=year%4,b=year%7,c=year%19,d=(19*c+15)%30,e=(2*a+4*b-d+34)%7;
@@ -216,7 +238,7 @@ function ukraineHolidays(year){
 function calendar(){
  const d=new Date(),y=d.getFullYear(),m=d.getMonth(),first=(d.getDay()+6)%7,total=new Date(y,m+1,0).getDate();
  const holidays=ukraineHolidays(y);
- $('mname').textContent=d.toLocaleDateString('uk-UA',{month:'long',year:'numeric'});
+ $('mname').textContent=d.toLocaleDateString(({uk:'uk-UA',ru:'ru-RU',en:'en-US'})[S.language]||'uk-UA',{month:'long',year:'numeric'});
  let h='<tr>'+['Пн','Вт','Ср','Чт','Пт','Сб','Нд'].map(x=>'<th>'+x+'</th>').join('')+'</tr><tr>';
  for(let i=0;i<first;i++)h+='<td></td>';
  const monthHolidays=[];
@@ -230,19 +252,19 @@ function calendar(){
  }
  $('cal').innerHTML=h+'</tr>';
  $('holidayList').style.display=S.showHolidays?'':'none';
- $('holidayList').innerHTML=S.showHolidays?(monthHolidays.length?monthHolidays.map(x=>'<div><b>'+x.day+'</b> · '+x.name+'</div>').join(''):'Праздников в этом месяце нет'):'';
+ $('holidayList').innerHTML=S.showHolidays?(monthHolidays.length?monthHolidays.map(x=>'<div><b>'+x.day+'</b> · '+x.name+'</div>').join(''):({uk:'Свят у цьому місяці немає',ru:'В этом месяце праздников нет',en:'No holidays this month'})[S.language]):'';
 }
 async function weather(){
- const c=CITIES[S.city]||CITIES.kyiv;$('cityname').textContent=c[0];$('wdesc').textContent='Завантаження…';
+ const c=CITIES[S.city]||CITIES.kyiv;$('cityname').textContent=c[0];$('wdesc').textContent=({uk:'Завантаження…',ru:'Загрузка…',en:'Loading…'})[S.language]||'Завантаження…';
  try{
   const url='https://api.open-meteo.com/v1/forecast?latitude='+c[1]+'&longitude='+c[2]+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=3';
   const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json(),v=j.current;
   $('temp').textContent=Math.round(v.temperature_2m)+'°';$('wdesc').textContent=WCODE[v.weather_code]||'Погода оновлена';
-  $('feels').textContent='Відчувається як '+Math.round(v.apparent_temperature)+'°';
+  $('feels').textContent=({uk:'Відчувається як ',ru:'Ощущается как ',en:'Feels like '})[S.language]+Math.round(v.apparent_temperature)+'°';
   $('humidity').textContent=Math.round(v.relative_humidity_2m)+'%';$('pressure').textContent=Math.round(v.surface_pressure);
   $('wind').textContent=Math.round(v.wind_speed_10m);
   $('forecast').innerHTML=j.daily.time.slice(1).map((t,i)=>'<span>'+DAYS[new Date(t+'T12:00:00').getDay()]+' '+Math.round(j.daily.temperature_2m_min[i+1])+'° / '+Math.round(j.daily.temperature_2m_max[i+1])+'°</span>').join('');
- }catch(e){$('wdesc').textContent='Нет связи с погодным сервисом';$('feels').textContent='';console.warn('Weather:',e)}
+ }catch(e){$('wdesc').textContent=({uk:'Немає зв’язку з погодним сервісом',ru:'Нет связи с погодным сервисом',en:'Weather service unavailable'})[S.language];$('feels').textContent='';console.warn('Weather:',e)}
 }
 async function rates(){
  try{const r=await fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();
@@ -275,7 +297,9 @@ function buildPanel(){
  Object.entries(checks).forEach(([id,key])=>{$(id).checked=!!S[key];$(id).onchange=async()=>{S[key]=$(id).checked;save();apply();if(key==='wake')await toggleWake()}});
  $('font').value=S.font;$('font').onchange=()=>{S.font=$('font').value;save();apply()};
  bindRange('fontScale','fontScale','',v=>Math.round(v*100)+'%');bindRange('clockScale','clockScale','',v=>Math.round(v*100)+'%');
- bindRange('radius','radius',' px');bindRange('gap','gap',' px');
+ bindRange('radius','radius',' px');bindRange('gap','gap',' px');bindRange('weight','weight','',v=>v);bindRange('clockWeight','clockWeight','',v=>v);bindRange('headingWeight','headingWeight','',v=>v);
+ $('language').value=S.language||'uk';$('language').onchange=()=>{S.language=$('language').value;save();location.reload()};
+ $('device').value=S.device||'auto';$('device').onchange=()=>{S.device=$('device').value;save();apply()};
  $('colors').innerHTML=Object.entries(COLOR_LABELS).map(([k,label])=>'<label class="setting">'+label+'<input type="color" data-color="'+k+'"></label>').join('');
  document.querySelectorAll('[data-color]').forEach(el=>{el.value=S.colors[el.dataset.color];el.oninput=()=>{S.colors[el.dataset.color]=el.value;save();apply()}});
  $('city').innerHTML=Object.keys(CITIES).map(k=>'<option value="'+k+'">'+CITIES[k][0]+'</option>').join('');$('city').value=S.city;

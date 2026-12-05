@@ -765,6 +765,8 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 }
 
 
+    /* Убираем дублирующие названия виджетов: назначение блоков очевидно по содержимому */
+    .dashboard > .card .section-label { display:none!important; }
     /* Большие часы: размер ограничен шириной карточки, края остаются свободными */
     .card-clock { padding:clamp(14px,2.2vw,28px)!important; gap:0; }
     .clock-heading { position:static; min-height:0; padding:0; margin:0 0 clamp(12px,2vh,22px); }

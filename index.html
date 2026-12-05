@@ -148,6 +148,70 @@ body[data-weather="storm"].lightning-flash::after{content:"";position:fixed;inse
 .wrap{position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){#weatherFX{display:none}body[data-weather="storm"].lightning-flash::after{display:none}}
 
+
+/* Mobile layout fixes: keep every card inside its available space. */
+@media (max-width: 650px) and (orientation: portrait) {
+  html, body { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; }
+  .wrap {
+    height: auto; min-height: 100dvh; grid-template-columns: minmax(0,1fr);
+    grid-template-rows: auto auto auto; gap: 12px; padding: 12px;
+    overflow: visible;
+  }
+  .left { min-height: 0; gap: 12px; }
+  .clockbox { min-height: 22vh; gap: 5px; }
+  .time { font-size: clamp(64px, 20vw, 100px); }
+  .time.sec { font-size: clamp(52px, 16vw, 78px); }
+  .date { font-size: clamp(14px, 4vw, 18px); }
+  .left #c-cal { min-height: 220px; }
+  .right { grid-template-rows: auto auto; gap: 12px; min-height: 0; }
+  #c-weather { min-height: 390px; overflow: visible; }
+  #c-weather .weather-main { flex-wrap: wrap; gap: 8px; }
+  #c-weather .weather-summary { font-size: 14px; }
+  #c-weather .temp { font-size: clamp(54px, 17vw, 76px); }
+  #c-weather .metrics { gap: 6px; }
+  #c-weather .metric { padding: 7px 5px; }
+  #c-weather .forecast { flex-wrap: wrap; gap: 6px 12px; }
+  .weather-extra { flex: none; grid-template-columns: repeat(2,minmax(0,1fr)); margin-top: 12px; padding-top: 0; }
+  .detail-group { width: 100%; min-height: 132px; aspect-ratio: auto; padding: 8px; }
+  .detail-heading { font-size: 11px; }
+  .detail-item { min-height: 42px; }
+  #c-rates { min-height: 52px; }
+  .ticker { grid-column: 1; padding: 8px 0; }
+}
+@media (max-width: 900px) and (orientation: landscape) and (max-height: 500px) {
+  .wrap { height: 100dvh; min-height: 0; padding: 7px 10px; gap: 8px; }
+  .left { gap: 7px; }
+  .clockbox { gap: 3px; }
+  .time { font-size: clamp(42px, 10vw, 16vh); }
+  .time.sec { font-size: clamp(36px, 8vw, 13vh); }
+  .date { font-size: clamp(11px, 2vw, 14px); }
+  .right { gap: 8px; grid-template-rows: minmax(0,1fr) auto; }
+  #c-weather { padding: 7px 9px; }
+  #c-weather h2 { font-size: 10px; margin-bottom: 4px; }
+  #c-weather .weather-main { gap: 7px; }
+  #c-weather .weather-scene { width: 38px; height: 38px; }
+  #c-weather .weather-icon { font-size: 32px; }
+  #c-weather .temp { font-size: clamp(38px, 6vw, 58px); }
+  #c-weather .weather-summary { font-size: 11px; line-height: 1.2; }
+  #c-weather .metrics { margin-top: 5px; gap: 4px; }
+  #c-weather .metric { padding: 4px 5px; }
+  #c-weather .metric b { font-size: 11px; }
+  #c-weather .metric span { font-size: 9px; }
+  #c-weather .forecast { margin-top: 4px; gap: 8px; font-size: 10px; }
+  .weather-extra { flex: 1 1 auto; min-height: 0; margin-top: 5px; padding-top: 0; gap: 6px; }
+  .detail-group { width: 100%; height: 100%; min-height: 0; aspect-ratio: auto; padding: 4px; border-radius: 8px; }
+  .detail-heading { font-size: 9px; margin-bottom: 2px; }
+  .detail-items { gap: 3px; }
+  .detail-item { gap: 2px; padding: 2px; }
+  .detail-label { font-size: 8px; }
+  .detail-item b, .moon-item b { font-size: 9px; }
+  #c-rates { padding: 5px 8px; gap: 6px; }
+  #c-rates h2 { font-size: 9px; }
+  #c-rates .rate { font-size: 12px; }
+  .ticker { padding: 5px 0; }
+  .ticker span { font-size: 13px; }
+}
+
 </style>
 </head>
 <body>

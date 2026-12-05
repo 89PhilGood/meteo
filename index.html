@@ -1206,7 +1206,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         list.innerHTML=latestRows.slice(0,3).map(r=>'<div class="fuel-network-row"><span>'+r.network.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))+'</span><strong>'+r.avg.toFixed(2)+'</strong></div>').join("");
         const dateParts=latest.split("-");
         const dateLabel=dateParts.length===3?dateParts[2]+"."+dateParts[1]+"."+dateParts[0]:latest;
-        updated.textContent=(ru?"Данные на ":"Дані на ")+dateLabel+" · "+(ru?"средние цены сетей":"середні ціни мереж");
+        updated.innerHTML=(ru?"Данные на ":"Дані на ")+dateLabel+" · "+(ru?"средние цены сетей":"середні ціни мереж")+ " · <a href=\"https://azs24.com.ua/vidkryti-dani/\" target=\"_blank\" rel=\"noopener\" style=\"color:var(--accent)\">АЗС24</a>";
       }
       async function fetchFuelPrices(force=false) {
         if(!force&&fuelCsvCache&&Date.now()-fuelCsvFetchedAt<60*60*1000){renderFuelPrices(fuelCsvCache);return;}

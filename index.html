@@ -2280,8 +2280,47 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   renderNetworkOptions();renderPrices();renderStationPicker();
  }
  async function loadPrices(){
-  try{const response=await fetch("./fuel-prices.json?ts="+Date.now(),{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);const data=await response.json();priceRows=Array.isArray(data.prices)?data.prices:[];loaded=true;setDefaultsIfNeeded();$("gsFuelType").value=currentFuel();renderNetworkOptions();renderPrices()}
-  catch(e){loaded=true;const box=$("fuelNetworkList");if(box&&!box.children.length)box.textContent=isRu()?"Не удалось загрузить цены сетей.":"Не вдалося завантажити ціни мереж.";const settingsBox=$("gsFuelNetworks");if(settingsBox)settingsBox.textContent=isRu()?"Список сетей временно недоступен.":"Список мереж тимчасово недоступний."}
+  let lastError=null;
+  for(let attempt=0;attempt<3;attempt++){
+   try{
+    const url=new URL("fuel-prices.json",document.baseURI);
+    url.searchParams.set("ts",String(Date.now()));
+    const response=await fetch(url.href,{cache:"no-store"});
+    if(!response.ok)throw new Error("HTTP "+response.status);
+    const data=await response.json();
+    if(!data||!Array.isArray(data.prices))throw new Error("Invalid fuel prices data");
+    priceRows=data.prices;
+    try{localStorage.setItem("meteoFuelPricesCache",JSON.stringify({time:Date.now(),prices:priceRows,updated_utc:data.updated_utc||""}))}catch(e){}
+    loaded=true;
+    setDefaultsIfNeeded();
+    $("gsFuelType").value=currentFuel();
+    renderNetworkOptions();
+    renderPrices();
+    return;
+   }catch(e){
+    lastError=e;
+    if(attempt<2)await new Promise(resolve=>setTimeout(resolve,900*(attempt+1)));
+   }
+  }
+  let cached=null;
+  try{cached=JSON.parse(localStorage.getItem("meteoFuelPricesCache")||"null")}catch(e){}
+  if(cached&&Array.isArray(cached.prices)&&cached.prices.length){
+   priceRows=cached.prices;
+   loaded=true;
+   renderNetworkOptions();
+   renderPrices();
+   const stamp=$("fuelUpdated");
+   if(stamp)stamp.textContent=(isEn()?"Cached fuel prices · ":isRu()?"Кэш цен · ":"Кеш цін · ")+(cached.time?new Date(cached.time).toLocaleString():"");
+   return;
+  }
+  priceRows=[];
+  loaded=true;
+  renderNetworkOptions();
+  renderPrices();
+  const box=$("fuelNetworkList");
+  if(box)box.textContent=(isEn()?"Fuel prices could not be loaded. Check your connection and retry.":isRu()?"Не удалось загрузить цены. Проверьте соединение и повторите попытку.":"Не вдалося завантажити ціни. Перевірте з'єднання та спробуйте ще раз.")+(lastError?" ("+lastError.message+")":"");
+  const settingsBox=$("gsFuelNetworks");
+  if(settingsBox)settingsBox.textContent=isEn()?"Network list is temporarily unavailable.":isRu()?"Список сетей временно недоступен.":"Список мереж тимчасово недоступний.";
  }
  function unwrapStationData(data){
   if(Array.isArray(data))return data;

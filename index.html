@@ -1188,7 +1188,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         const list=document.getElementById("fuelNetworkList");
         const updated=document.getElementById("fuelUpdated");
         if(!select||!main||!note||!list||!updated)return;
-        const lines=csv.trim().split(/\\r?\\n/);
+        const lines=csv.trim().split(/\r?\n/);
         if(lines.length<2)throw new Error("Fuel CSV is empty");
         const headers=parseFuelCsvRow(lines.shift()).map(x=>x.trim());
         const ix=Object.fromEntries(headers.map((h,i)=>[h,i]));

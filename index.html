@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-05T17:30:04.278Z" />
+  <meta name="meteo-build" content="2026-12-05T17:33:23Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -637,6 +637,9 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   </select></label>
   <label class="setting-row"><span>Шрифт</span><select id="gsFont"><option value="system">Системный</option><option value="Arial, sans-serif">Arial</option><option value="Verdana, sans-serif">Verdana</option><option value="Georgia, serif">Georgia</option><option value="monospace">Моноширинный</option></select></label>
   <label class="setting-row"><span>Размер текста</span><input id="gsScale" type="range" min="0.85" max="1.25" step="0.05"></label>
+  <h3>Повітряна тривога</h3>
+  <label class="setting-row"><span>Город / область</span><select id="gsAlertRegion"><option value="kyiv">Київ • завантаження регіонів…</option></select></label>
+  <p class="settings-note" id="alertRegionNote">Вибір зберігається лише на цьому пристрої. Дані: Tryvoha.online.</p>
   <h3>Календарь</h3>
   <label class="setting-row"><span>Показывать церковные праздники</span><input id="gsChurchOn" type="checkbox" checked></label>
   <h3>Новости и бегущая строка</h3>
@@ -849,29 +852,84 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         }
       }
 
-      async function fetchAirAlert() {
-        const el = document.getElementById("airAlertStatus");
-        if (!el) return;
-        const ru = getLang() === "ru";
-        const setState = (state, label) => {
-          el.className = "alert-status " + state;
-          el.textContent = label;
-          el.title = ru ? "Данные Tryvoha.online. Для безопасности сверяйтесь с официальным приложением «Воздушная тревога»." : "Дані Tryvoha.online. Для безпеки звіряйтеся з офіційним застосунком «Повітряна тривога».";
-        };
+      let alertRegions = [];
+      let alertRequestId = 0;
+      const alertRegionStorageKey = "meteoAlertRegion";
+      function selectedAlertRegion() {
+        try { return localStorage.getItem(alertRegionStorageKey) || "kyiv"; } catch(e) { return "kyiv"; }
+      }
+      async function loadAlertRegions() {
+        const select=document.getElementById("gsAlertRegion");
+        if(!select)return;
         try {
-          const response = await fetch("https://tryvoha.online/api/v1/alerts/kyiv", {cache:"no-store"});
-          if (!response.ok) throw new Error("HTTP " + response.status);
-          const data = await response.json();
-          const active = data.active_anywhere === true || data.active === true || data.alert === true ||
-            (Array.isArray(data.alerts) && data.alerts.length > 0) ||
-            (Array.isArray(data.districts) && data.districts.some(x => x && (x.active === true || x.alert === true || x.status === "active")));
-          const knownSafe = data.active_anywhere === false || data.active === false || data.alert === false ||
-            (Array.isArray(data.alerts) && data.alerts.length === 0);
-          if (active) setState("active", ru ? "🔴 ТРЕВОГА • КИЕВ" : "🔴 ТРИВОГА • КИЇВ");
-          else if (knownSafe) setState("safe", ru ? "🟢 КИЕВ • БЕЗ ТРЕВОГИ" : "🟢 КИЇВ • БЕЗ ТРИВОГИ");
-          else setState("unknown", ru ? "◌ ТРЕВОГА: НЕТ ДАННЫХ" : "◌ ТРИВОГА: НЕМАЄ ДАНИХ");
-        } catch (error) {
-          setState("unknown", ru ? "◌ ТРЕВОГА: НЕТ СВЯЗИ" : "◌ ТРИВОГА: НЕМАЄ ЗВ’ЯЗКУ");
+          const response=await fetch("https://tryvoha.online/api/v1/regions",{cache:"no-store"});
+          if(!response.ok)throw new Error("HTTP "+response.status);
+          const payload=await response.json();
+          alertRegions=Array.isArray(payload)?payload:(payload.regions||payload.data||[]);
+          if(!Array.isArray(alertRegions)||!alertRegions.length)throw new Error("Empty region directory");
+          const ru=getLang()==="ru";
+          const current=selectedAlertRegion();
+          select.innerHTML="";
+          const groups={state:[],city:[],district:[],other:[]};
+          alertRegions.forEach(region=>{
+            if(!region||!region.slug)return;
+            const type=String(region.type||"other").toLowerCase();
+            (groups[type]||groups.other).push(region);
+          });
+          const labels=ru?{state:"Области",city:"Города",district:"Районы",other:"Другие"}:{state:"Області",city:"Міста",district:"Райони",other:"Інше"};
+          ["state","city","district","other"].forEach(type=>{
+            if(!groups[type].length)return;
+            const optgroup=document.createElement("optgroup");optgroup.label=labels[type];
+            groups[type].sort((a,b)=>(a.name_uk||a.name||a.slug).localeCompare(b.name_uk||b.name||b.slug,"uk"));
+            groups[type].forEach(region=>{
+              const option=document.createElement("option");option.value=region.slug;
+              option.textContent=ru?(region.name_en||region.name_uk||region.name||region.slug):(region.name_uk||region.name||region.slug);
+              optgroup.appendChild(option);
+            });
+            select.appendChild(optgroup);
+          });
+          if(!alertRegions.some(x=>x.slug===current))select.value="kyiv";
+          else select.value=current;
+          select.disabled=false;
+          document.getElementById("alertRegionNote").textContent=ru?"Регион выбирается отдельно на каждом устройстве. Источник: Tryvoha.online.":"Регіон обирається окремо на кожному пристрої. Джерело: Tryvoha.online.";
+          fetchAirAlert();
+        } catch(error) {
+          select.innerHTML='<option value="kyiv">Київ</option>';
+          select.disabled=false;
+          console.warn("Alert region directory:",error);
+        }
+      }
+
+      async function fetchAirAlert() {
+        const el=document.getElementById("airAlertStatus");
+        if(!el)return;
+        const ru=getLang()==="ru";
+        const slug=selectedAlertRegion();
+        const region=alertRegions.find(x=>x.slug===slug);
+        const regionName=region?(ru?(region.name_en||region.name_uk||region.name):(region.name_uk||region.name)): (slug==="kyiv"?(ru?"Киев":"Київ"):slug);
+        const requestId=++alertRequestId;
+        const setState=(state,label)=>{
+          if(requestId!==alertRequestId)return;
+          el.className="alert-status "+state;
+          el.textContent=label;
+          el.title=ru?"Данные Tryvoha.online. Это информационный источник, не официальный канал оповещения. Сверяйтесь с сиренами и приложением «Воздушная тревога».":"Дані Tryvoha.online. Це інформаційне джерело, не офіційний канал оповіщення. Звіряйтеся із сиренами та застосунком «Повітряна тривога».";
+          el.href="https://tryvoha.online/";
+        };
+        try{
+          const response=await fetch("https://tryvoha.online/api/v1/alerts/"+encodeURIComponent(slug),{cache:"no-store"});
+          if(!response.ok)throw new Error("HTTP "+response.status);
+          const data=await response.json();
+          const districtActive=Array.isArray(data.districts_active)&&data.districts_active.length>0;
+          const active=data.active_anywhere===true||data.active===true||data.alert===true||districtActive||
+            (Array.isArray(data.alerts)&&data.alerts.length>0)||
+            (Array.isArray(data.districts)&&data.districts.some(x=>x&&(x.active===true||x.alert===true||x.status==="active")));
+          const knownSafe=data.active_anywhere===false||data.active===false||data.alert===false||
+            (Array.isArray(data.alerts)&&data.alerts.length===0);
+          if(active)setState("active",ru?"🔴 ТРЕВОГА • "+regionName.toLocaleUpperCase():"🔴 ТРИВОГА • "+regionName.toLocaleUpperCase());
+          else if(knownSafe)setState("safe",ru?"🟢 "+regionName.toLocaleUpperCase()+" • БЕЗ ТРЕВОГИ":"🟢 "+regionName.toLocaleUpperCase()+" • БЕЗ ТРИВОГИ");
+          else setState("unknown",ru?"◌ "+regionName.toLocaleUpperCase()+" • НЕТ ДАННЫХ":"◌ "+regionName.toLocaleUpperCase()+" • НЕМАЄ ДАНИХ");
+        }catch(error){
+          setState("unknown",ru?"◌ "+regionName.toLocaleUpperCase()+" • НЕТ СВЯЗИ":"◌ "+regionName.toLocaleUpperCase()+" • НЕМАЄ ЗВ’ЯЗКУ");
         }
       }
 
@@ -1095,7 +1153,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   $("gsLang").value=cfg.lang;
   document.documentElement.lang=cfg.lang;
   const ru=cfg.lang==="ru";
-  const translations={"Показывать церковные праздники":ru?"Показывать церковные праздники":"Показувати церковні свята","ЧАСЫ":ru?"ЧАСЫ":"ГОДИННИК","ПОГОДА • КИЇВ":ru?"ПОГОДА • КИЕВ":"ПОГОДА • КИЇВ","КАЛЕНДАР":ru?"КАЛЕНДАРЬ":"КАЛЕНДАР","КУРСИ НБУ":ru?"КУРСЫ НБУ":"КУРСИ НБУ","Налаштування":ru?"Настройки":"Налаштування","Анімація погоди та OLED Shift":ru?"Анимация погоды и OLED Shift":"Анімація погоди та OLED Shift","Налаштування анімації погоди":ru?"Настройки анимации погоды":"Налаштування анімації погоди","Размер текста":ru?"Размер текста":"Розмір тексту","Показывать новости":ru?"Показывать новости":"Показувати новини","Источник новостей":ru?"Источник новостей":"Джерело новин","Скорость строки":ru?"Скорость строки":"Швидкість рядка","Обновить новости и данные":ru?"Обновить новости и данные":"Оновити новини та дані","Открыть":ru?"Открыть":"Відкрити","Внешний вид":ru?"Внешний вид":"Зовнішній вигляд","Новости и бегущая строка":ru?"Новости и бегущая строка":"Новини та біжучий рядок","Анимация":ru?"Анимация":"Анімація","Настройки панели":ru?"Настройки панели":"Налаштування панелі","Цветовая схема":ru?"Цветовая схема":"Колірна схема"};
+  const translations={"Повітряна тривога":ru?"Воздушная тревога":"Повітряна тривога","Город / область":ru?"Город / область":"Місто / область","Показывать церковные праздники":ru?"Показывать церковные праздники":"Показувати церковні свята","ЧАСЫ":ru?"ЧАСЫ":"ГОДИННИК","ПОГОДА • КИЇВ":ru?"ПОГОДА • КИЕВ":"ПОГОДА • КИЇВ","КАЛЕНДАР":ru?"КАЛЕНДАРЬ":"КАЛЕНДАР","КУРСИ НБУ":ru?"КУРСЫ НБУ":"КУРСИ НБУ","Налаштування":ru?"Настройки":"Налаштування","Анімація погоди та OLED Shift":ru?"Анимация погоды и OLED Shift":"Анімація погоди та OLED Shift","Налаштування анімації погоди":ru?"Настройки анимации погоды":"Налаштування анімації погоди","Размер текста":ru?"Размер текста":"Розмір тексту","Показывать новости":ru?"Показывать новости":"Показувати новини","Источник новостей":ru?"Источник новостей":"Джерело новин","Скорость строки":ru?"Скорость строки":"Швидкість рядка","Обновить новости и данные":ru?"Обновить новости и данные":"Оновити новини та дані","Открыть":ru?"Открыть":"Відкрити","Внешний вид":ru?"Внешний вид":"Зовнішній вигляд","Новости и бегущая строка":ru?"Новости и бегущая строка":"Новини та біжучий рядок","Анимация":ru?"Анимация":"Анімація","Настройки панели":ru?"Настройки панели":"Налаштування панелі","Цветовая схема":ru?"Цветовая схема":"Колірна схема"};
   document.querySelectorAll(".section-label,#toggleWeatherControlsBtn,#globalSettings h3,#globalSettings .settings-top strong,#globalSettings .setting-row span,#gsRefresh,#gsWeather").forEach(el=>{const key=el.dataset.baseText||(el.dataset.baseText=el.textContent.trim());if(translations[key]!==undefined)el.textContent=translations[key];});
   Object.assign(translations,{"Основные настройки":ru?"Основные настройки":"Основні налаштування","Язык интерфейса":ru?"Язык интерфейса":"Мова інтерфейсу","Тема":ru?"Тема":"Тема","Шрифт":ru?"Шрифт":"Шрифт","Тёмная":ru?"Тёмная":"Темна","Светлая":ru?"Светлая":"Світла","Системный":ru?"Системный":"Системний","Моноширинный":ru?"Моноширинный":"Моноширинний","Настройки":ru?"Настройки":"Налаштування","Цветовая схема":ru?"Цветовая схема":"Колірна схема"});
   const paletteNames=ru?{cyan:"Арктический синий",violet:"Фиолетовый",emerald:"Изумрудный",rose:"Рубиновый",amber:"Янтарный",ocean:"Океан",mono:"Графит"}:{cyan:"Арктичний синій",violet:"Фіолетовий",emerald:"Смарагдовий",rose:"Рубіновий",amber:"Бурштиновий",ocean:"Океан",mono:"Графіт"};
@@ -1142,12 +1200,13 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  $("gsFont").addEventListener("change",e=>{cfg.font=e.target.value;save();apply()});
  $("gsScale").addEventListener("input",e=>{cfg.scale=+e.target.value;save();apply()});
  $("gsNewsOn").addEventListener("change",e=>{cfg.news=e.target.checked;save();apply()});
+ $("gsAlertRegion").addEventListener("change",e=>{try{localStorage.setItem("meteoAlertRegion",e.target.value)}catch(err){};fetchAirAlert()});
  $("gsChurchOn").addEventListener("change",e=>{cfg.church=e.target.checked;save();window.dispatchEvent(new Event("meteo-holidays-settings"))});
  $("gsFeed").addEventListener("change",e=>{cfg.feed=e.target.value;save();loadNews()});
  $("gsSpeed").addEventListener("input",e=>{cfg.speed=+e.target.value;save();apply()});
  $("gsRefresh").addEventListener("click",()=>{loadNews();const refresh=$("refreshNowBtn");if(refresh)refresh.click()});
  $("gsWeather").addEventListener("click",()=>{$("toggleWeatherControlsBtn").click();close()});
- apply();loadNews();setInterval(loadNews,10*60*1000);
+ apply();loadNews();loadAlertRegions();setInterval(loadNews,10*60*1000);
 })();
 </script>
 
@@ -1156,7 +1215,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 /* Automatic app updates for the iPhone Home Screen version */
 (function(){
   if (!('serviceWorker' in navigator)) return;
-  const BUILD = "2026-12-05T17:30:04.278Z";
+  const BUILD = "2026-12-05T17:33:23Z";
   let refreshing = false;
   const checkPageVersion = async () => {
     if (document.hidden) return;

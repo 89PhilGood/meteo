@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-05T22:40:00Z" />
+  <meta name="meteo-build" content="2026-12-05T22:42:00Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -1389,17 +1389,17 @@ body.layout-dragging .dashboard>.card{transition:transform .12s ease}
    card.classList.toggle("card-wide",size==="wide");
    card.classList.toggle("card-compact",size==="compact");
    const sizeSelect=$("layout"+key[0].toUpperCase()+key.slice(1)+"Size");
-   if(sizeSelect){sizeSelect.innerHTML="";[["normal",ru?"Обычный":"Звичайний"],["wide",ru?"Широкий":"Широкий"],["compact",ru?"Компактный":"Компактний"]].forEach(([v,label])=>{const o=document.createElement("option");o.value=v;o.textContent=label;sizeSelect.append(o)});sizeSelect.value=size}
+   if(sizeSelect){sizeSelect.innerHTML="";[["normal",cfg.lang==="ru"?"Обычный":"Звичайний"],["wide",cfg.lang==="ru"?"Широкий":"Широкий"],["compact",cfg.lang==="ru"?"Компактный":"Компактний"]].forEach(([v,label])=>{const o=document.createElement("option");o.value=v;o.textContent=label;sizeSelect.append(o)});sizeSelect.value=size}
   });
   if(dashboard){
    const saved=[...orderedCards].sort((a,b)=>(Number(cfg.layoutOrder[a.key])||99)-(Number(cfg.layoutOrder[b.key])||99));
    saved.forEach(x=>dashboard.insertBefore(x.card,dashboard.querySelector(".ticker-card")));
   }
-  $("layoutHeading").textContent=ru?"Компоновка блоков":"Компонування блоків";
-  $("layoutNote").textContent=ru?"Перетаскивайте блоки прямо на панели за значок ⠿. Размер каждого блока можно изменить здесь.":"Перетягуйте блоки прямо на панелі за значок ⠿. Розмір кожного блока можна змінити тут.";
-  $("layoutResetLabel").textContent=ru?"Вернуть исходную компоновку":"Повернути початкове компонування";
-  $("layoutReset").textContent=ru?"Сбросить":"Скинути";
-  document.querySelectorAll(".layout-control-row span").forEach((el,i)=>el.textContent=(ru?["🕒 Часы","🌦️ Погода","📅 Календарь","💱 Курсы"]:["🕒 Годинник","🌦️ Погода","📅 Календар","💱 Курси"])[i]);
+  $("layoutHeading").textContent=cfg.lang==="ru"?"Компоновка блоков":"Компонування блоків";
+  $("layoutNote").textContent=cfg.lang==="ru"?"Перетаскивайте блоки прямо на панели за значок ⠿. Размер каждого блока можно изменить здесь.":"Перетягуйте блоки прямо на панелі за значок ⠿. Розмір кожного блока можна змінити тут.";
+  $("layoutResetLabel").textContent=cfg.lang==="ru"?"Вернуть исходную компоновку":"Повернути початкове компонування";
+  $("layoutReset").textContent=cfg.lang==="ru"?"Сбросить":"Скинути";
+  document.querySelectorAll(".layout-control-row span").forEach((el,i)=>el.textContent=(cfg.lang==="ru"?["🕒 Часы","🌦️ Погода","📅 Календарь","💱 Курсы"]:["🕒 Годинник","🌦️ Погода","📅 Календар","💱 Курси"])[i]);
   const ticker=document.querySelector(".ticker-card");
   if(ticker)ticker.classList.remove("news-hidden");
   $("gsLang").value=cfg.lang;
@@ -1460,7 +1460,7 @@ body.layout-dragging .dashboard>.card{transition:transform .12s ease}
  const cards=[...dashboard.querySelectorAll(":scope > .card:not(.ticker-card)")];
  cards.forEach(card=>{
   if(card.querySelector(".drag-handle"))return;
-  const handle=document.createElement("button");handle.type="button";handle.className="drag-handle";handle.textContent="⠿";handle.setAttribute("aria-label",ru?"Перетащить блок":"Перетягнути блок");handle.title=ru?"Перетащить блок":"Перетягнути блок";card.appendChild(handle);
+  const handle=document.createElement("button");handle.type="button";handle.className="drag-handle";handle.textContent="⠿";handle.setAttribute("aria-label",cfg.lang==="ru"?"Перетащить блок":"Перетягнути блок");handle.title=cfg.lang==="ru"?"Перетащить блок":"Перетягнути блок";card.appendChild(handle);
   let active=false,moved=false;
   handle.addEventListener("pointerdown",e=>{
    if(e.button!==undefined&&e.button!==0)return;
@@ -1530,7 +1530,7 @@ body.layout-dragging .dashboard>.card{transition:transform .12s ease}
 /* Automatic app updates for the iPhone Home Screen version */
 (function(){
   if (!('serviceWorker' in navigator)) return;
-  const BUILD = "2026-12-05T22:40:00Z";
+  const BUILD = "2026-12-05T22:42:00Z";
   let refreshing = false;
   let swRegistration = null;
   const updateServiceWorker = async () => {

@@ -2352,7 +2352,6 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
      $("gsFuelType").value=currentFuel();
      renderNetworkOptions();
      renderPrices();
-     fuelDiagnostic("успешно загружено: "+priceRows.length+" записей");
      return;
     }catch(e){
      lastError=e&&e.name==="AbortError"?new Error("Fuel data request timed out"):e;

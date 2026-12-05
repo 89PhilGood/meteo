@@ -296,6 +296,17 @@
       line-height: 1;
       letter-spacing: -0.02em;
     }
+    .time-hm.minute-change{
+      animation:clockMinuteFlip 420ms cubic-bezier(.2,.75,.25,1) both;
+      transform-origin:50% 65%;
+      backface-visibility:hidden;
+    }
+    @keyframes clockMinuteFlip{
+      0%{opacity:.55;transform:perspective(420px) translateY(9px) rotateX(-13deg);filter:blur(1.2px);text-shadow:0 0 0 rgba(56,189,248,0)}
+      55%{opacity:1;transform:perspective(420px) translateY(-1px) rotateX(2deg);filter:blur(0);text-shadow:0 0 18px rgba(56,189,248,.22)}
+      100%{opacity:1;transform:perspective(420px) translateY(0) rotateX(0);filter:blur(0);text-shadow:0 0 0 rgba(56,189,248,0)}
+    }
+    @media(prefers-reduced-motion:reduce){.time-hm.minute-change{animation:none!important}}
 
     .time-sec {
       font-size: clamp(18px, 4vw, 28px);
@@ -2272,7 +2283,18 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
     const hm=document.getElementById("clockHM");
     const sec=document.getElementById("clockSec");
     const arc=document.getElementById("sec-arc");
-    if(hm)hm.textContent=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+    if(hm){
+      const nextTime=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+      if(hm.textContent!==nextTime){
+        const hadTime=/^\\d{2}:\\d{2}$/.test(hm.textContent);
+        hm.textContent=nextTime;
+        if(hadTime){
+          hm.classList.remove("minute-change");
+          void hm.offsetWidth;
+          hm.classList.add("minute-change");
+        }
+      }
+    }
     if(sec){
       const seconds=now.getSeconds();
       const nextSeconds=String(seconds).padStart(2,"0");

@@ -4,6 +4,8 @@ on:
   push:
     branches: ["main"]
   workflow_dispatch:
+  schedule:
+    - cron: "17 */3 * * *"
 
 permissions:
   contents: read
@@ -28,6 +30,42 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
+
+      - name: Prepare fuel network prices
+        run: |
+          python - <<'PY'
+          import csv, json, urllib.request, datetime
+          url = "https://azs24.com.ua/vidkryti-dani/tsiny-merezhi.csv"
+          out = {"source": "АЗС24", "updated_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(), "prices": []}
+          try:
+              req = urllib.request.Request(url, headers={"User-Agent": "MeteoDashboard/1.0"})
+              with urllib.request.urlopen(req, timeout=45) as response:
+                  rows = list(csv.DictReader(response.read().decode("utf-8-sig").splitlines()))
+              latest = {}
+              for row in rows:
+                  fuel = (row.get("fuel") or "").strip().lower()
+                  network = (row.get("network") or "").strip()
+                  if fuel not in {"a95", "a95plus", "dp", "dpplus", "gaz"} or not network:
+                      continue
+                  key = (network, fuel)
+                  if key not in latest or (row.get("date") or "") > (latest[key].get("date") or ""):
+                      latest[key] = row
+              for row in latest.values():
+                  try:
+                      avg = float(row.get("avg_uah") or 0)
+                  except ValueError:
+                      continue
+                  if avg <= 0:
+                      continue
+                  item = {k: row.get(k, "") for k in ("date", "network", "network_slug", "fuel", "fuel_name", "min_uah", "avg_uah", "max_uah", "prices_count")}
+                  out["prices"].append(item)
+              out["prices"].sort(key=lambda x: (x["fuel"], x["network"]))
+          except Exception as exc:
+              out["error"] = str(exc)
+          with open("fuel-prices.json", "w", encoding="utf-8") as file:
+              json.dump(out, file, ensure_ascii=False, separators=(",", ":"))
+          print("Prepared fuel rows:", len(out["prices"]), "Error:", out.get("error", "none"))
+          PY
 
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3

@@ -882,7 +882,11 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
    <label class="setting-row"><span id="gsOutageGroupLabel">Моя группа</span><select id="gsOutageGroup"></select></label>
    <button type="button" class="fuel-find-btn" id="gsOutageUseGroup">Сохранить выбранную группу</button>
   </div>
-  <p class="settings-note" id="gsOutageNote">Данные YASNO. Пока подключены Киев и Днепропетровская область (ДТЭК / ЦЭК). Если график не опубликован, приложение не будет угадывать время.</p>
+  <div id="gsOutageAddressPanel" hidden>
+   <p class="settings-note">Для Киева действуют индивидуальные графики по адресу, старые группы не подходят.</p>
+   <a class="fuel-find-btn" href="https://www.dtek-kem.com.ua/ua/shutdowns" target="_blank" rel="noopener">Открыть график ДТЕК по адресу</a>
+  </div>
+  <p class="settings-note" id="gsOutageNote">Данные YASNO. Для Днепропетровской области доступны графики по группам.</p>
   <h3>Внешний вид</h3>
   <label class="setting-row"><span>Тема</span><select id="gsTheme"><option value="dark">Тёмная</option><option value="light">Светлая</option></select></label>
   <label class="setting-row"><span>Цветовая схема</span><select id="gsPalette">
@@ -1952,13 +1956,18 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  function updatePanels(){
   $("gsOutageRegion").value=cfg.region||"kyiv";
   updateGroupOptions();
+  const individualKyiv=cfg.region==="kyiv";
+  $("gsOutageGroupPanel").hidden=individualKyiv;
+  $("gsOutageAddressPanel").hidden=!individualKyiv;
   $("gsOutageShow").checked=cfg.show!==false;
   $("gsOutageTitle").textContent=tr("Отключения электроэнергии","Відключення електроенергії");
   $("gsOutageShowLabel").textContent=tr("Показывать блок отключений","Показувати блок відключень");
   $("gsOutageRegionLabel").textContent=tr("Регион / оператор","Регіон / оператор");
   $("gsOutageGroupLabel").textContent=tr("Моя группа","Моя група");
   $("gsOutageUseGroup").textContent=tr("Сохранить выбранную группу","Зберегти вибрану групу");
-  $("gsOutageNote").textContent=tr("Данные YASNO. Пока подключены Киев и Днепропетровская область (ДТЭК / ЦЭК). Если график не опубликован, приложение не будет угадывать время.","Дані YASNO. Поки підключені Київ і Дніпропетровська область (ДТЕК / ЦЕК). Якщо графік не опублікований, застосунок не вгадуватиме час.");
+  $("gsOutageNote").textContent=individualKyiv
+   ?tr("Киев: индивидуальный график формируется для каждого дома. Старые группы не используются.","Київ: індивідуальний графік формується для кожного будинку. Старі групи не використовуються.")
+   :tr("Данные YASNO. Для Днепропетровской области доступны графики по группам.","Дані YASNO. Для Дніпропетровської області доступні графіки за групами.");
  }
  function dateKey(date){return date.toLocaleDateString("en-CA",{timeZone:"Europe/Kyiv"})}
  function timeText(min){return String(Math.floor(min/60)).padStart(2,"0")+":"+String(min%60).padStart(2,"0")}
@@ -1980,6 +1989,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   box.hidden=cfg.show===false;
   if(box.hidden)return;
   box.classList.remove("is-off","is-on","is-possible","is-unknown");
+  if(cfg.region==="kyiv"){text.textContent=tr("Киев · индивидуальный график по адресу","Київ · індивідуальний графік за адресою");box.classList.add("is-unknown");return}
   if(!cfg.enabled){text.textContent=tr("Отключения: настройте группу в ⚙","Відключення: налаштуйте групу в ⚙");box.classList.add("is-unknown");return}
   if(loading&&!schedule){text.textContent=tr("Загружаем график отключений…","Завантажуємо графік відключень…");box.classList.add("is-unknown");return}
   if(!schedule){text.textContent=tr("График отключений временно недоступен","Графік відключень тимчасово недоступний");box.classList.add("is-unknown");return}
@@ -2006,6 +2016,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  }
  async function loadSchedule(force=false){
   if(loading)return;
+  if(cfg.region==="kyiv"){schedule=null;renderClock();return}
   if(!cfg.enabled||cfg.show===false){renderClock();return}
   if(!force&&Date.now()-lastFetch<180000)return;
   loading=true;renderClock();

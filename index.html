@@ -17,7 +17,7 @@
 html,body{width:100%;height:100%;background:var(--bg);color:var(--text);font-family:var(--font);overflow:hidden}
 body{font-size:calc(16px * var(--font-scale));font-weight:var(--weight)}
 button,input,select{font:inherit}
-.wrap{height:100%;width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:var(--gap);padding:max(18px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.wrap{height:100%;height:100dvh;min-height:100%;width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:var(--gap);padding:max(18px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
 .left{display:flex;flex-direction:column;justify-content:space-around;min-height:0;gap:12px}
 .right{display:grid;grid-template-rows:1.25fr .75fr;gap:var(--gap);min-height:0}
 .clockbox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2vh}
@@ -187,7 +187,7 @@ const CITIES={kyiv:['Київ',50.45,30.52],lviv:['Львів',49.84,24.03],khar
 const FEEDS={tsn:['ТСН','https://tsn.ua/rss/full.rss'],pravda:['Українська правда','https://www.pravda.com.ua/rss/']};
 const CURS=['USD','EUR','PLN','GBP'];
 const COLOR_LABELS={bg:'Фон',card:'Карточки',text:'Основной текст',muted:'Вторичный текст',accent:'Акцент'};
-const DEF={language:'uk',device:'iphone-landscape',weight:400,clockWeight:200,headingWeight:600,show:{weather:true,rates:true,calendar:true,news:true},showDate:true,showHolidays:true,seconds:false,hour24:true,compact:false,night:false,wake:false,city:'kyiv',cur:['USD','EUR'],feed:'tsn',speed:100,font:'system',fontScale:1,clockScale:1,radius:22,gap:18,colors:{bg:'#080b10',card:'#141a22',text:'#edf2f7',muted:'#91a0b2',accent:'#56d6a0'}};
+const DEF={language:'uk',device:'auto',weight:400,clockWeight:200,headingWeight:600,show:{weather:true,rates:true,calendar:true,news:true},showDate:true,showHolidays:true,seconds:false,hour24:true,compact:false,night:false,wake:false,city:'kyiv',cur:['USD','EUR'],feed:'tsn',speed:100,font:'system',fontScale:1,clockScale:1,radius:22,gap:18,colors:{bg:'#080b10',card:'#141a22',text:'#edf2f7',muted:'#91a0b2',accent:'#56d6a0'}};
 function load(){try{const saved=JSON.parse(localStorage.getItem('meteo')||'{}');return {...structuredClone(DEF),...saved,show:{...DEF.show,...saved.show},colors:{...DEF.colors,...saved.colors}}}catch(e){return JSON.parse(JSON.stringify(DEF))}}
 let S=load(),wakeLock=null,nightTimer=null;
 function save(){try{localStorage.setItem('meteo',JSON.stringify(S))}catch(e){console.warn('Не удалось сохранить настройки',e)}}
@@ -228,7 +228,7 @@ function translateUI(){
  if(feedSelect)[...feedSelect.options].forEach(o=>o.textContent=lang==='en'?(o.value==='tsn'?'TSN':'Ukrainska Pravda'):(o.value==='tsn'?'ТСН':'Українська правда'));
  document.documentElement.lang=lang;
 }
-function applyDevice(){const d=S.device||'auto';if(d==='auto')document.body.dataset.device=matchMedia('(orientation:landscape)').matches?'iphone-landscape':'iphone-portrait';else document.body.dataset.device=d}
+function applyDevice(){const d=S.device||'auto';if(d!=='auto'){document.body.dataset.device=d;return}const w=Math.max(document.documentElement.clientWidth,window.innerWidth||0),h=Math.max(document.documentElement.clientHeight,window.innerHeight||0),short=Math.min(w,h),long=Math.max(w,h),landscape=w>=h;let profile;if(short<600)profile=landscape?'iphone-landscape':'iphone-portrait';else if(long>=1800)profile='tv';else if(short<1100)profile=landscape?'tablet-landscape':'tablet-portrait';else profile='desktop';document.body.dataset.device=profile}
 function apply(){
  const root=document.documentElement.style;
  Object.entries(S.colors).forEach(([k,v])=>root.setProperty('--'+k,v));
@@ -352,6 +352,7 @@ function buildPanel(){
 }
 function refreshAll(){weather();rates();news();calendar()}
 $('gear').onclick=()=>$('panel').hidden=false;$('closebtn').onclick=()=>$('panel').hidden=true;
+window.addEventListener('resize',()=>{if((S.device||'auto')==='auto')applyDevice()});window.addEventListener('orientationchange',()=>{if((S.device||'auto')==='auto')setTimeout(applyDevice,150)});if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{if((S.device||'auto')==='auto')applyDevice()});
 buildPanel();translateUI();apply();calendar();refreshAll();setInterval(tick,1000);setInterval(calendar,3600000);setInterval(weather,900000);setInterval(rates,3600000);setInterval(news,600000);
 </script>
 </body>

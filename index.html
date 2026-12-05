@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-06T03:20:00Z" />
+  <meta name="meteo-build" content="2026-12-06T03:35:00Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -1133,7 +1133,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
     (function () {
       const DEFAULT_WEATHER_LOCATION = {name:"Київ",latitude:50.4501,longitude:30.5234,timezone:"Europe/Kyiv"};
       let weatherLocation = DEFAULT_WEATHER_LOCATION;
-      try { const saved = JSON.parse(localStorage.getItem("meteoWeatherLocation")||"null"); if(saved && Number.isFinite(saved.latitude) && Number.isFinite(saved.longitude) && saved.name) weatherLocation=saved; } catch(e) {}
+      try { const saved = JSON.parse(localStorage.getItem("meteoWeatherLocation")||"null"); if(saved && Number.isFinite(saved.latitude) && Number.isFinite(saved.longitude) && saved.name) weatherLocation={...saved,name:String(saved.name).split(",")[0].trim()}; } catch(e) {}
       const REFRESH_INTERVAL_MS = 10 * 60 * 1000;
       let refreshInProgress = false;
       const getLang = () => { try { return JSON.parse(localStorage.getItem("meteoBentoSettings") || "{}").lang || "uk"; } catch(e) { return "uk"; } };
@@ -1926,7 +1926,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
    const res=await fetch(url,{cache:"no-store"});if(!res.ok)throw new Error("Geocoding HTTP "+res.status);
    const data=await res.json(),results=data.results||[];
    if(!results.length){hint.textContent=ru()?"Город не найден. Проверьте название.":"Місто не знайдено. Перевірте назву.";return;}
-   const chosen=results[0],name=[chosen.name,chosen.admin1,chosen.country].filter(Boolean).join(", ");
+   const chosen=results[0],name=chosen.name;
    const loc={name,latitude:chosen.latitude,longitude:chosen.longitude,timezone:chosen.timezone||"auto"};
    localStorage.setItem("meteoWeatherLocation",JSON.stringify(loc));
    hint.textContent=(ru()?"Выбран город: ":"Обрано місто: ")+name;

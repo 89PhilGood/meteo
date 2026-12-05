@@ -608,6 +608,11 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  .weather-head-actions .chip{font-size:11px}
 }
 
+/* Settings gear lives in the spacious clock tile, not over weather text */
+#globalSettingsBtn{position:static;flex:0 0 40px;width:40px;height:40px;border-radius:50%;border:1px solid var(--card-border);background:var(--chip-bg);color:var(--text-main);font-size:21px;line-height:1;box-shadow:0 3px 12px rgba(0,0,0,.16);cursor:pointer}
+.clock-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-width:0}
+.card-clock{position:relative}
+
 </style>
 <!-- Ukraine air alerts and holiday calendar -->
 </head>
@@ -622,7 +627,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 
   <main class="dashboard">
   <section class="card card-clock">
-    <div class="section-label">ЧАСЫ</div>
+    <div class="clock-heading"><div class="section-label">ЧАСЫ</div><button id="globalSettingsBtn" type="button" aria-label="Настройки" title="Настройки">⚙</button></div>
     <div class="time-block"><span id="clockHM" class="time-hm">--:--</span><span id="clockSec" class="time-sec">:--</span></div>
     <div id="dateText" class="date-line">Завантаження дати...</div>
     <div id="dayNoteText" class="sub-line"></div>
@@ -690,7 +695,6 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
     <p class="weather-source-note">Данные: Open-Meteo. Прогноз может отличаться от фактических условий.</p>
   </div>
 </div>
-<button id="globalSettingsBtn" type="button" aria-label="Настройки" title="Настройки">⚙</button>
 <div id="globalSettings" aria-hidden="true">
  <div class="settings-sheet" role="dialog" aria-modal="true" aria-label="Настройки панели">
   <div class="settings-top"><strong>Настройки панели</strong><button type="button" id="closeGlobalSettings">Готово ✕</button></div>

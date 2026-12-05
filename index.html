@@ -1773,9 +1773,8 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 
       function tick() {
         const now = new Date();
-        document.getElementById("clockHM").textContent =
-          String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
-        document.getElementById("clockSec").textContent = ":" + String(now.getSeconds()).padStart(2, "0");
+        /* Clock digits and the seconds ring are owned by the independent clock heartbeat.
+           Keeping a second writer here prevents minute animations and ring progress from running. */
         renderCalendar(now);
         updateSunArc(now);
       }

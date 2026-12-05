@@ -1459,7 +1459,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           const payload=await response.json();
           alertRegions=Array.isArray(payload)?payload:(payload.regions||payload.data||[]);
           if(!Array.isArray(alertRegions)||!alertRegions.length)throw new Error("Empty region directory");
-          const ru=getLang()==="ru";
+          const ru=getLang()==="ru",en=getLang()==="en";
           const current=selectedAlertRegion();
           select.innerHTML="";
           const groups={state:[],city:[],district:[],other:[]};
@@ -1468,7 +1468,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
             const type=String(region.type||"other").toLowerCase();
             (groups[type]||groups.other).push(region);
           });
-          const labels=ru?{state:"Области",city:"Города",district:"Районы",other:"Другие"}:{state:"Області",city:"Міста",district:"Райони",other:"Інше"};
+          const labels=en?{state:"Regions",city:"Cities",district:"Districts",other:"Other"}:ru?{state:"Области",city:"Города",district:"Районы",other:"Другие"}:{state:"Області",city:"Міста",district:"Райони",other:"Інше"};
           ["state","city","district","other"].forEach(type=>{
             if(!groups[type].length)return;
             const optgroup=document.createElement("optgroup");optgroup.label=labels[type];
@@ -1483,7 +1483,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           if(!alertRegions.some(x=>x.slug===current))select.value="kyiv";
           else select.value=current;
           select.disabled=false;
-          document.getElementById("alertRegionNote").textContent=ru?"Регион выбирается отдельно на каждом устройстве. Источник: Tryvoha.online.":"Регіон обирається окремо на кожному пристрої. Джерело: Tryvoha.online.";
+          document.getElementById("alertRegionNote").textContent=en?"This region is saved on this device. Source: Tryvoha.online.":ru?"Регион выбирается отдельно на каждом устройстве. Источник: Tryvoha.online.":"Регіон обирається окремо на кожному пристрої. Джерело: Tryvoha.online.";
           fetchAirAlert();
         } catch(error) {
           select.innerHTML='<option value="kyiv">Київ</option>';
@@ -1702,7 +1702,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         isoThursday.setDate(isoThursday.getDate() + 3 - ((isoThursday.getDay()+6)%7));
         const isoYearStart = new Date(isoThursday.getFullYear(),0,1);
         const isoWeek = Math.ceil((((isoThursday-isoYearStart)/86400000)+1)/7);
-        document.getElementById("calendarWeekNumber").textContent = (ru ? "Неделя " : "Тиждень ") + isoWeek;
+        document.getElementById("calendarWeekNumber").textContent = (en ? "Week " : ru ? "Неделя " : "Тиждень ") + isoWeek;
         const allHolidays=[...getUkraineHolidays(now.getFullYear()-1),...getUkraineHolidays(now.getFullYear()),...getUkraineHolidays(now.getFullYear()+1)];
         const showChurch=(()=>{try{return JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}").church!==false}catch(e){return true}})();
         const holidays=allHolidays.filter(h=>showChurch||!h.church);
@@ -1731,12 +1731,12 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         const holidayCaption=document.getElementById("holidayCaption");
         const holidayName=document.getElementById("holidayName");
         const holidayDate=document.getElementById("holidayDate");
-        if(holidayCaption)holidayCaption.textContent=ru?"Ближайшие праздники":"Найближчі свята";
+        if(holidayCaption)holidayCaption.textContent=en?"Upcoming holidays":ru?"Ближайшие праздники":"Найближчі свята";
         if(next){
           const parts=next.date.split("-");
           const names=(holidayMap.get(next.date)||[next.name]).join(" • ");
           const compactNames=parts[1]+"-"+parts[2]==="12-06"
-            ? (ru?"День ВСУ • Св. Николая":"День ЗСУ • Св. Миколая")
+            ? (en?"Armed Forces Day • St. Nicholas Day":ru?"День ВСУ • Св. Николая":"День ЗСУ • Св. Миколая")
             : names;
           holidayName.textContent=compactNames;
           const nextDate=new Date(Number(parts[0]),Number(parts[1])-1,Number(parts[2]));
@@ -1744,7 +1744,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           const daysAway=Math.round((nextDate-todayDate)/86400000);
           holidayDate.textContent=parts[2]+"."+parts[1];
         }else{
-          holidayName.textContent=ru?"Праздники не найдены":"Свята не знайдено";
+          holidayName.textContent=en?"No upcoming holidays":ru?"Праздники не найдены":"Свята не знайдено";
           holidayDate.textContent="";
         }
       }
@@ -1874,6 +1874,46 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   $("gsBgColor").value=cfg.bgColor|| (cfg.theme==="light"?"#e9eef5":"#050b14");
   $("gsNewsOn").checked=cfg.news;$("gsChurchOn").checked=cfg.church!==false;$("gsFeed").value=cfg.feed;$("gsSpeed").value=cfg.speed;
   $("gsCustomText").value=cfg.customText||"";$("gsCustomText").placeholder=ru?"Введите свой текст…":"Введіть власний текст…";$("gsCustomTextNote").textContent=ru?"Текст сохранится на этом устройстве и будет показываться вместе с новостями.":"Текст збережеться на цьому пристрої та показуватиметься разом із новинами.";
+  if(en){
+   const byId={
+    "sunriseLabel":"Sunrise","sunsetLabel":"Sunset","daylightLabel":"Daylight",
+    "holidayCaption":"Upcoming holidays","weatherModalTitle":"Weather in Kyiv","dailyTitle":"5-day forecast",
+    "weatherFeels":"Feels like: --°","weatherHumidity":"Humidity: --%","weatherWind":"Wind: -- km/h","weatherRain":"Precipitation: --%",
+    "gsAlertRegion":"City / region","gsFuelFavoritesHeading":"Favorite stations",
+    "gsTextColorLabel":"Text color","gsBgColorLabel":"Background color","gsCustomBgLabel":"Custom background (photo)",
+    "gsClearBgLabel":"Remove photo and custom colors","gsBackgroundNote":"Photos and colors are saved in this browser only. Images are resized automatically to save storage.",
+    "gsCustomTextNote":"Your text will be saved on this device and shown with the news.",
+    "gsFuelSettingsTitle":"Fuel settings","gsFuelTypeLabel":"Fuel type","gsFuelNetworksLabel":"Show fuel station brands",
+    "gsFuelStationsTitle":"Choose individual stations","gsFuelFindStations":"Find stations near weather location",
+    "gsFuelNote":"Individual station prices are shown only when the source provides them. Otherwise, the network average is used.",
+    "gsFuelStationSearch":"Search by name or address"
+   };
+   Object.entries(byId).forEach(([id,value])=>{const el=$(id);if(el){if(el.tagName==="INPUT")el.placeholder=value;else el.textContent=value;}});
+   const staticText={
+    "Основные настройки":"General settings","Информационный блок":"Information panel","Показывать в нижнем блоке":"Show in bottom panel",
+    "Внешний вид":"Appearance","Новости и бегущая строка":"News and ticker","Повітряна тривога":"Air raid alert",
+    "Календарь":"Calendar","Показывать церковные праздники":"Show religious holidays","Показывать новости":"Show news",
+    "Источник новостей":"News source","Скорость строки":"Ticker speed","Обновить новости и данные":"Refresh news and data",
+    "Анимация погоды":"Weather animation","Готово ✕":"Done ✕","Настройки панели":"Dashboard settings",
+    "Сбросить":"Reset","Шрифт":"Font","Размер текста":"Text size","Тема":"Theme","Цветовая схема":"Color scheme",
+    "Свой текст в строке":"Custom ticker text","Свой текст (фото)":"Custom background (photo)"
+   };
+   document.querySelectorAll("#globalSettings h3,#globalSettings .setting-row span,#globalSettings .settings-top strong,#closeGlobalSettings").forEach(el=>{
+    const key=el.dataset.baseText||(el.dataset.baseText=el.textContent.trim());if(staticText[key])el.textContent=staticText[key];
+   });
+   $("gsCustomText").placeholder="Enter your text…";
+   $("gsFeed").options[0].text="TSN";$("gsFeed").options[1].text="Ukrainska Pravda";
+   $("gsFuelType").options[2].text="Diesel";$("gsFuelType").options[3].text="Diesel+";$("gsFuelType").options[4].text="Autogas";
+   $("gsAlertRegion").setAttribute("aria-label","City or region");
+   $("weatherCard").setAttribute("aria-label","Open detailed forecast");
+   $("openWeatherDetails").textContent="Open forecast";
+   $("closeWeatherDetails").setAttribute("aria-label","Close");
+  }else{
+   $("sunriseLabel").textContent=ru?"Восход":"Схід";$("sunsetLabel").textContent=ru?"Закат":"Захід";$("daylightLabel").textContent="День";
+   $("holidayCaption").textContent=ru?"Ближайшие праздники":"Найближчі свята";
+  }
+  if(window.fetchAirAlert)window.fetchAirAlert();
+  window.dispatchEvent(new Event("meteo-holidays-settings"));
   const out=$("output");if(out)out.style.animationDuration=tickerDuration()+"s";
  };
  const feeds={tsn:"https://tsn.ua/rss/full.rss",pravda:"https://www.pravda.com.ua/rss/"};

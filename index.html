@@ -1396,8 +1396,19 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  const modal=document.getElementById("weatherDetailsModal"),open=document.getElementById("openWeatherDetails"),close=document.getElementById("closeWeatherDetails");
  const input=document.getElementById("weatherCityInput"),search=document.getElementById("weatherCitySearch"),hint=document.getElementById("weatherCityHint");
  const ru=()=>{try{return JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}").lang==="ru"}catch(e){return false}};
+ const updateLabels=()=>{
+  const r=ru();
+  document.getElementById("weatherModalTitle").textContent=r?"Погода и прогноз":"Погода та прогноз";
+  input.placeholder=r?"Введите город...":"Введіть місто...";
+  search.textContent=r?"Найти":"Знайти";
+  document.getElementById("hourlyTitle").textContent=r?"По часам · 24 часа":"Погодинно · 24 години";
+  document.getElementById("dailyTitle").textContent=r?"На 7 дней":"На 7 днів";
+  open.textContent=r?"Подробный прогноз · 24 часа / 7 дней":"Детальний прогноз · 24 години / 7 днів";
+  if(!input.value.trim())hint.textContent=r?"Выберите город, чтобы изменить прогноз.":"Оберіть місто, щоб змінити прогноз.";
+ };
  const show=()=>{modal.classList.add("open");modal.setAttribute("aria-hidden","false");input.focus()};
  const hide=()=>{modal.classList.remove("open");modal.setAttribute("aria-hidden","true")};
+ updateLabels();document.getElementById("gsLang")?.addEventListener("change",updateLabels);
  open.addEventListener("click",show);close.addEventListener("click",hide);modal.addEventListener("click",e=>{if(e.target===modal)hide()});
  document.addEventListener("keydown",e=>{if(e.key==="Escape")hide()});
  async function findCity(){

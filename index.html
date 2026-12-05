@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-05T23:06:14.451Z" />
+  <meta name="meteo-build" content="2026-12-05T23:06:42.995Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -1625,7 +1625,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
             if(!Array.isArray(rows))continue;
             const usd=rows.find(x=>x&&x.cc==="USD"),eur=rows.find(x=>x&&x.cc==="EUR");
             if(usd&&eur&&typeof usd.rate==="number"&&typeof eur.rate==="number"){previous={USD:usd.rate,EUR:eur.rate,date:dateParam};break;}
-          }catch(e){}
+          }catch(e){break;}
         }
         if(Object.keys(previous).length)try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),rates:previous}));}catch(e){}
         return previous;
@@ -2389,6 +2389,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  }
  function fuelDiagnostic(message){
   fuelDiagnosticMessage=String(message);
+  if(loaded&&priceRows.length){console.debug("Fuel update:",fuelDiagnosticMessage);return;}
   const box=$("fuelNetworkList");
   if(box){box.textContent="Диагностика топлива: "+message;box.style.whiteSpace="pre-wrap";box.style.overflowWrap="anywhere"}
  }

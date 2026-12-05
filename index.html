@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-05T21:05:00Z" />
+  <meta name="meteo-build" content="2026-12-05T21:20:00Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -622,6 +622,43 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 #globalSettings #weatherSettingsPanel .controls-bar{display:flex;flex-wrap:wrap;gap:10px}
 #globalSettings #weatherModeSelect{min-width:0;flex:1 1 220px}
 #globalSettings #toggleOledBtn{flex:0 1 auto}
+
+/* Hard containment for the weather tile on short landscape screens */
+.card-weather{
+  width:100%;height:100%;min-width:0;min-height:0;max-width:100%;
+  display:flex;flex-direction:column;justify-content:space-evenly;
+  gap:clamp(3px,.65vh,7px)!important;padding:clamp(9px,1.25vw,16px)!important;
+  overflow:hidden!important;contain:layout paint;
+}
+.card-weather>*{min-width:0;max-width:100%;flex-shrink:1}
+.card-weather .weather-head{flex:0 0 auto;min-height:0}
+.card-weather .weather-pill{flex:0 1 auto;width:100%;min-height:0;max-height:2.8em;overflow:hidden}
+.card-weather .weather-pill #weatherText{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  overflow:hidden;overflow-wrap:anywhere;min-width:0;line-height:1.25
+}
+.card-weather .weather-updated{flex:0 1 auto;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-weather .weather-meta{flex:0 1 auto;min-height:0}
+.card-weather .weather-meta .chip{max-width:100%;white-space:normal;line-height:1.15}
+.card-weather .sun-row{flex:0 1 auto;min-height:0;display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:nowrap;font-size:clamp(10px,1vw,14px);line-height:1.2}
+.card-weather .sun-row span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-weather .sun-svg{display:block;flex:0 1 auto;width:100%;height:clamp(24px,4.5vh,48px);min-height:0;max-height:48px}
+@media (orientation:landscape) and (max-height:560px){
+  .card-weather{gap:3px!important;padding:7px 10px!important;justify-content:space-around}
+  .card-weather .section-label{font-size:11px;line-height:1.1}
+  .card-weather .weather-pill{font-size:clamp(13px,2.2vh,17px);padding:4px 7px;max-height:2.5em}
+  .card-weather .weather-updated{font-size:9px;margin:0}
+  .card-weather .weather-meta .chip{font-size:10px;padding:3px 6px}
+  .card-weather .sun-row{font-size:10px;margin:0}
+  .card-weather .sun-svg{height:clamp(18px,3.5vh,30px);max-height:30px}
+}
+@media (orientation:portrait) and (max-width:700px){
+  .card-weather{height:auto;min-height:250px;justify-content:center;gap:9px!important}
+  .card-weather .weather-pill{max-height:none}
+  .card-weather .weather-updated{white-space:normal}
+  .card-weather .sun-row{flex-wrap:wrap}
+  .card-weather .sun-svg{height:42px}
+}
 </style>
 <!-- Ukraine air alerts and holiday calendar -->
 </head>
@@ -1381,7 +1418,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 /* Automatic app updates for the iPhone Home Screen version */
 (function(){
   if (!('serviceWorker' in navigator)) return;
-  const BUILD = "2026-12-05T21:05:00Z";
+  const BUILD = "2026-12-05T21:20:00Z";
   let refreshing = false;
   let swRegistration = null;
   const updateServiceWorker = async () => {

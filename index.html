@@ -1584,7 +1584,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  card.addEventListener("click",e=>{if(e.target.closest("button,a,input,select"))return;show()});
  card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();show()}});
  $("alarmSave").addEventListener("click",()=>{if(!time.value)return;alarm={time:time.value,enabled:true,sound:soundSelect.value||"classic"};lastFired="";save();});
- $("alarmOff").addEventListener("click",()=>{alarm={time:time.value||"07:00",enabled:false};save();});
+ $("alarmOff").addEventListener("click",()=>{alarm={time:time.value||"07:00",enabled:false,sound:soundSelect.value||alarm?.sound||"classic"};save();});
  $("alarmClose").addEventListener("click",hide);
  modal.addEventListener("click",e=>{if(e.target===modal)hide()});
  function stopSound(){if(beepTimer){clearInterval(beepTimer);beepTimer=null}try{if(audio){audio.close();audio=null}}catch(e){}try{customAudio.pause();customAudio.currentTime=0}catch(e){}}

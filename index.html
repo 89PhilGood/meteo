@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-05T23:08:02.799Z" />
+  <meta name="meteo-build" content="2026-12-05T23:08:21.186Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -2208,7 +2208,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  let alarm=null,lastFired="",audio=null,beepTimer=null,customAudioUrl=null,customBlob=null;
  try{alarm=JSON.parse(localStorage.getItem("meteoAlarm")||"null")}catch(e){}
  const lang=()=>{try{return JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}").lang||"uk"}catch(e){return "uk"}};
- const ru=()=>lang()==="ru",en=()=>lang()==="en";
+ const ru=()=>lang()==="ru",en=()=>lang()==="en",msg=(uk,ruText,enText)=>en()?enText:ru()?ruText:uk;
  function render(){
   const r=ru(),e=en(),t=(uk,ruText,enText)=>e?enText:r?ruText:uk,indicator=$("alarmIndicator");
   indicator.hidden=!alarm?.enabled;
@@ -2240,9 +2240,15 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  const dbPromise=new Promise((resolve,reject)=>{if(!window.indexedDB){reject(new Error("IndexedDB unavailable"));return}const req=indexedDB.open("meteoAlarmMedia",1);req.onupgradeneeded=()=>req.result.createObjectStore("audio");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
  async function storeMusic(blob){const db=await dbPromise;return new Promise((resolve,reject)=>{const tx=db.transaction("audio","readwrite");tx.objectStore("audio").put(blob,"custom");tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
  async function loadMusic(){try{const db=await dbPromise;customBlob=await new Promise((resolve,reject)=>{const q=db.transaction("audio").objectStore("audio").get("custom");q.onsuccess=()=>resolve(q.result||null);q.onerror=()=>reject(q.error)});if(customBlob){if(customAudioUrl)URL.revokeObjectURL(customAudioUrl);customAudioUrl=URL.createObjectURL(customBlob);customAudio.src=customAudioUrl}}catch(e){customBlob=null}}
- async function chooseMusic(file){if(!file)return;if(!file.type.startsWith("audio/")){soundStatus.textContent="Нужен аудиофайл";return}if(file.size>15*1024*1024){soundStatus.textContent="Файл больше 15 МБ. Выбери файл поменьше.";musicFile.value="";return}try{await storeMusic(file);await loadMusic();alarm={...(alarm||{time:"07:00",enabled:false}),sound:"custom"};soundSelect.value="custom";soundStatus.textContent="Музыка загружена: "+file.name;save()}catch(e){soundStatus.textContent="Не удалось сохранить файл в памяти браузера"}}
+ async function chooseMusic(file){
+  if(!file)return;
+  if(!file.type.startsWith("audio/")){soundStatus.textContent=msg("Потрібен аудіофайл","Нужен аудиофайл","Choose an audio file");return}
+  if(file.size>15*1024*1024){soundStatus.textContent=msg("Файл більший за 15 МБ. Виберіть менший.","Файл больше 15 МБ. Выберите файл поменьше.","File is larger than 15 MB. Choose a smaller file.");musicFile.value="";return}
+  try{await storeMusic(file);await loadMusic();alarm={...(alarm||{time:"07:00",enabled:false}),sound:"custom"};soundSelect.value="custom";soundStatus.textContent=msg("Музику завантажено: ","Музыка загружена: ","Audio loaded: ")+file.name;save()}
+  catch(e){soundStatus.textContent=msg("Не вдалося зберегти файл у пам’яті браузера","Не удалось сохранить файл в памяти браузера","Could not save the audio file in browser storage")}
+ }
  musicFile.addEventListener("change",()=>chooseMusic(musicFile.files?.[0]));
- soundSelect.addEventListener("change",()=>{if(soundSelect.value==="custom"&&!customBlob){soundStatus.textContent="Сначала загрузи свой аудиофайл";soundSelect.value=alarm?.sound||"classic";return}alarm={...(alarm||{time:"07:00",enabled:false}),sound:soundSelect.value};save()});
+ soundSelect.addEventListener("change",()=>{if(soundSelect.value==="custom"&&!customBlob){soundStatus.textContent=msg("Спочатку завантажте власний аудіофайл","Сначала загрузи свой аудиофайл","Upload your audio file first");soundSelect.value=alarm?.sound||"classic";return}alarm={...(alarm||{time:"07:00",enabled:false}),sound:soundSelect.value};save()});
 
  card.setAttribute("tabindex","0");card.setAttribute("role","button");card.setAttribute("aria-label","Открыть будильник");
  card.addEventListener("click",e=>{if(e.target.closest("button,a,input,select"))return;show()});
@@ -2261,7 +2267,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
    notes.forEach((freq,i)=>{const osc=audio.createOscillator(),gain=audio.createGain(),start=now+i*(sound==="gentle"?.22:.14);osc.type=sound==="digital"?"square":"sine";osc.frequency.value=freq;gain.gain.setValueAtTime(.001,start);gain.gain.exponentialRampToValueAtTime(sound==="digital"?.09:.14,start+.025);gain.gain.exponentialRampToValueAtTime(.001,start+(sound==="gentle"?.2:.11));osc.connect(gain);gain.connect(audio.destination);osc.start(start);osc.stop(start+(sound==="gentle"?.22:.13))});
   }catch(e){}
  }
- async function playSelectedSound(){if(alarm?.sound==="custom"){if(!customBlob)await loadMusic();if(customAudio.src){customAudio.currentTime=0;try{await customAudio.play()}catch(e){soundStatus.textContent="Нажми «Проверить звук» ещё раз, если браузер заблокировал воспроизведение"} }else soundStatus.textContent="Сначала загрузи свою музыку"}else beep()}
+ async function playSelectedSound(){if(alarm?.sound==="custom"){if(!customBlob)await loadMusic();if(customAudio.src){customAudio.currentTime=0;try{await customAudio.play()}catch(e){soundStatus.textContent=msg("Якщо браузер заблокував звук, натисніть «Перевірити звук» ще раз","Если браузер заблокировал звук, нажми «Проверить звук» ещё раз","If the browser blocked audio, press “Test sound” again")} }else soundStatus.textContent=msg("Спочатку завантажте власну музику","Сначала загрузи свою музыку","Upload your audio first")}else beep()}
  previewBtn.addEventListener("click",async()=>{if(alarm?.sound==="custom"){await playSelectedSound();setTimeout(()=>{customAudio.pause();customAudio.currentTime=0},5000)}else{beep();setTimeout(()=>{try{audio?.suspend()}catch(e){}},1500)}});
 
  function ringAlarm(){ring.classList.add("open");ring.setAttribute("aria-hidden","false");if(alarm?.sound==="custom"){playSelectedSound();}else{beep();beepTimer=setInterval(beep,1100)}if(navigator.vibrate)navigator.vibrate([400,200,400,200,800]);}

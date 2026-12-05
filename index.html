@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-05T19:09:43Z" />
+  <meta name="meteo-build" content="2026-12-05T19:09:53Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -1973,7 +1973,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
    const h=pickChoice(houses,house);if(!h)throw new Error(tr("Дом не найден. Проверьте номер и корпус.","Будинок не знайдено. Перевірте номер і корпус."));
    const groupResult=await api("/addresses/v2/group",{...base,streetId:String(st.id),houseId:String(h.id),...(cityId?{cityId}:{})});
    if(!Number.isInteger(groupResult.group)||!Number.isInteger(groupResult.subgroup))throw new Error(tr("Оператор не вернул группу для этого адреса.","Оператор не повернув групу для цієї адреси."));
-   cfg.group=groupResult.group+"."+groupResult.subgroup;cfg.mode="group";cfg.address=[city,street,house].filter(Boolean).join(", ");save();updatePanels();await loadSchedule(true);
+   cfg.group=groupResult.group+"."+groupResult.subgroup;cfg.mode="group";cfg.enabled=true;cfg.address=[city,street,house].filter(Boolean).join(", ");save();updatePanels();await loadSchedule(true);
    result.textContent=tr("Найдена группа ","Знайдена група ")+cfg.group+" · "+esc(cfg.address);
   }catch(e){result.textContent=e.message||tr("Не удалось определить группу. Попробуйте позже.","Не вдалося визначити групу. Спробуйте пізніше.")}
   finally{btn.disabled=false}

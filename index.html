@@ -179,7 +179,8 @@ body[data-device="tv"] .card{padding:2.5vw}
 <script>
 const $ = id => document.getElementById(id);
 const WCODE = {0:'Ясно',1:'Переважно ясно',2:'Мінлива хмарність',3:'Хмарно',45:'Туман',48:'Паморозь',51:'Мряка',53:'Мряка',55:'Мряка',61:'Дощ',63:'Дощ',65:'Сильний дощ',71:'Сніг',73:'Сніг',75:'Сильний сніг',77:'Крупа',80:'Злива',81:'Злива',82:'Сильна злива',85:'Снігопад',86:'Сильний снігопад',95:'Гроза',96:'Гроза з градом',99:'Гроза з градом'};
-const DAYS=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
+const DAYS_BY_LANG={uk:['Нд','Пн','Вт','Ср','Чт','Пт','Сб'],ru:['Вс','Пн','Вт','Ср','Чт','Пт','Сб'],en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']};
+const DAYS=new Proxy([], {get:(_,i)=>DAYS_BY_LANG[S?.language||'uk']?.[i]});
 const CITIES={kyiv:['Київ',50.45,30.52],lviv:['Львів',49.84,24.03],kharkiv:['Харків',49.99,36.23],odesa:['Одеса',46.48,30.73],dnipro:['Дніпро',48.46,35.05],vinnytsia:['Вінниця',49.23,28.47],poltava:['Полтава',49.59,34.55],chernihiv:['Чернігів',51.50,31.29],zaporizhzhia:['Запоріжжя',47.84,35.14],ivano:['Івано-Франківськ',48.92,24.71]};
 const FEEDS={tsn:['ТСН','https://tsn.ua/rss/full.rss'],pravda:['Українська правда','https://www.pravda.com.ua/rss/']};
 const CURS=['USD','EUR','PLN','GBP'];
@@ -189,6 +190,26 @@ function load(){try{const saved=JSON.parse(localStorage.getItem('meteo')||'{}');
 let S=load(),wakeLock=null,nightTimer=null;
 function save(){try{localStorage.setItem('meteo',JSON.stringify(S))}catch(e){console.warn('Не удалось сохранить настройки',e)}}
 
+
+const TRANSLATIONS={
+ ru:{
+ 'Настройки панели':'Настройки панели','Отображение':'Отображение','Погода':'Погода','Курс валют':'Курс валют','Календарь':'Календарь','Показывать праздники Украины':'Показывать праздники Украины','Новости':'Новости','Показывать дату':'Показывать дату','Секунды в часах':'Секунды в часах','24-часовой формат':'24-часовой формат','Компактный режим':'Компактный режим','Автоприглушение ночью':'Автоприглушение ночью','Не гасить экран (если поддерживается)':'Не гасить экран (если поддерживается)','Внешний вид':'Внешний вид','Шрифт':'Шрифт','Размер текста':'Размер текста','Размер часов':'Размер часов','Скругление карточек':'Скругление карточек','Расстояние между блоками':'Расстояние между блоками','Жирность основного текста':'Жирность основного текста','Жирность часов':'Жирность часов','Жирность заголовков':'Жирность заголовков','Язык приложения':'Язык приложения','Устройство':'Устройство','Профиль экрана':'Профиль экрана','Погода и данные':'Погода и данные','Город':'Город','Валюты':'Валюты','Источник новостей':'Источник новостей','Скорость новостной строки':'Скорость новостной строки','Управление':'Управление','Обновить данные вручную':'Обновить данные вручную','Обновить':'Обновить','Сбросить все настройки':'Сбросить все настройки','Сбросить':'Сбросить','Готово':'Готово','Фон':'Фон','Карточки':'Карточки','Основной текст':'Основной текст','Вторичный текст':'Вторичный текст','Акцент':'Акцент','Системный':'Системный','Моноширинный':'Моноширинный','iPhone · горизонтально':'iPhone · горизонтально','iPhone · вертикально':'iPhone · вертикально','Планшет · горизонтально':'Планшет · горизонтально','Планшет · вертикально':'Планшет · вертикально','Компьютер':'Компьютер','Телевизор / большой экран':'Телевизор / большой экран','Автоматически':'Автоматически'
+ },
+ en:{
+ 'Настройки панели':'Dashboard settings','Отображение':'Display','Погода':'Weather','Курс валют':'Exchange rates','Календарь':'Calendar','Показывать праздники Украины':'Show Ukrainian holidays','Новости':'News','Показывать дату':'Show date','Секунды в часах':'Show seconds','24-часовой формат':'24-hour clock','Компактный режим':'Compact mode','Автоприглушение ночью':'Dim at night','Не гасить экран (если поддерживается)':'Keep screen awake (if supported)','Внешний вид':'Appearance','Шрифт':'Font','Размер текста':'Text size','Размер часов':'Clock size','Скругление карточек':'Card radius','Расстояние между блоками':'Panel spacing','Жирность основного текста':'Body font weight','Жирность часов':'Clock font weight','Жирность заголовков':'Heading font weight','Язык приложения':'App language','Устройство':'Device','Профиль экрана':'Screen profile','Погода и данные':'Weather and data','Город':'City','Валюты':'Currencies','Источник новостей':'News source','Скорость новостной строки':'News ticker speed','Управление':'Controls','Обновить данные вручную':'Refresh data manually','Обновить':'Refresh','Сбросить все настройки':'Reset all settings','Сбросить':'Reset','Готово':'Done','Фон':'Background','Карточки':'Cards','Основной текст':'Main text','Вторичный текст':'Secondary text','Акцент':'Accent','Системный':'System','Моноширинный':'Monospace','iPhone · горизонтально':'iPhone · landscape','iPhone · вертикально':'iPhone · portrait','Планшет · горизонтально':'Tablet · landscape','Планшет · вертикально':'Tablet · portrait','Компьютер':'Desktop','Телевизор / большой экран':'TV / large display','Автоматически':'Automatic'
+ }
+};
+function translateUI(){
+ const lang=S.language||'uk';if(lang==='uk')return;
+ const dict=TRANSLATIONS[lang]||TRANSLATIONS.ru;
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ let node;while(node=walker.nextNode()){const original=node.nodeValue.trim();if(dict[original])node.nodeValue=node.nodeValue.replace(original,dict[original])}
+ if(lang==='en'){
+  const cityNames={Київ:'Kyiv',Львів:'Lviv',Харків:'Kharkiv',Одеса:'Odesa',Дніпро:'Dnipro',Вінниця:'Vinnytsia',Полтава:'Poltava',Чернігів:'Chernihiv',Запоріжжя:'Zaporizhzhia','Івано-Франківськ':'Ivano-Frankivsk'};
+  [...$('city').options].forEach(o=>{if(cityNames[o.text])o.text=cityNames[o.text]});
+  [...$('feed').options].forEach(o=>{if(o.value==='tsn')o.text='TSN';if(o.value==='pravda')o.text='Ukrainska Pravda'});
+ }
+}
 function applyDevice(){if((S.device||'auto')==='auto')document.body.dataset.device=matchMedia('(orientation:landscape)').matches?'iphone-landscape':'iphone-portrait'}
 function apply(){
  const root=document.documentElement.style;
@@ -239,7 +260,7 @@ function calendar(){
  const d=new Date(),y=d.getFullYear(),m=d.getMonth(),first=(d.getDay()+6)%7,total=new Date(y,m+1,0).getDate();
  const holidays=ukraineHolidays(y);
  $('mname').textContent=d.toLocaleDateString(({uk:'uk-UA',ru:'ru-RU',en:'en-US'})[S.language]||'uk-UA',{month:'long',year:'numeric'});
- let h='<tr>'+['Пн','Вт','Ср','Чт','Пт','Сб','Нд'].map(x=>'<th>'+x+'</th>').join('')+'</tr><tr>';
+ let h='<tr>'+({uk:['Пн','Вт','Ср','Чт','Пт','Сб','Нд'],ru:['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],en:['Mon','Tue','Wed','Thu','Fri','Sat','Sun']}[S.language]||['Пн','Вт','Ср','Чт','Пт','Сб','Нд']).map(x=>'<th>'+x+'</th>').join('')+'</tr><tr>';
  for(let i=0;i<first;i++)h+='<td></td>';
  const monthHolidays=[];
  for(let day=1;day<=total;day++){
@@ -309,7 +330,7 @@ function buildPanel(){
  $('feed').innerHTML=Object.keys(FEEDS).map(k=>'<option value="'+k+'">'+FEEDS[k][0]+'</option>').join('');$('feed').value=S.feed;$('feed').onchange=()=>{S.feed=$('feed').value;save();news()};
  bindRange('speed','speed','',v=>v+' px/с');$('speed').oninput=()=>{S.speed=+$('speed').value;$('speedv').textContent=S.speed+' px/с';save();setSpeed()};
  $('refresh').onclick=()=>refreshAll();
- $('reset').onclick=()=>{if(confirm('Сбросить все настройки панели?')){S=JSON.parse(JSON.stringify(DEF));save();buildPanel();apply();refreshAll()}};
+ $('reset').onclick=()=>{if(confirm('Сбросить все настройки панели?')){S=JSON.parse(JSON.stringify(DEF));save();buildPanel();translateUI();apply();refreshAll()}};
 }
 function refreshAll(){weather();rates();news();calendar()}
 $('gear').onclick=()=>$('panel').hidden=false;$('closebtn').onclick=()=>$('panel').hidden=true;

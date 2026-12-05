@@ -2039,8 +2039,11 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   if(!force&&Date.now()-lastFetch<180000)return;
   loading=true;renderClock();
   try{
-   const p=provider(),data=await api("/regions/"+p.region+"/dsos/"+p.dso+"/planned-outages");
-   if(!data||typeof data!=="object"||Array.isArray(data))throw new Error("Invalid schedule");
+   const p=provider(),url="./outage-schedules.json?ts="+Date.now();
+   const response=await fetch(url,{cache:"no-store"});
+   if(!response.ok)throw new Error("Schedule cache HTTP "+response.status);
+   const payload=await response.json(),data=payload?.schedules?.[p.region+"-"+p.dso];
+   if(!data||typeof data!=="object"||Array.isArray(data))throw new Error(payload?.errors?.[p.region+"-"+p.dso]||"Schedule cache has no data");
    schedule=data;lastFetch=Date.now();renderClock();
   }catch(e){schedule=null;renderClock()}
   finally{loading=false;renderClock()}

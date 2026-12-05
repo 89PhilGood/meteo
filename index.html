@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-05T23:05:00Z" />
+  <meta name="meteo-build" content="2026-12-05T23:20:00Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -695,6 +695,32 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  .dashboard>.card.card-compact{min-height:150px}
 }
 
+/* Resizable cards: content scales and reflows with each card's available space */
+.dashboard{grid-auto-flow:row dense}
+.dashboard>.card:not(.ticker-card){grid-column:span var(--card-w,1)!important;grid-row:span var(--card-h,1)!important;container-type:inline-size;min-width:0;min-height:0}
+.dashboard>.card.card-resized-wide{grid-column:span 2!important}
+.dashboard>.card.card-resized-tall{grid-row:span 2!important}
+.dashboard>.card[style*="--card-h: 3"]{grid-row:span 3!important}
+.dashboard>.card:not(.ticker-card){min-height:clamp(145px,24vh,360px)}
+.dashboard>.card.card-resized-tall{min-height:clamp(300px,48vh,700px)}
+.resize-grip{position:absolute;right:7px;bottom:7px;z-index:15;width:30px;height:30px;border:1px solid var(--card-border);border-radius:9px;background:var(--chip-bg);color:var(--text-main);font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;opacity:.68;cursor:nwse-resize;touch-action:none;user-select:none;-webkit-user-select:none}
+.resize-grip:active{opacity:1;background:var(--accent);color:#07111b}
+.dashboard>.card.resizing{outline:2px solid var(--accent);outline-offset:2px;overflow:visible!important;z-index:5}
+body.layout-resizing{user-select:none;-webkit-user-select:none;overflow:hidden;touch-action:none}
+body.layout-resizing .dashboard>.card{transition:none!important}
+.dashboard>.card .time-hm{font-size:clamp(38px,18cqi,150px)}
+.dashboard>.card .time-sec{font-size:clamp(18px,5cqi,44px)}
+.dashboard>.card .weather-pill{font-size:clamp(14px,5cqi,28px);max-width:100%;overflow-wrap:anywhere}
+.dashboard>.card .sun-svg{max-width:100%;height:clamp(30px,12cqi,82px)}
+.dashboard>.card .day-cell{min-width:0;padding:clamp(3px,2cqi,14px) 2px}
+.dashboard>.card .day-num{font-size:clamp(16px,7cqi,34px)}
+.dashboard>.card .rate-main{font-size:clamp(22px,10cqi,48px);overflow-wrap:anywhere}
+@media (orientation:portrait) and (max-width:700px){
+ .dashboard>.card:not(.ticker-card){grid-column:1!important;grid-row:span var(--card-h,1)!important;min-height:clamp(180px,28vh,340px)}
+ .dashboard>.card.card-resized-tall{min-height:clamp(340px,55vh,680px)}
+ .dashboard>.card.card-resized-wide{grid-column:1!important}
+ .resize-grip{width:34px;height:34px}
+}
 /* Drag cards directly, with no handles or size controls */
 .dashboard>.card:not(.ticker-card){position:relative;transition:transform .14s ease,opacity .14s ease;cursor:grab}
 .dashboard>.card.dragging{opacity:.58;outline:2px dashed var(--accent);outline-offset:2px;transform:scale(.985);cursor:grabbing}
@@ -1371,9 +1397,14 @@ body.layout-dragging .dashboard>.card{transition:transform .12s ease}
   const dashboard=document.querySelector(".dashboard");
   cfg.layoutOrder=cfg.layoutOrder||{clock:1,weather:2,calendar:3,finance:4};
   const orderedCards=blockDefs.map(([key,selector])=>({key,card:document.querySelector(selector)})).filter(x=>x.card);
+  cfg.layoutSize=cfg.layoutSize||{};
   orderedCards.forEach(({key,card})=>{
    card.dataset.layoutKey=key;
-
+   const size=cfg.layoutSize[key]||{w:1,h:1};
+   card.style.setProperty("--card-w",Math.max(1,Math.min(2,Number(size.w)||1)));
+   card.style.setProperty("--card-h",Math.max(1,Math.min(3,Number(size.h)||1)));
+   card.classList.toggle("card-resized-wide",Number(size.w)>1);
+   card.classList.toggle("card-resized-tall",Number(size.h)>1);
   });
   if(dashboard){
    const saved=[...orderedCards].sort((a,b)=>(Number(cfg.layoutOrder[a.key])||99)-(Number(cfg.layoutOrder[b.key])||99));
@@ -1478,6 +1509,56 @@ body.layout-dragging .dashboard>.card{transition:transform .12s ease}
   },{passive:false});
   const endTouch=()=>{if(touchTimer)clearTimeout(touchTimer);touchTimer=null;if(touchDragging){finishDrag();suppressClickUntil=Date.now()+450;}touchStart=null;touchDragging=false;};
   card.addEventListener("touchend",endTouch);card.addEventListener("touchcancel",endTouch);
+ });
+ // Resize grip: drag the lower-right corner to change grid width and height.
+ cards.forEach(card=>{
+  if(card.querySelector(".resize-grip"))return;
+  const grip=document.createElement("button");
+  grip.type="button";grip.className="resize-grip";
+  grip.setAttribute("aria-label",cfg.lang==="ru"?"Изменить размер блока":"Змінити розмір блока");
+  grip.title=cfg.lang==="ru"?"Потяните, чтобы изменить размер":"Потягніть, щоб змінити розмір";
+  grip.innerHTML='<span aria-hidden="true">◢</span>';
+  card.appendChild(grip);
+  let resize=null;
+  const begin=(x,y,pointerId)=>{
+   const key=card.dataset.layoutKey,old=cfg.layoutSize[key]||{w:1,h:1};
+   resize={key,startX:x,startY:y,startW:Number(old.w)||1,startH:Number(old.h)||1,rect:card.getBoundingClientRect(),pointerId};
+   card.classList.add("resizing");document.body.classList.add("layout-resizing");
+  };
+  const update=(x,y)=>{
+   if(!resize)return;
+   const portrait=matchMedia("(orientation: portrait) and (max-width: 700px)").matches;
+   const maxW=portrait?1:2;
+   const dx=x-resize.startX,dy=y-resize.startY;
+   const w=Math.max(1,Math.min(maxW,resize.startW+Math.round(dx/(resize.rect.width*.58))));
+   const h=Math.max(1,Math.min(3,resize.startH+Math.round(dy/(resize.rect.height*.58))));
+   card.style.setProperty("--card-w",w);card.style.setProperty("--card-h",h);
+   card.classList.toggle("card-resized-wide",w>1);card.classList.toggle("card-resized-tall",h>1);
+   resize.next={w,h};
+  };
+  const finish=()=>{
+   if(!resize)return;
+   if(resize.next){cfg.layoutSize[resize.key]=resize.next;save();}
+   resize=null;card.classList.remove("resizing");document.body.classList.remove("layout-resizing");
+  };
+  grip.addEventListener("pointerdown",e=>{
+   if(e.button!==0)return;
+   e.preventDefault();e.stopPropagation();begin(e.clientX,e.clientY,e.pointerId);
+   grip.setPointerCapture?.(e.pointerId);
+  });
+  grip.addEventListener("pointermove",e=>{if(resize){e.preventDefault();update(e.clientX,e.clientY);}});
+  grip.addEventListener("pointerup",e=>{e.preventDefault();finish();});
+  grip.addEventListener("pointercancel",finish);
+  grip.addEventListener("touchstart",e=>{
+   if(e.touches.length!==1)return;
+   e.stopPropagation();const t=e.touches[0];begin(t.clientX,t.clientY,null);
+  },{passive:true});
+  grip.addEventListener("touchmove",e=>{
+   if(!resize||e.touches.length!==1)return;
+   e.preventDefault();const t=e.touches[0];update(t.clientX,t.clientY);
+  },{passive:false});
+  grip.addEventListener("touchend",e=>{e.stopPropagation();finish();});
+  grip.addEventListener("touchcancel",finish);
  });
  document.addEventListener("click",e=>{if(Date.now()<suppressClickUntil){e.preventDefault();e.stopPropagation();}},true);
  $("layoutReset").addEventListener("click",()=>{cfg.layoutOrder={clock:1,weather:2,calendar:3,finance:4};save();apply();});

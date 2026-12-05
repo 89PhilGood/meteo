@@ -467,6 +467,19 @@ body[data-theme="light"] #c-rates h2,body[data-theme="light"] #c-rates .rate,bod
   .ticker{min-height:40px;padding:9px 10px!important}
 }
 
+
+/* One-week calendar presentation */
+#c-cal #cal[data-view="week"]{height:100%;min-height:0}
+#c-cal #cal[data-view="week"] tr:first-child{height:30%}
+#c-cal #cal[data-view="week"] tr:not(:first-child){height:70%}
+#c-cal #cal[data-view="week"] th{font-weight:650;letter-spacing:.02em}
+#c-cal #cal[data-view="week"] td{font-size:clamp(20px,3vw,34px);font-weight:600;vertical-align:middle}
+@media (max-width:650px) and (orientation:portrait){
+ #c-cal #cal[data-view="week"] tr:first-child{height:34%}
+ #c-cal #cal[data-view="week"] tr:not(:first-child){height:66%}
+ #c-cal #cal[data-view="week"] td{font-size:clamp(22px,6vw,30px)}
+}
+
 </style>
 </head>
 <body>
@@ -825,6 +838,20 @@ function buildPanel(){
 function refreshAll(){weather();airQuality();rates();news();calendar()}
 $('gear').onclick=()=>$('panel').hidden=false;$('closebtn').onclick=()=>$('panel').hidden=true;
 window.addEventListener('resize',()=>{if((S.device||'auto')==='auto')applyDevice()});window.addEventListener('orientationchange',()=>{if((S.device||'auto')==='auto')setTimeout(applyDevice,150)});if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{if((S.device||'auto')==='auto')applyDevice()});
+
+/* Show only the current Monday-Sunday week in the dashboard calendar. */
+const renderFullCalendar=calendar;
+calendar=function(){
+ renderFullCalendar();
+ const table=$('cal');
+ if(!table)return;
+ const rows=Array.from(table.querySelectorAll('tr'));
+ const current=rows.find(row=>row.querySelector('td.today'));
+ if(!current)return;
+ rows.forEach(row=>{row.style.display=(row===rows[0]||row===current)?'':'none'});
+ table.dataset.view='week';
+};
+
 buildPanel();translateUI();apply();calendar();refreshAll();renderTicker();setInterval(tick,1000);setInterval(checkAlarm,1000);setInterval(renderTicker,18000);setInterval(calendar,3600000);setInterval(weather,900000);setInterval(airQuality,1800000);setInterval(rates,3600000);setInterval(news,600000);
 </script>
 </body>

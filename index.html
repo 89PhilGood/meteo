@@ -1404,6 +1404,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   $("globalSettingsBtn").setAttribute("aria-label",ru?"Настройки":"Налаштування");
   $("gsTheme").value=cfg.theme;$("gsPalette").value=cfg.palette||"cyan";$("gsFont").value=cfg.font;$("gsScale").value=cfg.scale;
   $("gsMarketView").value=cfg.marketView||"rates";
+  $("gsMarketView").options[0].text=ru?"Курсы валют":"Курси валют";$("gsMarketView").options[1].text=ru?"Цены на топливо":"Ціни на пальне";
   $("gsTextColor").value=cfg.textColor|| (cfg.theme==="light"?"#172334":"#f3f4f6");
   $("gsBgColor").value=cfg.bgColor|| (cfg.theme==="light"?"#e9eef5":"#050b14");
   $("gsNewsOn").checked=cfg.news;$("gsChurchOn").checked=cfg.church!==false;$("gsFeed").value=cfg.feed;$("gsSpeed").value=cfg.speed;

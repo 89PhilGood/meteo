@@ -744,6 +744,36 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 #alarmRinging.open{display:flex}
 #alarmRinging .alarm-sheet{background:#172033;color:white;border-color:#52617a}
 #alarmRinging .alarm-sheet h2{font-size:30px}
+
+/* Typography and top-heading alignment normalization */
+*, *::before, *::after { font-family: inherit; }
+.card-clock, .card-weather {
+  justify-content: flex-start !important;
+  padding: clamp(12px,1.8vw,24px) !important;
+}
+.clock-heading, .weather-head {
+  display: flex;
+  align-items: flex-start !important;
+  justify-content: space-between;
+  width: 100%;
+  height: 84px;
+  min-height: 84px;
+  flex: 0 0 84px;
+  margin: 0;
+}
+.clock-heading { padding: 0 !important; }
+.weather-head { padding: 0; }
+.card-clock .section-label,
+.card-weather .section-label {
+  margin: 0;
+  padding: 0;
+  font-family: inherit !important;
+  font-size: clamp(12px,1.15vw,16px) !important;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: .12em;
+}
+
 </style>
 <!-- Ukraine air alerts and holiday calendar -->
 </head>

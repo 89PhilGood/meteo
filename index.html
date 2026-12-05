@@ -1451,7 +1451,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           daily:"sunrise,sunset,temperature_2m_max,temperature_2m_min,weather_code"
         });
         const weatherUrl="https://api.open-meteo.com/v1/forecast?"+params.toString();
-        let data=null,lastWeatherError=null;
+        let data=null,lastWeatherError=null,weatherCacheTime=0;
         for(let attempt=0;attempt<2;attempt++){
           const controller=new AbortController();
           const timeout=window.setTimeout(()=>controller.abort(),15000);
@@ -1467,7 +1467,17 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
             if(attempt===0)await new Promise(resolve=>window.setTimeout(resolve,900));
           }finally{window.clearTimeout(timeout);}
         }
+        if(lastWeatherError){
+          try{
+            const cached=JSON.parse(localStorage.getItem("meteoWeatherCache")||"null");
+            if(cached&&cached.data&&cached.data.current&&Date.now()-cached.savedAt<36*60*60*1000){data=cached.data;weatherCacheTime=cached.savedAt;lastWeatherError=null;}
+          }catch(e){}
+        }
         if(lastWeatherError)throw lastWeatherError;
+        if(!weatherCacheTime){
+          weatherCacheTime=Date.now();
+          try{localStorage.setItem("meteoWeatherCache",JSON.stringify({savedAt:weatherCacheTime,data}));}catch(e){}
+        }
         const current=data.current||{},ru=getLang()==="ru",en=getLang()==="en";
         const temp=weatherTemp(current.temperature_2m)+"C",code=current.weather_code,desc=mapWeatherCodeToText(code);
         autoDetectedMode=mapWeatherCodeToMode(code,current.is_day);
@@ -1502,7 +1512,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           const diff=ssMin-srMin,dh=Math.floor(diff/60),dm=diff%60;
           document.getElementById("daylightDurationBadge").textContent=en?dh+" h "+String(dm).padStart(2,"0")+" min":ru?dh+" ч "+String(dm).padStart(2,"0")+" мин":dh+" год "+String(dm).padStart(2,"0")+" хв";
         }
-        const updated=Date.now();try{localStorage.setItem(WEATHER_UPDATED_KEY,String(updated));}catch(e){}renderWeatherUpdated(updated);
+        const updated=weatherCacheTime||Date.now();try{localStorage.setItem(WEATHER_UPDATED_KEY,String(updated));}catch(e){}renderWeatherUpdated(updated);
       }
 
       let alertRegions = [];
@@ -1621,14 +1631,21 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       }
 
       async function fetchNbuRates() {
-        const controller=new AbortController();
-        const timeout=setTimeout(()=>controller.abort(),12000);
-        let resp;
-        try { resp=await fetch("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json", { cache:"no-store", signal:controller.signal }); }
-        finally { clearTimeout(timeout); }
-        if (!resp.ok) throw new Error("NBU HTTP " + resp.status);
-        const list = await resp.json();
-        if (!Array.isArray(list)) throw new Error("NBU bad format");
+        let list=null;
+        try{
+          const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
+          let resp;
+          try{resp=await fetch("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json",{cache:"no-store",signal:controller.signal})}
+          finally{clearTimeout(timeout)}
+          if(!resp.ok)throw new Error("NBU HTTP "+resp.status);
+          list=await resp.json();
+          if(!Array.isArray(list))throw new Error("NBU bad format");
+          try{localStorage.setItem("meteoNbuRatesCache",JSON.stringify({savedAt:Date.now(),list}))}catch(e){}
+        }catch(error){
+          let cached=null;try{cached=JSON.parse(localStorage.getItem("meteoNbuRatesCache")||"null")}catch(e){}
+          if(cached&&Array.isArray(cached.list)&&Date.now()-cached.savedAt<72*60*60*1000)list=cached.list;
+          else throw error;
+        }
 
         const usd = list.find((item) => item && item.cc === "USD");
         const eur = list.find((item) => item && item.cc === "EUR");

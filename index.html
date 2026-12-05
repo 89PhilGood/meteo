@@ -322,6 +322,49 @@ body[data-weather="storm"].lightning-flash::after{content:"";position:fixed;inse
   .sun-track {width:24px}
 }
 
+
+/* Dashboard visual refresh: clock + compact weather above a wide calendar. */
+@media (min-width:651px) and (orientation:landscape) {
+ .wrap{display:grid!important;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr)!important;grid-template-rows:minmax(0,1fr) auto auto!important;grid-template-areas:"clock weather" "calendar calendar" "rates rates" "ticker ticker"!important;gap:9px!important;padding:10px 14px!important}
+ .left,.right{display:contents!important}
+ .clockbox{grid-area:clock;align-items:flex-start;justify-content:center;padding:0 2vw;min-width:0}
+ .time{font-size:clamp(82px,17vw,30vh)!important;line-height:.88;letter-spacing:-.075em}
+ .date{font-size:clamp(13px,2vw,18px);text-align:left}
+ #c-weather{grid-area:weather;align-self:center;width:100%;padding:clamp(10px,2vh,18px)!important;border-radius:24px}
+ #c-weather h2{font-size:clamp(10px,1.3vw,14px);margin-bottom:6px}
+ #c-weather .weather-main{gap:10px}
+ #c-weather .weather-scene{width:clamp(42px,7vw,72px);height:clamp(42px,7vw,72px)}
+ #c-weather .weather-icon{font-size:clamp(36px,6vw,60px)}
+ #c-weather .temp{font-size:clamp(54px,8vw,86px)!important}
+ #c-weather .weather-summary{font-size:clamp(12px,1.5vw,17px)}
+ #c-weather .metrics,#c-weather .forecast,#c-weather .weather-extra{display:none!important}
+ #c-weather .sun-times{margin-top:10px;padding:8px 10px;gap:7px;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr)}
+ #c-weather .sun-time b{font-size:clamp(16px,2vw,23px)}
+ #c-cal{grid-area:calendar;width:100%;padding:7px 14px!important;border-radius:18px}
+ #c-cal h2{font-size:11px;margin:0 0 4px}
+ #c-cal .cal{font-size:clamp(12px,1.7vw,17px);table-layout:fixed}
+ #c-cal .cal td,#c-cal .cal th{padding:1px 0}
+ #c-cal .holiday-list{display:none}
+ #c-rates{grid-area:rates;width:100%;padding:5px 12px!important;border-radius:12px;display:flex;align-items:center;gap:14px}
+ #c-rates h2{font-size:10px;margin:0;white-space:nowrap}
+ #c-rates .rates{gap:5px 16px}
+ #c-rates .rate{font-size:13px}
+ .ticker{grid-area:ticker;width:100%;padding:5px 0!important;border-radius:10px}
+ .ticker span{font-size:12px}
+}
+body[data-theme="light"]{--bg:#eee9df;--card:#f9f6ef;--text:#202923;--muted:#68756d;--accent:#267d68;background:var(--bg);color:var(--text)}
+body[data-theme="light"] .card,body[data-theme="light"] .ticker{background:rgba(250,248,242,.94);border:1px solid #d8d1c4;box-shadow:0 8px 24px rgba(63,54,39,.08);color:#202923}
+body[data-theme="light"] .metric{background:rgba(35,75,58,.07)}
+body[data-theme="light"] .sun-times{background:linear-gradient(110deg,rgba(255,183,89,.22),rgba(255,245,215,.7) 48%,rgba(111,151,220,.13));border-color:#d9c9a9}
+body[data-theme="light"] .sun-track{opacity:.9}
+body[data-theme="light"] #gear{background:rgba(250,248,242,.9);color:#26332b;border:1px solid #d8d1c4}
+body[data-theme="light"] #panel{background:rgba(241,237,228,.97);color:#202923}
+body[data-theme="light"] .ptop{background:rgba(241,237,228,.97)}
+body[data-theme="light"] #panel .setting{border-color:#d8d1c4}
+body[data-theme="light"] #panel input,body[data-theme="light"] #panel select{color:#202923;background:#fff;border-color:#cfc7b8}
+body[data-theme="light"] #panel button{color:#202923}
+@media(max-width:650px) and (orientation:portrait){body[data-theme="light"] .wrap{background:transparent}}
+
 </style>
 </head>
 <body>
@@ -351,6 +394,7 @@ body[data-weather="storm"].lightning-flash::after{content:"";position:fixed;inse
  <div class="settings">
   <div class="ptop"><b>Настройки панели</b><button class="primary" id="closebtn">Готово</button></div>
   <h3>Отображение</h3>
+  <label class="setting">Тема оформления <select id="themeSetting"><option value="dark">Тёмная</option><option value="light">Светлая</option></select></label>
   <label class="setting">Погода <input type="checkbox" data-show="weather"></label>
   <label class="setting">Курс валют <input type="checkbox" data-show="rates"></label>
   <label class="setting">Календарь <input type="checkbox" data-show="calendar"></label>
@@ -396,7 +440,7 @@ const CITIES={kyiv:['Київ',50.45,30.52],lviv:['Львів',49.84,24.03],khar
 const FEEDS={tsn:['ТСН','https://tsn.ua/rss/full.rss'],pravda:['Українська правда','https://www.pravda.com.ua/rss/']};
 const CURS=['USD','EUR','PLN','GBP'];
 const COLOR_LABELS={bg:'Фон',card:'Карточки',text:'Основной текст',muted:'Вторичный текст',accent:'Акцент'};
-const DEF={language:'uk',device:'auto',weight:400,clockWeight:200,headingWeight:600,show:{weather:true,rates:true,calendar:true,news:true},showDate:true,showHolidays:true,seconds:false,hour24:true,compact:false,night:false,wake:false,alarm:{enabled:false,time:'07:00',days:[],tone:'classic',fileName:''},city:'kyiv',cur:['USD','EUR'],feed:'tsn',contentMode:'mixed',speed:100,font:'system',fontScale:1,clockScale:1,radius:22,gap:18,colors:{bg:'#080b10',card:'#141a22',text:'#edf2f7',muted:'#91a0b2',accent:'#56d6a0'}};
+const DEF={language:'uk',theme:'dark',device:'auto',weight:400,clockWeight:200,headingWeight:600,show:{weather:true,rates:true,calendar:true,news:true},showDate:true,showHolidays:true,seconds:false,hour24:true,compact:false,night:false,wake:false,alarm:{enabled:false,time:'07:00',days:[],tone:'classic',fileName:''},city:'kyiv',cur:['USD','EUR'],feed:'tsn',contentMode:'mixed',speed:100,font:'system',fontScale:1,clockScale:1,radius:22,gap:18,colors:{bg:'#080b10',card:'#141a22',text:'#edf2f7',muted:'#91a0b2',accent:'#56d6a0'}};
 function load(){try{const saved=JSON.parse(localStorage.getItem('meteo')||'{}');return {...structuredClone(DEF),...saved,show:{...DEF.show,...saved.show},alarm:{...DEF.alarm,...saved.alarm},colors:{...DEF.colors,...saved.colors}}}catch(e){return JSON.parse(JSON.stringify(DEF))}}
 let S=load(),wakeLock=null,nightTimer=null,alarmTimer=null,alarmContext=null,alarmOscillators=[],alarmBlobUrl=null,lastAlarmKey="";
 function save(){try{localStorage.setItem('meteo',JSON.stringify(S))}catch(e){console.warn('Не удалось сохранить настройки',e)}}
@@ -449,6 +493,7 @@ function translateUI(){
 }
 function applyDevice(){const d=S.device||'auto';if(d!=='auto'){document.body.dataset.device=d;return}const w=Math.max(document.documentElement.clientWidth,window.innerWidth||0),h=Math.max(document.documentElement.clientHeight,window.innerHeight||0),short=Math.min(w,h),long=Math.max(w,h),landscape=w>=h;let profile;if(short<600)profile=landscape?'iphone-landscape':'iphone-portrait';else if(long>=1800)profile='tv';else if(short<1100)profile=landscape?'tablet-landscape':'tablet-portrait';else profile='desktop';document.body.dataset.device=profile}
 function apply(){
+ document.body.dataset.theme=S.theme||'dark';
  const root=document.documentElement.style;
  Object.entries(S.colors).forEach(([k,v])=>root.setProperty('--'+k,v));
  root.setProperty('--font-scale',S.fontScale);root.setProperty('--radius',S.radius+'px');root.setProperty('--gap',S.gap+'px');root.setProperty('--weight',S.weight||400);root.setProperty('--clock-weight',S.clockWeight||200);root.setProperty('--heading-weight',S.headingWeight||600);document.body.dataset.device=S.device||'auto';document.documentElement.lang=S.language||'uk';applyDevice();
@@ -654,6 +699,7 @@ function checkAlarm(){if(!S.alarm?.enabled)return;const d=new Date(),day=d.getDa
 function stopAlarm(){stopAlarmSound();$('alarmOverlay').classList.remove('active')}
 function bindAlarm(){const a=S.alarm;$('alarmTime').value=a.time||'07:00';$('alarmTone').value=a.tone||'classic';$('alarmEnabled').checked=!!a.enabled;$('alarmDays').querySelectorAll('input').forEach(el=>el.checked=(a.days||[]).includes(Number(el.value)));$('alarmFileName').textContent=a.fileName||tr('Своя мелодия не выбрана');const saveAlarm=()=>{S.alarm={...S.alarm,time:$('alarmTime').value||'07:00',tone:$('alarmTone').value,days:[...$('alarmDays').querySelectorAll('input:checked')].map(x=>Number(x.value)),enabled:$('alarmEnabled').checked};save()};['alarmTime','alarmTone','alarmEnabled'].forEach(id=>$(id).onchange=()=>{saveAlarm();if(id==='alarmEnabled'&&$('alarmEnabled').checked){try{const Ctx=window.AudioContext||window.webkitAudioContext;if(Ctx){alarmContext=alarmContext||new Ctx();alarmContext.resume()}}catch(e){console.warn('Alarm audio unlock:',e)}}});$('alarmDays').querySelectorAll('input').forEach(el=>el.onchange=saveAlarm);$('chooseAlarmFile').onclick=()=>$('alarmFile').click();$('alarmFile').onchange=async()=>{const file=$('alarmFile').files?.[0];if(!file)return;if(!file.type.startsWith('audio/')){alert(tr('Выбери аудиофайл'));return}try{await saveAlarmAudio(file);S.alarm.fileName=file.name;S.alarm.tone='custom';$('alarmTone').value='custom';$('alarmFileName').textContent=file.name;saveAlarm()}catch(e){alert(tr('Не удалось сохранить аудиофайл'))}};$('alarmPreview').onclick=()=>{stopAlarmSound();if(S.alarm.tone==='custom')playAlarm();else playAlarmTone(S.alarm.tone)};$('alarmStop').onclick=stopAlarm}
 function buildPanel(){
+ $('themeSetting').value=S.theme||'dark';$('themeSetting').onchange=()=>{S.theme=$('themeSetting').value;save();apply()};
  document.querySelectorAll('[data-show]').forEach(el=>{el.checked=!!S.show[el.dataset.show];el.onchange=()=>{S.show[el.dataset.show]=el.checked;save();apply()}});
  const checks={showDate:'showDate',showHolidays:'showHolidays',seconds:'seconds',hour24:'hour24',compact:'compact',night:'night',wake:'wake'};
  Object.entries(checks).forEach(([id,key])=>{$(id).checked=!!S[key];$(id).onchange=async()=>{S[key]=$(id).checked;save();apply();if(key==='wake')await toggleWake()}});

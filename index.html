@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-06T23:59:00Z" />
+  <meta name="meteo-build" content="2026-12-07T00:30:00Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -2289,7 +2289,13 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
     try{
      controller=new AbortController();
      timer=setTimeout(()=>controller.abort(),12000);
-     const url=new URL("fuel-prices.json",document.baseURI);
+     let appPath=location.pathname;
+     if(!appPath.endsWith("/")){
+      const leaf=appPath.slice(appPath.lastIndexOf("/")+1);
+      if(leaf.includes("."))appPath=appPath.slice(0,appPath.lastIndexOf("/")+1);
+      else appPath+="/";
+     }
+     const url=new URL(appPath+"fuel-prices.json",location.origin);
      url.searchParams.set("ts",String(Date.now()));
      const response=await fetch(url.href,{cache:"no-store",signal:controller.signal});
      if(!response.ok)throw new Error("HTTP "+response.status);
@@ -2363,7 +2369,14 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  $("gsFuelFindStations").addEventListener("click",()=>loadStations(true));
  $("gsFuelStationSearch").addEventListener("input",renderStationPicker);
  window.addEventListener("meteo-weather-location-change",()=>{stations=[];loadStations(true)});
- updateLabels();loadPrices();loadStations();
+ // Start prices before optional UI localization/rendering.
+ loadPrices();
+ try{updateLabels()}catch(error){
+  console.error("Fuel widget initialization:",error);
+  const box=$("fuelNetworkList");
+  if(box)box.textContent=(isEn()?"Fuel widget UI error: ":isRu()?"Ошибка интерфейса топлива: ":"Помилка інтерфейсу пального: ")+(error&&error.message?error.message:"unknown error");
+ }
+ loadStations();
  setInterval(loadPrices,15*60*1000);setInterval(()=>loadStations(true),30*60*1000);
   window.addEventListener("online",()=>{loadPrices();loadStations(true)});
   document.addEventListener("visibilitychange",()=>{if(!document.hidden){loadPrices();loadStations()}});

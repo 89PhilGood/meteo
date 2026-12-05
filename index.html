@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-05T23:08:21.186Z" />
+  <meta name="meteo-build" content="2026-12-05T23:13:36.933Z"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -557,12 +557,6 @@
     @media (orientation:portrait) and (max-width:700px){.card-weather .weather-pill{font-size:clamp(20px,5.2vw,27px);line-height:1.35;padding:13px 15px}.card-weather .weather-updated{font-size:13px;line-height:1.4}.card-weather .weather-meta .chip{font-size:13px;padding:7px 10px}}
     .card-weather .sun-svg {display:none!important}
     .card-weather .weather-pill {font-size:clamp(19px,2.2vw,30px);line-height:1.35}
-    .power-outage-clock.is-off {color:#fca5a5;border-color:rgba(248,113,113,.45)}
-    .power-outage-clock.is-on {color:#86efac}
-    .power-outage-clock.is-possible {color:#fcd34d}
-    .power-outage-clock.is-unknown {color:var(--text-muted)}
-    .ticker-card .power-outage-clock{flex:0 1 auto;max-width:28%;min-width:0;padding:5px 8px;border:1px solid var(--card-border);border-radius:999px;background:var(--chip-bg);font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    @media(max-width:900px) and (orientation:landscape){.ticker-card .power-outage-clock{max-width:34%;font-size:10px;padding:4px 6px}}
     .ticker-card { grid-column:1 / -1; grid-row:3; min-width:0; min-height:44px; height:44px; box-sizing:border-box; display:flex; flex-wrap:nowrap; align-items:center; gap:8px; padding:5px 10px; border:1px solid var(--card-border); border-radius:14px; background:var(--card-bg); overflow:hidden; }
     .ticker-label { font-size:11px; font-weight:800; letter-spacing:.14em; color:var(--accent); }
     .ticker-track { flex:1; min-width:0; overflow:hidden; white-space:nowrap; }
@@ -584,7 +578,6 @@
       .card-finance,.card-fuel { min-height:180px!important; }
       .ticker-card { min-height:44px; height:44px; padding:5px 8px; gap:7px; }
       .ticker-card .ticker-label,.ticker-card .ticker-track,.ticker-card #syncChip,.ticker-card #lastUpdateChip,.ticker-card #refreshNowBtn {display:none!important}
-      .ticker-card .power-outage-clock {max-width:none;flex:1 1 auto;font-size:12px}
     }
     @media (orientation:landscape) and (max-height:560px) {
       .dashboard { gap:7px; grid-template-rows:minmax(0,1fr) minmax(0,1fr) 38px; }
@@ -598,7 +591,6 @@
       .day-num { font-size:20px; }
       .sun-svg { height:42px; }
       .ticker-card { min-height:36px; height:36px; padding:3px 8px; gap:6px; }
-      .ticker-card .power-outage-clock {font-size:11px;max-width:40%;flex-basis:40%;padding:3px 6px}
       .ticker-track .custom-message { font-size:11px; }
     }
     @media (min-width:1100px) {
@@ -1109,7 +1101,6 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 
   <section class="ticker-card">
     <a class="alert-status unknown" id="airAlertStatus" href="https://tryvoha.online/" target="_blank" rel="noopener" aria-label="Статус повітряної тривоги">◌ Тривоги: завантаження</a>
-    <span id="powerOutageClock" class="power-outage-clock is-unknown" role="status" aria-live="polite">◌ Світло: завантаження</span>
     <div class="ticker-label">LIVE</div>
     <div class="ticker-track"><div id="output" class="custom-message">Дані оновлюються автоматично кожні 30 хвилин.</div></div>
     <span class="chip muted" id="syncChip">● Автооновлення увімкнено</span>
@@ -1117,59 +1108,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
     <button type="button" class="chip muted" id="refreshNowBtn">↻</button>
     <button id="globalSettingsBtn" class="chip muted" type="button" aria-label="Настройки" title="Настройки">⚙</button>
   </section>
-<script>
-(function(){
- const el=document.getElementById("powerOutageClock"),groupSelect=document.getElementById("gsOutageGroup");if(!el||!groupSelect)return;
- const CACHE_KEY="meteoOutageScheduleCache",GROUP_KEY="meteoOutageGroup",REGION_KEY="25-902";let schedules=null,updatedAt="",loading=false;
- const lang=()=>{try{return JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}").lang||"uk"}catch(e){return "uk"}},tr=(uk,ru,en)=>lang()==="en"?en:lang()==="ru"?ru:uk;
- const timeText=m=>String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
- const parseSlots=day=>Array.isArray(day?.slots)?day.slots.filter(s=>Number.isFinite(Number(s.start))&&Number.isFinite(Number(s.end))&&Number(s.end)>Number(s.start)).map(s=>({start:Math.max(0,Math.min(1440,Number(s.start))),end:Math.max(0,Math.min(1440,Number(s.end))),type:String(s.type||"").toLowerCase()})).sort((a,b)=>a.start-b.start):[];
- const outageType=t=>t==="definite"||t==="possible";
- function fillGroups(){
-  const data=schedules?.[REGION_KEY];if(!data)return;
-  const keys=Object.keys(data).filter(k=>/^\d+\.\d+$/.test(k)).sort((a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);return x[0]-y[0]||x[1]-y[1]});if(!keys.length)return;
-  let saved="1.1";try{saved=localStorage.getItem(GROUP_KEY)||"1.1"}catch(e){}
-  groupSelect.replaceChildren();keys.forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=k;groupSelect.appendChild(o)});
-  groupSelect.value=keys.includes(saved)?saved:keys.includes("1.1")?"1.1":keys[0];try{localStorage.setItem(GROUP_KEY,groupSelect.value)}catch(e){}render();
- }
- function daySummary(day,label){
-  if(!day)return label+": "+tr("немає даних","нет данных","no data");
-  const slots=parseSlots(day),status=String(day.status||"");if(status==="EmergencyShutdowns")return label+": "+tr("аварійний режим","аварийный режим","emergency mode");
-  const off=slots.filter(s=>outageType(s.type));if(!off.length)return label+": "+tr("відключень не заплановано","отключений не запланировано","no outages scheduled");
-  return label+": "+off.map(s=>(s.type==="possible"?"~":"")+timeText(s.start)+"–"+timeText(s.end)).join(", ");
- }
- function render(){
-  if(!schedules)return;const group=groupSelect.value||"1.1",item=schedules[REGION_KEY]?.[group];
-  if(!item){el.className="power-outage-clock is-unknown";el.textContent=tr("◌ Світло: немає графіка","◌ Свет: нет графика","◌ Power: no schedule");return}
-  const now=new Date(),mins=now.getHours()*60+now.getMinutes(),today=item.today,slots=parseSlots(today),status=String(today?.status||"");
-  const active=slots.find(s=>outageType(s.type)&&mins>=s.start&&mins<s.end),next=slots.find(s=>outageType(s.type)&&s.start>mins);let cls="is-on",label="";
-  if(status==="EmergencyShutdowns"){cls="is-unknown";label=tr("⚠ Аварійний режим · графік може не діяти","⚠ Аварийный режим · график может не действовать","⚠ Emergency mode · schedule may not apply")}
-  else if(active){cls=active.type==="possible"?"is-possible":"is-off";label=tr(active.type==="possible"?"⚠ Можливе відключення до ":"🔴 Немає світла до ",active.type==="possible"?"⚠ Возможно отключение до ":"🔴 Нет света до ",active.type==="possible"?"⚠ Possible outage until ":"🔴 Power off until ")+timeText(active.end)}
-  else if(next){cls=next.type==="possible"?"is-possible":"is-on";label=tr("🟢 Світло до ","🟢 Свет до ","🟢 Power until ")+timeText(next.start)+" · "+(next.type==="possible"?"~":"")+timeText(next.start)+"–"+timeText(next.end)}
-  else{cls="is-on";label=tr("🟢 За графіком без відключень","🟢 По графику без отключений","🟢 No outage scheduled")}
-  if(status==="WaitingForSchedule")label+=" · "+tr("очікує підтвердження","ожидает подтверждения","pending confirmation");
-  el.className="power-outage-clock "+cls;el.textContent=label;
-  const updated=updatedAt?new Date(updatedAt).toLocaleString(lang()==="en"?"en-US":lang()==="ru"?"ru-RU":"uk-UA"):"--";
-  el.title=tr("Група ","Группа ","Group ")+group+"\n"+daySummary(today,tr("Сьогодні","Сегодня","Today"))+"\n"+daySummary(item.tomorrow,tr("Завтра","Завтра","Tomorrow"))+"\n"+tr("Оновлено: ","Обновлено: ","Updated: ")+updated+"\n"+tr("Дані YASNO; графік може змінюватися.","Данные YASNO; график может меняться.","YASNO data; schedule may change.");
- }
- async function load(){
-  if(loading)return;loading=true;
-  try{
-   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);let response;
-   try{response=await fetch("./outage-schedules.json?ts="+Date.now(),{cache:"no-store",signal:controller.signal})}finally{clearTimeout(timeout)}
-   if(!response.ok)throw new Error("HTTP "+response.status);const data=await response.json();
-   if(!data?.schedules?.[REGION_KEY]||!Object.keys(data.schedules[REGION_KEY]).some(k=>/^\d+\.\d+$/.test(k)))throw new Error("Kyiv schedule missing");
-   schedules=data.schedules;updatedAt=data.updated_utc||"";try{localStorage.setItem(CACHE_KEY,JSON.stringify({savedAt:Date.now(),updatedAt,schedules}))}catch(e){}fillGroups();
-  }catch(error){
-   try{const cached=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");if(cached?.schedules?.[REGION_KEY]){schedules=cached.schedules;updatedAt=cached.updatedAt||"";fillGroups();el.title=tr("Показано з кешу","Показано из кеша","Showing cached data")}else throw error}
-   catch(e){el.className="power-outage-clock is-unknown";el.textContent=tr("◌ Графік недоступний","◌ График недоступен","◌ Schedule unavailable");el.title=String(error?.message||error)}
-  }finally{loading=false}
- }
- groupSelect.addEventListener("change",()=>{try{localStorage.setItem(GROUP_KEY,groupSelect.value)}catch(e){}render()});
- window.addEventListener("online",load);window.addEventListener("meteo-language-change",render);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
- load();setInterval(load,5*60*1000);
-})();
-</script>
+
 </main>
 
 <div id="weatherDetailsModal" class="weather-modal" aria-hidden="true">
@@ -1212,7 +1151,6 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   <label class="setting-row"><span>Шрифт</span><select id="gsFont"><option value="system">Системный</option><option value="Arial, sans-serif">Arial</option><option value="Verdana, sans-serif">Verdana</option><option value="Georgia, serif">Georgia</option><option value="monospace">Моноширинный</option></select></label>
   <label class="setting-row"><span>Размер текста</span><input id="gsScale" type="range" min="0.85" max="1.25" step="0.05"></label>
   <h3>Повітряна тривога</h3>
-  <label class="setting-row"><span id="gsOutageGroupLabel">Група відключень</span><select id="gsOutageGroup"><option value="1.1">1.1</option></select></label>
   <label class="setting-row"><span>Город / область</span><select id="gsAlertRegion"><option value="kyiv">Київ • завантаження регіонів…</option></select></label>
   <p class="settings-note" id="alertRegionNote">Вибір зберігається лише на цьому пристрої. Дані: Tryvoha.online.</p>
   <h3>Календарь</h3>
@@ -2635,7 +2573,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 })();
 </script>
 <div id="nightDimOverlay" aria-hidden="true"></div>
-<!-- ticker-gear-size-and-outage-position-v2 -->
+<!-- ticker-gear-size-v3 -->
 </body>
 </html>
 

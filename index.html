@@ -484,11 +484,8 @@
           return;
         }
         const normalized = rawText
-          .replace(/\r\n|\r|\n/g, "
-")
-          .replace(/
-|/g, "
-");
+          .replace(/\\r\\n|\\r|\\n/g, "\n")
+          .replace(/\r\n|\r/g, "\n");
         el.textContent = normalized;
       };
 

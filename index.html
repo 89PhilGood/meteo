@@ -540,6 +540,19 @@ html[data-theme="light"][data-palette="rose"] { --accent:#e11d48; --card-border:
 html[data-theme="light"][data-palette="amber"] { --accent:#b45309; --card-border:rgba(180,83,9,.20); --chip-bg:rgba(180,83,9,.08); }
 html[data-theme="light"][data-palette="ocean"] { --accent:#0f766e; --card-border:rgba(15,118,110,.20); --chip-bg:rgba(15,118,110,.08); }
 html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:rgba(71,85,105,.18); --chip-bg:rgba(71,85,105,.07); }
+
+/* Ukraine holidays and live air-alert indicator */
+.holiday-next{margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--chip-bg);color:var(--text-main);font-size:clamp(11px,1.1vw,14px);line-height:1.35;min-height:34px;}
+.day-cell.has-holiday{border-color:rgba(251,191,36,.38);background:rgba(251,191,36,.08);}
+.day-cell.has-holiday .day-num::after{content:"•";display:block;color:#fbbf24;font-size:14px;line-height:8px;}
+.alert-status{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:0 0 auto;padding:6px 9px;border-radius:999px;text-decoration:none;font-size:11px;font-weight:800;white-space:nowrap;border:1px solid var(--card-border);color:var(--text-muted);background:var(--chip-bg);}
+.alert-status.safe{color:#34d399;border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.10);}
+.alert-status.active{color:#fff;background:#dc2626;border-color:#ef4444;animation:alertPulse 1.2s ease-in-out infinite;}
+.alert-status.partial{color:#fff;background:#d97706;border-color:#f59e0b;}
+.alert-status.unknown{color:var(--text-muted);}
+@keyframes alertPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.22)}50%{box-shadow:0 0 0 5px rgba(239,68,68,0)}}
+@media(max-width:520px){.alert-status{font-size:10px;padding:5px 7px}.ticker-card{gap:7px}.holiday-next{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.alert-status.active{animation:none}}
 </style>
 </head>
 <body class="weather-snow">
@@ -588,6 +601,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   <section class="card card-calendar">
     <div class="section-label" id="calendarMonthLabel">КАЛЕНДАР</div>
     <div class="week-grid" id="weekGrid"></div>
+    <div class="holiday-next" id="holidayNext">🇺🇦 Завантаження свят…</div>
   </section>
 
   <section class="card card-finance">
@@ -599,6 +613,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   </section>
 
   <section class="ticker-card">
+    <a class="alert-status unknown" id="airAlertStatus" href="https://tryvoha.online/" target="_blank" rel="noopener" aria-label="Статус повітряної тривоги">◌ Тривоги: завантаження</a>
     <div class="ticker-label">LIVE</div>
     <div class="ticker-track"><div id="output" class="custom-message">Дані оновлюються автоматично кожні 30 хвилин.</div></div>
     <span class="chip muted" id="syncChip">● Автооновлення увімкнено</span>
@@ -830,6 +845,32 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         }
       }
 
+      async function fetchAirAlert() {
+        const el = document.getElementById("airAlertStatus");
+        if (!el) return;
+        const ru = getLang() === "ru";
+        const setState = (state, label) => {
+          el.className = "alert-status " + state;
+          el.textContent = label;
+          el.title = ru ? "Данные Tryvoha.online. Для безопасности сверяйтесь с официальным приложением «Воздушная тревога»." : "Дані Tryvoha.online. Для безпеки звіряйтеся з офіційним застосунком «Повітряна тривога».";
+        };
+        try {
+          const response = await fetch("https://tryvoha.online/api/v1/alerts/kyiv", {cache:"no-store"});
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          const data = await response.json();
+          const active = data.active_anywhere === true || data.active === true || data.alert === true ||
+            (Array.isArray(data.alerts) && data.alerts.length > 0) ||
+            (Array.isArray(data.districts) && data.districts.some(x => x && (x.active === true || x.alert === true || x.status === "active")));
+          const knownSafe = data.active_anywhere === false || data.active === false || data.alert === false ||
+            (Array.isArray(data.alerts) && data.alerts.length === 0);
+          if (active) setState("active", ru ? "🔴 ТРЕВОГА • КИЕВ" : "🔴 ТРИВОГА • КИЇВ");
+          else if (knownSafe) setState("safe", ru ? "🟢 КИЕВ • БЕЗ ТРЕВОГИ" : "🟢 КИЇВ • БЕЗ ТРИВОГИ");
+          else setState("unknown", ru ? "◌ ТРЕВОГА: НЕТ ДАННЫХ" : "◌ ТРИВОГА: НЕМАЄ ДАНИХ");
+        } catch (error) {
+          setState("unknown", ru ? "◌ ТРЕВОГА: НЕТ СВЯЗИ" : "◌ ТРИВОГА: НЕМАЄ ЗВ’ЯЗКУ");
+        }
+      }
+
       async function fetchNbuRates() {
         const resp = await fetch("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json", { cache: "no-store" });
         if (!resp.ok) throw new Error("NBU HTTP " + resp.status);
@@ -865,6 +906,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         } catch (e) {
           anyError = true;
         }
+        try { await fetchAirAlert(); } catch (e) { anyError = true; }
 
         const now = new Date();
         const stamp = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
@@ -879,55 +921,73 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         }
       }
 
+      function orthodoxEaster(year) {
+        const a = year % 4, b = year % 7, c = year % 19;
+        const d = (19 * c + 15) % 30, e = (2 * a + 4 * b - d + 34) % 7;
+        const month = Math.floor((d + e + 114) / 31);
+        const day = ((d + e + 114) % 31) + 1;
+        const julian = new Date(Date.UTC(year, month - 1, day));
+        julian.setUTCDate(julian.getUTCDate() + 13);
+        return new Date(julian.getUTCFullYear(), julian.getUTCMonth(), julian.getUTCDate());
+      }
+
+      function getUkraineHolidays(year) {
+        const ru = getLang() === "ru";
+        const fixed = [
+          ["01-01","Новий рік","Новый год"],["03-08","Міжнародний жіночий день","Международный женский день"],
+          ["05-01","День праці","День труда"],["05-08","День пам’яті та перемоги над нацизмом","День памяти и победы над нацизмом"],
+          ["06-28","День Конституції України","День Конституции Украины"],["07-15","День Української Державності","День Украинской Государственности"],
+          ["08-24","День Незалежності України","День независимости Украины"],["10-01","День захисників і захисниць України","День защитников и защитниц Украины"],
+          ["11-21","День Гідності та Свободи","День достоинства и свободы"],["12-06","День Збройних Сил України","День Вооружённых сил Украины"],
+          ["12-25","Різдво Христове","Рождество Христово"]
+        ].map(([md,uk,ruName])=>({date:year+"-"+md,name:ru?ruName:uk}));
+        const easter=orthodoxEaster(year);
+        const easterKey=easter.getFullYear()+"-"+String(easter.getMonth()+1).padStart(2,"0")+"-"+String(easter.getDate()).padStart(2,"0");
+        const trinity=new Date(easter);trinity.setDate(trinity.getDate()+49);
+        const trinityKey=trinity.getFullYear()+"-"+String(trinity.getMonth()+1).padStart(2,"0")+"-"+String(trinity.getDate()).padStart(2,"0");
+        fixed.push({date:easterKey,name:ru?"Пасха":"Великдень"},{date:trinityKey,name:ru?"Троица":"Трійця"});
+        return fixed.sort((a,b)=>a.date.localeCompare(b.date));
+      }
+
       function renderCalendar(now) {
         const ru = getLang() === "ru";
         const monthGenitive = ru ? ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"] : ["січня","лютого","березня","квітня","травня","червня","липня","серпня","вересня","жовтня","листопада","грудня"];
         const weekDaysShort = ru ? ["ПН","ВТ","СР","ЧТ","ПТ","СБ","ВС"] : ["ПН","ВТ","СР","ЧТ","ПТ","СБ","НД"];
         const weekDaysFull = ru ? ["Воскресенье","Понедельник","Вторник","Среда","Четверг","Пятница","Суббота"] : ["Неділя","Понеділок","Вівторок","Середа","Четвер","П'ятниця","Субота"];
-
         const dayOfWeek = now.getDay();
         const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
         const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + mondayOffset);
-
-        document.getElementById("dateText").textContent =
-          weekDaysFull[dayOfWeek] + ", " + now.getDate() + " " + monthGenitive[now.getMonth()] + " " + now.getFullYear() + (ru ? " г." : " р.");
-        document.getElementById("calendarMonthLabel").textContent =
-          (ru ? "Неделя • " : "Тиждень • ") + monthGenitive[now.getMonth()] + " " + now.getFullYear();
-
-        const dayNoteEl = document.getElementById("dayNoteText");
-        if (now.getMonth() === 11 && now.getDate() === 5) {
-          dayNoteEl.textContent = ru ? "🇺🇦 Сегодня: Международный день волонтёра" : "🇺🇦 Сьогодні: Міжнародний день волонтера";
-        } else {
-          dayNoteEl.textContent = "";
-        }
-
-        const weekGrid = document.getElementById("weekGrid");
-        weekGrid.innerHTML = "";
-        const frag = document.createDocumentFragment();
-
-        for (let i = 0; i < 7; i++) {
-          const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
-          const isToday =
-            d.getFullYear() === now.getFullYear() &&
-            d.getMonth() === now.getMonth() &&
-            d.getDate() === now.getDate();
-
-          const cell = document.createElement("div");
-          cell.className = "day-cell" + (isToday ? " today" : "");
-
-          const dn = document.createElement("span");
-          dn.className = "day-name";
-          dn.textContent = weekDaysShort[i];
-
-          const num = document.createElement("span");
-          num.className = "day-num";
-          num.textContent = String(d.getDate());
-
-          cell.appendChild(dn);
-          cell.appendChild(num);
-          frag.appendChild(cell);
+        document.getElementById("dateText").textContent = weekDaysFull[dayOfWeek] + ", " + now.getDate() + " " + monthGenitive[now.getMonth()] + " " + now.getFullYear() + (ru ? " г." : " р.");
+        document.getElementById("calendarMonthLabel").textContent = (ru ? "Неделя • " : "Тиждень • ") + monthGenitive[now.getMonth()] + " " + now.getFullYear();
+        const holidays=[...getUkraineHolidays(now.getFullYear()-1),...getUkraineHolidays(now.getFullYear()),...getUkraineHolidays(now.getFullYear()+1)];
+        const holidayMap=new Map(holidays.map(h=>[h.date,h.name]));
+        const keyFor=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+        const dayNoteEl=document.getElementById("dayNoteText");
+        const todayHoliday=holidayMap.get(keyFor(now));
+        dayNoteEl.textContent=todayHoliday?(ru?"🇺🇦 Сегодня: ":"🇺🇦 Сьогодні: ")+todayHoliday:"";
+        const weekGrid=document.getElementById("weekGrid");
+        weekGrid.innerHTML="";
+        const frag=document.createDocumentFragment();
+        for(let i=0;i<7;i++){
+          const d=new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()+i);
+          const isToday=d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()&&d.getDate()===now.getDate();
+          const holiday=holidayMap.get(keyFor(d));
+          const cell=document.createElement("div");
+          cell.className="day-cell"+(isToday?" today":"")+(holiday?" has-holiday":"");
+          if(holiday)cell.title=holiday;
+          const dn=document.createElement("span");dn.className="day-name";dn.textContent=weekDaysShort[i];
+          const num=document.createElement("span");num.className="day-num";num.textContent=String(d.getDate());
+          cell.appendChild(dn);cell.appendChild(num);frag.appendChild(cell);
         }
         weekGrid.appendChild(frag);
+        const next=holidays.filter(h=>h.date>=keyFor(now)).sort((a,b)=>a.date.localeCompare(b.date))[0];
+        const holidayEl=document.getElementById("holidayNext");
+        if(holidayEl){
+          if(next){
+            const parts=next.date.split("-");
+            holidayEl.textContent=(ru?"🇺🇦 Ближайшая дата: ":"🇺🇦 Найближче свято: ")+next.name+" • "+parts[2]+"."+parts[1];
+          }else holidayEl.textContent=ru?"🇺🇦 Праздники не найдены":"🇺🇦 Свята не знайдено";
+        }
       }
 
       function updateSunArc(now) {
@@ -993,7 +1053,9 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       tick();
       setInterval(tick, 1000);
       refreshAllData();
+      fetchAirAlert();
       setInterval(refreshAllData, REFRESH_INTERVAL_MS);
+      setInterval(fetchAirAlert, 60 * 1000);
     })();
   </script>
 

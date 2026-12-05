@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-06T00:35:00Z" />
+  <meta name="meteo-build" content="2026-12-06T00:45:00Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -2145,6 +2145,26 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 
 
 <!-- Restore stable dashboard layout -->
+<!-- Independent clock heartbeat: keeps the clock running even if another widget script fails -->
+<script>
+(function(){
+  function updateDashboardClock(){
+    const now=new Date();
+    const hm=document.getElementById("clockHM");
+    const sec=document.getElementById("clockSec");
+    if(hm)hm.textContent=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+    if(sec)sec.textContent=":"+String(now.getSeconds()).padStart(2,"0");
+    const date=document.getElementById("dateText");
+    if(date){
+      const lang=(document.documentElement.lang||"uk").toLowerCase();
+      date.textContent=new Intl.DateTimeFormat(lang.startsWith("ru")?"ru-RU":"uk-UA",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(now);
+    }
+  }
+  updateDashboardClock();
+  window.setInterval(updateDashboardClock,1000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)updateDashboardClock()});
+})();
+</script>
 <!-- ticker-gear-size-and-outage-position-v2 -->
 </body>
 </html>

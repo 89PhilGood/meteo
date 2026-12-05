@@ -460,10 +460,31 @@
       body[data-profile="auto"] .card-finance-calendar { display: flex !important; }
     }
 
+  
+    /* Полноэкранная анимация погоды поверх фона, но под текстом интерфейса */
+    #weather-fx {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      z-index: 4;
+      pointer-events: none;
+      opacity: .34;
+      mix-blend-mode: screen;
+    }
+    .bento-card > * {
+      position: relative;
+      z-index: 5;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #weather-fx { display: none; }
+    }
+
   </style>
 </head>
 
-<body data-theme="dark" data-weather="cloudy" data-profile="auto">
+<body data-theme="dark" data-weather="cloudy" data-profile="auto">\n  <canvas id="weather-fx" aria-hidden="true"></canvas>
 
   <!-- ========================================================================
        ОСНОВНОЙ КОНТЕЙНЕР С ЗАЩИТОЙ ОТ ВЫГОРАНИЯ (PIXEL SHIFT)
@@ -1317,6 +1338,126 @@
     /* ------------------------------------------------------------------------
        6. НИЖНЯЯ ЛЕНТА КОНТЕНТА (TICKER-FADE С ПРОГРЕСС-БАРОМ)
        ------------------------------------------------------------------------ */
+
+    /* ------------------------------------------------------------------------
+       ПОЛНОЭКРАННАЯ АНИМАЦИЯ ПОГОДЫ
+       Эффект меняется автоматически вместе с выбранным городом/сценарием.
+       ------------------------------------------------------------------------ */
+    (() => {
+      const canvas = document.getElementById('weather-fx');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d', { alpha: true });
+      if (!ctx) return;
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let width = 0, height = 0, dpr = 1, frame = 0;
+      let particles = [];
+      let lastTime = 0;
+      const rand = (a, b) => a + Math.random() * (b - a);
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        seed();
+      }
+
+      function seed() {
+        const scene = document.body.dataset.weather || 'cloudy';
+        const count = Math.min(150, Math.max(36, Math.round(width * height / 10500)));
+        particles = Array.from({ length: count }, () => ({
+          x: rand(0, width), y: rand(0, height),
+          r: rand(1, scene === 'snow' ? 4.2 : 2.2),
+          speed: rand(scene === 'snow' ? 18 : 260, scene === 'snow' ? 65 : 620),
+          drift: rand(-22, 22), phase: rand(0, Math.PI * 2),
+          length: rand(8, 24)
+        }));
+      }
+
+      function draw(time) {
+        if (reduceMotion) return;
+        const dt = Math.min((time - (lastTime || time)) / 1000, 0.04);
+        lastTime = time;
+        const scene = document.body.dataset.weather || 'cloudy';
+        ctx.clearRect(0, 0, width, height);
+
+        if (scene === 'rain' || scene === 'storm') {
+          ctx.lineWidth = 1.15;
+          ctx.strokeStyle = scene === 'storm' ? 'rgba(190,220,255,.56)' : 'rgba(125,195,255,.48)';
+          for (const p of particles) {
+            p.y += p.speed * dt;
+            p.x += (p.drift - 85) * dt;
+            if (p.y > height + 30) { p.y = -25; p.x = rand(0, width); }
+            if (p.x < -30) p.x = width + 20;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p.x - 5, p.y + p.length);
+            ctx.stroke();
+          }
+          if (scene === 'storm' && Math.random() < 0.0025) {
+            ctx.fillStyle = 'rgba(210,225,255,.24)';
+            ctx.fillRect(0, 0, width, height);
+          }
+        } else if (scene === 'snow') {
+          for (const p of particles) {
+            p.y += p.speed * dt;
+            p.x += Math.sin(time / 1500 + p.phase) * 18 * dt + p.drift * .12 * dt;
+            if (p.y > height + 8) { p.y = -8; p.x = rand(0, width); }
+            ctx.beginPath();
+            ctx.fillStyle = 'rgba(235,246,255,.78)';
+            ctx.shadowBlur = 9; ctx.shadowColor = 'rgba(190,225,255,.8)';
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.shadowBlur = 0;
+        } else if (scene === 'clear') {
+          const pulse = .5 + .5 * Math.sin(time / 4200);
+          const x = width * .78, y = height * .18, radius = Math.max(width, height) * (.18 + pulse * .035);
+          const glow = ctx.createRadialGradient(x, y, 2, x, y, radius);
+          glow.addColorStop(0, 'rgba(255,205,90,.25)');
+          glow.addColorStop(.42, 'rgba(255,180,65,.09)');
+          glow.addColorStop(1, 'rgba(255,180,65,0)');
+          ctx.fillStyle = glow; ctx.fillRect(0, 0, width, height);
+          for (const p of particles) {
+            p.phase += dt * .12;
+            const x = (p.x + time * .004 * (p.drift * .1 + 1)) % width;
+            const y = p.y + Math.sin(time / 1800 + p.phase) * 8;
+            ctx.fillStyle = 'rgba(255,225,155,.55)';
+            ctx.beginPath(); ctx.arc(x, y, p.r * .55, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (scene === 'night') {
+          for (const p of particles) {
+            const twinkle = .25 + .65 * (.5 + .5 * Math.sin(time / 700 + p.phase));
+            ctx.fillStyle = 'rgba(205,220,255,' + twinkle + ')';
+            ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(.7, p.r * .55), 0, Math.PI * 2); ctx.fill();
+          }
+        } else {
+          // Медленно плывущие полупрозрачные облачные слои
+          for (let i = 0; i < 5; i++) {
+            const x = ((time * (.006 + i * .0015) + i * width * .29) % (width + 420)) - 210;
+            const y = height * (.16 + i * .17);
+            const g = ctx.createRadialGradient(x, y, 8, x, y, Math.max(110, width * .19));
+            g.addColorStop(0, 'rgba(170,195,220,.10)');
+            g.addColorStop(1, 'rgba(170,195,220,0)');
+            ctx.fillStyle = g; ctx.fillRect(x - width * .22, y - 100, width * .44, 200);
+          }
+        }
+
+        frame = requestAnimationFrame(draw);
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) { cancelAnimationFrame(frame); }
+        else if (!reduceMotion) { lastTime = 0; frame = requestAnimationFrame(draw); }
+      });
+      window.addEventListener('resize', resize, { passive: true });
+      resize();
+      if (!reduceMotion) frame = requestAnimationFrame(draw);
+    })();
+
     let tickerIndex = 0;
     let tickerProgress = 0;
     const TICKER_DURATION_MS = 10000;

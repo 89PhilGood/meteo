@@ -65,6 +65,8 @@ jobs:
           with open("fuel-prices.json", "w", encoding="utf-8") as file:
               json.dump(out, file, ensure_ascii=False, separators=(",", ":"))
           print("Prepared fuel rows:", len(out["prices"]), "Error:", out.get("error", "none"))
+          if out.get("error") or len(out["prices"]) < 20:
+              raise SystemExit("Fuel feed is incomplete; refusing to publish an empty or partial update")
           PY
 
       - name: Prepare YASNO outage schedules
@@ -93,8 +95,14 @@ jobs:
                   print(f"{key}: ERROR: {exc}")
           with open("outage-schedules.json", "w", encoding="utf-8") as file:
               json.dump(result, file, ensure_ascii=False, separators=(",", ":"))
-          if not result["schedules"]:
-              raise SystemExit("YASNO did not return any outage schedules")
+          kyiv = result["schedules"].get("25-902")
+          if not isinstance(kyiv, dict) or "1.1" not in kyiv:
+              raise SystemExit("YASNO Kyiv schedule or required group 1.1 is missing; refusing to publish partial data")
+          if len(kyiv) < 20:
+              raise SystemExit("YASNO Kyiv schedule is incomplete; refusing to publish partial data")
+          for key in ("3-301", "3-303"):
+              if key not in result["schedules"]:
+                  print(f"WARNING: optional YASNO region {key} unavailable")
           PY
 
       - name: Upload site artifact

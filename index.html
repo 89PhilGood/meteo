@@ -675,8 +675,9 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  .weather-head-actions .chip{font-size:11px}
 }
 
-/* Settings gear lives in the spacious clock tile, not over weather text */
+/* Settings gear is placed at the end of the bottom ticker row */
 #globalSettingsBtn{position:static;flex:0 0 40px;width:40px;height:40px;border-radius:50%;border:1px solid var(--card-border);background:var(--chip-bg);color:var(--text-main);font-size:21px;line-height:1;box-shadow:0 3px 12px rgba(0,0,0,.16);cursor:pointer}
+.ticker-card #globalSettingsBtn{position:static!important;display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 40px!important;width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;margin:0;padding:0;border-radius:50%;font-size:21px;line-height:1;cursor:pointer;z-index:2}
 .clock-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-width:0}
 .card-clock{position:relative}
 
@@ -757,7 +758,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 
   <main class="dashboard">
   <section class="card card-clock">
-    <div class="clock-heading"><div class="section-label">ЧАСЫ</div><div class="clock-actions"><div id="powerOutageClock" class="power-outage-clock" aria-live="polite"><span class="power-outage-icon">⚡</span><span id="powerOutageText">График отключений не настроен</span></div><button id="globalSettingsBtn" type="button" aria-label="Настройки" title="Настройки">⚙</button></div></div>
+    <div class="clock-heading"><div class="section-label">ЧАСЫ</div><div class="clock-actions"><div id="powerOutageClock" class="power-outage-clock" aria-live="polite"><span class="power-outage-icon">⚡</span><span id="powerOutageText">График отключений не настроен</span></div></div></div>
     <div class="time-block"><span id="clockHM" class="time-hm">--:--</span><span id="clockSec" class="time-sec">:--</span><span id="alarmIndicator" class="alarm-indicator" aria-label="Будильник включён" title="Будильник включён" hidden>🔔</span></div>
     <div id="dateText" class="date-line">Завантаження дати...</div>
     <div id="dayNoteText" class="sub-line"></div>
@@ -811,6 +812,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
     <span class="chip muted" id="syncChip">● Автооновлення увімкнено</span>
     <span class="chip muted" id="lastUpdateChip">Оновлено: --:--</span>
     <button type="button" class="chip muted" id="refreshNowBtn">↻</button>
+    <button id="globalSettingsBtn" class="chip muted" type="button" aria-label="Настройки" title="Настройки">⚙</button>
   </section>
 </main>
 

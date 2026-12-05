@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-05T21:20:00Z" />
+  <meta name="meteo-build" content="2026-12-05T18:59:54Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -462,6 +462,20 @@
     .fuel-network-row span:first-child {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-muted)}
     .fuel-network-row strong {white-space:nowrap;font-variant-numeric:tabular-nums}
     .fuel-updated {font-size:10px;color:var(--text-muted);margin-top:8px}
+    .fuel-settings-heading {font-size:13px;color:var(--text-muted);margin:12px 0 6px}
+    .fuel-settings-list {display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;max-height:190px;overflow:auto;padding:5px 2px}
+    .fuel-network-option {display:flex;align-items:center;gap:7px;font-size:12px;min-width:0;padding:4px 2px}
+    .fuel-network-option input {accent-color:var(--accent);flex:0 0 auto}
+    .fuel-network-option span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .fuel-network-row {align-items:center}
+    .fuel-network-brand {display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;flex:0 0 23px;border-radius:7px;background:var(--chip-bg);border:1px solid var(--card-border);font-size:9px;font-weight:800;color:var(--accent);margin-right:6px}
+    .fuel-network-name {display:flex;align-items:center;min-width:0;flex:1}
+    .fuel-network-price {font-size:clamp(15px,1.6vw,22px);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .fuel-network-meta {font-size:10px;color:var(--text-muted);margin-left:29px;margin-top:-2px}
+    #fuelNetworkList {max-height:100%;overflow:auto}
+    #fuelNetworkList .fuel-network-row {min-height:25px}
+    #fuelNetworkList .fuel-sub {line-height:1.35}
+
     .ticker-card { grid-column:1 / -1; grid-row:3; min-width:0; min-height:44px; display:flex; align-items:center; gap:12px; padding:8px 12px; border:1px solid var(--card-border); border-radius:14px; background:var(--card-bg); overflow:hidden; }
     .ticker-label { font-size:11px; font-weight:800; letter-spacing:.14em; color:var(--accent); }
     .ticker-track { flex:1; min-width:0; overflow:hidden; white-space:nowrap; }
@@ -742,13 +756,11 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 
   <section class="card card-fuel market-hidden" id="fuelCard" aria-label="Цены на топливо">
     <div class="fuel-head">
-      <div class="section-label" id="fuelTitle">ЦЕНЫ НА ТОПЛИВО · КИЕВ</div>
-      <select id="fuelTypeSelect" class="fuel-select" aria-label="Вид топлива">
-        <option value="a95">А-95</option><option value="a95plus">А-95+</option><option value="dp">ДП</option><option value="dpplus">ДП+</option><option value="gaz">Газ</option>
-      </select>
+      <div class="section-label" id="fuelTitle">ЦЕНЫ НА ТОПЛИВО · ПО СЕТЯМ</div>
+      <div class="fuel-sub" id="fuelTypeCaption">А-95 · грн/л</div>
     </div>
-    <iframe id="fuelPriceFrame" title="Цены на топливо в Киеве" data-src="https://azs24.com.ua/api/ceny.php?format=iframe&amp;city=kyiv&amp;fuel=a95" loading="lazy" referrerpolicy="no-referrer" style="display:block;width:100%;height:210px;min-height:170px;border:0;border-radius:10px;background:transparent;margin-top:8px"></iframe>
-    <div class="fuel-updated" id="fuelUpdated">Источник: АЗС24 · цены справочные</div>
+    <div class="fuel-network-list" id="fuelNetworkList"><div class="fuel-sub">Загрузка цен…</div></div>
+    <div class="fuel-updated" id="fuelUpdated">Источник: АЗС24 · средние цены сетей</div>
   </section>
 
   <section class="ticker-card">
@@ -779,6 +791,13 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   <label class="setting-row"><span>Язык интерфейса</span><select id="gsLang"><option value="uk">Українська</option><option value="ru">Русский</option></select></label>
   <h3>Информационный блок</h3>
   <label class="setting-row"><span>Показывать в нижнем блоке</span><select id="gsMarketView"><option value="rates">Курсы валют</option><option value="fuel">Цены на топливо</option></select></label>
+  <div id="fuelSettingsGroup">
+   <h3 id="gsFuelSettingsTitle">Настройки топлива</h3>
+   <label class="setting-row"><span id="gsFuelTypeLabel">Вид топлива</span><select id="gsFuelType"><option value="a95">А-95</option><option value="a95plus">А-95+</option><option value="dp">Дизель</option><option value="dpplus">Дизель+</option><option value="gaz">Автогаз</option></select></label>
+   <div class="fuel-settings-heading" id="gsFuelNetworksLabel">Показывать сети АЗС</div>
+   <div id="gsFuelNetworks" class="fuel-settings-list">Загрузка списка сетей…</div>
+   <p class="settings-note" id="gsFuelNote">Цены средние по сети в Украине, а не гарантированная цена конкретной заправки.</p>
+  </div>
   <h3>Внешний вид</h3>
   <label class="setting-row"><span>Тема</span><select id="gsTheme"><option value="dark">Тёмная</option><option value="light">Светлая</option></select></label>
   <label class="setting-row"><span>Цветовая схема</span><select id="gsPalette">
@@ -1167,18 +1186,6 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         }
       }
 
-      function updateFuelFrame() {
-        const select=document.getElementById("fuelTypeSelect");
-        const frame=document.getElementById("fuelPriceFrame");
-        if(!select||!frame)return;
-        const fuel=select.value;
-        const supported=["a95","a95plus","dp","dpplus","gaz"];
-        if(!supported.includes(fuel))return;
-        frame.src="https://azs24.com.ua/api/ceny.php?format=iframe&city=kyiv&fuel="+encodeURIComponent(fuel);
-      }
-      const fuelSelect=document.getElementById("fuelTypeSelect");
-      if(fuelSelect)fuelSelect.addEventListener("change",updateFuelFrame);
-
       async function refreshAllData() {
         syncChip.className = "chip warn";
         syncChip.textContent = getLang() === "ru" ? "● Обновление..." : "● Оновлення...";
@@ -1370,10 +1377,10 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  const apply=()=>{
   document.documentElement.dataset.theme=cfg.theme;
   const showFuel=cfg.marketView==="fuel";
-  const financeCard=$("financeCard"),fuelCard=$("fuelCard"),fuelFrame=$("fuelPriceFrame");
+  const financeCard=$("financeCard"),fuelCard=$("fuelCard"),fuelSettings=$("fuelSettingsGroup");
   if(financeCard)financeCard.classList.toggle("market-hidden",showFuel);
   if(fuelCard)fuelCard.classList.toggle("market-hidden",!showFuel);
-  if(showFuel&&fuelFrame&&fuelFrame.dataset.src&&!fuelFrame.getAttribute("src"))fuelFrame.src=fuelFrame.dataset.src;
+  if(fuelSettings)fuelSettings.classList.toggle("market-hidden",!showFuel);
   document.documentElement.dataset.palette=cfg.palette||"cyan";
   document.documentElement.style.fontFamily=cfg.font==="system"?' -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif':cfg.font;
   document.documentElement.style.setProperty("--ui-scale",cfg.scale);
@@ -1653,5 +1660,120 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  loadMusic().then(()=>render());
 })();
 </script>
+
+<script>
+/* Fuel network prices and per-device network selection */
+(function(){
+ const $=id=>document.getElementById(id);
+ const KEY="meteoBentoSettings";
+ const fuels={a95:{ru:"А-95",uk:"А-95"},a95plus:{ru:"А-95+",uk:"А-95+"},dp:{ru:"Дизель",uk:"Дизель"},dpplus:{ru:"Дизель+",uk:"Дизель+"},gaz:{ru:"Автогаз",uk:"Автогаз"}};
+ let settings={};
+ let priceRows=[];
+ let loaded=false;
+ const readSettings=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return {}}};
+ const writeSettings=()=>{try{localStorage.setItem(KEY,JSON.stringify(settings))}catch(e){}};
+ const isRu=()=>readSettings().lang==="ru";
+ const titleCase=s=>String(s||"").trim();
+ const brandCode=name=>titleCase(name).replace(/[^\p{L}\p{N}]+/gu," ").split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase().slice(0,3)||"АЗС";
+ const fmt=n=>Number(n).toLocaleString("uk-UA",{minimumFractionDigits:2,maximumFractionDigits:2});
+ const currentFuel=()=>fuels[settings.fuelType] ? settings.fuelType : "a95";
+ const selected=()=>Array.isArray(settings.fuelNetworks)?settings.fuelNetworks:[];
+ function availableNetworks(){
+  return [...new Set(priceRows.filter(x=>x.fuel===currentFuel()).map(x=>x.network).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"uk"));
+ }
+ function setDefaultsIfNeeded(){
+  if(Array.isArray(settings.fuelNetworks)&&settings.fuelNetworks.length)return;
+  const names=availableNetworks();
+  const preferred=["OKKO","WOG","UPG","SOCAR","Укрнафта","БРСМ","KLO","Motto"];
+  const chosen=names.filter(n=>preferred.some(p=>n.toLocaleLowerCase("uk").includes(p.toLocaleLowerCase("uk"))));
+  settings.fuelNetworks=(chosen.length?chosen:names.slice(0,7));
+  writeSettings();
+ }
+ function renderNetworkOptions(){
+  const box=$("gsFuelNetworks");if(!box)return;
+  const ru=isRu(),names=availableNetworks(),chosen=selected();
+  if(!names.length){box.textContent=ru?"Список сетей пока недоступен.":"Список мереж поки недоступний.";return;}
+  box.innerHTML="";
+  names.forEach(name=>{
+   const label=document.createElement("label");label.className="fuel-network-option";
+   const input=document.createElement("input");input.type="checkbox";input.value=name;input.checked=chosen.includes(name);
+   const text=document.createElement("span");text.textContent=name;
+   input.addEventListener("change",()=>{
+    const set=new Set(selected());if(input.checked)set.add(name);else set.delete(name);
+    settings.fuelNetworks=[...set];writeSettings();renderPrices();
+   });
+   label.append(input,text);box.append(label);
+  });
+ }
+ function renderPrices(){
+  const box=$("fuelNetworkList"),caption=$("fuelTypeCaption"),updated=$("fuelUpdated");
+  if(!box)return;
+  const ru=isRu(),fuel=currentFuel(),fuelName=fuels[fuel][ru?"ru":"uk"];
+  if(caption)caption.textContent=fuelName+" · грн/л";
+  const names=selected();
+  const rows=priceRows.filter(x=>x.fuel===fuel&&names.includes(x.network)&&Number.isFinite(Number(x.avg_uah))).sort((a,b)=>Number(a.avg_uah)-Number(b.avg_uah));
+  box.innerHTML="";
+  if(!loaded){box.innerHTML='<div class="fuel-sub">'+(ru?"Загружаем цены…":"Завантажуємо ціни…")+'</div>';return;}
+  if(!names.length){box.innerHTML='<div class="fuel-sub">'+(ru?"Выберите сети АЗС в настройках.":"Оберіть мережі АЗС у налаштуваннях.")+'</div>';return;}
+  if(!rows.length){box.innerHTML='<div class="fuel-sub">'+(ru?"Для выбранных сетей пока нет цены на этот вид топлива.":"Для вибраних мереж поки немає ціни на цей вид пального.")+'</div>';return;}
+  rows.forEach(row=>{
+   const wrap=document.createElement("div");
+   const line=document.createElement("div");line.className="fuel-network-row";
+   const name=document.createElement("span");name.className="fuel-network-name";
+   const badge=document.createElement("b");badge.className="fuel-network-brand";badge.textContent=brandCode(row.network);
+   const label=document.createElement("span");label.textContent=row.network;
+   name.append(badge,label);
+   const price=document.createElement("strong");price.className="fuel-network-price";price.textContent=fmt(row.avg_uah)+" ₴";
+   line.append(name,price);wrap.append(line);
+   const meta=document.createElement("div");meta.className="fuel-network-meta";
+   const low=Number(row.min_uah),high=Number(row.max_uah);
+   meta.textContent=(ru?"Средняя цена сети · ":"Середня ціна мережі · ")+(row.date||"")+(Number.isFinite(low)&&Number.isFinite(high)?" · "+fmt(low)+"–"+fmt(high)+" "+(ru?"грн/л":"грн/л"):"");
+   wrap.append(meta);box.append(wrap);
+  });
+  const date=rows.map(x=>x.date).filter(Boolean).sort().slice(-1)[0]||"";
+  if(updated)updated.textContent=(ru?"Источник: АЗС24 · данные по сетям Украины":"Джерело: АЗС24 · дані по мережах України")+(date?" · "+date:"");
+ }
+ function updateLabels(){
+  const ru=isRu();
+  $("gsFuelSettingsTitle").textContent=ru?"Настройки топлива":"Налаштування пального";
+  $("gsFuelTypeLabel").textContent=ru?"Вид топлива":"Вид пального";
+  $("gsFuelNetworksLabel").textContent=ru?"Показывать сети АЗС":"Показувати мережі АЗС";
+  $("gsFuelNote").textContent=ru?"Цены средние по сети в Украине, а не гарантированная цена конкретной заправки.":"Ціни середні по мережі в Україні, а не гарантована ціна конкретної АЗС.";
+  $("gsFuelType").options[2].text=ru?"Дизель":"Дизель";
+  $("gsFuelType").options[3].text=ru?"Дизель+":"Дизель+";
+  $("gsFuelType").options[4].text=ru?"Автогаз":"Автогаз";
+  $("fuelTitle").textContent=ru?"ЦЕНЫ НА ТОПЛИВО · ПО СЕТЯМ":"ЦІНИ НА ПАЛЬНЕ · ЗА МЕРЕЖАМИ";
+  renderNetworkOptions();renderPrices();
+ }
+ async function loadPrices(){
+  try{
+   const response=await fetch("./fuel-prices.json?ts="+Date.now(),{cache:"no-store"});
+   if(!response.ok)throw new Error("HTTP "+response.status);
+   const data=await response.json();
+   priceRows=Array.isArray(data.prices)?data.prices:[];
+   loaded=true;
+   setDefaultsIfNeeded();
+   $("gsFuelType").value=currentFuel();
+   renderNetworkOptions();renderPrices();
+  }catch(e){
+   loaded=true;
+   const box=$("fuelNetworkList");if(box)box.textContent=isRu()?"Не удалось загрузить цены. Проверьте подключение или обновите страницу.":"Не вдалося завантажити ціни. Перевірте з'єднання або оновіть сторінку.";
+   const settingsBox=$("gsFuelNetworks");if(settingsBox)settingsBox.textContent=isRu()?"Список сетей временно недоступен.":"Список мереж тимчасово недоступний.";
+  }
+ }
+ settings=readSettings();
+ if(!settings.fuelType)settings.fuelType="a95";
+ $("gsFuelType").value=currentFuel();
+ $("gsFuelType").addEventListener("change",e=>{
+  settings.fuelType=e.target.value;writeSettings();setDefaultsIfNeeded();renderNetworkOptions();renderPrices();
+ });
+ $("gsLang").addEventListener("change",()=>setTimeout(updateLabels,0));
+ $("gsMarketView").addEventListener("change",()=>setTimeout(()=>{$("fuelSettingsGroup").classList.toggle("market-hidden",readSettings().marketView!=="fuel")},0));
+ updateLabels();
+ loadPrices();
+ setInterval(loadPrices,30*60*1000);
+})();
+</script>
+
 </body>
 </html>

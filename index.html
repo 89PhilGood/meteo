@@ -1948,8 +1948,8 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   return r.json();
  }
  function normalizeAddressName(value){
-  return String(value??"").toLocaleLowerCase("uk").replace(/\\s+/g," ").trim()
-   .replace(/^(?:вул(?:иця)?|улица|ул\\.?|просп(?:ект)?|пр-т|пров(?:улок)?|бульв(?:ар)?|бул\\.?|пл(?:оща)?|наб(?:ережна)?)\\.?\\s*/u,"")
+  return String(value??"").toLocaleLowerCase("uk").replace(/\s+/g," ").trim()
+   .replace(/^(?:вул(?:иця)?|улица|ул\.?|просп(?:ект)?|пр-т|пров(?:улок)?|бульв(?:ар)?|бул\.?|пл(?:оща)?|наб(?:ережна)?)\.?\s*/u,"")
    .replace(/[’'\u2019]/g,"");
  }
  function pickChoice(list,query){
@@ -1972,15 +1972,15 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
     const cities=await api("/addresses/v2/cities",{...base,query:city});
     const c=pickChoice(cities,city);if(!c)throw new Error(tr("Город не найден. Уточните название.","Місто не знайдено. Уточніть назву."));cityId=String(c.id);
    }
-   const streetQuery=street.replace(/^(?:вул(?:иця)?|улица|ул\\.?|просп(?:ект)?|пр-т|пров(?:улок)?|бульв(?:ар)?|бул\\.?|пл(?:оща)?|наб(?:ережна)?)\\.?\\s*/iu,"").trim();
+   const streetQuery=street.replace(/^(?:вул(?:иця)?|улица|ул\.?|просп(?:ект)?|пр-т|пров(?:улок)?|бульв(?:ар)?|бул\.?|пл(?:оща)?|наб(?:ережна)?)\.?\s*/iu,"").trim();
    const streetParams={...base,query:streetQuery};if(cityId)streetParams.cityId=cityId;
    const streets=await api("/addresses/v2/streets",streetParams);
    const st=pickChoice(streets,street);if(!st)throw new Error(tr("Не удалось однозначно определить улицу. Введите только название без «улица/проспект» или уточните его.","Не вдалося однозначно визначити вулицю. Введіть лише назву без «вулиця/проспект» або уточніть її."));
    const houseParams={...base,streetId:String(st.id),query:house};if(cityId)houseParams.cityId=cityId;
    let houses=await api("/addresses/v2/houses",houseParams);
    let h=pickChoice(houses,house);
-   if(!h&&/^\\d+$/u.test(house)){
-    const numericMatches=(Array.isArray(houses)?houses:[]).filter(x=>x&&String(x.value||"").replace(/\\D/g,"")===house);
+   if(!h&&/^\d+$/u.test(house)){
+    const numericMatches=(Array.isArray(houses)?houses:[]).filter(x=>x&&String(x.value||"").replace(/\D/g,"")===house);
     if(numericMatches.length===1)h=numericMatches[0];
    }
    if(!h)throw new Error(tr("Дом не найден однозначно. Проверьте номер и корпус (букву укажите кириллицей, например 8А).","Будинок не знайдено однозначно. Перевірте номер і корпус (літеру вкажіть кирилицею, наприклад 8А)."));

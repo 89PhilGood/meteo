@@ -1180,6 +1180,11 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         }
         cells.push(value);return cells;
       }
+      function normalizeFuelCode(value) {
+        const v=String(value||"").trim().toLowerCase().replace(/[\\s_]/g,"");
+        const map={"a95":"a95","95":"a95","a95+":"a95plus","a95plus":"a95plus","95+":"a95plus","dp":"dp","diesel":"dp","дп":"dp","dp+":"dpplus","dpplus":"dpplus","дп+":"dpplus","gaz":"gaz","gas":"gaz","lpg":"gaz","автогаз":"gaz"};
+        return map[v]||v;
+      }
       function renderFuelPrices(csv) {
         const ru=getLang()==="ru";
         const select=document.getElementById("fuelTypeSelect");
@@ -1188,35 +1193,49 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         const list=document.getElementById("fuelNetworkList");
         const updated=document.getElementById("fuelUpdated");
         if(!select||!main||!note||!list||!updated)return;
-        const lines=csv.trim().split(/\r?\n/);
-        if(lines.length<2)throw new Error("Fuel CSV is empty");
-        const headers=parseFuelCsvRow(lines.shift()).map(x=>x.trim());
+        const lines=csv.replace(/^\\uFEFF/,"").trim().split(/\\r?\\n/);
+        if(lines.length<2)throw new Error("CSV пустой или содержит только заголовок");
+        const headers=parseFuelCsvRow(lines.shift()).map(x=>x.trim().replace(/^\\uFEFF/,"").toLowerCase());
         const ix=Object.fromEntries(headers.map((h,i)=>[h,i]));
-        ["date","network","fuel","avg_uah"].forEach(k=>{if(ix[k]===undefined)throw new Error("Fuel CSV missing "+k);});
+        ["date","network","fuel","avg_uah"].forEach(k=>{if(ix[k]===undefined)throw new Error("В CSV отсутствует колонка "+k+"; получены: "+headers.join(", "));});
+        const selected=normalizeFuelCode(select.value);
         const rows=lines.map(parseFuelCsvRow).filter(r=>r.length>=headers.length).map(r=>({
-          date:r[ix.date],network:r[ix.network],fuel:r[ix.fuel],avg:Number(r[ix.avg_uah])
-        })).filter(r=>r.fuel===select.value&&r.network&&Number.isFinite(r.avg)&&r.avg>0);
-        if(!rows.length){main.innerHTML="--.-- <small>грн/л</small>";note.textContent=ru?"Нет данных по выбранному топливу":"Немає даних для обраного пального";list.innerHTML="";return;}
+          date:String(r[ix.date]||"").trim(),network:String(r[ix.network]||"").trim(),fuel:normalizeFuelCode(r[ix.fuel]),avg:Number(String(r[ix.avg_uah]||"").replace(",","."))
+        })).filter(r=>r.fuel===selected&&r.network&&Number.isFinite(r.avg)&&r.avg>0&&r.date);
+        if(!rows.length){
+          main.innerHTML="--.-- <small>грн/л</small>";
+          note.textContent=ru?"Нет данных по выбранному топливу":"Немає даних для обраного пального";
+          list.innerHTML="";
+          updated.textContent=ru?"Источник: АЗС24":"Джерело: АЗС24";
+          return;
+        }
         const latest=rows.reduce((m,r)=>r.date>m?r.date:m,"");
         const latestRows=rows.filter(r=>r.date===latest).sort((a,b)=>a.avg-b.avg);
-        if(!latestRows.length)throw new Error("No current fuel prices");
         const cheapest=latestRows[0];
         main.innerHTML=cheapest.avg.toFixed(2)+" <small>грн/л</small>";
         note.textContent=(ru?"Самая низкая средняя по сети: ":"Найнижча середня по мережі: ")+cheapest.network;
         list.innerHTML=latestRows.slice(0,3).map(r=>'<div class="fuel-network-row"><span>'+r.network.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))+'</span><strong>'+r.avg.toFixed(2)+'</strong></div>').join("");
         const dateParts=latest.split("-");
         const dateLabel=dateParts.length===3?dateParts[2]+"."+dateParts[1]+"."+dateParts[0]:latest;
-        updated.innerHTML=(ru?"Данные на ":"Дані на ")+dateLabel+" · "+(ru?"средние цены сетей":"середні ціни мереж")+ " · <a href=\"https://azs24.com.ua/vidkryti-dani/\" target=\"_blank\" rel=\"noopener\" style=\"color:var(--accent)\">АЗС24</a>";
+        updated.innerHTML=(ru?"Данные на ":"Дані на ")+dateLabel+" · "+(ru?"средние цены сетей":"середні ціни мереж")+" · <a href="https://azs24.com.ua/vidkryti-dani/" target="_blank" rel="noopener" style="color:var(--accent)">АЗС24</a>";
       }
       async function fetchFuelPrices(force=false) {
+        const note=document.getElementById("fuelPriceNote");
         if(!force&&fuelCsvCache&&Date.now()-fuelCsvFetchedAt<60*60*1000){renderFuelPrices(fuelCsvCache);return;}
+        if(note)note.textContent=getLang()==="ru"?"Загружаю цены…":"Завантажую ціни…";
         const response=await fetch("https://azs24.com.ua/vidkryti-dani/tsiny-merezhi.csv",{cache:"no-store"});
-        if(!response.ok)throw new Error("Fuel prices HTTP "+response.status);
+        if(!response.ok)throw new Error("HTTP "+response.status);
         const csv=await response.text();
         renderFuelPrices(csv);
         fuelCsvCache=csv;fuelCsvFetchedAt=Date.now();
       }
-      document.getElementById("fuelTypeSelect")?.addEventListener("change",()=>{if(fuelCsvCache)renderFuelPrices(fuelCsvCache);else fetchFuelPrices(true).catch(()=>{});});
+      const fuelSelect=document.getElementById("fuelTypeSelect");
+      if(fuelSelect){
+        fuelSelect.addEventListener("change",()=>{
+          try{if(fuelCsvCache)renderFuelPrices(fuelCsvCache);else fetchFuelPrices(true).catch(error=>{const n=document.getElementById("fuelPriceNote");if(n)n.textContent=(getLang()==="ru"?"Ошибка загрузки: ":"Помилка завантаження: ")+error.message;});}
+          catch(error){const n=document.getElementById("fuelPriceNote");if(n)n.textContent=error.message;}
+        });
+      }
 
       async function refreshAllData() {
         syncChip.className = "chip warn";

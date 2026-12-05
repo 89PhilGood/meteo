@@ -2235,7 +2235,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  function renderStationPicker(){
   const box=$("gsFuelStations"),hint=$("gsFuelStationHint");if(!box||!hint)return;
   const ru=isRu(),en=isEn(),query=($("gsFuelStationSearch")?.value||"").trim().toLocaleLowerCase("uk"),fav=new Set(getFavorites().map(x=>x.id));
-  const loc=weatherLoc(),city=fuelCity();hint.textContent=stationLoading?(en?"Searching for stations near ":ru?"Ищем АЗС возле ":"Шукаємо АЗС біля ")+city+"…":stations.length?(en?"Found stations near ":ru?"Найдено АЗС рядом с ":"Знайдено АЗС поблизу ")+city+": "+stations.length:(en?"Tap to load fuel stations near ":ru?"Нажмите кнопку, чтобы загрузить заправки возле ":"Натисніть кнопку, щоб завантажити АЗС поблизу ")+city+".");
+  const loc=weatherLoc(),city=fuelCity();hint.textContent=stationLoading?(en?"Searching for stations near ":ru?"Ищем АЗС возле ":"Шукаємо АЗС біля ")+city+"…":stations.length?(en?"Found stations near ":ru?"Найдено АЗС рядом с ":"Знайдено АЗС поблизу ")+city+": "+stations.length:(en?"Tap to load fuel stations near ":ru?"Нажмите кнопку, чтобы загрузить заправки возле ":"Натисніть кнопку, щоб завантажити АЗС поблизу ")+city+".";
   box.innerHTML="";
   const shown=stations.filter(x=>(x.name+" "+x.network+" "+x.address).toLocaleLowerCase("uk").includes(query)).slice(0,120);
   if(!shown.length){if(!stationLoading){const empty=document.createElement("div");empty.className="fuel-station-hint";empty.textContent=ru?"Заправки не найдены. Попробуйте обновить список или изменить город в настройках погоды.":"АЗС не знайдено. Спробуйте оновити список або змінити місто в налаштуваннях погоди.";box.append(empty)}return}

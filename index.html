@@ -1146,7 +1146,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       const response = await fetch(location.pathname + "?app-check=" + Date.now(), {cache:"no-store"});
       if (!response.ok) return;
       const html = await response.text();
-      const match = html.match(/<meta\\s+name=["']meteo-build["']\\s+content=["']([^"']+)["']/i);
+      const match = html.match(/<meta\s+name=["']meteo-build["']\s+content=["']([^"']+)["']/i);
       if (match && match[1] !== BUILD && !refreshing) {
         refreshing = true;
         location.reload();

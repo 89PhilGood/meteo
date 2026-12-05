@@ -488,7 +488,32 @@
       .dashboard { animation:none; }
     }
 
-  </style>
+  
+/* Restored global settings and news ticker */
+html[data-theme="light"] {
+  --bg-color:#e9eef5; --card-bg:rgba(255,255,255,.94); --card-border:rgba(25,45,70,.14);
+  --chip-bg:rgba(30,60,90,.07); --text-main:#172334; --text-muted:#607086;
+}
+html[data-theme="light"] body { background:var(--bg-color); }
+html[data-theme="light"] .weather-settings { background:rgba(255,255,255,.97)!important; }
+html { --ui-scale:1; }
+body { font-size:calc(16px * var(--ui-scale)); }
+#globalSettingsBtn { position:fixed; z-index:30; top:max(10px,env(safe-area-inset-top)); right:max(12px,env(safe-area-inset-right)); width:42px; height:42px; border-radius:50%; border:1px solid var(--card-border); background:var(--card-bg); color:var(--text-main); font-size:21px; box-shadow:0 4px 18px rgba(0,0,0,.22); }
+#globalSettings { position:fixed; z-index:40; inset:0; background:rgba(0,0,0,.68); display:none; align-items:flex-start; justify-content:center; padding: max(18px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom)); overflow:auto; }
+#globalSettings.open { display:flex; }
+#globalSettings .settings-sheet { width:min(560px,100%); max-height:100%; overflow:auto; background:var(--bg-color); color:var(--text-main); border:1px solid var(--card-border); border-radius:18px; padding:18px; box-shadow:0 18px 60px rgba(0,0,0,.45); }
+#globalSettings .settings-top { display:flex; justify-content:space-between; align-items:center; gap:12px; position:sticky; top:-18px; background:var(--bg-color); padding:4px 0 14px; z-index:1; }
+#globalSettings h3 { margin:18px 0 8px; color:var(--accent); font-size:13px; letter-spacing:.08em; text-transform:uppercase; }
+#globalSettings .setting-row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--card-border); font-size:14px; }
+#globalSettings select,#globalSettings input[type=range] { max-width:52%; accent-color:var(--accent); }
+#globalSettings select { background:var(--card-bg); color:var(--text-main); border:1px solid var(--card-border); border-radius:9px; padding:8px; }
+#globalSettings button { border:1px solid var(--card-border); background:var(--chip-bg); color:var(--text-main); border-radius:10px; padding:8px 12px; }
+#globalSettings .settings-note { color:var(--text-muted); font-size:12px; line-height:1.45; margin-top:14px; }
+.ticker-card .ticker-track .custom-message { white-space:nowrap!important; word-break:normal!important; overflow-wrap:normal!important; font-size:13px; animation:tickerScroll 100s linear infinite; }
+.ticker-card.news-hidden { display:none!important; }
+@media (max-width:520px) { #globalSettings .settings-sheet { padding:15px; } }
+
+</style>
 </head>
 <body class="weather-snow">
   <div class="weather-layer" id="weatherLayer" aria-hidden="true">
@@ -554,6 +579,26 @@
     <button type="button" class="chip muted" id="refreshNowBtn">↻</button>
   </section>
 </main>
+
+<button id="globalSettingsBtn" type="button" aria-label="Настройки" title="Настройки">⚙</button>
+<div id="globalSettings" aria-hidden="true">
+ <div class="settings-sheet" role="dialog" aria-modal="true" aria-label="Настройки панели">
+  <div class="settings-top"><strong>Настройки панели</strong><button type="button" id="closeGlobalSettings">Готово ✕</button></div>
+  <h3>Внешний вид</h3>
+  <label class="setting-row"><span>Тема</span><select id="gsTheme"><option value="dark">Тёмная</option><option value="light">Светлая</option></select></label>
+  <label class="setting-row"><span>Шрифт</span><select id="gsFont"><option value="system">Системный</option><option value="Arial, sans-serif">Arial</option><option value="Verdana, sans-serif">Verdana</option><option value="Georgia, serif">Georgia</option><option value="monospace">Моноширинный</option></select></label>
+  <label class="setting-row"><span>Размер текста</span><input id="gsScale" type="range" min="0.85" max="1.25" step="0.05"></label>
+  <h3>Новости и бегущая строка</h3>
+  <label class="setting-row"><span>Показывать новости</span><input id="gsNewsOn" type="checkbox" checked></label>
+  <label class="setting-row"><span>Источник новостей</span><select id="gsFeed"><option value="tsn">ТСН</option><option value="pravda">Українська правда</option></select></label>
+  <label class="setting-row"><span>Скорость строки</span><input id="gsSpeed" type="range" min="30" max="180" step="10"></label>
+  <div class="setting-row"><span>Обновить новости и данные</span><button type="button" id="gsRefresh">Обновить</button></div>
+  <h3>Анимация</h3>
+  <div class="setting-row"><span>Настройки анимации погоды</span><button type="button" id="gsWeather">Открыть</button></div>
+  <p class="settings-note">Параметры сохраняются в этом браузере. Новости загружаются из RSS выбранного источника; доступность зависит от RSS-прокси и самого сайта.</p>
+ </div>
+</div>
+
 
   <script>
     (function () {
@@ -930,5 +975,59 @@
       setInterval(refreshAllData, REFRESH_INTERVAL_MS);
     })();
   </script>
+
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ const defaults={theme:"dark",font:"system",scale:1,news:true,feed:"tsn",speed:100};
+ let cfg={...defaults};
+ try{cfg={...cfg,...JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}")}}catch(e){}
+ const save=()=>{try{localStorage.setItem("meteoBentoSettings",JSON.stringify(cfg))}catch(e){}};
+ const apply=()=>{
+  document.documentElement.dataset.theme=cfg.theme;
+  document.documentElement.style.fontFamily=cfg.font==="system"?' -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif':cfg.font;
+  document.documentElement.style.setProperty("--ui-scale",cfg.scale);
+  const ticker=document.querySelector(".ticker-card");
+  if(ticker)ticker.classList.toggle("news-hidden",!cfg.news);
+  $("gsTheme").value=cfg.theme;$("gsFont").value=cfg.font;$("gsScale").value=cfg.scale;
+  $("gsNewsOn").checked=cfg.news;$("gsFeed").value=cfg.feed;$("gsSpeed").value=cfg.speed;
+  const out=$("output");if(out)out.style.animationDuration=cfg.speed+"s";
+ };
+ const feeds={tsn:"https://tsn.ua/rss/full.rss",pravda:"https://www.pravda.com.ua/rss/"};
+ async function loadNews(){
+  const out=$("output"); if(!out)return;
+  out.textContent="Завантаження новин…";
+  const url=feeds[cfg.feed]||feeds.tsn;
+  try{
+   const r=await fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(url),{cache:"no-store"});
+   if(!r.ok)throw new Error("RSS proxy "+r.status);
+   const data=await r.json();
+   const titles=(data.items||[]).map(x=>(x.title||"").trim()).filter(Boolean).slice(0,18);
+   if(!titles.length)throw new Error("RSS пустой");
+   out.textContent=titles.join("   •   ");
+  }catch(e){
+   out.textContent="Новости временно недоступны • "+(cfg.feed==="tsn"?"ТСН":"Українська правда");
+   console.warn("News ticker:",e);
+  }
+  out.style.animationDuration=cfg.speed+"s";
+ }
+ const panel=$("globalSettings");
+ $("globalSettingsBtn").addEventListener("click",()=>{panel.classList.add("open");panel.setAttribute("aria-hidden","false")});
+ const close=()=>{panel.classList.remove("open");panel.setAttribute("aria-hidden","true")};
+ $("closeGlobalSettings").addEventListener("click",close);
+ panel.addEventListener("click",e=>{if(e.target===panel)close()});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+ $("gsTheme").addEventListener("change",e=>{cfg.theme=e.target.value;save();apply()});
+ $("gsFont").addEventListener("change",e=>{cfg.font=e.target.value;save();apply()});
+ $("gsScale").addEventListener("input",e=>{cfg.scale=+e.target.value;save();apply()});
+ $("gsNewsOn").addEventListener("change",e=>{cfg.news=e.target.checked;save();apply()});
+ $("gsFeed").addEventListener("change",e=>{cfg.feed=e.target.value;save();loadNews()});
+ $("gsSpeed").addEventListener("input",e=>{cfg.speed=+e.target.value;save();apply()});
+ $("gsRefresh").addEventListener("click",()=>{loadNews();const refresh=$("refreshNowBtn");if(refresh)refresh.click()});
+ $("gsWeather").addEventListener("click",()=>{$("toggleWeatherControlsBtn").click();close()});
+ apply();loadNews();setInterval(loadNews,10*60*1000);
+})();
+</script>
+
 </body>
 </html>

@@ -17,7 +17,7 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
 
-  const dataRequest = /\\/(fuel-prices|outage-schedules)\\.json$/.test(url.pathname);
+  const dataRequest = url.pathname.endsWith("/fuel-prices.json") || url.pathname.endsWith("/outage-schedules.json");
   if (dataRequest) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);

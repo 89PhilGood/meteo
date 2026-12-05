@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-06T00:45:00Z" />
+  <meta name="meteo-build" content="2026-12-06T01:10:00Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -806,6 +806,33 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       .holiday-date { padding:6px 7px; }
     }
 
+    /* Компактный календарь: меньше вертикальных отступов без изменения общей сетки */
+    .dashboard > .card.card-calendar {
+      padding:16px 20px!important;
+      justify-content:space-between!important;
+    }
+    .card-calendar .calendar-head { margin-bottom:8px!important; }
+    .card-calendar .week-grid { margin:0 0 8px!important; }
+    .card-calendar .day-cell { padding:8px 4px!important; gap:3px!important; }
+    .card-calendar .calendar-day-indicators {
+      display:flex; flex-direction:row; align-items:center; justify-content:center;
+      gap:3px; min-height:6px; margin-top:1px;
+    }
+    .card-calendar .calendar-day-dot { display:block; margin:0; flex:0 0 5px; }
+    .card-calendar .holiday-next {
+      margin-top:0!important; padding:8px 12px!important; line-height:1.25;
+      min-height:0; gap:8px;
+    }
+    .card-calendar .holiday-caption { display:none!important; }
+    .card-calendar .holiday-name {
+      line-height:1.25!important; white-space:nowrap; overflow:hidden;
+      text-overflow:ellipsis; overflow-wrap:normal;
+    }
+    @media (orientation:portrait) and (max-width:700px) {
+      .dashboard > .card.card-calendar { padding:16px 20px!important; }
+      .card-calendar .day-cell { padding:8px 4px!important; }
+    }
+
     /* Убираем дублирующие названия виджетов: назначение блоков очевидно по содержимому */
     .dashboard > .card .section-label { display:none!important; }
     /* Большие часы: размер ограничен шириной карточки, края остаются свободными */
@@ -1573,8 +1600,10 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           if(holiday)cell.title=holiday;
           const dn=document.createElement("span");dn.className="day-name";dn.textContent=weekDaysShort[i];
           const num=document.createElement("span");num.className="day-num";num.textContent=String(d.getDate());
+          const indicators=document.createElement("span");indicators.className="calendar-day-indicators";
           const dot=document.createElement("span");dot.className="calendar-day-dot";
-          cell.appendChild(dn);cell.appendChild(num);cell.appendChild(dot);frag.appendChild(cell);
+          indicators.appendChild(dot);
+          cell.appendChild(dn);cell.appendChild(num);cell.appendChild(indicators);frag.appendChild(cell);
         }
         weekGrid.appendChild(frag);
         const next=holidays.filter(h=>h.date>=keyFor(now)).sort((a,b)=>a.date.localeCompare(b.date))[0];

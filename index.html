@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-07T00:30:00Z" />
+  <meta name="meteo-build" content="2026-12-07T01:00:00Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -2288,7 +2288,6 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
     let controller=null,timer=null;
     try{
      controller=new AbortController();
-     timer=setTimeout(()=>controller.abort(),12000);
      let appPath=location.pathname;
      if(!appPath.endsWith("/")){
       const leaf=appPath.slice(appPath.lastIndexOf("/")+1);
@@ -2297,9 +2296,14 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
      }
      const url=new URL(appPath+"fuel-prices.json",location.origin);
      url.searchParams.set("ts",String(Date.now()));
-     const response=await fetch(url.href,{cache:"no-store",signal:controller.signal});
-     if(!response.ok)throw new Error("HTTP "+response.status);
-     const data=await response.json();
+     const request=(async()=>{
+      const response=await fetch(url.href,{cache:"no-store",signal:controller.signal});
+      if(!response.ok)throw new Error("HTTP "+response.status);
+      return await response.json();
+     })();
+     const data=await Promise.race([request,new Promise((_,reject)=>{
+      timer=setTimeout(()=>{controller.abort();reject(new Error("Fuel data request timed out"));},12000);
+     })]);
      if(!data||!Array.isArray(data.prices))throw new Error("Invalid fuel prices data");
      if(!data.prices.length)throw new Error(data.error||"Fuel prices feed is empty");
      priceRows=data.prices;

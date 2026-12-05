@@ -42,6 +42,11 @@ button,input,select{font:inherit}
 .cal td,.cal th{padding:.35vh 0}
 .cal th{color:var(--muted);font-weight:450}
 .cal .today{background:var(--accent);color:#06110c;border-radius:8px}
+.cal td.holiday{position:relative;color:#ffb36b;font-weight:700}
+.cal td.holiday:not(.today)::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:#ffb36b}
+.cal td.today.holiday{outline:2px solid #ffb36b;outline-offset:2px}
+.holiday-list{font-size:clamp(10px,1.2vw,1.8vh);color:var(--muted);line-height:1.4;margin-top:7px;max-height:3.8em;overflow:hidden}
+.holiday-list b{color:#ffb36b;font-weight:650}
 .ticker{grid-column:1/-1;white-space:nowrap;overflow:hidden;background:var(--card);border-radius:calc(var(--radius) * .7);padding:1.5vh 0}
 .ticker span{display:inline-block;padding-left:100%;font-size:clamp(15px,2.7vw,4vh);will-change:transform}
 @keyframes run{from{transform:translateX(0)}to{transform:translateX(-100%)}}
@@ -100,7 +105,7 @@ button,input,select{font:inherit}
 <div class="wrap" id="wrap">
  <section class="left">
   <div class="clockbox"><div class="time" id="time">--:--</div><div class="date" id="date"></div></div>
-  <div class="card" id="c-cal"><h2 id="mname"></h2><table class="cal" id="cal"></table></div>
+  <div class="card" id="c-cal"><h2 id="mname"></h2><table class="cal" id="cal"></table><div class="holiday-list" id="holidayList"></div></div>
  </section>
  <section class="right" id="right">
   <div class="card" id="c-weather">
@@ -125,6 +130,7 @@ button,input,select{font:inherit}
   <label class="setting">Погода <input type="checkbox" data-show="weather"></label>
   <label class="setting">Курс валют <input type="checkbox" data-show="rates"></label>
   <label class="setting">Календарь <input type="checkbox" data-show="calendar"></label>
+  <label class="setting">Показывать праздники Украины <input type="checkbox" id="showHolidays"></label>
   <label class="setting">Новости <input type="checkbox" data-show="news"></label>
   <label class="setting">Показывать дату <input type="checkbox" id="showDate"></label>
   <label class="setting">Секунды в часах <input type="checkbox" id="seconds"></label>
@@ -158,7 +164,7 @@ const CITIES={kyiv:['Київ',50.45,30.52],lviv:['Львів',49.84,24.03],khar
 const FEEDS={tsn:['ТСН','https://tsn.ua/rss/full.rss'],pravda:['Українська правда','https://www.pravda.com.ua/rss/']};
 const CURS=['USD','EUR','PLN','GBP'];
 const COLOR_LABELS={bg:'Фон',card:'Карточки',text:'Основной текст',muted:'Вторичный текст',accent:'Акцент'};
-const DEF={show:{weather:true,rates:true,calendar:true,news:true},showDate:true,seconds:false,hour24:true,compact:false,night:false,wake:false,city:'kyiv',cur:['USD','EUR'],feed:'tsn',speed:100,font:'system',fontScale:1,clockScale:1,radius:22,gap:18,colors:{bg:'#080b10',card:'#141a22',text:'#edf2f7',muted:'#91a0b2',accent:'#56d6a0'}};
+const DEF={show:{weather:true,rates:true,calendar:true,news:true},showDate:true,showHolidays:true,seconds:false,hour24:true,compact:false,night:false,wake:false,city:'kyiv',cur:['USD','EUR'],feed:'tsn',speed:100,font:'system',fontScale:1,clockScale:1,radius:22,gap:18,colors:{bg:'#080b10',card:'#141a22',text:'#edf2f7',muted:'#91a0b2',accent:'#56d6a0'}};
 function load(){try{const saved=JSON.parse(localStorage.getItem('meteo')||'{}');return {...structuredClone(DEF),...saved,show:{...DEF.show,...saved.show},colors:{...DEF.colors,...saved.colors}}}catch(e){return JSON.parse(JSON.stringify(DEF))}}
 let S=load(),wakeLock=null,nightTimer=null;
 function save(){try{localStorage.setItem('meteo',JSON.stringify(S))}catch(e){console.warn('Не удалось сохранить настройки',e)}}
@@ -183,13 +189,48 @@ function tick(){
  $('time').textContent=d.toLocaleTimeString('uk-UA',opts);
  $('date').textContent=d.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long'});
 }
+function orthodoxEaster(year){
+ const a=year%4,b=year%7,c=year%19,d=(19*c+15)%30,e=(2*a+4*b-d+34)%7;
+ const month=Math.floor((d+e+114)/31),day=((d+e+114)%31)+1;
+ return new Date(Date.UTC(year,month-1,day+13));
+}
+function dateKey(date){return date.getUTCFullYear()+'-'+String(date.getUTCMonth()+1).padStart(2,'0')+'-'+String(date.getUTCDate()).padStart(2,'0')}
+function ukraineHolidays(year){
+ const list=[
+  [year,1,1,'Новий рік'],
+  [year,3,8,'Міжнародний жіночий день'],
+  [year,5,1,'День праці'],
+  [year,5,8,'День пам’яті та перемоги над нацизмом'],
+  [year,6,28,'День Конституції України'],
+  [year,7,15,'День Української Державності'],
+  [year,8,24,'День Незалежності України'],
+  [year,10,1,'День захисників і захисниць України'],
+  [year,12,25,'Різдво Христове']
+ ].map(([y,m,d,name])=>({date:new Date(Date.UTC(y,m-1,d)),name}));
+ const easter=orthodoxEaster(year);
+ list.push({date:easter,name:'Великдень'});
+ const trinity=new Date(easter);trinity.setUTCDate(trinity.getUTCDate()+49);
+ list.push({date:trinity,name:'Трійця'});
+ return Object.fromEntries(list.map(x=>[dateKey(x.date),x.name]));
+}
 function calendar(){
  const d=new Date(),y=d.getFullYear(),m=d.getMonth(),first=(d.getDay()+6)%7,total=new Date(y,m+1,0).getDate();
+ const holidays=ukraineHolidays(y);
  $('mname').textContent=d.toLocaleDateString('uk-UA',{month:'long',year:'numeric'});
  let h='<tr>'+['Пн','Вт','Ср','Чт','Пт','Сб','Нд'].map(x=>'<th>'+x+'</th>').join('')+'</tr><tr>';
  for(let i=0;i<first;i++)h+='<td></td>';
- for(let day=1;day<=total;day++){if((first+day-1)%7===0&&day>1)h+='</tr><tr>';h+='<td'+(day===d.getDate()?' class="today"':'')+'>'+day+'</td>'}
+ const monthHolidays=[];
+ for(let day=1;day<=total;day++){
+  if((first+day-1)%7===0&&day>1)h+='</tr><tr>';
+  const key=y+'-'+String(m+1).padStart(2,'0')+'-'+String(day).padStart(2,'0');
+  const holiday=holidays[key],today=day===d.getDate();
+  const classes=[today?'today':'',holiday?'holiday':''].filter(Boolean).join(' ');
+  h+='<td'+(classes?' class="'+classes+'"':'')+(holiday?' title="'+holiday+'"':'')+'>'+day+'</td>';
+  if(holiday)monthHolidays.push({day,name:holiday});
+ }
  $('cal').innerHTML=h+'</tr>';
+ $('holidayList').style.display=S.showHolidays?'':'none';
+ $('holidayList').innerHTML=S.showHolidays?(monthHolidays.length?monthHolidays.map(x=>'<div><b>'+x.day+'</b> · '+x.name+'</div>').join(''):'Праздников в этом месяце нет'):'';
 }
 async function weather(){
  const c=CITIES[S.city]||CITIES.kyiv;$('cityname').textContent=c[0];$('wdesc').textContent='Завантаження…';
@@ -230,7 +271,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function bindRange(id,key,suffix,format){$(id).value=S[key];$(id+'V').textContent=format?format(S[key]):S[key]+suffix;$(id).oninput=()=>{S[key]=+$(id).value;$(id+'V').textContent=format?format(S[key]):S[key]+suffix;save();apply()}}
 function buildPanel(){
  document.querySelectorAll('[data-show]').forEach(el=>{el.checked=!!S.show[el.dataset.show];el.onchange=()=>{S.show[el.dataset.show]=el.checked;save();apply()}});
- const checks={showDate:'showDate',seconds:'seconds',hour24:'hour24',compact:'compact',night:'night',wake:'wake'};
+ const checks={showDate:'showDate',showHolidays:'showHolidays',seconds:'seconds',hour24:'hour24',compact:'compact',night:'night',wake:'wake'};
  Object.entries(checks).forEach(([id,key])=>{$(id).checked=!!S[key];$(id).onchange=async()=>{S[key]=$(id).checked;save();apply();if(key==='wake')await toggleWake()}});
  $('font').value=S.font;$('font').onchange=()=>{S.font=$('font').value;save();apply()};
  bindRange('fontScale','fontScale','',v=>Math.round(v*100)+'%');bindRange('clockScale','clockScale','',v=>Math.round(v*100)+'%');

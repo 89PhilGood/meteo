@@ -1,1104 +1,1503 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#080b10">
-<title>Метеостанція</title>
-<style>
-:root {
-  --bg:#080b10; --card:#141a22; --text:#edf2f7; --muted:#91a0b2;
-  --accent:#56d6a0; --radius:22px; --font-scale:1; --gap:18px; --weight:400; --clock-weight:200; --heading-weight:600;
-  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;background:var(--bg);color:var(--text);font-family:var(--font);overflow:hidden}
-body{font-size:calc(16px * var(--font-scale));font-weight:var(--weight)}
-button,input,select{font:inherit}
-.wrap{height:100%;height:100dvh;min-height:100%;width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:var(--gap);padding:max(18px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
-.left{display:flex;flex-direction:column;justify-content:space-around;min-height:0;gap:12px}
-.right{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:var(--gap);min-height:0}
-.clockbox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2vh}
-.time{font-size:clamp(72px,17vw,30vh);font-weight:var(--clock-weight);letter-spacing:-.065em;line-height:.95;font-variant-numeric:tabular-nums;white-space:nowrap}
-.time.sec{font-size:clamp(58px,13vw,22vh)}
-.date{font-size:clamp(17px,3vw,5.5vh);color:var(--muted);text-align:center}
-.card{background:var(--card);border-radius:var(--radius);padding:clamp(14px,2vh,24px);min-height:0;overflow:hidden}
-.card h2{font-size:clamp(12px,1.8vw,2.7vh);color:var(--muted);font-weight:var(--heading-weight);text-transform:uppercase;letter-spacing:.12em;margin-bottom:1.2vh}
-.weather-main{display:flex;align-items:center;gap:2vw;min-height:0}
-.temp{font-size:clamp(64px,10vw,16vh);font-weight:250;line-height:1;letter-spacing:-.06em;white-space:nowrap}
-.weather-summary{font-size:clamp(16px,2.5vw,4vh);color:var(--muted);line-height:1.35}
-.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:1.8vh}
-.metric{background:rgba(255,255,255,.045);border-radius:12px;padding:8px 10px;min-width:0}
-.metric b{display:block;font-size:clamp(14px,2vw,3vh);font-weight:550;white-space:nowrap}
-.metric span{font-size:clamp(10px,1.25vw,1.8vh);color:var(--muted)}
-.forecast{display:flex;gap:14px;margin-top:1.5vh;color:var(--muted);font-size:clamp(12px,1.6vw,2.4vh)}
-.forecast span{white-space:nowrap}
-.rate{font-size:clamp(13px,1.35vw,19px);line-height:1.1;font-variant-numeric:tabular-nums}
-.rates{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
-.rates.many .rate{font-size:clamp(12px,1.2vw,17px)}
-.cal{font-size:clamp(12px,1.7vw,2.7vh);width:100%;text-align:center;border-collapse:collapse}
-.cal td,.cal th{padding:.35vh 0}
-.cal th{color:var(--muted);font-weight:450}
-.cal .today{background:var(--accent);color:#06110c;border-radius:8px}
-.cal td.holiday{position:relative;color:#ffb36b;font-weight:700}
-.cal td.holiday:not(.today)::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:#ffb36b}
-.cal td.today.holiday{outline:2px solid #ffb36b;outline-offset:2px}
-.holiday-list{font-size:clamp(10px,1.2vw,1.8vh);color:var(--muted);line-height:1.4;margin-top:7px;max-height:3.8em;overflow:hidden}
-.holiday-list b{color:#ffb36b;font-weight:650}
-.ticker{grid-column:1/-1;white-space:nowrap;overflow:hidden;background:var(--card);border-radius:calc(var(--radius) * .7);padding:1.5vh 0}
-.ticker span{display:inline-block;padding-left:100%;font-size:clamp(15px,2.7vw,4vh);will-change:transform}
-@keyframes run{from{transform:translateX(0)}to{transform:translateX(-100%)}}
-#gear{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));width:42px;height:42px;border:0;border-radius:50%;background:rgba(20,26,34,.8);color:var(--text);font-size:22px;opacity:.28;z-index:5}
-#gear:focus,#gear:hover{opacity:1}
-#panel{position:fixed;inset:0;background:rgba(3,6,10,.96);backdrop-filter:blur(18px);overflow-y:auto;z-index:10;color:var(--text)}
-#panel[hidden]{display:none}
-.settings{max-width:760px;margin:0 auto;padding:16px max(18px,env(safe-area-inset-left)) 48px}
-.ptop{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:10px 0 16px;background:rgba(3,6,10,.96);z-index:2;font-size:20px}
-#panel h3{font-size:12px;color:var(--accent);text-transform:uppercase;letter-spacing:.12em;margin:24px 0 8px;font-weight:var(--heading-weight)}
-.setting{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.08);min-height:48px}
-.setting small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
-#panel input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
-#panel input[type=color]{width:54px;height:36px;border:0;padding:0;background:none}
-#panel input[type=range]{width:min(48%,260px);accent-color:var(--accent)}
-#panel select,#panel button{font-size:15px;padding:10px 12px;border-radius:11px;border:1px solid rgba(255,255,255,.14);background:#18212b;color:var(--text)}
-#panel select{min-width:44%;max-width:60%}
-#panel button.primary{background:var(--accent);color:#06110c;border:0;font-weight:650}
-#panel button.danger{color:#ff9d9d}
-.color-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
-.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}.alarm-days{display:flex;flex-wrap:wrap;gap:7px}.alarm-days label{display:inline-flex;align-items:center;gap:3px;font-size:13px}.alarm-days input{width:16px!important;height:16px!important}#alarmOverlay{position:fixed;inset:0;z-index:30;background:rgba(3,6,10,.96);display:none;align-items:center;justify-content:center;text-align:center;padding:24px}#alarmOverlay.active{display:flex}#alarmOverlay .alarm-box{display:flex;flex-direction:column;align-items:center;gap:22px}#alarmOverlay strong{font-size:clamp(52px,14vw,110px);font-weight:250}#alarmOverlay button{background:var(--accent);color:#06110c;border:0;border-radius:14px;padding:14px 22px;font-size:17px;font-weight:700}@media(max-width:650px){#c-rates{padding:7px 10px}#c-rates h2{font-size:9px}.alarm-days{max-width:65%;justify-content:flex-end}}
-.wrap.one{grid-template-columns:1fr}
-.wrap.one .left{max-width:100%}
-.wrap.nonews{grid-template-rows:minmax(0,1fr)}
-.wrap.big .time{font-size:clamp(100px,25vw,48vh)}
-.wrap.big .time.sec{font-size:clamp(78px,18vw,34vh)}
-.wrap.compact .card{padding:12px}
-.wrap.compact{gap:calc(var(--gap)*.65)}
-.dim{filter:brightness(.48)}
-.hidden{display:none!important}
-@media (orientation:landscape) and (max-height:560px){
- .wrap{padding:12px 18px;gap:10px}
- .right{gap:10px;grid-template-rows:1.2fr .8fr}
- .card{padding:10px 14px}
- .metrics{margin-top:8px;gap:5px}
- .metric{padding:5px 7px}
- .ticker{padding:7px 0}
- .clockbox{gap:5px}
- .time{font-size:min(24vw,42vh)}
- .time.sec{font-size:min(18vw,30vh)}
- .date{font-size:min(3vw,5vh)}
-}
-@media (max-width:650px) and (orientation:portrait){
- .wrap{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;overflow:auto}
- .left{min-height:35vh}
- .right{grid-template-rows:1fr 1fr}
- .time{font-size:24vw}
- .time.sec{font-size:18vw}
- .temp{font-size:18vw}
- .ticker{grid-column:1}
- .metrics{grid-template-columns:repeat(3,1fr)}
-}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Метеостанція — Bento Grid & StandBy</title>
+  <!-- Подключение Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Подключение современного шрифта Inter с поддержкой кириллицы -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 
-/* Device layout presets */
-body[data-device="iphone-landscape"] .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
-body[data-device="iphone-portrait"] .wrap{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;overflow:auto}
-body[data-device="iphone-portrait"] .left{min-height:34vh}
-body[data-device="iphone-portrait"] .right{grid-template-rows:1fr 1fr}
-body[data-device="tablet-landscape"] .wrap{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;padding:2.5vw;gap:2vw}
-body[data-device="tablet-portrait"] .wrap{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;overflow:auto;padding:3vw}
-body[data-device="tablet-portrait"] .left{min-height:32vh}
-body[data-device="desktop"] .wrap{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);padding:2vw;gap:1.5vw}
-body[data-device="desktop"] .time{font-size:clamp(100px,13vw,34vh)}
-body[data-device="tv"] .wrap{grid-template-columns:1fr 1fr;gap:2.2vw;padding:3vw}
-body[data-device="tv"]{font-size:1.25rem}
-body[data-device="tv"] .card{padding:2.5vw}
+  <style>
+    /* ==========================================================================
+       БАЗОВЫЕ ПЕРЕМЕННЫЕ И ТЁМНЫЕ ТЕМЫ ПО УМОЛЧАНИЮ
+       ========================================================================== */
+    :root {
+      --grid-gap: 16px;
+      --radius-card: 26px;
+      --bg-page: radial-gradient(circle at 15% 15%, #1E293B 0%, #0B0F19 60%, #060911 100%);
+      --card-bg: rgba(17, 24, 39, 0.78);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --card-blur: blur(18px);
+      --card-shadow: 0 18px 40px -15px rgba(0, 0, 0, 0.65);
+      --pill-bg: rgba(255, 255, 255, 0.06);
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --accent: #38BDF8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --sun-track: rgba(255, 255, 255, 0.12);
+      --sun-glow: #FBBF24;
+    }
 
+    /* Тема 1: Dark Slate (Глубокий тёмный графит — по умолчанию) */
+    body[data-theme="dark"] {
+      --bg-page: radial-gradient(circle at 20% 10%, #172033 0%, #0B0F17 55%, #05070C 100%);
+      --card-bg: rgba(19, 26, 40, 0.85);
+      --card-border: rgba(148, 163, 184, 0.11);
+      --card-blur: blur(16px);
+      --card-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.75);
+      --pill-bg: rgba(255, 255, 255, 0.055);
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --accent: #38BDF8;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --sun-track: rgba(255, 255, 255, 0.12);
+      --sun-glow: #FBBF24;
+    }
 
+    /* Тема 2: OLED Night (Чистый чёрный #000000 с тёплым янтарным акцентом) */
+    body[data-theme="oled"] {
+      --bg-page: #000000;
+      --card-bg: #070709;
+      --card-border: rgba(255, 159, 10, 0.18);
+      --card-blur: none;
+      --card-shadow: none;
+      --pill-bg: rgba(255, 159, 10, 0.08);
+      --text-primary: #F5F5F7;
+      --text-secondary: #A1A1AA;
+      --text-muted: #71717A;
+      --accent: #FF9F0A;
+      --accent-soft: rgba(255, 159, 10, 0.16);
+      --sun-track: rgba(255, 159, 10, 0.18);
+      --sun-glow: #FF9F0A;
+    }
 
-.weather-scene{display:flex;align-items:center;justify-content:center;width:clamp(54px,8vw,110px);height:clamp(54px,8vw,110px);flex:0 0 auto}
-.weather-icon{font-size:clamp(42px,6vw,84px);filter:drop-shadow(0 0 16px rgba(86,214,160,.2));animation:weatherFloat 5s ease-in-out infinite}
-@keyframes weatherFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(3deg)}}
-.card{transition:background .35s ease,box-shadow .35s ease}#c-rates{padding:8px 14px;display:flex;align-items:center;gap:12px}#c-rates h2{margin:0;font-size:10px;white-space:nowrap}#c-rates .rates{flex:1}#c-rates .rate{font-size:clamp(15px,1.35vw,19px)}#c-rates{padding:10px 16px}
-.card.updated{animation:dataPulse .7s ease}
-@keyframes dataPulse{0%,100%{box-shadow:0 0 0 0 rgba(86,214,160,0)}35%{box-shadow:0 0 0 2px rgba(86,214,160,.22)}}
-/* Two aligned square information tiles, sized to fit the weather card without an inner scrollbar. */
-#c-weather{overflow:hidden;display:flex;flex-direction:column;min-height:0}
-.weather-extra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;justify-items:center;gap:clamp(6px,1vw,12px);margin-top:auto;padding-top:clamp(6px,1vh,12px);flex:1 1 auto;min-height:0;color:var(--muted);font-size:clamp(10px,1.05vw,14px)}
-.detail-group{width:min(100%,30vh);min-width:0;aspect-ratio:1/1;display:flex;flex-direction:column;justify-content:center;overflow:hidden;padding:clamp(7px,1vw,13px);border:1px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:16px;background:color-mix(in srgb,var(--card) 88%,transparent)}
-.detail-heading{flex:0 0 auto;font-size:clamp(10px,.88em,13px);font-weight:700;letter-spacing:.01em;color:var(--text);margin-bottom:clamp(5px,.7vw,9px);text-align:center;white-space:normal}
-.detail-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:clamp(4px,.55vw,7px);min-height:0}
-.detail-item{min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;padding:5px 3px;aspect-ratio:auto;border-radius:10px;background:color-mix(in srgb,var(--text) 5%,transparent)}
-.detail-label{max-width:100%;white-space:normal;overflow-wrap:anywhere;font-size:clamp(9px,.78em,12px);line-height:1.12;color:var(--muted)}
-.detail-item b{max-width:100%;color:var(--text);font-size:clamp(11px,1.02em,15px);font-weight:700;white-space:normal;overflow-wrap:anywhere}
-.moon-item b{font-size:clamp(9px,.86em,12px)}
-@media(max-width:650px){.weather-extra{gap:6px;padding-top:6px}.detail-group{width:min(100%,30vh);padding:6px;border-radius:11px}.detail-items{gap:4px}.detail-item{padding:4px 2px}.detail-heading{margin-bottom:5px}}
-@media(max-width:390px){.detail-group{width:min(100%,28vh)}.detail-label{font-size:9px}.moon-item b{font-size:9px}}
-.astro-strip{display:flex;gap:8px 14px;flex-wrap:wrap;margin-top:8px;color:var(--muted);font-size:clamp(10px,1.2vw,15px)}
+    /* Тема 3: Dark Glass (Тёмно-синее стекло с адаптивным оттенком погоды) */
+    body[data-theme="glass"] {
+      --bg-page: linear-gradient(135deg, #0F172A 0%, #1E293B 50%, #090D16 100%);
+      --card-bg: rgba(15, 23, 42, 0.72);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --card-blur: blur(20px);
+      --card-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      --pill-bg: rgba(255, 255, 255, 0.07);
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --accent: #60A5FA;
+      --accent-soft: rgba(96, 165, 250, 0.18);
+      --sun-track: rgba(255, 255, 255, 0.14);
+      --sun-glow: #FCD34D;
+    }
 
-/* Full-screen live weather atmosphere */
-#weatherFX{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:0;transition:opacity 1s ease}
-body[data-weather="rain"] #weatherFX,body[data-weather="snow"] #weatherFX,body[data-weather="storm"] #weatherFX{opacity:1}
-body[data-weather="rain"]{background:radial-gradient(ellipse at 72% 12%,rgba(31,92,133,.28),transparent 58%),linear-gradient(145deg,#07131e,#0b1723 55%,#101a25)}
-body[data-weather="snow"]{background:radial-gradient(ellipse at 50% 0%,rgba(132,180,218,.22),transparent 65%),linear-gradient(145deg,#101d2b,#172638 58%,#0d1a29)}
-body[data-weather="storm"]{background:radial-gradient(ellipse at 75% 8%,rgba(91,75,145,.24),transparent 58%),linear-gradient(145deg,#080b18,#111426 58%,#090e19)}
-body[data-weather="rain"] .card,body[data-weather="snow"] .card,body[data-weather="storm"] .card,body[data-weather="rain"] .ticker,body[data-weather="snow"] .ticker,body[data-weather="storm"] .ticker{background:color-mix(in srgb,var(--card) 78%,transparent);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
-body[data-weather="storm"].lightning-flash::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:rgba(210,225,255,.2);animation:lightningFlash .32s ease-out}
-@keyframes lightningFlash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
-.wrap{position:relative;z-index:1}
-@media(prefers-reduced-motion:reduce){#weatherFX{display:none}body[data-weather="storm"].lightning-flash::after{display:none}}
+    /* Тема 4: High Contrast Dark (Контрастная для ТВ без размытия GPU) */
+    body[data-theme="contrast"] {
+      --bg-page: #05070A;
+      --card-bg: #10151E;
+      --card-border: rgba(255, 255, 255, 0.24);
+      --card-blur: none;
+      --card-shadow: none;
+      --pill-bg: #1A2230;
+      --text-primary: #FFFFFF;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --accent: #22D3EE;
+      --accent-soft: rgba(34, 211, 238, 0.2);
+      --sun-track: rgba(255, 255, 255, 0.22);
+      --sun-glow: #FACC15;
+    }
 
+    /* Адаптивные оттенки тёмного фона для сценариев погоды */
+    body[data-theme="glass"][data-weather="clear"] {
+      --bg-page: radial-gradient(circle at 80% 10%, #1E3A5F 0%, #0B1324 55%, #060A12 100%);
+    }
+    body[data-theme="glass"][data-weather="rain"] {
+      --bg-page: radial-gradient(circle at 20% 20%, #162436 0%, #090E17 65%, #04070C 100%);
+    }
+    body[data-theme="glass"][data-weather="night"] {
+      --bg-page: radial-gradient(circle at 50% 0%, #131129 0%, #070710 65%, #030308 100%);
+    }
 
-/* Mobile layout fixes: keep every card inside its available space. */
-@media (max-width: 650px) and (orientation: portrait) {
-  html, body { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; }
-  .wrap {
-    height: auto; min-height: 100dvh; grid-template-columns: minmax(0,1fr);
-    grid-template-rows: auto auto auto; gap: 12px; padding: 12px;
-    overflow: visible;
-  }
-  .left { min-height: 0; gap: 12px; }
-  .clockbox { min-height: 22vh; gap: 5px; }
-  .time { font-size: clamp(64px, 20vw, 100px); }
-  .time.sec { font-size: clamp(52px, 16vw, 78px); }
-  .date { font-size: clamp(14px, 4vw, 18px); }
-  .left #c-cal { min-height: 220px; }
-  .right { grid-template-rows: auto auto; gap: 12px; min-height: 0; }
-  #c-weather { min-height: 390px; overflow: visible; }
-  #c-weather .weather-main { flex-wrap: wrap; gap: 8px; }
-  #c-weather .weather-summary { font-size: 14px; }
-  #c-weather .temp { font-size: clamp(54px, 17vw, 76px); }
-  #c-weather .metrics { gap: 6px; }
-  #c-weather .metric { padding: 7px 5px; }
-  #c-weather .forecast { flex-wrap: wrap; gap: 6px 12px; }
-  .weather-extra { flex: none; grid-template-columns: repeat(2,minmax(0,1fr)); margin-top: 12px; padding-top: 0; }
-  .detail-group { width: 100%; min-height: 132px; aspect-ratio: auto; padding: 8px; }
-  .detail-heading { font-size: 11px; }
-  .detail-item { min-height: 42px; }
-  #c-rates { min-height: 52px; }
-  .ticker { grid-column: 1; padding: 8px 0; }
-}
-@media (max-width: 900px) and (orientation: landscape) and (max-height: 500px) {
-  .wrap { height: 100dvh; min-height: 0; padding: 7px 10px; gap: 8px; }
-  .left { gap: 7px; }
-  .clockbox { gap: 3px; }
-  .time { font-size: clamp(42px, 10vw, 16vh); }
-  .time.sec { font-size: clamp(36px, 8vw, 13vh); }
-  .date { font-size: clamp(11px, 2vw, 14px); }
-  .right { gap: 8px; grid-template-rows: minmax(0,1fr) auto; }
-  #c-weather { padding: 7px 9px; }
-  #c-weather h2 { font-size: 10px; margin-bottom: 4px; }
-  #c-weather .weather-main { gap: 7px; }
-  #c-weather .weather-scene { width: 38px; height: 38px; }
-  #c-weather .weather-icon { font-size: 32px; }
-  #c-weather .temp { font-size: clamp(38px, 6vw, 58px); }
-  #c-weather .weather-summary { font-size: 11px; line-height: 1.2; }
-  #c-weather .metrics { margin-top: 5px; gap: 4px; }
-  #c-weather .metric { padding: 4px 5px; }
-  #c-weather .metric b { font-size: 11px; }
-  #c-weather .metric span { font-size: 9px; }
-  #c-weather .forecast { margin-top: 4px; gap: 8px; font-size: 10px; }
-  .weather-extra { flex: 1 1 auto; min-height: 0; margin-top: 5px; padding-top: 0; gap: 6px; }
-  .detail-group { width: 100%; height: 100%; min-height: 0; aspect-ratio: auto; padding: 4px; border-radius: 8px; }
-  .detail-heading { font-size: 9px; margin-bottom: 2px; }
-  .detail-items { gap: 3px; }
-  .detail-item { gap: 2px; padding: 2px; }
-  .detail-label { font-size: 8px; }
-  .detail-item b, .moon-item b { font-size: 9px; }
-  #c-rates { padding: 5px 8px; gap: 6px; }
-  #c-rates h2 { font-size: 9px; }
-  #c-rates .rate { font-size: 12px; }
-  .ticker { padding: 5px 0; }
-  .ticker span { font-size: 13px; }
-}
+    * {
+      box-sizing: border-box;
+    }
 
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: var(--bg-page);
+      background-color: #070A10;
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color-scheme: dark;
+      transition: background 0.5s ease, color 0.3s ease;
+    }
 
-/* Final mobile alignment: explicit grid areas keep calendar and ticker in view. */
-@media (max-width: 650px) and (orientation: portrait) {
-  .wrap {
-    display: grid;
-    width: 100%;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
-    grid-template-areas: "left" "right" "ticker";
-    align-items: start;
-    justify-items: stretch;
-  }
-  .left { grid-area: left; width: 100%; min-width: 0; align-items: stretch; }
-  #c-cal { width: 100%; min-width: 0; margin: 0; }
-  #cal { width: 100%; table-layout: fixed; }
-  .right { grid-area: right; width: 100%; min-width: 0; }
-  #c-weather, #c-rates { width: 100%; min-width: 0; }
-  .ticker {
-    grid-area: ticker;
-    display: block;
-    width: 100%;
-    min-width: 0;
-    min-height: 42px;
-    margin: 0 0 8px;
-    align-self: stretch;
-  }
-}
-@media (min-width: 651px) and (max-width: 900px) and (orientation: landscape) {
-  .wrap {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto;
-    grid-template-areas: "left right" "ticker ticker";
-    align-items: stretch;
-  }
-  .left { grid-area: left; width: 100%; min-width: 0; }
-  #c-cal { width: 100%; min-width: 0; }
-  #cal { width: 100%; table-layout: fixed; }
-  .right { grid-area: right; width: 100%; min-width: 0; }
-  .ticker {
-    grid-area: ticker;
-    display: block;
-    width: 100%;
-    min-width: 0;
-    min-height: 34px;
-    margin: 0;
-  }
-}
+    #pixel-shift-wrapper {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(12px, 2vw, 24px);
+      transition: transform 0.8s ease-in-out;
+    }
 
+    /* ==========================================================================
+       ГОРИЗОНТАЛЬНАЯ BENTO СЕТКА (ШИРОКИЕ ПОЛОСЫ ДРУГ ПОД ДРУГОМ)
+       ========================================================================== */
+    .bento-grid {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 1640px;
+      margin: 0 auto;
+      flex: 1;
+      gap: var(--grid-gap);
+      justify-content: space-between;
+    }
 
-/* iPhone dashboard redesign: prioritize readable clock, temperature and daylight times. */
-.sun-times {
-  display:grid; grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr);
-  align-items:center; gap:10px; margin-top:clamp(12px,2vh,22px);
-  padding:clamp(10px,1.5vh,16px) clamp(12px,1.5vw,20px);
-  border:1px solid rgba(255,190,115,.22); border-radius:18px;
-  background:linear-gradient(110deg,rgba(255,170,85,.12),rgba(255,210,130,.035) 48%,rgba(111,151,220,.12));
-}
-.sun-time {display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:8px;min-width:0}
-.sun-symbol {grid-row:span 2;font-size:clamp(22px,3vw,34px);filter:drop-shadow(0 0 8px rgba(255,190,100,.25))}
-.sun-label {font-size:clamp(10px,1vw,13px);color:var(--muted);white-space:nowrap}
-.sun-time b {font-size:clamp(20px,2.5vw,30px);font-weight:650;letter-spacing:.02em;font-variant-numeric:tabular-nums}
-.sunset {justify-self:end}
-.sun-track {height:3px;border-radius:10px;background:linear-gradient(90deg,#f6b35c,#f7d98b,#879bd4);position:relative}
-.sun-track:after {content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:50%;background:#ffd88b;box-shadow:0 0 10px #ffc66d;transform:translate(-50%,-50%)}
-@media (max-width:900px) {
-  #c-weather .metrics, #c-weather .forecast, #c-weather .weather-extra {display:none!important}
-  #c-weather {overflow:visible;display:flex;flex-direction:column;justify-content:center;gap:8px}
-  #c-weather h2 {font-size:clamp(12px,1.5vw,16px);margin-bottom:4px}
-  #c-weather .weather-main {gap:clamp(8px,2vw,18px);align-items:center}
-  #c-weather .weather-scene {width:clamp(58px,10vw,94px);height:clamp(58px,10vw,94px)}
-  #c-weather .weather-icon {font-size:clamp(48px,8vw,76px)}
-  #c-weather .temp {font-size:clamp(62px,10vw,100px);line-height:.95}
-  #c-weather .weather-summary {font-size:clamp(13px,1.8vw,19px);line-height:1.3}
-  #c-weather .sun-times {width:100%;margin-top:clamp(10px,2vh,20px)}
-}
-@media (max-width:900px) and (orientation:landscape) {
-  .wrap {grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:10px;padding:8px 12px}
-  .left {justify-content:space-evenly;gap:8px;min-width:0}
-  .clockbox {flex:0 0 auto;min-height:0;gap:2px}
-  .time {font-size:clamp(76px,15vw,27vh)!important;line-height:.9}
-  .time.sec {font-size:clamp(62px,12vw,21vh)!important}
-  .date {font-size:clamp(12px,2vw,17px)}
-  .left #c-cal {flex:1 1 auto;min-height:0;padding:8px 12px}
-  #c-cal h2 {font-size:clamp(11px,1.5vw,15px);margin-bottom:5px}
-  #c-cal .cal {font-size:clamp(12px,1.7vw,17px)}
-  #c-cal .cal td,#c-cal .cal th {padding:2px 0}
-  .right {grid-template-rows:minmax(0,1fr) auto;gap:8px;min-width:0}
-  #c-weather {min-height:0;padding:12px 16px}
-  #c-weather .temp {font-size:clamp(66px,10vw,104px)}
-  #c-weather .sun-times {margin-top:12px;padding:10px 14px}
-  #c-rates {padding:6px 10px}
-  .ticker {padding:6px 0}
-}
-@media (max-width:650px) and (orientation:portrait) {
-  .clockbox {min-height:26vh;justify-content:center}
-  .time {font-size:clamp(78px,26vw,128px)!important}
-  .time.sec {font-size:clamp(62px,20vw,100px)!important}
-  .left #c-cal {min-height:0}
-  #c-weather {min-height:270px;padding:18px}
-  #c-weather .weather-main {flex-wrap:nowrap}
-  #c-weather .temp {font-size:clamp(70px,22vw,112px)}
-  #c-weather .weather-summary {font-size:clamp(13px,4vw,17px)}
-  #c-weather .sun-times {margin-top:16px;padding:14px 12px;gap:7px}
-  #c-weather .sun-time {column-gap:5px}
-  #c-weather .sun-time b {font-size:clamp(20px,6vw,28px)}
-  #c-weather .sun-symbol {font-size:25px}
-  .sun-track {width:24px}
-}
+    /* Карточка Bento */
+    .bento-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: var(--card-blur);
+      -webkit-backdrop-filter: var(--card-blur);
+      box-shadow: var(--card-shadow);
+      border-radius: var(--radius-card);
+      padding: clamp(14px, 1.8vw, 24px) clamp(18px, 2.4vw, 30px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.4s ease, border-color 0.4s ease, transform 0.25s ease;
+    }
 
+    /* Профили устройств (принудительные или адаптивные) */
+    body[data-profile="iphone"] {
+      --grid-gap: 10px;
+      --radius-card: 20px;
+    }
+    body[data-profile="iphone"] .bento-card {
+      padding: 12px 16px;
+    }
+    body[data-profile="iphone"] .card-finance-calendar {
+      display: none; /* В ультра-компактном iPhone StandBy фокус на часах, погоде и новостях */
+    }
 
-/* Dashboard visual refresh: clock + compact weather above a wide calendar. */
-@media (min-width:651px) and (orientation:landscape) {
- .wrap{display:grid!important;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr)!important;grid-template-rows:minmax(0,1fr) auto auto!important;grid-template-areas:"clock weather" "calendar calendar" "rates rates" "ticker ticker"!important;gap:9px!important;padding:10px 14px!important}
- .left,.right{display:contents!important}
- .clockbox{grid-area:clock;align-items:flex-start;justify-content:center;padding:0 2vw;min-width:0}
- .time{font-size:clamp(82px,17vw,30vh)!important;line-height:.88;letter-spacing:-.075em}
- .date{font-size:clamp(13px,2vw,18px);text-align:left}
- #c-weather{grid-area:weather;align-self:center;width:100%;padding:clamp(10px,2vh,18px)!important;border-radius:24px}
- #c-weather h2{font-size:clamp(10px,1.3vw,14px);margin-bottom:6px}
- #c-weather .weather-main{gap:10px}
- #c-weather .weather-scene{width:clamp(42px,7vw,72px);height:clamp(42px,7vw,72px)}
- #c-weather .weather-icon{font-size:clamp(36px,6vw,60px)}
- #c-weather .temp{font-size:clamp(54px,8vw,86px)!important}
- #c-weather .weather-summary{font-size:clamp(12px,1.5vw,17px)}
- #c-weather .metrics,#c-weather .forecast,#c-weather .weather-extra{display:none!important}
- #c-weather .sun-times{margin-top:10px;padding:8px 10px;gap:7px;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr)}
- #c-weather .sun-time b{font-size:clamp(16px,2vw,23px)}
- #c-cal{grid-area:calendar;width:100%;padding:7px 14px!important;border-radius:18px}
- #c-cal h2{font-size:11px;margin:0 0 4px}
- #c-cal .cal{font-size:clamp(12px,1.7vw,17px);table-layout:fixed}
- #c-cal .cal td,#c-cal .cal th{padding:1px 0}
- #c-cal .holiday-list{display:none}
- #c-rates{grid-area:rates;width:100%;padding:5px 12px!important;border-radius:12px;display:flex;align-items:center;gap:14px}
- #c-rates h2{font-size:10px;margin:0;white-space:nowrap}
- #c-rates .rates{gap:5px 16px}
- #c-rates .rate{font-size:13px}
- .ticker{grid-area:ticker;width:100%;padding:5px 0!important;border-radius:10px}
- .ticker span{font-size:12px}
-}
-body[data-theme="light"]{--bg:#eee9df;--card:#f9f6ef;--text:#202923;--muted:#68756d;--accent:#267d68;background:var(--bg);color:var(--text)}
-body[data-theme="light"] .card,body[data-theme="light"] .ticker{background:rgba(250,248,242,.94);border:1px solid #d8d1c4;box-shadow:0 8px 24px rgba(63,54,39,.08);color:#202923}
-body[data-theme="light"] .metric{background:rgba(35,75,58,.07)}
-body[data-theme="light"] .sun-times{background:linear-gradient(110deg,rgba(255,183,89,.22),rgba(255,245,215,.7) 48%,rgba(111,151,220,.13));border-color:#d9c9a9}
-body[data-theme="light"] .sun-track{opacity:.9}
-body[data-theme="light"] #gear{background:rgba(250,248,242,.9);color:#26332b;border:1px solid #d8d1c4}
-body[data-theme="light"] #panel{background:rgba(241,237,228,.97);color:#202923}
-body[data-theme="light"] .ptop{background:rgba(241,237,228,.97)}
-body[data-theme="light"] #panel .setting{border-color:#d8d1c4}
-body[data-theme="light"] #panel input,body[data-theme="light"] #panel select{color:#202923;background:#fff;border-color:#cfc7b8}
-body[data-theme="light"] #panel button{color:#202923}
-@media(max-width:650px) and (orientation:portrait){body[data-theme="light"] .wrap{background:transparent}}
+    body[data-profile="tv"] {
+      --radius-card: 32px;
+      --grid-gap: 20px;
+    }
 
+    /* Компактный режим */
+    body.compact-mode {
+      --grid-gap: 10px;
+      --radius-card: 18px;
+    }
+    body.compact-mode .bento-card {
+      padding: 12px 18px;
+    }
 
-/* Selected METEO HOME mockup: large clock + calendar left, compact live weather right. */
-@media (min-width:651px) and (orientation:landscape) {
-  .wrap{
-    display:grid!important;
-    grid-template-columns:minmax(0,1.18fr) minmax(270px,.82fr)!important;
-    grid-template-rows:minmax(0,1fr) auto!important;
-    grid-template-areas:"left right" "ticker ticker"!important;
-    gap:12px!important;padding:14px!important;
-  }
-  .left{grid-area:left!important;display:grid!important;grid-template-rows:minmax(0,.82fr) minmax(0,1.18fr)!important;gap:12px!important;min-width:0;min-height:0}
-  .right{grid-area:right!important;display:grid!important;grid-template-rows:minmax(0,1fr) auto!important;gap:12px!important;min-width:0;min-height:0}
-  .clockbox{
-    min-height:0;align-items:flex-start;justify-content:center;padding:10px clamp(18px,3vw,42px);
-    border:1px solid #34476b88;border-radius:22px;
-    background:linear-gradient(145deg,#172440ee,#0e172bee);
-    box-shadow:0 18px 48px #0004;gap:8px;
-  }
-  .time{font-size:clamp(78px,15vw, min(29vh,190px))!important;line-height:.88;letter-spacing:-.085em;text-shadow:0 0 32px #7ce7ff24}
-  .date{font-size:clamp(13px,1.8vw,19px);text-align:left;color:#c4d4f1}
-  #c-cal{min-height:0;width:100%;padding:12px 18px!important;border:1px solid #34476b88;border-radius:20px;background:linear-gradient(145deg,#111d37,#10182c);box-shadow:0 18px 48px #0003}
-  #c-cal h2{font-size:clamp(12px,1.5vw,16px);margin:0 0 8px;color:#91a4c7}
-  #c-cal .cal{width:100%;table-layout:fixed;font-size:clamp(14px,1.8vw,20px)}
-  #c-cal .cal td,#c-cal .cal th{padding:clamp(3px,.7vh,7px) 0}
-  #c-cal .cal th{color:#91a4c7}
-  #c-cal .cal .today{background:linear-gradient(135deg,#7ce7ff,#a18bff);color:#071323;border-radius:10px;font-weight:800}
-  #c-cal .holiday-list{display:none}
-  #c-weather{
-    min-height:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,1.5vh,16px);
-    padding:clamp(14px,2vw,24px)!important;border:1px solid #4a629188;border-radius:22px;
-    background:linear-gradient(155deg,#1b3153,#10192f 75%);box-shadow:0 18px 48px #0004;
-  }
-  #c-weather h2{font-size:clamp(11px,1.35vw,15px);margin:0;color:#91a4c7;letter-spacing:.12em}
-  #c-weather .weather-main{gap:clamp(8px,1.3vw,16px);align-items:center}
-  #c-weather .weather-scene{width:clamp(44px,6vw,76px);height:clamp(44px,6vw,76px)}
-  #c-weather .weather-icon{font-size:clamp(38px,5.5vw,66px);filter:drop-shadow(0 8px 18px #7ce7ff44)}
-  #c-weather .temp{font-size:clamp(58px,8.5vw,100px)!important;font-weight:250;line-height:.9}
-  #c-weather .weather-summary{font-size:clamp(12px,1.5vw,17px);line-height:1.3;color:#d5e0f6}
-  #c-weather #feels{margin-top:5px;color:#91a4c7}
-  #c-weather .metrics,#c-weather .forecast,#c-weather .weather-extra{display:none!important}
-  #c-weather .sun-times{margin:clamp(8px,1.5vh,16px) 0 0;padding:12px 10px;gap:8px;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);border:1px solid #ffffff20;border-radius:15px}
-  #c-weather .sun-time b{font-size:clamp(17px,2.1vw,25px);color:#fff}
-  #c-weather .sun-label{font-size:clamp(9px,1vw,12px);color:#a9b8d2}
-  #c-weather .sun-symbol{font-size:clamp(21px,2.6vw,30px)}
-  #c-weather .sun-track{background:linear-gradient(90deg,#ffb76d,#a18bff 48%,#7ce7ff)}
-  #c-rates{min-height:42px;padding:8px 12px!important;display:flex;align-items:center;gap:10px;border:1px solid #34476b88;border-radius:14px;background:#111a30}
-  #c-rates h2{font-size:10px;margin:0;white-space:nowrap;color:#91a4c7}
-  #c-rates .rates{gap:5px 12px}
-  #c-rates .rate{font-size:clamp(12px,1.3vw,16px);color:#e7efff}
-  .ticker{grid-area:ticker!important;width:100%;min-height:34px;padding:7px 12px!important;border:1px solid #34476b88;border-radius:12px;background:#111a30}
-  .ticker span{font-size:clamp(12px,1.4vw,16px)}
-}
-body[data-theme="light"] .clockbox{
-  background:linear-gradient(145deg,#faf8f3,#f0ede5);border:1px solid #d9d2c6;
-  box-shadow:0 12px 35px #473c2c0c;
-}
-body[data-theme="light"] .time{color:#252a26;text-shadow:none}
-body[data-theme="light"] .date{color:#626a61}
-body[data-theme="light"] #c-cal{background:#faf8f3;border-color:#d9d2c6;box-shadow:0 12px 35px #473c2c0c}
-body[data-theme="light"] #c-cal h2,body[data-theme="light"] #c-cal .cal th{color:#777d75}
-body[data-theme="light"] #c-cal .cal td{color:#333a34}
-body[data-theme="light"] #c-cal .cal .today{background:#202b27;color:#fff}
-body[data-theme="light"] #c-cal .cal td.holiday:not(.today){color:#bd673e}
-body[data-theme="light"] #c-weather{background:linear-gradient(145deg,#e0e7df,#d6e0d7);border-color:#cbd5cb;box-shadow:0 12px 35px #473c2c0c;color:#26332b}
-body[data-theme="light"] #c-weather h2,body[data-theme="light"] #c-weather .sun-label{color:#68756d}
-body[data-theme="light"] #c-weather .weather-summary{color:#45534b}
-body[data-theme="light"] #c-weather .sun-time b{color:#26332b}
-body[data-theme="light"] #c-weather .sun-times{border-color:#c5d0c6}
-body[data-theme="light"] #c-rates,body[data-theme="light"] .ticker{background:#faf8f3;border-color:#d9d2c6}
-body[data-theme="light"] #c-rates h2,body[data-theme="light"] #c-rates .rate,body[data-theme="light"] .ticker span{color:#333a34}
-@media (max-width:900px) and (orientation:landscape){
-  .wrap{grid-template-columns:minmax(0,1.18fr) minmax(250px,.82fr)!important;grid-template-rows:minmax(0,1fr) auto!important;grid-template-areas:"left right" "ticker ticker"!important;padding:8px 10px!important;gap:8px!important}
-  .left{grid-template-rows:minmax(0,.82fr) minmax(0,1.18fr)!important;gap:8px!important}
-  .right{grid-template-rows:minmax(0,1fr) auto!important;gap:8px!important}
-  .clockbox{padding:6px 16px;gap:4px}
-  .time{font-size:clamp(62px,14vw,24vh)!important}
-  #c-cal{padding:7px 12px!important}
-  #c-cal .cal td,#c-cal .cal th{padding:2px 0}
-  #c-weather{padding:10px 12px!important;gap:6px}
-  #c-weather .temp{font-size:clamp(48px,8vw,72px)!important}
-  #c-weather .sun-times{margin-top:5px;padding:7px 8px}
-  #c-rates{padding:5px 8px!important;min-height:32px}
-  .ticker{min-height:28px;padding:4px 8px!important}
-}
-@media (max-width:650px) and (orientation:portrait){
-  .wrap{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;grid-template-areas:"left" "right" "ticker"!important;gap:12px!important;padding:12px!important}
-  .left{display:grid!important;grid-template-rows:auto auto!important;gap:12px!important}
-  .clockbox{min-height:190px;align-items:center;padding:20px 14px;border-radius:20px;background:linear-gradient(145deg,#172440ee,#0e172bee);border:1px solid #34476b88}
-  .time{font-size:clamp(76px,23vw,124px)!important}
-  .date{text-align:center}
-  #c-cal{min-height:230px;padding:14px!important;border-radius:18px}
-  #c-cal .cal{font-size:clamp(14px,4vw,18px)}
-  #c-cal .cal td,#c-cal .cal th{padding:5px 0}
-  .right{display:grid!important;grid-template-rows:auto auto!important;gap:12px!important}
-  #c-weather{min-height:250px;padding:18px!important;border-radius:20px}
-  #c-weather .metrics,#c-weather .forecast,#c-weather .weather-extra{display:none!important}
-  #c-weather .temp{font-size:clamp(64px,19vw,92px)!important}
-  #c-weather .sun-times{margin-top:12px;padding:12px 9px}
-  #c-rates{min-height:50px;padding:10px 12px!important}
-  .ticker{min-height:40px;padding:9px 10px!important}
-}
+    /* ==========================================================================
+       ТИПОГРАФИКА ЧАСОВ И ЭЛЕМЕНТОВ
+       ========================================================================== */
+    .clock-digits {
+      font-size: clamp(3.2rem, 6.8vw, 6.8rem);
+      font-weight: 700;
+      line-height: 0.94;
+      letter-spacing: -0.04em;
+      color: var(--text-primary);
+    }
 
+    .clock-seconds {
+      font-size: clamp(1.2rem, 2.1vw, 2.2rem);
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-left: 4px;
+    }
 
-/* Fix nested grid placement: clear legacy named areas from the previous layout. */
-@media (min-width:651px) and (orientation:landscape) {
-  .left > .clockbox,
-  .left > #c-cal,
-  .right > #c-weather,
-  .right > #c-rates {
-    grid-area:auto!important;
-    min-width:0;
-  }
-  .left {
-    display:grid!important;
-    grid-template-rows:minmax(0,.82fr) minmax(0,1.18fr)!important;
-    min-height:0;
-  }
-  .right {
-    display:grid!important;
-    grid-template-rows:minmax(0,1fr) auto!important;
-    min-height:0;
-  }
-  .left > #c-cal,
-  .right > #c-weather,
-  .right > #c-rates {align-self:stretch}
-}
+    .colon-blink {
+      animation: colonPulse 2s infinite ease-in-out;
+    }
 
-/* One-week calendar presentation */
-#c-cal #cal[data-view="week"]{height:100%;min-height:0}
-#c-cal #cal[data-view="week"] tr:first-child{height:30%}
-#c-cal #cal[data-view="week"] tr:not(:first-child){height:70%}
-#c-cal #cal[data-view="week"] th{font-weight:650;letter-spacing:.02em}
-#c-cal #cal[data-view="week"] td{font-size:clamp(20px,3vw,34px);font-weight:600;vertical-align:middle}
-@media (max-width:650px) and (orientation:portrait){
- #c-cal #cal[data-view="week"] tr:first-child{height:34%}
- #c-cal #cal[data-view="week"] tr:not(:first-child){height:66%}
- #c-cal #cal[data-view="week"] td{font-size:clamp(22px,6vw,30px)}
-}
+    @keyframes colonPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
 
+    /* Пилюли / бейджи */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 1px solid var(--card-border);
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: all 0.2s ease;
+    }
 
-/* Polished square calendar and weather card */
-#c-cal{
-  position:relative;
-  aspect-ratio:1/1;
-  width:min(100%,230px);
-  justify-self:center;
-  align-self:center;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  padding:16px!important;
-  border-radius:26px!important;
-  background:
-    radial-gradient(circle at 88% 8%,rgba(124,231,255,.13),transparent 38%),
-    linear-gradient(145deg,#172440,#10182b)!important;
-  border:1px solid rgba(139,171,220,.22)!important;
-  box-shadow:0 18px 42px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.06);
-}
-#c-cal h2{
-  text-align:center;
-  font-size:clamp(13px,1.45vw,17px)!important;
-  letter-spacing:.08em;
-  margin:0 0 10px!important;
-  color:#b8c9e8!important;
-}
-#c-cal .cal{table-layout:fixed;border-collapse:separate;border-spacing:3px 5px}
-#c-cal .cal th{font-size:clamp(10px,1vw,12px);font-weight:650;color:#8fa5ca}
-#c-cal .cal td{height:clamp(24px,4.3vh,34px);padding:0!important;border-radius:10px;font-size:clamp(13px,1.45vw,17px);font-weight:550;color:#e7efff}
-#c-cal .cal td.today{
-  background:linear-gradient(135deg,#7ce7ff,#a18bff)!important;
-  color:#081426!important;
-  border-radius:11px;
-  box-shadow:0 4px 14px rgba(124,231,255,.2);
-}
-#c-cal .cal td.holiday:not(.today){color:#ffbd83}
-#c-cal .cal td.holiday:not(.today)::after{bottom:2px;width:3px;height:3px}
-#c-weather{
-  position:relative;
-  overflow:hidden!important;
-  border-radius:28px!important;
-  border:1px solid rgba(124,171,225,.24)!important;
-  background:
-    radial-gradient(circle at 90% 0%,rgba(124,231,255,.19),transparent 38%),
-    radial-gradient(circle at 0% 100%,rgba(161,139,255,.14),transparent 45%),
-    linear-gradient(145deg,#1b3153,#10192f 76%)!important;
-  box-shadow:0 20px 48px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.07);
-  justify-content:flex-start!important;
-}
-#c-weather h2{font-size:clamp(12px,1.35vw,15px)!important;letter-spacing:.14em;color:#a9bddf!important}
-#c-weather .weather-main{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:clamp(6px,1vw,12px)}
-#c-weather .weather-scene{width:clamp(48px,6.5vw,76px);height:clamp(48px,6.5vw,76px)}
-#c-weather .weather-icon{font-size:clamp(40px,5.5vw,66px);filter:drop-shadow(0 7px 16px rgba(124,231,255,.3))}
-#c-weather .temp{font-size:clamp(56px,8vw,86px)!important;letter-spacing:-.075em;color:#f4f8ff}
-#c-weather .weather-summary{font-size:clamp(11px,1.35vw,15px);line-height:1.25;color:#d5e2f7}
-#c-weather #feels{margin-top:5px;color:#a9bddf}
-#c-weather .metrics{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:clamp(8px,1.2vh,13px)}
-#c-weather .metric{padding:8px 10px;border:1px solid rgba(255,255,255,.08);border-radius:13px;background:rgba(255,255,255,.055)}
-#c-weather .metric b{font-size:clamp(14px,1.7vw,19px);color:#f2f6ff}
-#c-weather .metric span{font-size:clamp(9px,1vw,11px);color:#a9bddf}
-#c-weather .sun-times{
-  display:grid;
-  grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);
-  align-items:center;
-  gap:8px;
-  margin-top:auto!important;
-  padding:10px 11px!important;
-  border:1px solid rgba(255,255,255,.12);
-  border-radius:16px;
-  background:rgba(5,12,25,.2);
-}
-#c-weather .sun-time b{font-size:clamp(16px,2vw,22px);color:#fff}
-#c-weather .sun-label{font-size:clamp(9px,1vw,11px);color:#a9bddf}
-#c-weather .sun-symbol{font-size:clamp(20px,2.4vw,27px)}
-#c-weather .sun-track{background:linear-gradient(90deg,#ffb76d,#a18bff 48%,#7ce7ff)}
-body[data-theme="light"] #c-cal{
-  background:radial-gradient(circle at 88% 8%,rgba(93,140,130,.12),transparent 38%),linear-gradient(145deg,#fbfaf5,#eeeee6)!important;
-  border-color:#d7ddd3!important;box-shadow:0 16px 38px rgba(52,66,52,.09),inset 0 1px 0 #fff;
-}
-body[data-theme="light"] #c-cal h2,body[data-theme="light"] #c-cal .cal th{color:#69776c!important}
-body[data-theme="light"] #c-cal .cal td{color:#354239}
-body[data-theme="light"] #c-cal .cal td.today{background:linear-gradient(135deg,#6eb6a0,#9dc8b0)!important;color:#10251c!important}
-body[data-theme="light"] #c-weather{
-  background:radial-gradient(circle at 90% 0%,rgba(255,255,255,.65),transparent 40%),linear-gradient(145deg,#e3ece5,#cfded5 78%)!important;
-  border-color:#c5d5c9!important;box-shadow:0 16px 38px rgba(52,66,52,.1),inset 0 1px 0 #fff;
-}
-body[data-theme="light"] #c-weather .temp,body[data-theme="light"] #c-weather .metric b,body[data-theme="light"] #c-weather .sun-time b{color:#263b30}
-body[data-theme="light"] #c-weather h2,body[data-theme="light"] #c-weather .weather-summary,body[data-theme="light"] #c-weather .metric span,body[data-theme="light"] #c-weather .sun-label{color:#607367}
-body[data-theme="light"] #c-weather .metric{background:rgba(255,255,255,.36);border-color:rgba(66,94,76,.12)}
-body[data-theme="light"] #c-weather .sun-times{background:rgba(255,255,255,.28);border-color:rgba(66,94,76,.16)}
-@media (min-width:651px) and (orientation:landscape){
-  .left{grid-template-rows:minmax(0,.8fr) minmax(0,1.2fr)!important}
-  #c-cal{width:min(100%,230px);max-height:100%;min-height:0}
-  #c-weather{gap:clamp(8px,1.3vh,14px)}
-  #c-weather .metrics{margin-top:0}
-}
-@media (max-width:900px) and (orientation:landscape){
-  #c-cal{width:clamp(180px,22vw,205px);height:clamp(180px,22vw,205px);max-height:100%;min-height:0;padding:12px!important;aspect-ratio:1/1}
-  #c-cal .cal{border-spacing:2px 3px}
-  #c-cal .cal td{height:clamp(21px,4vh,30px);font-size:clamp(12px,1.5vw,15px)}
-  #c-weather{gap:7px!important;padding:10px 12px!important}
-  #c-weather .weather-main{grid-template-columns:auto auto minmax(0,1fr);gap:6px}
-  #c-weather .weather-scene{width:44px;height:44px}
-  #c-weather .weather-icon{font-size:38px}
-  #c-weather .temp{font-size:clamp(48px,7.5vw,68px)!important}
-  #c-weather .weather-summary{font-size:11px}
-  #c-weather .metrics{margin-top:0;gap:5px}
-  #c-weather .metric{padding:5px 7px}
-  #c-weather .sun-times{margin-top:auto!important;padding:6px 8px!important}
-  #c-weather .sun-time b{font-size:16px}
-}
-@media (max-width:650px) and (orientation:portrait){
-  .left{grid-template-rows:auto auto!important}
-  #c-cal{width:min(100%,310px);max-height:none;min-height:0;padding:17px!important}
-  #c-cal .cal{border-spacing:4px 7px}
-  #c-cal .cal td{height:36px;font-size:16px}
-  #c-weather{min-height:260px!important;padding:18px!important;gap:12px!important}
-  #c-weather .weather-main{grid-template-columns:auto auto minmax(0,1fr);gap:9px}
-  #c-weather .weather-scene{width:58px;height:58px}
-  #c-weather .weather-icon{font-size:50px}
-  #c-weather .temp{font-size:clamp(62px,18vw,82px)!important}
-  #c-weather .weather-summary{font-size:13px}
-  #c-weather .metrics{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0}
-  #c-weather .sun-times{margin-top:0!important}
-}
+    .pill-accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: transparent;
+    }
 
+    /* Анимация плавной смены ленты новостей (Ticker-Fade) */
+    .ticker-content {
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      white-space: normal;
+      word-break: break-word;
+      overflow: visible;
+    }
+    .ticker-fade-out {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    .ticker-fade-in {
+      opacity: 1;
+      transform: translateY(0);
+    }
 
-/* Four equal dashboard panels */
-@media (min-width:651px) and (orientation:landscape){
-  html,body{height:100%;overflow:hidden}
-  .wrap{
-    display:grid!important;
-    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
-    grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto!important;
-    grid-template-areas:"clock weather" "calendar rates" "ticker ticker"!important;
-    gap:10px!important;
-    padding:10px!important;
-    height:100dvh!important;
-    min-height:0!important;
-  }
-  .left,.right{display:contents!important}
-  .clockbox,#c-weather,#c-cal,#c-rates,.ticker{
-    grid-area:auto!important;
-    width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
-    margin:0!important;align-self:stretch!important;justify-self:stretch!important;
-    border-radius:18px!important;overflow:hidden!important;
-  }
-  .clockbox{grid-area:clock!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;
-    background:var(--card)!important;padding:10px!important;gap:5px!important}
-  #c-weather{grid-area:weather!important;display:flex!important;flex-direction:column;justify-content:center;padding:12px!important}
-  #c-cal{grid-area:calendar!important;display:flex!important;flex-direction:column;justify-content:center;padding:12px!important}
-  #c-rates{grid-area:rates!important;display:flex!important;flex-direction:column;align-items:stretch;justify-content:center;
-    padding:14px!important;gap:12px!important}
-  #c-rates h2{font-size:clamp(12px,1.5vw,17px)!important;margin:0!important;text-align:center}
-  #c-rates .rates{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px!important;align-items:center}
-  #c-rates .rate{font-size:clamp(18px,2.2vw,30px)!important;text-align:center;padding:10px 4px;
-    border-radius:12px;background:color-mix(in srgb,var(--text) 5%,transparent)}
-  .time{font-size:clamp(42px,8.5vw,12vh)!important;line-height:1!important}
-  .time.sec{font-size:clamp(34px,6vw,9vh)!important}
-  .date{font-size:clamp(12px,1.7vw,2.5vh)!important}
-  #c-weather h2,#c-cal h2{font-size:clamp(11px,1.35vw,16px)!important;margin-bottom:8px!important}
-  #c-weather .weather-main{gap:10px!important;justify-content:center}
-  #c-weather .weather-scene{width:clamp(38px,5vw,64px)!important;height:clamp(38px,5vw,64px)!important}
-  #c-weather .weather-icon{font-size:clamp(34px,5vw,58px)!important}
-  #c-weather .temp{font-size:clamp(42px,6.5vw,76px)!important}
-  #c-weather .weather-summary{font-size:clamp(12px,1.5vw,18px)!important}
-  #c-weather .sun-times{margin-top:10px!important;padding:8px!important;gap:6px!important}
-  #c-weather .sun-time b{font-size:clamp(15px,2vw,22px)!important}
-  #c-weather .sun-symbol{font-size:20px!important}
-  #c-cal #mname{text-align:center}
-  #c-cal .cal{font-size:clamp(12px,1.7vw,19px)!important}
-  #c-cal .cal td,#c-cal .cal th{padding:4px 0!important}
-  #c-cal .holiday-list{font-size:clamp(9px,1vw,12px)!important;margin-top:5px!important}
-  .ticker{grid-area:ticker!important;height:32px!important;min-height:32px!important;padding:5px 0!important;border-radius:10px!important}
-  .ticker span{font-size:clamp(12px,1.5vw,17px)!important}
-}
-@media (max-width:650px) and (orientation:portrait){
-  .wrap{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
-    grid-template-rows:repeat(2,minmax(210px,1fr)) auto!important;
-    grid-template-areas:"clock weather" "calendar rates" "ticker ticker"!important;
-    height:auto!important;min-height:100dvh!important;overflow-y:auto!important;gap:8px!important;padding:8px!important}
-  .left,.right{display:contents!important}
-  .clockbox,#c-weather,#c-cal,#c-rates{width:100%!important;min-width:0!important;min-height:210px!important;
-    height:auto!important;margin:0!important;border-radius:16px!important;overflow:hidden!important}
-  .clockbox{grid-area:clock!important;display:flex!important;align-items:center;justify-content:center;flex-direction:column;
-    background:var(--card)!important;padding:8px!important}
-  #c-weather{grid-area:weather!important;padding:10px!important;display:flex!important;justify-content:center;flex-direction:column}
-  #c-cal{grid-area:calendar!important;padding:10px!important;display:flex!important;flex-direction:column;justify-content:center}
-  #c-rates{grid-area:rates!important;display:flex!important;flex-direction:column;justify-content:center;gap:10px!important;padding:10px!important}
-  #c-rates .rates{display:grid!important;grid-template-columns:1fr!important;gap:8px!important}
-  #c-rates .rate{text-align:center;font-size:clamp(15px,4vw,22px)!important}
-  .time{font-size:clamp(32px,10vw,48px)!important}
-  .time.sec{font-size:clamp(28px,8vw,40px)!important}
-  .date{font-size:11px!important}
-  #c-weather .temp{font-size:clamp(32px,9vw,48px)!important}
-  #c-weather .weather-icon{font-size:32px!important}
-  #c-weather .weather-scene{width:38px!important;height:38px!important}
-  #c-weather .weather-summary{font-size:11px!important}
-  #c-weather .sun-times{margin-top:8px!important;padding:6px!important}
-  #c-weather .sun-time b{font-size:14px!important}
-  #c-weather .sun-label{font-size:9px!important}
-  #c-cal .cal{font-size:12px!important}
-  #c-cal .cal td,#c-cal .cal th{padding:4px 0!important}
-  #c-cal .holiday-list{font-size:9px!important}
-  .ticker{grid-area:ticker!important;grid-column:1/-1!important;width:100%!important;height:34px!important;min-height:34px!important}
-}
+    /* Кнопка настроек (полупрозрачная в покое, проявляется при наведении/тапе) */
+    #settings-trigger {
+      opacity: 0.25;
+      transition: opacity 0.3s ease, transform 0.3s ease, background 0.3s ease;
+    }
+    #settings-trigger:hover,
+    #settings-trigger:focus,
+    body.ui-active #settings-trigger {
+      opacity: 1;
+    }
 
+    /* Выезжающая панель настроек */
+    #settings-drawer {
+      transform: translateX(100%);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #settings-drawer.open {
+      transform: translateX(0);
+    }
 
-/* Ensure named grid placement wins over legacy direct-child auto placement. */
-@media (min-width:651px) and (orientation:landscape){
- .left > .clockbox{grid-area:clock!important}
- .left > #c-cal{grid-area:calendar!important}
- .right > #c-weather{grid-area:weather!important}
- .right > #c-rates{grid-area:rates!important}
-}
-@media (max-width:650px) and (orientation:portrait){
- .left > .clockbox{grid-area:clock!important}
- .left > #c-cal{grid-area:calendar!important}
- .right > #c-weather{grid-area:weather!important}
- .right > #c-rates{grid-area:rates!important}
-}
+    /* Полноэкранный режим срабатывания будильника */
+    #alarm-overlay {
+      background: radial-gradient(circle at 50% 30%, #F59E0B 0%, #EA580C 45%, #1E1B4B 100%);
+      animation: sunrisePulse 4s infinite alternate ease-in-out;
+    }
+    @keyframes sunrisePulse {
+      0% { filter: brightness(0.95); }
+      100% { filter: brightness(1.12); }
+    }
 
-</style>
+    /* Кастомный скроллбар в настройках */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 999px;
+    }
+  </style>
 </head>
-<body>
-<canvas id="weatherFX" aria-hidden="true"></canvas>
-<div class="wrap" id="wrap">
- <section class="left">
-  <div class="clockbox"><div class="time" id="time">--:--</div><div class="date" id="date"></div></div>
-  <div class="card" id="c-cal"><h2 id="mname"></h2><table class="cal" id="cal"></table><div class="holiday-list" id="holidayList"></div></div>
- </section>
- <section class="right" id="right">
-  <div class="card" id="c-weather">
-   <h2 id="cityname">Київ</h2>
-   <div class="weather-main"><div class="weather-scene"><span class="weather-icon" id="weatherIcon">🌤️</span></div><div class="temp" id="temp">--°</div><div class="weather-summary"><div id="wdesc">Завантаження…</div><div id="feels"></div></div></div>
-   <div class="metrics">
-    <div class="metric"><b id="humidity">--%</b><span>Вологість</span></div>
-    <div class="metric"><b id="pressure">--</b><span>Тиск, гПа</span></div>
-    
-   </div>
-   <div class="sun-times" id="sunTimes"><div class="sun-time sunrise"><span class="sun-symbol">🌅</span><span class="sun-label" id="sunriseLabel">Схід</span><b id="sunrise">--:--</b></div><div class="sun-track"><span></span></div><div class="sun-time sunset"><span class="sun-symbol">🌇</span><span class="sun-label" id="sunsetLabel">Захід</span><b id="sunset">--:--</b></div></div><div class="forecast" id="forecast"></div><div class="weather-extra" id="weatherExtra"><section class="detail-group air-group"><div class="detail-heading" id="airHeading">🌫️ Якість повітря</div><div class="detail-items"><div class="detail-item"><span class="detail-label">AQI</span><b id="aqi">--</b></div><div class="detail-item"><span class="detail-label">PM2.5</span><b id="pm25">--</b></div></div></section></div><div hidden aria-hidden="true"><span id="astroHeading"></span><span id="moonLabel"></span><span id="moonName"></span><span id="moonPhase"></span><span id="gustLabel"></span><span id="windDirLabel"></span><span id="wind"></span><span id="gust"></span><span id="windDir"></span></div>
+
+<body data-theme="dark" data-weather="cloudy" data-profile="auto">
+
+  <!-- ========================================================================
+       ОСНОВНОЙ КОНТЕЙНЕР С ЗАЩИТОЙ ОТ ВЫГОРАНИЯ (PIXEL SHIFT)
+       ======================================================================== -->
+  <div id="pixel-shift-wrapper">
+    <main class="bento-grid" id="bento-grid">
+
+      <!-- 1. ВЕРХНИЙ ГОРИЗОНТАЛЬНЫЙ БЛОК: ЧАСЫ + ДАТА + ПРАЗДНИК + СТАТУСЫ -->
+      <section class="bento-card card-clock">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <!-- Левая часть: Сверхкрупные часы -->
+          <div class="flex items-baseline select-none shrink-0">
+            <span id="clock-hours" class="clock-digits tabular-nums">17</span>
+            <span class="clock-digits colon-blink mx-0.5">:</span>
+            <span id="clock-minutes" class="clock-digits tabular-nums">22</span>
+            <span id="clock-seconds-wrap" class="clock-seconds tabular-nums">:00</span>
+            <span id="clock-ampm" class="ml-2 text-lg font-semibold uppercase tracking-wider opacity-70 hidden">PM</span>
+          </div>
+
+          <!-- Правая часть: Дата, Праздник и Пилюли управления в горизонтальной полосе -->
+          <div class="flex flex-col lg:items-end justify-between gap-2.5 flex-1 min-w-0">
+            <!-- Ряд пилюль статуса -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="alarm-pill-btn" onclick="openSettingsToAlarm()" class="pill pill-accent cursor-pointer hover:scale-105 active:scale-95" title="Налаштувати будильник">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="12" cy="13" r="8"></circle>
+                  <path d="M12 9v4l2 2M5 3 2 6m20 0-3-3"></path>
+                </svg>
+                <span id="alarm-pill-text" class="tabular-nums font-semibold">07:00</span>
+                <span id="alarm-status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              </button>
+
+              <button onclick="cycleTheme()" class="pill cursor-pointer hover:opacity-90" id="theme-quick-btn" title="Змінити тему">
+                <span id="theme-quick-icon">🌑</span>
+                <span id="theme-quick-label">Dark Slate</span>
+              </button>
+
+              <button onclick="toggleWakeLock()" id="wakelock-pill" class="pill cursor-pointer" title="Утримання екрана (Wake Lock)">
+                <span id="wakelock-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                <span class="text-xs" data-i18n="screenOn">Екран</span>
+              </button>
+
+              <span id="pixel-shift-badge" class="text-[11px] px-2.5 py-1 rounded-full opacity-70 hidden sm:inline-block" style="background: var(--pill-bg); color: var(--text-muted);">
+                OLED Safe
+              </span>
+            </div>
+
+            <!-- Дата + Ближайший праздник -->
+            <div class="flex flex-wrap items-center lg:justify-end gap-x-4 gap-y-1">
+              <p id="date-display" class="text-xl sm:text-2xl font-semibold tracking-tight" style="color: var(--text-primary);">
+                Субота, 5 грудня 2026
+              </p>
+              <span class="hidden sm:inline opacity-30">•</span>
+              <div class="flex items-center gap-2 text-sm sm:text-base" style="color: var(--text-secondary);">
+                <span>🇺🇦</span>
+                <span id="holiday-display" class="font-medium">
+                  Завтра • День Збройних Сил України (6 груд.)
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. ВТОРОЙ ГОРИЗОНТАЛЬНЫЙ БЛОК: ПОГОДА + ЭКОЛОГИЯ + СОЛНЕЧНЫЙ ЦИКЛ (3 ПОДСЕКЦИИ) -->
+      <section class="bento-card card-weather">
+        <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-5 lg:gap-6">
+          
+          <!-- Подсекция 1 (5 колонок): Город, Температура, Иконка и Описание -->
+          <div class="lg:col-span-5 flex items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 shrink-0" style="color: var(--accent);" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/>
+                </svg>
+                <h2 id="weather-city" class="text-lg sm:text-xl font-bold tracking-tight">Київ</h2>
+                <span class="opacity-30">•</span>
+                <p id="weather-desc" class="text-sm sm:text-base" style="color: var(--text-secondary);">Хмарно з проясненнями</p>
+              </div>
+
+              <div class="mt-1.5 flex items-baseline gap-4">
+                <span id="weather-temp" class="text-5xl sm:text-6xl font-bold tracking-tighter tabular-nums">+2°</span>
+                <span class="text-sm sm:text-base" style="color: var(--text-secondary);">
+                  <span data-i18n="feelsLike">Відчувається як</span> <strong id="weather-feels" class="tabular-nums font-semibold">-1°</strong>
+                </span>
+              </div>
+            </div>
+
+            <!-- Динамическая SVG-иконка погоды -->
+            <div id="weather-icon-box" class="w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center shrink-0"></div>
+          </div>
+
+          <!-- Подсекция 2 (4 колонки): Капсула AQI / PM2.5 + Влажность, Давление, Ветер -->
+          <div class="lg:col-span-4 flex flex-col justify-center gap-3 lg:px-6 lg:border-x" style="border-color: var(--card-border);">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div id="aqi-capsule" class="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-xs sm:text-sm font-semibold tabular-nums"
+                   style="background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.35); color: #34D399;">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span id="aqi-text">AQI 28 • Добре</span>
+              </div>
+              <span class="text-xs sm:text-sm tabular-nums" style="color: var(--text-secondary);">
+                PM2.5: <strong id="pm25-val">6.8</strong> µg/m³
+              </span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 pt-1">
+              <div class="p-2 rounded-xl text-center" style="background: var(--pill-bg);">
+                <div class="text-[11px]" style="color: var(--text-muted);" data-i18n="humidity">Вологість</div>
+                <div id="weather-humidity" class="text-sm sm:text-base font-bold tabular-nums mt-0.5">78%</div>
+              </div>
+              <div class="p-2 rounded-xl text-center" style="background: var(--pill-bg);">
+                <div class="text-[11px]" style="color: var(--text-muted);" data-i18n="pressure">Тиск</div>
+                <div id="weather-pressure" class="text-sm sm:text-base font-bold tabular-nums mt-0.5">1018 гПа</div>
+              </div>
+              <div class="p-2 rounded-xl text-center" style="background: var(--pill-bg);">
+                <div class="text-[11px]" style="color: var(--text-muted);" data-i18n="wind">Вітер</div>
+                <div id="weather-wind" class="text-sm sm:text-base font-bold tabular-nums mt-0.5">3.4 м/с</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Подсекция 3 (3 колонки): SVG-дуга солнечного цикла -->
+          <div class="lg:col-span-3 flex flex-col justify-center">
+            <svg viewBox="0 0 200 66" class="w-full max-w-[260px] mx-auto h-16 overflow-visible">
+              <line x1="12" y1="52" x2="188" y2="52" stroke="var(--sun-track)" stroke-width="1.5" stroke-dasharray="3 3" />
+              <path d="M 20 52 A 80 46 0 0 1 180 52" fill="none" stroke="var(--sun-track)" stroke-width="3" stroke-linecap="round" />
+              <path id="sun-progress-arc" d="M 20 52 A 80 46 0 0 1 180 52" fill="none" stroke="var(--sun-glow)" stroke-width="3" stroke-linecap="round" stroke-dasharray="185" stroke-dashoffset="65" />
+              <g id="sun-marker" transform="translate(145, 22)">
+                <circle r="8" fill="var(--sun-glow)" opacity="0.28" />
+                <circle r="4.5" fill="var(--sun-glow)" />
+              </g>
+              <text x="12" y="64" font-size="10" fill="var(--text-muted)" class="tabular-nums" id="sunrise-text">↑ 07:41</text>
+              <text x="188" y="64" font-size="10" fill="var(--text-muted)" text-anchor="end" class="tabular-nums" id="sunset-text">↓ 15:54</text>
+            </svg>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 3. ТРЕТИЙ ГОРИЗОНТАЛЬНЫЙ БЛОК: КУРС НБУ + НЕДЕЛЬНЫЙ КАЛЕНДАРЬ -->
+      <section class="bento-card card-finance-calendar">
+        <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-5">
+          
+          <!-- Левая часть (5 колонок): Курсы валют НБУ в ряд -->
+          <div class="lg:col-span-5 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div class="flex items-center justify-between sm:flex-col sm:items-start gap-1 pr-2 shrink-0">
+              <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);" data-i18n="nbuRates">
+                Курс НБУ
+              </span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full" style="background: var(--pill-bg); color: var(--text-secondary);">
+                UAH ₴
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 flex-1">
+              <!-- USD -->
+              <div class="flex items-center justify-between px-3 py-2 rounded-2xl" style="background: var(--pill-bg);">
+                <div class="flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs" style="background: var(--accent-soft); color: var(--accent);">$</span>
+                  <span class="text-sm font-bold">USD</span>
+                </div>
+                <div class="text-right tabular-nums">
+                  <div class="text-sm sm:text-base font-bold" id="rate-usd">41.85</div>
+                  <div class="text-[10px] font-medium text-emerald-400">▲ +0.12</div>
+                </div>
+              </div>
+
+              <!-- EUR -->
+              <div class="flex items-center justify-between px-3 py-2 rounded-2xl" style="background: var(--pill-bg);">
+                <div class="flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs" style="background: var(--accent-soft); color: var(--accent);">€</span>
+                  <span class="text-sm font-bold">EUR</span>
+                </div>
+                <div class="text-right tabular-nums">
+                  <div class="text-sm sm:text-base font-bold" id="rate-eur">44.32</div>
+                  <div class="text-[10px] font-medium text-rose-400">▼ -0.08</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Правая часть (7 колонок): Растянутая полоса 7 дней текущей недели -->
+          <div class="lg:col-span-7 flex flex-col sm:flex-row sm:items-center gap-3 lg:pl-6 lg:border-l" style="border-color: var(--card-border);">
+            <div class="flex items-center justify-between sm:flex-col sm:items-start gap-1 shrink-0 min-w-[110px]">
+              <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);" data-i18n="weekCalendar">
+                Поточний тиждень
+              </span>
+              <span id="calendar-month-label" class="text-xs font-semibold" style="color: var(--text-secondary);">Грудень</span>
+            </div>
+
+            <div id="week-calendar-grid" class="grid grid-cols-7 gap-1.5 flex-1 text-center">
+              <!-- Дни недели генерируются через JS -->
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 4. ЧЕТВЁРТЫЙ ГОРИЗОНТАЛЬНЫЙ БЛОК: НОВОСТНОЙ / ИНФО-БЛОК С ПОЛНЫМ ТЕКСТОМ БЕЗ ОБРЕЗАНИЯ -->
+      <section class="bento-card card-ticker" style="overflow: visible;">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-5">
+          <!-- Левая часть: Бейдж категории (кликабельный) -->
+          <div class="flex items-center justify-between w-full sm:w-auto gap-3 shrink-0">
+            <button onclick="cycleTickerCategory()" class="pill pill-accent cursor-pointer hover:opacity-90" title="Змінити категорію стрічки">
+              <span id="ticker-cat-icon">📰</span>
+              <span id="ticker-cat-name" class="text-xs sm:text-sm font-semibold">Новини</span>
+            </button>
+
+            <!-- Кнопка следующего слайда на мобильных экранах -->
+            <button onclick="nextTickerItem()" class="sm:hidden p-2 rounded-full hover:bg-white/10 transition" style="color: var(--text-secondary);" title="Наступний запис">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Центр: Полный текст без обрезания и без line-clamp -->
+          <div class="flex-1 w-full">
+            <p id="ticker-text" class="ticker-content ticker-fade-in text-base sm:text-lg lg:text-xl font-medium leading-relaxed" style="color: var(--text-primary);">
+              У Києві спостерігається стабільний атмосферний тиск та чисте повітря у більшості районів.
+            </p>
+          </div>
+
+          <!-- Правая часть: Кнопка следующего слайда на планшетах и десктопе -->
+          <button onclick="nextTickerItem()" class="hidden sm:flex p-2.5 rounded-full hover:bg-white/10 transition shrink-0 cursor-pointer" style="color: var(--text-secondary);" title="Наступний запис">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Тонкий прогресс-бар в самом низу карточки -->
+        <div class="absolute bottom-0 left-0 right-0 h-[3px] bg-white/5 rounded-b-[inherit] overflow-hidden">
+          <div id="ticker-progress-bar" class="h-full transition-all duration-100 ease-linear" style="width: 0%; background: var(--accent);"></div>
+        </div>
+      </section>
+
+    </main>
   </div>
-  <div class="card" id="c-rates"><h2>Курс НБУ</h2><div class="rates" id="rbox">Завантаження…</div></div>
- </section>
- <div class="ticker" id="ticker"><span id="ntext">Завантаження новин…</span></div>
-</div>
-<button id="gear" aria-label="Настройки">⚙</button><div id="alarmOverlay" role="dialog" aria-modal="true"><div class="alarm-box"><div style="font-size:56px">⏰</div><strong id="alarmClock">07:00</strong><div id="alarmMessage">Пора вставать!</div><button class="primary" id="alarmStop">Выключить будильник</button></div></div>
-<div id="panel" hidden>
- <div class="settings">
-  <div class="ptop"><b>Настройки панели</b><button class="primary" id="closebtn">Готово</button></div>
-  <h3>Отображение</h3>
-  <label class="setting">Тема оформления <select id="themeSetting"><option value="dark">Тёмная</option><option value="light">Светлая</option></select></label>
-  <label class="setting">Погода <input type="checkbox" data-show="weather"></label>
-  <label class="setting">Курс валют <input type="checkbox" data-show="rates"></label>
-  <label class="setting">Календарь <input type="checkbox" data-show="calendar"></label>
-  <label class="setting">Показывать праздники Украины <input type="checkbox" id="showHolidays"></label>
-  <label class="setting">Нижняя строка контента <input type="checkbox" data-show="news"></label>
-  <label class="setting">Показывать дату <input type="checkbox" id="showDate"></label>
-  <label class="setting">Секунды в часах <input type="checkbox" id="seconds"></label>
-  <label class="setting">24-часовой формат <input type="checkbox" id="hour24"></label>
-  <label class="setting">Компактный режим <input type="checkbox" id="compact"></label>
-  <label class="setting">Автоприглушение ночью <input type="checkbox" id="night"></label>
-  <label class="setting">Не гасить экран (если поддерживается) <input type="checkbox" id="wake"></label>
-  <h3>Будильник</h3><label class="setting">Время будильника <input type="time" id="alarmTime" value="07:00"></label><div class="setting"><span>Повторять по дням</span><span class="alarm-days" id="alarmDays"><label><input type="checkbox" value="1"> Пн</label><label><input type="checkbox" value="2"> Вт</label><label><input type="checkbox" value="3"> Ср</label><label><input type="checkbox" value="4"> Чт</label><label><input type="checkbox" value="5"> Пт</label><label><input type="checkbox" value="6"> Сб</label><label><input type="checkbox" value="0"> Вс</label></span></div><label class="setting">Мелодия <select id="alarmTone"><option value="classic">Классический сигнал</option><option value="gentle">Мягкий подъём</option><option value="digital">Цифровой сигнал</option><option value="custom">Своя мелодия</option></select></label><div class="setting"><span><span id="alarmFileName">Своя мелодия не выбрана</span><input type="file" id="alarmFile" accept="audio/*" hidden></span><button type="button" id="chooseAlarmFile">Добавить файл</button></div><div class="setting"><span>Будильник включён</span><input type="checkbox" id="alarmEnabled"></div><div class="setting"><span>Проверить мелодию</span><button type="button" id="alarmPreview">Прослушать</button></div><p class="note">Важно: будильник сработает, пока панель открыта и браузер не выгружен. iPhone может приостановить сайт в фоне или при заблокированном экране, поэтому для гарантированного пробуждения используй системный будильник iOS.</p><h3>Внешний вид</h3>
-  <label class="setting">Жирность основного текста <span><input type="range" id="weight" min="300" max="800" step="100"><b id="weightV"></b></span></label>
-  <label class="setting">Жирность часов <span><input type="range" id="clockWeight" min="100" max="700" step="100"><b id="clockWeightV"></b></span></label>
-  <label class="setting">Жирность заголовков <span><input type="range" id="headingWeight" min="300" max="800" step="100"><b id="headingWeightV"></b></span></label>
-  <label class="setting">Язык приложения <select id="language"><option value="uk">Українська</option><option value="ru">Русский</option><option value="en">English</option></select></label>
-  <h3>Устройство</h3>
-  <label class="setting">Профиль экрана <select id="device"><option value="iphone-landscape">iPhone · горизонтально</option><option value="iphone-portrait">iPhone · вертикально</option><option value="tablet-landscape">Планшет · горизонтально</option><option value="tablet-portrait">Планшет · вертикально</option><option value="desktop">Компьютер</option><option value="tv">Телевизор / большой экран</option><option value="auto">Автоматически</option></select></label>
-  <label class="setting">Шрифт <select id="font"><option value="system">Системный</option><option value="arial">Arial</option><option value="verdana">Verdana</option><option value="georgia">Georgia</option><option value="mono">Моноширинный</option><option value="trebuchet">Trebuchet</option></select></label>
-  <label class="setting">Размер текста <span><input type="range" id="fontScale" min="0.8" max="1.3" step="0.05"><b id="fontScaleV"></b></span></label>
-  <label class="setting">Размер часов <span><input type="range" id="clockScale" min="0.75" max="1.25" step="0.05"><b id="clockScaleV"></b></span></label>
-  <label class="setting">Скругление карточек <span><input type="range" id="radius" min="8" max="36" step="2"><b id="radiusV"></b></span></label>
-  <label class="setting">Расстояние между блоками <span><input type="range" id="gap" min="6" max="30" step="2"><b id="gapV"></b></span></label>
-  <div class="color-grid" id="colors"></div>
-  <h3>Погода и данные</h3>
-  <label class="setting">Город <select id="city"></select></label>
-  <label class="setting">Валюты <span id="curs"></span></label>
-  <label class="setting">Что показывать в нижней строке <select id="contentMode"><option value="mixed">Всё вперемешку</option><option value="news">Новости</option><option value="jokes">Анекдоты</option><option value="quotes">Крылатые фразы</option><option value="facts">Интересные факты</option></select></label><label class="setting" id="feedSetting">Источник новостей <select id="feed"></select></label>
-  <label class="setting">Скорость новостной строки <span><input type="range" id="speed" min="30" max="400" step="10"><b id="speedV"></b></span></label>
-  <h3>Управление</h3>
-  <div class="setting"><span>Обновить данные вручную</span><button id="refresh">Обновить</button></div>
-  <div class="setting"><span>Сбросить все настройки</span><button class="danger" id="reset">Сбросить</button></div>
-  <p class="note">Настройки сохраняются в памяти браузера на этом iPhone. Режим предотвращения блокировки зависит от поддержки iOS/Safari и может требовать повторного включения после перезагрузки страницы. Для работы панели оставляйте телефон на зарядке и следите за нагревом.</p>
- </div>
-</div>
-<audio id="alarmAudio" preload="auto"></audio>
-<script>
-const $ = id => document.getElementById(id);
-const WCODE = {0:'Ясно',1:'Переважно ясно',2:'Мінлива хмарність',3:'Хмарно',45:'Туман',48:'Паморозь',51:'Мряка',53:'Мряка',55:'Мряка',61:'Дощ',63:'Дощ',65:'Сильний дощ',71:'Сніг',73:'Сніг',75:'Сильний сніг',77:'Крупа',80:'Злива',81:'Злива',82:'Сильна злива',85:'Снігопад',86:'Сильний снігопад',95:'Гроза',96:'Гроза з градом',99:'Гроза з градом'};
-const DAYS_BY_LANG={uk:['Нд','Пн','Вт','Ср','Чт','Пт','Сб'],ru:['Вс','Пн','Вт','Ср','Чт','Пт','Сб'],en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']};
-const DAYS=new Proxy({}, {get:(_,index)=>(DAYS_BY_LANG[S.language]||DAYS_BY_LANG.uk)[index]});
-const CITIES={kyiv:['Київ',50.45,30.52],lviv:['Львів',49.84,24.03],kharkiv:['Харків',49.99,36.23],odesa:['Одеса',46.48,30.73],dnipro:['Дніпро',48.46,35.05],vinnytsia:['Вінниця',49.23,28.47],poltava:['Полтава',49.59,34.55],chernihiv:['Чернігів',51.50,31.29],zaporizhzhia:['Запоріжжя',47.84,35.14],ivano:['Івано-Франківськ',48.92,24.71]};
-const FEEDS={tsn:['ТСН','https://tsn.ua/rss/full.rss'],pravda:['Українська правда','https://www.pravda.com.ua/rss/']};
-const CURS=['USD','EUR','PLN','GBP'];
-const COLOR_LABELS={bg:'Фон',card:'Карточки',text:'Основной текст',muted:'Вторичный текст',accent:'Акцент'};
-const DEF={language:'uk',theme:'dark',device:'auto',weight:400,clockWeight:200,headingWeight:600,show:{weather:true,rates:true,calendar:true,news:true},showDate:true,showHolidays:true,seconds:false,hour24:true,compact:false,night:false,wake:false,alarm:{enabled:false,time:'07:00',days:[],tone:'classic',fileName:''},city:'kyiv',cur:['USD','EUR'],feed:'tsn',contentMode:'mixed',speed:100,font:'system',fontScale:1,clockScale:1,radius:22,gap:18,colors:{bg:'#080b10',card:'#141a22',text:'#edf2f7',muted:'#91a0b2',accent:'#56d6a0'}};
-function load(){try{const saved=JSON.parse(localStorage.getItem('meteo')||'{}');return {...structuredClone(DEF),...saved,show:{...DEF.show,...saved.show},alarm:{...DEF.alarm,...saved.alarm},colors:{...DEF.colors,...saved.colors}}}catch(e){return JSON.parse(JSON.stringify(DEF))}}
-let S=load(),wakeLock=null,nightTimer=null,alarmTimer=null,alarmContext=null,alarmOscillators=[],alarmBlobUrl=null,lastAlarmKey="";
-function save(){try{localStorage.setItem('meteo',JSON.stringify(S))}catch(e){console.warn('Не удалось сохранить настройки',e)}}
 
+  <!-- ========================================================================
+       ПОЛУПРОЗРАЧНАЯ КНОПКА ОТКРЫТИЯ НАСТРОЕК
+       ======================================================================== -->
+  <button id="settings-trigger" onclick="toggleSettings(true)"
+          class="fixed top-4 right-4 z-40 p-3 rounded-2xl border shadow-lg backdrop-blur-md cursor-pointer"
+          style="background: var(--card-bg); border-color: var(--card-border); color: var(--text-primary);"
+          aria-label="Налаштування">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+      <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+    </svg>
+  </button>
 
-const TRANSLATIONS={
- uk:{
- '☀️ Солнце и Луна':'☀️ Сонце й Місяць','🌬️ Воздух и ветер':'🌬️ Повітря та вітер','🌙 Фаза Луны':'🌙 Фаза Місяця','Направление':'Напрямок','Порывы':'Пориви',
- 'Настройки панели':'Налаштування панелі','Отображение':'Відображення','Будильник':'Будильник','Время будильника':'Час будильника','Повторять по дням':'Повторювати за днями','Мелодия':'Мелодія','Классический сигнал':'Класичний сигнал','Мягкий подъём':'М’яке пробудження','Цифровой сигнал':'Цифровий сигнал','Своя мелодия':'Власна мелодія','Своя мелодия не выбрана':'Власну мелодію не вибрано','Добавить файл':'Додати файл','Будильник включён':'Будильник увімкнено','Проверить мелодию':'Перевірити мелодію','Прослушать':'Прослухати','Важно: будильник сработает, пока панель открыта и браузер не выгружен. iPhone может приостановить сайт в фоне или при заблокированном экране, поэтому для гарантированного пробуждения используй системный будильник iOS.':'Важливо: будильник спрацює, поки панель відкрита й браузер не вивантажено. iPhone може призупинити сайт у фоні або із заблокованим екраном, тому для гарантованого пробудження використовуй системний будильник iOS.','Пора вставать!':'Час прокидатися!','Выключить будильник':'Вимкнути будильник','Выбери аудиофайл':'Вибери аудіофайл','Не удалось сохранить аудиофайл':'Не вдалося зберегти аудіофайл','Погода':'Погода','Курс валют':'Курс валют','Календарь':'Календар','Показывать праздники Украины':'Показувати свята України','Новости':'Новини','Нижняя строка контента':'Нижній рядок контенту','Что показывать в нижней строке':'Що показувати в нижньому рядку','Всё вперемешку':'Усе вперемішку','Анекдоты':'Анекдоти','Крылатые фразы':'Крилаті вислови','Интересные факты':'Цікаві факти','Источник новостей':'Джерело новин','Показывать дату':'Показувати дату','Секунды в часах':'Секунди на годиннику','24-часовой формат':'24-годинний формат','Компактный режим':'Компактний режим','Автоприглушение ночью':'Автозатемнення вночі','Не гасить экран (если поддерживается)':'Не вимикати екран (якщо підтримується)','Внешний вид':'Зовнішній вигляд','Шрифт':'Шрифт','Размер текста':'Розмір тексту','Размер часов':'Розмір годинника','Скругление карточек':'Заокруглення карток','Расстояние между блоками':'Відстань між блоками','Жирность основного текста':'Жирність основного тексту','Жирность часов':'Жирність годинника','Жирность заголовков':'Жирність заголовків','Язык приложения':'Мова застосунку','Устройство':'Пристрій','Профиль экрана':'Профіль екрана','Погода и данные':'Погода та дані','Город':'Місто','Валюты':'Валюти','Источник новостей':'Джерело новин','Скорость новостной строки':'Швидкість рядка новин','Управление':'Керування','Обновить данные вручную':'Оновити дані вручну','Обновить':'Оновити','Сбросить все настройки':'Скинути всі налаштування','Сбросить':'Скинути','Готово':'Готово','Фон':'Тло','Карточки':'Картки','Основной текст':'Основний текст','Вторичный текст':'Другорядний текст','Акцент':'Акцент','Системный':'Системний','Моноширинный':'Моноширинний','iPhone · горизонтально':'iPhone · горизонтально','iPhone · вертикально':'iPhone · вертикально','Планшет · горизонтально':'Планшет · горизонтально','Планшет · вертикально':'Планшет · вертикально','Компьютер':'Комп’ютер','Телевизор / большой экран':'Телевізор / великий екран','Автоматически':'Автоматично','Влажность':'Вологість','Давление, гПа':'Тиск, гПа','Ветер, км/ч':'Вітер, км/год','Порывы':'Пориви','Направление':'Напрямок','Радар осадков':'Радар опадів','прошлые осадки':'минулі опади','Радар временно недоступен':'Радар тимчасово недоступний','Курс НБУ':'Курс НБУ','Загрузка…':'Завантаження…','Настройки':'Налаштування','Новини тимчасово недоступні':'Новини тимчасово недоступні','Выберите валюты в настройках':'Виберіть валюти в налаштуваннях','Не удалось загрузить курс НБУ':'Не вдалося завантажити курс НБУ','Настройки сохраняются в памяти браузера на этом iPhone. Режим предотвращения блокировки зависит от поддержки iOS/Safari и может требовать повторного включения после перезагрузки страницы. Для работы панели оставляйте телефон на зарядке и следите за нагревом.':'Налаштування зберігаються в пам’яті браузера на цьому iPhone. Режим запобігання блокуванню залежить від підтримки iOS/Safari та може потребувати повторного ввімкнення після перезавантаження сторінки. Для роботи панелі залишайте телефон на зарядці та стежте за нагріванням.'
- },
- ru:{
- '☀️ Солнце и Луна':'☀️ Солнце и Луна','🌬️ Воздух и ветер':'🌬️ Воздух и ветер','🌙 Фаза Луны':'🌙 Фаза Луны','Направление':'Направление','Порывы':'Порывы',
- 'Настройки панели':'Настройки панели','Отображение':'Отображение','Будильник':'Будильник','Время будильника':'Время будильника','Повторять по дням':'Повторять по дням','Мелодия':'Мелодия','Классический сигнал':'Классический сигнал','Мягкий подъём':'Мягкий подъём','Цифровой сигнал':'Цифровой сигнал','Своя мелодия':'Своя мелодия','Своя мелодия не выбрана':'Своя мелодия не выбрана','Добавить файл':'Добавить файл','Будильник включён':'Будильник включён','Проверить мелодию':'Проверить мелодию','Прослушать':'Прослушать','Важно: будильник сработает, пока панель открыта и браузер не выгружен. iPhone может приостановить сайт в фоне или при заблокированном экране, поэтому для гарантированного пробуждения используй системный будильник iOS.':'Важно: будильник сработает, пока панель открыта и браузер не выгружен. iPhone может приостановить сайт в фоне или при заблокированном экране, поэтому для гарантированного пробуждения используй системный будильник iOS.','Пора вставать!':'Пора вставать!','Выключить будильник':'Выключить будильник','Выбери аудиофайл':'Выбери аудиофайл','Не удалось сохранить аудиофайл':'Не удалось сохранить аудиофайл','Погода':'Погода','Курс валют':'Курс валют','Календарь':'Календарь','Показывать праздники Украины':'Показывать праздники Украины','Новости':'Новости','Нижняя строка контента':'Нижняя строка контента','Что показывать в нижней строке':'Что показывать в нижней строке','Всё вперемешку':'Всё вперемешку','Анекдоты':'Анекдоты','Крылатые фразы':'Крылатые фразы','Интересные факты':'Интересные факты','Источник новостей':'Источник новостей','Показывать дату':'Показывать дату','Секунды в часах':'Секунды в часах','24-часовой формат':'24-часовой формат','Компактный режим':'Компактный режим','Автоприглушение ночью':'Автоприглушение ночью','Не гасить экран (если поддерживается)':'Не гасить экран (если поддерживается)','Внешний вид':'Внешний вид','Шрифт':'Шрифт','Размер текста':'Размер текста','Размер часов':'Размер часов','Скругление карточек':'Скругление карточек','Расстояние между блоками':'Расстояние между блоками','Жирность основного текста':'Жирность основного текста','Жирность часов':'Жирность часов','Жирность заголовков':'Жирность заголовков','Язык приложения':'Язык приложения','Устройство':'Устройство','Профиль экрана':'Профиль экрана','Погода и данные':'Погода и данные','Город':'Город','Валюты':'Валюты','Источник новостей':'Источник новостей','Скорость новостной строки':'Скорость новостной строки','Управление':'Управление','Обновить данные вручную':'Обновить данные вручную','Обновить':'Обновить','Сбросить все настройки':'Сбросить все настройки','Сбросить':'Сбросить','Готово':'Готово','Фон':'Фон','Карточки':'Карточки','Основной текст':'Основной текст','Вторичный текст':'Вторичный текст','Акцент':'Акцент','Системный':'Системный','Моноширинный':'Моноширинный','iPhone · горизонтально':'iPhone · горизонтально','iPhone · вертикально':'iPhone · вертикально','Планшет · горизонтально':'Планшет · горизонтально','Планшет · вертикально':'Планшет · вертикально','Компьютер':'Компьютер','Телевизор / большой экран':'Телевизор / большой экран','Автоматически':'Автоматически','Вологість':'Влажность','Тиск, гПа':'Давление, гПа','Вітер, км/год':'Ветер, км/ч','Пориви':'Порывы','Напрямок':'Направление','Радар опадів':'Радар осадков','минулі опади':'прошлые осадки','Радар тимчасово недоступний':'Радар временно недоступен','Курс НБУ':'Курс НБУ','Завантаження…':'Загрузка…','Налаштування':'Настройки','Завантаження':'Загрузка','Відчувається як ':'Ощущается как ','Немає зв’язку з погодним сервісом':'Нет связи с погодным сервисом','Свят у цьому місяці немає':'В этом месяце праздников нет','Великдень':'Пасха','Трійця':'Троица','Новий рік':'Новый год','Міжнародний жіночий день':'Международный женский день','День праці':'День труда','День пам’яті та перемоги над нацизмом':'День памяти и победы над нацизмом','День Конституції України':'День Конституции Украины','День Української Державності':'День украинской государственности','День Незалежності України':'День независимости Украины','День захисників і захисниць України':'День защитников и защитниц Украины','Різдво Христове':'Рождество Христово'
- },
- en:{
- '☀️ Солнце и Луна':'☀️ Sun & Moon','🌬️ Воздух и ветер':'🌬️ Air & Wind','🌙 Фаза Луны':'🌙 Moon phase','Направление':'Direction','Порывы':'Gusts',
- 'Настройки панели':'Dashboard settings','Отображение':'Display','Будильник':'Alarm','Время будильника':'Alarm time','Повторять по дням':'Repeat on days','Мелодия':'Sound','Классический сигнал':'Classic alarm','Мягкий подъём':'Gentle wake-up','Цифровой сигнал':'Digital alarm','Своя мелодия':'Custom sound','Своя мелодия не выбрана':'No custom sound selected','Добавить файл':'Add audio file','Будильник включён':'Alarm enabled','Проверить мелодию':'Test sound','Прослушать':'Preview','Важно: будильник сработает, пока панель открыта и браузер не выгружен. iPhone может приостановить сайт в фоне или при заблокированном экране, поэтому для гарантированного пробуждения используй системный будильник iOS.':'Important: the alarm works while this dashboard remains open and the browser is active. iPhone may suspend websites in the background or when locked, so use the iOS Clock alarm for reliable wake-ups.','Пора вставать!':'Time to wake up!','Выключить будильник':'Stop alarm','Выбери аудиофайл':'Choose an audio file','Не удалось сохранить аудиофайл':'Could not save audio file','Погода':'Weather','Курс валют':'Exchange rates','Календарь':'Calendar','Показывать праздники Украины':'Show Ukrainian holidays','Новости':'News','Нижняя строка контента':'Bottom content strip','Что показывать в нижней строке':'Show in the bottom strip','Всё вперемешку':'Mixed content','Анекдоты':'Jokes','Крылатые фразы':'Quotable sayings','Интересные факты':'Interesting facts','Источник новостей':'News source','Показывать дату':'Show date','Секунды в часах':'Show seconds','24-часовой формат':'24-hour clock','Компактный режим':'Compact mode','Автоприглушение ночью':'Dim at night','Не гасить экран (если поддерживается)':'Keep screen awake (if supported)','Внешний вид':'Appearance','Шрифт':'Font','Размер текста':'Text size','Размер часов':'Clock size','Скругление карточек':'Card radius','Расстояние между блоками':'Panel spacing','Жирность основного текста':'Body font weight','Жирность часов':'Clock font weight','Жирность заголовков':'Heading font weight','Язык приложения':'App language','Устройство':'Device','Профиль экрана':'Screen profile','Погода и данные':'Weather and data','Город':'City','Валюты':'Currencies','Источник новостей':'News source','Скорость новостной строки':'News ticker speed','Управление':'Controls','Обновить данные вручную':'Refresh data manually','Обновить':'Refresh','Сбросить все настройки':'Reset all settings','Сбросить':'Reset','Готово':'Done','Фон':'Background','Карточки':'Cards','Основной текст':'Main text','Вторичный текст':'Secondary text','Акцент':'Accent','Системный':'System','Моноширинный':'Monospace','iPhone · горизонтально':'iPhone · landscape','iPhone · вертикально':'iPhone · portrait','Планшет · горизонтально':'Tablet · landscape','Планшет · вертикально':'Tablet · portrait','Компьютер':'Desktop','Телевизор / большой экран':'TV / large display','Автоматически':'Automatic','Вологість':'Humidity','Влажность':'Humidity','Тиск, гПа':'Pressure, hPa','Давление, гПа':'Pressure, hPa','Вітер, км/год':'Wind, km/h','Ветер, км/ч':'Wind, km/h','Порывы':'Gusts','Направление':'Direction','Радар осадков':'Precipitation radar','прошлые осадки':'past precipitation','Радар временно недоступен':'Radar temporarily unavailable','Курс НБУ':'NBU exchange rates','Завантаження…':'Loading…','Загрузка…':'Loading…','Настройки':'Settings','Налаштування':'Settings','Выберите валюты в настройках':'Choose currencies in settings','Не удалось загрузить курс НБУ':'Could not load NBU exchange rates','Новини тимчасово недоступні':'News temporarily unavailable','Новости временно недоступны':'News temporarily unavailable','Свят у цьому місяці немає':'No holidays this month','В этом месяце праздников нет':'No holidays this month','Великдень':'Easter','Трійця':'Trinity Sunday','Новий рік':'New Year’s Day','Міжнародний жіночий день':'International Women’s Day','День праці':'Labour Day','День пам’яті та перемоги над нацизмом':'Day of Remembrance and Victory over Nazism','День Конституції України':'Constitution Day of Ukraine','День Української Державності':'Ukrainian Statehood Day','День Незалежності України':'Independence Day of Ukraine','День захисників і захисниць України':'Defenders of Ukraine Day','Різдво Христове':'Christmas'
- }
-};
-const CITY_NAMES={
- kyiv:{uk:'Київ',ru:'Киев',en:'Kyiv'},lviv:{uk:'Львів',ru:'Львов',en:'Lviv'},kharkiv:{uk:'Харків',ru:'Харьков',en:'Kharkiv'},odesa:{uk:'Одеса',ru:'Одесса',en:'Odesa'},dnipro:{uk:'Дніпро',ru:'Днепр',en:'Dnipro'},vinnytsia:{uk:'Вінниця',ru:'Винница',en:'Vinnytsia'},poltava:{uk:'Полтава',ru:'Полтава',en:'Poltava'},chernihiv:{uk:'Чернігів',ru:'Чернигов',en:'Chernihiv'},zaporizhzhia:{uk:'Запоріжжя',ru:'Запорожье',en:'Zaporizhzhia'},ivano:{uk:'Івано-Франківськ',ru:'Ивано-Франковск',en:'Ivano-Frankivsk'}
-};
-const CITY_LANG={uk:'uk-UA',ru:'ru-RU',en:'en-US'};
-function tr(text){return (TRANSLATIONS[S.language]||TRANSLATIONS.uk)[text]||text}
-function translateUI(){
- const lang=S.language||'uk',dict=TRANSLATIONS[lang]||TRANSLATIONS.uk;
- const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
- let node;
- while(node=walker.nextNode()){
-  if(!node.__originalText)node.__originalText=node.nodeValue;
-  const original=node.__originalText.trim();
-  if(dict[original])node.nodeValue=node.__originalText.replace(original,dict[original]);
- }
- document.querySelectorAll('[aria-label]').forEach(el=>{
-  if(!el.dataset.originalAria)el.dataset.originalAria=el.getAttribute('aria-label');
-  el.setAttribute('aria-label',dict[el.dataset.originalAria]||el.dataset.originalAria);
- });
- const citySelect=$('city');
- if(citySelect)[...citySelect.options].forEach(o=>o.textContent=CITY_NAMES[o.value]?.[lang]||CITIES[o.value][0]);
- const feedSelect=$('feed');
- if(feedSelect)[...feedSelect.options].forEach(o=>o.textContent=lang==='en'?(o.value==='tsn'?'TSN':'Ukrainska Pravda'):(o.value==='tsn'?'ТСН':'Українська правда'));
- document.documentElement.lang=lang;
- const weatherText={
-  uk:{astro:'☀️ Сонце й Місяць',air:'🌬️ Повітря та вітер',moon:'🌙 Фаза Місяця',gust:'Пориви',direction:'Напрямок'},
-  ru:{astro:'☀️ Солнце и Луна',air:'🌬️ Воздух и ветер',moon:'🌙 Фаза Луны',gust:'Порывы',direction:'Направление'},
-  en:{astro:'☀️ Sun & Moon',air:'🌬️ Air & Wind',moon:'🌙 Moon phase',gust:'Gusts',direction:'Direction'}
- }[lang]||{astro:'☀️ Сонце й Місяць',air:'🌬️ Повітря та вітер',moon:'🌙 Фаза Місяця',gust:'Пориви',direction:'Напрямок'};
- $('astroHeading').textContent=weatherText.astro;$('airHeading').textContent=weatherText.air;
- $('moonLabel').textContent=weatherText.moon;$('gustLabel').textContent=weatherText.gust;$('windDirLabel').textContent=weatherText.direction;
-}
-function applyDevice(){const d=S.device||'auto';if(d!=='auto'){document.body.dataset.device=d;return}const w=Math.max(document.documentElement.clientWidth,window.innerWidth||0),h=Math.max(document.documentElement.clientHeight,window.innerHeight||0),short=Math.min(w,h),long=Math.max(w,h),landscape=w>=h;let profile;if(short<600)profile=landscape?'iphone-landscape':'iphone-portrait';else if(long>=1800)profile='tv';else if(short<1100)profile=landscape?'tablet-landscape':'tablet-portrait';else profile='desktop';document.body.dataset.device=profile}
-function apply(){
- document.body.dataset.theme=S.theme||'dark';
- const root=document.documentElement.style;
- Object.entries(S.colors).forEach(([k,v])=>root.setProperty('--'+k,v));
- root.setProperty('--font-scale',S.fontScale);root.setProperty('--radius',S.radius+'px');root.setProperty('--gap',S.gap+'px');root.setProperty('--weight',S.weight||400);root.setProperty('--clock-weight',S.clockWeight||200);root.setProperty('--heading-weight',S.headingWeight||600);document.body.dataset.device=S.device||'auto';document.documentElement.lang=S.language||'uk';applyDevice();
- const fonts={system:'-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',arial:'Arial, sans-serif',verdana:'Verdana, sans-serif',georgia:'Georgia, serif',mono:'ui-monospace, SFMono-Regular, Consolas, monospace',trebuchet:'"Trebuchet MS", sans-serif'};
- root.setProperty('--font',fonts[S.font]||fonts.system);
- $('time').style.transform='scale('+S.clockScale+')';
- $('date').style.display=S.showDate?'':'none';
- $('c-weather').style.display=S.show.weather?'':'none';$('c-rates').style.display=S.show.rates?'':'none';
- $('right').style.display=(S.show.weather||S.show.rates)?'':'none';
- $('c-cal').style.display=S.show.calendar?'':'none';$('ticker').style.display=S.show.news?'':'none';
- $('wrap').classList.toggle('one',!S.show.weather&&!S.show.rates);$('wrap').classList.toggle('nonews',!S.show.news);
- $('wrap').classList.toggle('big',!S.show.weather&&!S.show.rates&&!S.show.calendar);$('wrap').classList.toggle('compact',S.compact);
- updateNight();tick();if($('holidayList'))calendar();
-}
-function tick(){
- const d=new Date(),opts={hour:'2-digit',minute:'2-digit',hour12:!S.hour24};
- if(S.seconds)opts.second='2-digit';
- $('time').textContent=d.toLocaleTimeString(({uk:'uk-UA',ru:'ru-RU',en:'en-US'})[S.language]||'uk-UA',opts);
- $('date').textContent=d.toLocaleDateString(({uk:'uk-UA',ru:'ru-RU',en:'en-US'})[S.language]||'uk-UA',{weekday:'long',day:'numeric',month:'long'});
-}
-function orthodoxEaster(year){
- const a=year%4,b=year%7,c=year%19,d=(19*c+15)%30,e=(2*a+4*b-d+34)%7;
- const month=Math.floor((d+e+114)/31),day=((d+e+114)%31)+1;
- return new Date(Date.UTC(year,month-1,day+13));
-}
-function dateKey(date){return date.getUTCFullYear()+'-'+String(date.getUTCMonth()+1).padStart(2,'0')+'-'+String(date.getUTCDate()).padStart(2,'0')}
-function ukraineHolidays(year){
- const list=[
-  [year,1,1,'Новий рік'],
-  [year,3,8,'Міжнародний жіночий день'],
-  [year,5,1,'День праці'],
-  [year,5,8,'День пам’яті та перемоги над нацизмом'],
-  [year,6,28,'День Конституції України'],
-  [year,7,15,'День Української Державності'],
-  [year,8,24,'День Незалежності України'],
-  [year,10,1,'День захисників і захисниць України'],
-  [year,12,25,'Різдво Христове']
- ].map(([y,m,d,name])=>({date:new Date(Date.UTC(y,m-1,d)),name}));
- const easter=orthodoxEaster(year);
- list.push({date:easter,name:'Великдень'});
- const trinity=new Date(easter);trinity.setUTCDate(trinity.getUTCDate()+49);
- list.push({date:trinity,name:'Трійця'});
- return Object.fromEntries(list.map(x=>[dateKey(x.date),x.name]));
-}
-function calendar(){
- const d=new Date(),y=d.getFullYear(),m=d.getMonth(),first=(d.getDay()+6)%7,total=new Date(y,m+1,0).getDate();
- const holidays=ukraineHolidays(y);
- $('mname').textContent=d.toLocaleDateString(({uk:'uk-UA',ru:'ru-RU',en:'en-US'})[S.language]||'uk-UA',{month:'long',year:'numeric'});
- let h='<tr>'+({uk:['Пн','Вт','Ср','Чт','Пт','Сб','Нд'],ru:['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],en:['Mon','Tue','Wed','Thu','Fri','Sat','Sun']}[S.language]||['Пн','Вт','Ср','Чт','Пт','Сб','Нд']).map(x=>'<th>'+x+'</th>').join('')+'</tr><tr>';
- for(let i=0;i<first;i++)h+='<td></td>';
- const monthHolidays=[];
- for(let day=1;day<=total;day++){
-  if((first+day-1)%7===0&&day>1)h+='</tr><tr>';
-  const key=y+'-'+String(m+1).padStart(2,'0')+'-'+String(day).padStart(2,'0');
-  const holiday=holidays[key],today=day===d.getDate();
-  const classes=[today?'today':'',holiday?'holiday':''].filter(Boolean).join(' ');
-  h+='<td'+(classes?' class="'+classes+'"':'')+(holiday?' title="'+holiday+'"':'')+'>'+day+'</td>';
-  if(holiday)monthHolidays.push({day,name:holiday});
- }
- $('cal').innerHTML=h+'</tr>';
- $('holidayList').style.display=S.showHolidays?'':'none';
- $('holidayList').innerHTML=S.showHolidays?(monthHolidays.length?monthHolidays.map(x=>'<div><b>'+x.day+'</b> · '+x.name+'</div>').join(''):({uk:'Свят у цьому місяці немає',ru:'В этом месяце праздников нет',en:'No holidays this month'})[S.language]):'';
-}
+  <!-- ========================================================================
+       ВЫЕЗЖАЮЩАЯ ПАНЕЛЬ НАСТРОЕК (DRAWER)
+       ======================================================================== -->
+  <div id="settings-backdrop" onclick="toggleSettings(false)" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-40 hidden opacity-0 transition-opacity duration-300"></div>
 
-let weatherFXFrame=0,weatherFXParticles=[],weatherFXKind='clear',weatherFXSize={w:0,h:0},lastLightning=0;
-function resizeWeatherFX(){
- const canvas=$('weatherFX');if(!canvas)return;
- const dpr=Math.min(window.devicePixelRatio||1,1.5),w=window.innerWidth,h=window.innerHeight;
- canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';
- const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);weatherFXSize={w,h};
- const count=weatherFXKind==='snow'?Math.min(110,Math.round(w*h/10500)):Math.min(155,Math.round(w*h/7500));
- weatherFXParticles=Array.from({length:count},()=>({x:Math.random()*w,y:Math.random()*h,z:.35+Math.random()*.9,s:Math.random(),phase:Math.random()*Math.PI*2}));
-}
-function setWeatherScene(code){
- const kind=([71,73,75,77,85,86].includes(code))?'snow':([95,96,99].includes(code))?'storm':([51,53,55,61,63,65,80,81,82].includes(code))?'rain':'clear';
- if(kind===weatherFXKind)return;
- weatherFXKind=kind;document.body.dataset.weather=kind;
- if(kind!=='clear'&&!weatherFXParticles.length)resizeWeatherFX();
- if(kind==='clear')document.body.classList.remove('lightning-flash');
-}
-function drawWeatherFX(now){
- const canvas=$('weatherFX');if(!canvas)return;
- const ctx=canvas.getContext('2d'),{w,h}=weatherFXSize;
- ctx.clearRect(0,0,w,h);
- if(weatherFXKind!=='clear'&&w&&h){
-  const snow=weatherFXKind==='snow',storm=weatherFXKind==='storm';
-  for(const p of weatherFXParticles){
-   const depth=p.z,alpha=snow?.25+depth*.55:.12+depth*.34;
-   if(snow){
-    p.y+=(.35+depth*1.25);p.x+=Math.sin(now*.00055+p.phase)*.45;
-    if(p.y>h+8){p.y=-8;p.x=Math.random()*w}
-    if(p.x>w+8)p.x=-8;if(p.x< -8)p.x=w+8;
-    ctx.beginPath();ctx.fillStyle='rgba(231,244,255,'+alpha+')';ctx.shadowColor='rgba(190,225,255,.55)';ctx.shadowBlur=5*depth;ctx.arc(p.x,p.y,1+depth*2.1,0,Math.PI*2);ctx.fill();
-   }else{
-    p.y+= (7+depth*15);p.x-= (2+depth*4);
-    if(p.y>h+45||p.x< -50){p.y=-20-Math.random()*100;p.x=Math.random()*w+30}
-    ctx.strokeStyle='rgba(160,205,238,'+(alpha*(storm?1.25:1))+')';ctx.lineWidth=.6+depth*.8;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-4-depth*2,p.y+13+depth*22);ctx.stroke();
-   }
-  }
-  ctx.shadowBlur=0;
-  if(storm&&now-lastLightning>6500+Math.random()*9000){
-   lastLightning=now;document.body.classList.add('lightning-flash');setTimeout(()=>document.body.classList.remove('lightning-flash'),350);
-  }
- }
- weatherFXFrame=requestAnimationFrame(drawWeatherFX);
-}
-function startWeatherFX(){resizeWeatherFX();if(!weatherFXFrame)weatherFXFrame=requestAnimationFrame(drawWeatherFX)}
-window.addEventListener('resize',resizeWeatherFX,{passive:true});
-window.addEventListener('orientationchange',()=>setTimeout(resizeWeatherFX,180));
-startWeatherFX();
+  <aside id="settings-drawer" class="fixed top-0 right-0 h-full w-full max-w-md z-50 border-l p-6 overflow-y-auto flex flex-col justify-between"
+         style="background: #0F172A; border-color: rgba(255,255,255,0.12); color: #F8FAFC;">
+    <div>
+      <!-- Заголовок панели -->
+      <div class="flex items-center justify-between pb-4 border-b border-white/10">
+        <div>
+          <h3 class="text-lg font-bold" data-i18n="settingsTitle">Налаштування панелі</h3>
+          <p class="text-xs text-slate-400" data-i18n="settingsSubtitle">Зберігаються автоматично на цьому пристрої</p>
+        </div>
+        <button onclick="toggleSettings(false)" class="p-2 rounded-xl bg-white/5 hover:bg-white/15 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
 
-function moonDetails(date=new Date()){
- const synodic=29.530588853,epoch=Date.UTC(2000,0,6,18,14),days=(date.getTime()-epoch)/86400000;
- const phase=((days/synodic)%1+1)%1,illumination=(1-Math.cos(2*Math.PI*phase))/2;
- const names={
-  uk:['Новий місяць','Зростаючий серп','Перша чверть','Зростаючий опуклий','Повня','Спадаючий опуклий','Остання чверть','Спадаючий серп'],
-  ru:['Новолуние','Растущий серп','Первая четверть','Растущая луна','Полнолуние','Убывающая луна','Последняя четверть','Убывающий серп'],
-  en:['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Last quarter','Waning crescent']
- };
- const index=Math.min(7,Math.floor(phase*8)),icons=['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'];
- return {name:(names[S.language]||names.uk)[index],icon:icons[index],illumination:Math.round(illumination*100)};
-}
-function updateSunMoon(daily){
- const locale=({uk:'uk-UA',ru:'ru-RU',en:'en-US'})[S.language]||'uk-UA';
- const fmt=value=>value?new Date(value).toLocaleTimeString(locale,{hour:'2-digit',minute:'2-digit',hour12:false}):'--:--';
- $('sunrise').textContent=fmt(daily.sunrise?.[0]);$('sunset').textContent=fmt(daily.sunset?.[0]);
- const moon=moonDetails();$('moonName').textContent=moon.icon+' '+moon.name;$('moonPhase').textContent=moon.illumination+'%';
- $('sunriseLabel').textContent=({uk:'Схід',ru:'Восход',en:'Sunrise'})[S.language];
- $('sunsetLabel').textContent=({uk:'Захід',ru:'Закат',en:'Sunset'})[S.language];
-}
-async function weather(){
- const c=CITIES[S.city]||CITIES.kyiv;$('cityname').textContent=CITY_NAMES[S.city]?.[S.language]||c[0];$('wdesc').textContent=({uk:'Завантаження…',ru:'Загрузка…',en:'Loading…'})[S.language]||'Завантаження…';
- try{
-  const url='https://api.open-meteo.com/v1/forecast?latitude='+c[1]+'&longitude='+c[2]+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=auto&forecast_days=3';
-  const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json(),v=j.current;
-  $('temp').textContent=Math.round(v.temperature_2m)+'°';$('wdesc').textContent=({uk:WCODE[v.weather_code],ru:({0:'Ясно',1:'Преимущественно ясно',2:'Переменная облачность',3:'Облачно',45:'Туман',48:'Изморозь',51:'Морось',53:'Морось',55:'Морось',61:'Дождь',63:'Дождь',65:'Сильный дождь',71:'Снег',73:'Снег',75:'Сильный снег',80:'Ливень',81:'Ливень',82:'Сильный ливень',85:'Снегопад',86:'Сильный снегопад',95:'Гроза',96:'Гроза с градом',99:'Гроза с градом'}[v.weather_code]||'Погода обновлена'),en:({0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Cloudy',45:'Fog',48:'Rime fog',51:'Drizzle',53:'Drizzle',55:'Drizzle',61:'Rain',63:'Rain',65:'Heavy rain',71:'Snow',73:'Snow',75:'Heavy snow',80:'Showers',81:'Showers',82:'Heavy showers',85:'Snowfall',86:'Heavy snowfall',95:'Thunderstorm',96:'Thunderstorm with hail',99:'Thunderstorm with hail'}[v.weather_code]||'Weather updated')})[S.language]||WCODE[v.weather_code]||'Погода оновлена';
-  $('feels').textContent=({uk:'Відчувається як ',ru:'Ощущается как ',en:'Feels like '})[S.language]+Math.round(v.apparent_temperature)+'°';
-  $('humidity').textContent=Math.round(v.relative_humidity_2m)+'%';$('pressure').textContent=Math.round(v.surface_pressure);
-  $('wind').textContent=Math.round(v.wind_speed_10m);$('gust').textContent=Math.round(v.wind_gusts_10m||0)+' '+({uk:'км/год',ru:'км/ч',en:'km/h'}[S.language]||'км/год');$('windDir').textContent=windDirection(v.wind_direction_10m);$('weatherIcon').textContent=weatherEmoji(v.weather_code,v.is_day);setWeatherScene(v.weather_code);$('c-weather').classList.remove('updated');void $('c-weather').offsetWidth;$('c-weather').classList.add('updated');
-  updateSunMoon(j.daily);
-  $('forecast').innerHTML=j.daily.time.slice(1).map((t,i)=>'<span>'+DAYS[new Date(t+'T12:00:00').getDay()]+' '+Math.round(j.daily.temperature_2m_min[i+1])+'° / '+Math.round(j.daily.temperature_2m_max[i+1])+'°</span>').join('');
- }catch(e){setWeatherScene(-1);$('wdesc').textContent=({uk:'Немає зв’язку з погодним сервісом',ru:'Нет связи с погодным сервисом',en:'Weather service unavailable'})[S.language];$('feels').textContent='';console.warn('Weather:',e)}
-}
-function windDirection(deg){const names={uk:['Пн','ПнСх','Сх','ПдСх','Пд','ПдЗх','Зх','ПнЗх'],ru:['С','СВ','В','ЮВ','Ю','ЮЗ','З','СЗ'],en:['N','NE','E','SE','S','SW','W','NW']};return (names[S.language]||names.uk)[Math.round((Number(deg)||0)/45)%8]}
-function weatherEmoji(code,isDay){if(code===0)return isDay?'☀️':'🌙';if([1,2].includes(code))return isDay?'🌤️':'☁️';if([3,45,48].includes(code))return '☁️';if([51,53,55,61,63,65,80,81,82].includes(code))return '🌧️';if([71,73,75,77,85,86].includes(code))return '🌨️';if([95,96,99].includes(code))return '⛈️';return '🌡️'}
-async function airQuality(){const c=CITIES[S.city]||CITIES.kyiv;try{const u='https://air-quality-api.open-meteo.com/v1/air-quality?latitude='+c[1]+'&longitude='+c[2]+'&current=european_aqi,pm2_5,pm10&timezone=auto';const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw Error('AQI '+r.status);const j=await r.json(),v=j.current;$('aqi').textContent=Math.round(v.european_aqi);$('pm25').textContent=Number(v.pm2_5).toFixed(1)+' '+({uk:'мкг/м³',ru:'мкг/м³',en:'µg/m³'}[S.language]||'мкг/м³');$('aqi').title=aqiLabel(v.european_aqi)}catch(e){$('aqi').textContent='—';$('pm25').textContent='—';console.warn('Air quality:',e)}}
-function aqiLabel(v){const labels={uk:['Дуже добре','Добре','Помірно','Погано','Дуже погано','Надзвичайно погано'],ru:['Очень хорошо','Хорошо','Умеренно','Плохо','Очень плохо','Крайне плохо'],en:['Very good','Good','Moderate','Poor','Very poor','Extremely poor']},i=v<=20?0:v<=40?1:v<=60?2:v<=80?3:v<=100?4:5;return (labels[S.language]||labels.uk)[i]}
-async function rates(){
- try{const r=await fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();
- const items=S.cur.map(cc=>{const x=j.find(i=>i.cc===cc);return x?'<div class="rate">'+cc+' '+x.rate.toFixed(2)+'</div>':''}).join('');
- $('rbox').className='rates'+(S.cur.length>2?' many':'');$('rbox').innerHTML=items||tr('Выберите валюты в настройках');
- }catch(e){$('rbox').textContent=tr('Не удалось загрузить курс НБУ');console.warn('Rates:',e)}
-}
-async function viaRss2Json(url){const r=await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(url));if(!r.ok)throw new Error('RSS proxy');const j=await r.json();return (j.items||[]).map(x=>x.title)}
-async function viaProxy(url){const r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(url));if(!r.ok)throw new Error('RSS proxy');const xml=new DOMParser().parseFromString(await r.text(),'text/xml');return [...xml.querySelectorAll('item > title')].map(x=>x.textContent)}
+      <!-- Секция 1: Визуальная тема -->
+      <div class="mt-5">
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2" data-i18n="themeLabel">Візуальна тема</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="setTheme('dark')" data-theme-opt="dark" class="theme-btn p-2.5 rounded-xl border border-white/10 text-left transition hover:border-sky-400/50">
+            <div class="text-sm font-semibold text-sky-400">Dark Slate</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Темний графіт</div>
+          </button>
+          <button onclick="setTheme('oled')" data-theme-opt="oled" class="theme-btn p-2.5 rounded-xl border border-white/10 text-left transition hover:border-amber-400/50">
+            <div class="text-sm font-semibold text-amber-400">OLED Night</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">StandBy #000</div>
+          </button>
+          <button onclick="setTheme('glass')" data-theme-opt="glass" class="theme-btn p-2.5 rounded-xl border border-white/10 text-left transition hover:border-blue-400/50">
+            <div class="text-sm font-semibold text-blue-300">Dark Glass</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Адаптивний темний</div>
+          </button>
+          <button onclick="setTheme('contrast')" data-theme-opt="contrast" class="theme-btn p-2.5 rounded-xl border border-white/10 text-left transition hover:border-cyan-400/50">
+            <div class="text-sm font-semibold text-cyan-300">Contrast</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Для ТВ / без blur</div>
+          </button>
+        </div>
+      </div>
 
-const TICKER_CONTENT={
- uk:{
- jokes:['— Чому програміст не любить природу? Там забагато багів.','— Я не лінивий. Я в режимі енергозбереження.','— Як називається дуже спокійний Wi-Fi? Без нервової мережі.','— Будильник: «Прокидайся!» Я: «Надішли запит у письмовій формі».'],
- quotes:['«Не відкладай на завтра те, що можна зробити післязавтра».','«Досвід — це ім’я, яке кожен дає своїм помилкам».','«Маленькі кроки теж ведуть уперед».','«Порядок — це коли знаєш, де шукати хаос».'],
- facts:['Восьминоги мають три серця.','Блискавка нагріває повітря сильніше, ніж поверхня Сонця.','Мед за правильного зберігання може залишатися придатним дуже довго.','На Венері доба довша за рік.']
- },
- ru:{
- jokes:['— Почему программист не любит природу? Там слишком много багов.','— Я не ленивый. Я в режиме энергосбережения.','— Как называется спокойный Wi-Fi? Без нервной сети.','— Будильник: «Вставай!» Я: «Пришлите запрос в письменном виде».'],
- quotes:['«Не откладывай на завтра то, что можно сделать послезавтра».','«Опыт — это имя, которое каждый даёт своим ошибкам».','«Даже маленькие шаги ведут вперёд».','«Порядок — это когда знаешь, где искать хаос».'],
- facts:['У осьминога три сердца.','Молния нагревает воздух сильнее, чем поверхность Солнца.','При правильном хранении мёд может сохраняться очень долго.','На Венере сутки длиннее года.']
- },
- en:{
- jokes:['Why did the computer go to the doctor? It caught a virus.','I am not lazy. I am in energy-saving mode.','The alarm clock said “Wake up”. I asked it to file a request.'],
- quotes:['“Great things are done by a series of small things brought together.”','“Well begun is half done.”','“Simplicity is the ultimate sophistication.”'],
- facts:['An octopus has three hearts.','Lightning heats the air hotter than the surface of the Sun.','A day on Venus is longer than its year.']
- }
-};
-let tickerNews=[],tickerIndex=0,tickerTimer=null;
-function tickerItems(){const c=TICKER_CONTENT[S.language]||TICKER_CONTENT.uk,mode=S.contentMode||'mixed';if(mode==='news')return tickerNews.length?tickerNews:[tr('Новости временно недоступны')];if(mode==='jokes')return c.jokes;if(mode==='quotes')return c.quotes;if(mode==='facts')return c.facts;return [...c.jokes,...c.quotes,...c.facts,...tickerNews]}
-function renderTicker(){const items=tickerItems();if(!items.length)return;$('ntext').textContent=items[tickerIndex%items.length];tickerIndex++;setSpeed()}
-function setSpeed(){const el=$('ntext');el.style.animation='none';void el.offsetWidth;el.style.animation='run '+Math.max(15,el.offsetWidth/Math.max(30,S.speed))+'s linear infinite'}
-async function news(){
- const url=(FEEDS[S.feed]||FEEDS.tsn)[1];
- for(const loader of [viaRss2Json,viaProxy])try{const titles=await loader(url);if(titles.length){tickerNews=titles.slice(0,20);if(S.contentMode==='news'||S.contentMode==='mixed')renderTicker();return}}catch(e){console.warn('News source:',e)}
- if(S.contentMode==='news')renderTicker();
-}
-function updateNight(){
- if(nightTimer)clearInterval(nightTimer);
- const check=()=>{const h=new Date().getHours();document.body.classList.toggle('dim',S.night&&(h>=23||h<7))};
- check();nightTimer=setInterval(check,60000);
-}
-async function toggleWake(){
- if(!S.wake){if(wakeLock){try{await wakeLock.release()}catch(e){}wakeLock=null}return}
- try{if('wakeLock'in navigator){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null})}else{S.wake=false;$('wake').checked=false;alert(({uk:'Цей браузер не підтримує утримання екрана. Вимкніть автоблокування iPhone у налаштуваннях iOS.',ru:'Этот браузер не поддерживает удержание экрана. Отключите автоблокировку iPhone в настройках iOS.',en:'This browser does not support keeping the screen awake. Disable iPhone Auto-Lock in iOS Settings.'}[S.language]))}}catch(e){S.wake=false;$('wake').checked=false;alert(({uk:'Не вдалося ввімкнути утримання екрана. Перевірте режим енергозбереження та налаштування iOS.',ru:'Не удалось включить удержание экрана. Проверьте режим энергосбережения и настройки iOS.',en:'Could not keep the screen awake. Check Low Power Mode and iOS settings.'}[S.language]))}
-}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.wake)toggleWake()});
-function bindRange(id,key,suffix,format){$(id).value=S[key];$(id+'V').textContent=format?format(S[key]):S[key]+suffix;$(id).oninput=()=>{S[key]=+$(id).value;$(id+'V').textContent=format?format(S[key]):S[key]+suffix;save();apply()}}
-function alarmDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open('meteo-alarm-audio',1);req.onupgradeneeded=()=>req.result.createObjectStore('audio');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
-async function saveAlarmAudio(file){const db=await alarmDb();return new Promise((resolve,reject)=>{const tx=db.transaction('audio','readwrite');tx.objectStore('audio').put(file,'custom');tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error)})}
-async function getAlarmAudio(){try{const db=await alarmDb();return await new Promise((resolve,reject)=>{const req=db.transaction('audio').objectStore('audio').get('custom');req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error)})}catch(e){return null}}
-function stopAlarmSound(){if(alarmTimer){clearInterval(alarmTimer);alarmTimer=null}alarmOscillators.forEach(o=>{try{o.stop()}catch(e){}});alarmOscillators=[];if(alarmBlobUrl){URL.revokeObjectURL(alarmBlobUrl);alarmBlobUrl=null}const audio=$('alarmAudio');if(audio){audio.pause();audio.removeAttribute('src');audio.load()}}
-function toneSequence(kind){return kind==='gentle'?[[523,.22],[659,.22],[784,.35],[659,.22],[784,.35],[1046,.5]]:kind==='digital'?[[880,.12],[0,.08],[1175,.12],[0,.08],[1568,.25],[0,.12],[1175,.25]]:[[880,.18],[0,.12],[880,.18],[0,.12],[1175,.35],[0,.18],[880,.18],[0,.12],[1175,.35]]}
-function playAlarmTone(kind){try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;alarmContext=alarmContext||new Ctx();alarmContext.resume();const seq=toneSequence(kind);let at=alarmContext.currentTime+.04;seq.forEach(([freq,duration])=>{if(freq){const osc=alarmContext.createOscillator(),gain=alarmContext.createGain();osc.type=kind==='gentle'?'sine':'square';osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.16,at+.025);gain.gain.setValueAtTime(.16,at+Math.max(.03,duration-.04));gain.gain.exponentialRampToValueAtTime(.0001,at+duration);osc.connect(gain);gain.connect(alarmContext.destination);osc.start(at);osc.stop(at+duration+.02);alarmOscillators.push(osc)}at+=duration})}catch(e){console.warn('Alarm audio:',e)}}
-async function playAlarm(){stopAlarmSound();if(S.alarm.tone==='custom'){const blob=await getAlarmAudio();if(blob){const audio=$('alarmAudio');alarmBlobUrl=URL.createObjectURL(blob);audio.src=alarmBlobUrl;audio.loop=true;try{await audio.play();return}catch(e){console.warn('Custom alarm playback:',e)}}}playAlarmTone(S.alarm.tone==='custom'?'classic':S.alarm.tone);alarmTimer=setInterval(()=>playAlarmTone(S.alarm.tone==='custom'?'classic':S.alarm.tone),2600)}
-function ringAlarm(){$('alarmClock').textContent=S.alarm.time;$('alarmOverlay').classList.add('active');playAlarm();if(!S.alarm.days.length){S.alarm.enabled=false;$('alarmEnabled').checked=false;save()}}
-function checkAlarm(){if(!S.alarm?.enabled)return;const d=new Date(),day=d.getDay(),time=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),key=d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()+'-'+time;if(time!==S.alarm.time||lastAlarmKey===key)return;if(S.alarm.days.length&&!S.alarm.days.includes(day))return;lastAlarmKey=key;ringAlarm()}
-function stopAlarm(){stopAlarmSound();$('alarmOverlay').classList.remove('active')}
-function bindAlarm(){const a=S.alarm;$('alarmTime').value=a.time||'07:00';$('alarmTone').value=a.tone||'classic';$('alarmEnabled').checked=!!a.enabled;$('alarmDays').querySelectorAll('input').forEach(el=>el.checked=(a.days||[]).includes(Number(el.value)));$('alarmFileName').textContent=a.fileName||tr('Своя мелодия не выбрана');const saveAlarm=()=>{S.alarm={...S.alarm,time:$('alarmTime').value||'07:00',tone:$('alarmTone').value,days:[...$('alarmDays').querySelectorAll('input:checked')].map(x=>Number(x.value)),enabled:$('alarmEnabled').checked};save()};['alarmTime','alarmTone','alarmEnabled'].forEach(id=>$(id).onchange=()=>{saveAlarm();if(id==='alarmEnabled'&&$('alarmEnabled').checked){try{const Ctx=window.AudioContext||window.webkitAudioContext;if(Ctx){alarmContext=alarmContext||new Ctx();alarmContext.resume()}}catch(e){console.warn('Alarm audio unlock:',e)}}});$('alarmDays').querySelectorAll('input').forEach(el=>el.onchange=saveAlarm);$('chooseAlarmFile').onclick=()=>$('alarmFile').click();$('alarmFile').onchange=async()=>{const file=$('alarmFile').files?.[0];if(!file)return;if(!file.type.startsWith('audio/')){alert(tr('Выбери аудиофайл'));return}try{await saveAlarmAudio(file);S.alarm.fileName=file.name;S.alarm.tone='custom';$('alarmTone').value='custom';$('alarmFileName').textContent=file.name;saveAlarm()}catch(e){alert(tr('Не удалось сохранить аудиофайл'))}};$('alarmPreview').onclick=()=>{stopAlarmSound();if(S.alarm.tone==='custom')playAlarm();else playAlarmTone(S.alarm.tone)};$('alarmStop').onclick=stopAlarm}
-function buildPanel(){
- $('themeSetting').value=S.theme||'dark';$('themeSetting').onchange=()=>{S.theme=$('themeSetting').value;save();apply()};
- document.querySelectorAll('[data-show]').forEach(el=>{el.checked=!!S.show[el.dataset.show];el.onchange=()=>{S.show[el.dataset.show]=el.checked;save();apply()}});
- const checks={showDate:'showDate',showHolidays:'showHolidays',seconds:'seconds',hour24:'hour24',compact:'compact',night:'night',wake:'wake'};
- Object.entries(checks).forEach(([id,key])=>{$(id).checked=!!S[key];$(id).onchange=async()=>{S[key]=$(id).checked;save();apply();if(key==='wake')await toggleWake()}});
- $('font').value=S.font;$('font').onchange=()=>{S.font=$('font').value;save();apply()};
- bindRange('fontScale','fontScale','',v=>Math.round(v*100)+'%');bindRange('clockScale','clockScale','',v=>Math.round(v*100)+'%');
- bindRange('radius','radius',' px');bindRange('gap','gap',' px');bindRange('weight','weight','',v=>v);bindRange('clockWeight','clockWeight','',v=>v);bindRange('headingWeight','headingWeight','',v=>v);
- $('language').value=S.language||'uk';$('language').onchange=()=>{S.language=$('language').value;save();location.reload()};
- $('device').value=S.device||'auto';$('device').onchange=()=>{S.device=$('device').value;save();apply()};
- $('colors').innerHTML=Object.entries(COLOR_LABELS).map(([k,label])=>'<label class="setting">'+label+'<input type="color" data-color="'+k+'"></label>').join('');
- document.querySelectorAll('[data-color]').forEach(el=>{el.value=S.colors[el.dataset.color];el.oninput=()=>{S.colors[el.dataset.color]=el.value;save();apply()}});
- $('city').innerHTML=Object.keys(CITIES).map(k=>'<option value="'+k+'">'+CITIES[k][0]+'</option>').join('');$('city').value=S.city;
- $('city').onchange=()=>{S.city=$('city').value;save();weather()};
- $('curs').innerHTML=CURS.map(c=>'<label style="display:inline-flex;align-items:center;gap:5px;margin-left:8px">'+c+'<input type="checkbox" value="'+c+'"></label>').join('');
- document.querySelectorAll('#curs input').forEach(el=>{el.checked=S.cur.includes(el.value);el.onchange=()=>{S.cur=[...document.querySelectorAll('#curs input:checked')].map(i=>i.value);save();rates()}});
- $('feed').innerHTML=Object.keys(FEEDS).map(k=>'<option value="'+k+'">'+FEEDS[k][0]+'</option>').join('');$('feed').value=S.feed;$('feed').onchange=()=>{S.feed=$('feed').value;save();news()};$('contentMode').value=S.contentMode||'mixed';$('contentMode').onchange=()=>{S.contentMode=$('contentMode').value;tickerIndex=0;save();$('feedSetting').style.display=['news','mixed'].includes(S.contentMode)?'':'none';renderTicker()};$('feedSetting').style.display=['news','mixed'].includes(S.contentMode||'mixed')?'':'none';
- bindRange('speed','speed','',v=>v+' px/с');$('speed').oninput=()=>{S.speed=+$('speed').value;$('speedV').textContent=S.speed+' px/с';save();setSpeed()};
- bindAlarm();
- $('refresh').onclick=()=>refreshAll();
- $('reset').onclick=()=>{if(confirm(({uk:'Скинути всі налаштування панелі?',ru:'Сбросить все настройки панели?',en:'Reset all dashboard settings?'}[S.language]))){S=JSON.parse(JSON.stringify(DEF));save();buildPanel();translateUI();apply();refreshAll()}};
-}
-function refreshAll(){weather();airQuality();rates();news();calendar()}
-$('gear').onclick=()=>$('panel').hidden=false;$('closebtn').onclick=()=>$('panel').hidden=true;
-window.addEventListener('resize',()=>{if((S.device||'auto')==='auto')applyDevice()});window.addEventListener('orientationchange',()=>{if((S.device||'auto')==='auto')setTimeout(applyDevice,150)});if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{if((S.device||'auto')==='auto')applyDevice()});
+      <!-- Секция 2: Город и погодный сценарий (для демонстрации адаптивного фона) -->
+      <div class="mt-5 grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5" data-i18n="cityLabel">Місто</label>
+          <select id="select-city" onchange="changeCity(this.value)" class="w-full p-2.5 rounded-xl bg-slate-800 border border-white/10 text-sm text-white outline-none">
+            <option value="kyiv">Київ</option>
+            <option value="lviv">Львів</option>
+            <option value="odesa">Одеса</option>
+            <option value="kharkiv">Харків</option>
+            <option value="dnipro">Дніпро</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5" data-i18n="weatherSceneLabel">Сценарій фону</label>
+          <select id="select-weather-scene" onchange="changeWeatherScene(this.value)" class="w-full p-2.5 rounded-xl bg-slate-800 border border-white/10 text-sm text-white outline-none">
+            <option value="cloudy">Хмарно (Графіт)</option>
+            <option value="clear">Ясно (Небо)</option>
+            <option value="rain">Дощ (Глибокий синій)</option>
+            <option value="night">Ніч (Сутінки)</option>
+          </select>
+        </div>
+      </div>
 
-/* Show only the current Monday-Sunday week in the dashboard calendar. */
-const renderFullCalendar=calendar;
-calendar=function(){
- renderFullCalendar();
- const table=$('cal');
- if(!table)return;
- const rows=Array.from(table.querySelectorAll('tr'));
- const current=rows.find(row=>row.querySelector('td.today'));
- if(!current)return;
- rows.forEach(row=>{row.style.display=(row===rows[0]||row===current)?'':'none'});
- table.dataset.view='week';
-};
+      <!-- Секция 3: Язык и Профиль экрана -->
+      <div class="mt-5 grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5" data-i18n="langLabel">Мова інтерфейсу</label>
+          <select id="select-lang" onchange="setLanguage(this.value)" class="w-full p-2.5 rounded-xl bg-slate-800 border border-white/10 text-sm text-white outline-none">
+            <option value="uk">Українська</option>
+            <option value="ru">Русский</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5" data-i18n="profileLabel">Профіль екрана</label>
+          <select id="select-profile" onchange="setProfile(this.value)" class="w-full p-2.5 rounded-xl bg-slate-800 border border-white/10 text-sm text-white outline-none">
+            <option value="auto">Авто (Bento Grid)</option>
+            <option value="iphone">iPhone StandBy</option>
+            <option value="tv">ТВ / Великий екран</option>
+          </select>
+        </div>
+      </div>
 
-buildPanel();translateUI();apply();calendar();refreshAll();renderTicker();setInterval(tick,1000);setInterval(checkAlarm,1000);setInterval(renderTicker,18000);setInterval(calendar,3600000);setInterval(weather,900000);setInterval(airQuality,1800000);setInterval(rates,3600000);setInterval(news,600000);
-</script>
+      <!-- Секция 4: Переключатели отображения и защиты экрана -->
+      <div class="mt-5 space-y-2.5">
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400" data-i18n="displayOptionsLabel">Параметри екрана</label>
+
+        <label class="flex items-center justify-between p-3 rounded-xl bg-slate-800/70 border border-white/5 cursor-pointer">
+          <span class="text-sm" data-i18n="showSeconds">Показувати секунди</span>
+          <input type="checkbox" id="chk-seconds" onchange="toggleOption('showSeconds', this.checked)" class="w-4 h-4 accent-sky-400" checked>
+        </label>
+
+        <label class="flex items-center justify-between p-3 rounded-xl bg-slate-800/70 border border-white/5 cursor-pointer">
+          <span class="text-sm" data-i18n="use24h">24-годинний формат часу</span>
+          <input type="checkbox" id="chk-24h" onchange="toggleOption('use24h', this.checked)" class="w-4 h-4 accent-sky-400" checked>
+        </label>
+
+        <label class="flex items-center justify-between p-3 rounded-xl bg-slate-800/70 border border-white/5 cursor-pointer">
+          <span class="text-sm" data-i18n="compactMode">Компактний режим</span>
+          <input type="checkbox" id="chk-compact" onchange="toggleOption('compactMode', this.checked)" class="w-4 h-4 accent-sky-400">
+        </label>
+
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-800/70 border border-white/5">
+          <div>
+            <div class="text-sm" data-i18n="pixelShiftLabel">Захист від вигоряння (Pixel Shift)</div>
+            <div class="text-[11px] text-slate-400" data-i18n="pixelShiftHint">Зсув сітки на 2-3px кожні 5 хв</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="triggerPixelShiftDemo()" class="px-2 py-1 text-xs rounded-lg bg-white/10 hover:bg-white/20">Тест</button>
+            <input type="checkbox" id="chk-pixelshift" onchange="toggleOption('pixelShift', this.checked)" class="w-4 h-4 accent-sky-400" checked>
+          </div>
+        </div>
+      </div>
+
+      <!-- Секция 5: Будильник -->
+      <div id="settings-alarm-section" class="mt-5 p-4 rounded-2xl bg-slate-800/90 border border-amber-400/20">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-sm font-bold text-amber-400 flex items-center gap-1.5">
+            ⏰ <span data-i18n="alarmTitle">Будильник</span>
+          </span>
+          <label class="flex items-center gap-2 text-xs cursor-pointer">
+            <input type="checkbox" id="chk-alarm-enabled" onchange="updateAlarmSettings()" class="w-4 h-4 accent-amber-400" checked>
+            <span data-i18n="alarmActive">Увімкнено</span>
+          </label>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <input type="time" id="input-alarm-time" value="07:00" onchange="updateAlarmSettings()"
+                 class="flex-1 p-2.5 rounded-xl bg-slate-900 border border-white/10 text-lg font-bold text-white tabular-nums outline-none">
+          <button onclick="triggerAlarmNow()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition cursor-pointer">
+            🔔 <span data-i18n="testAlarm">Тест</span>
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-400 mt-2" data-i18n="alarmNote">
+          Для надійного спрацювання залишайте вкладку відкритою з увімкненим режимом екрана.
+        </p>
+      </div>
+    </div>
+
+    <!-- Нижний футер настроек -->
+    <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+      <span>Метеостанція UI 2.0</span>
+      <button onclick="resetSettings()" class="text-rose-400 hover:underline cursor-pointer" data-i18n="resetBtn">Скинути налаштування</button>
+    </div>
+  </aside>
+
+  <!-- ========================================================================
+       ПОЛНОЭКРАННЫЙ РЕЖИМ СРАБАТЫВАНИЯ БУДИЛЬНИКА (SUNRISE SCREEN)
+       ======================================================================== -->
+  <div id="alarm-overlay" class="fixed inset-0 z-50 hidden flex-col items-center justify-between p-8 text-white text-center select-none">
+    <div class="mt-6">
+      <span class="px-4 py-1.5 rounded-full bg-black/25 backdrop-blur-md text-sm font-semibold uppercase tracking-widest">
+        ⏰ <span data-i18n="alarmRinging">Будильник</span>
+      </span>
+    </div>
+
+    <div class="my-auto">
+      <div id="alarm-ring-time" class="text-7xl sm:text-9xl font-extrabold tracking-tight tabular-nums drop-shadow-lg">
+        07:00
+      </div>
+      <p id="alarm-ring-weather" class="mt-4 text-xl sm:text-2xl font-medium opacity-95">
+        Київ • +2° Хмарно з проясненнями
+      </p>
+    </div>
+
+    <div class="w-full max-w-xl grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+      <button onclick="snoozeAlarm()" class="py-5 px-6 rounded-3xl bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/30 text-xl font-bold transition active:scale-95 cursor-pointer">
+        💤 <span data-i18n="snooze5">Відкласти на 5 хв</span>
+      </button>
+      <button onclick="stopAlarm()" class="py-5 px-6 rounded-3xl bg-white text-slate-950 hover:bg-slate-100 text-xl font-extrabold shadow-2xl transition active:scale-95 cursor-pointer">
+        ☀️ <span data-i18n="stopAlarm">Вимкнути</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Всплывающее уведомление (Toast вместо alert) -->
+  <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-900/95 border border-white/15 text-white text-sm font-medium shadow-xl opacity-0 pointer-events-none transition-opacity duration-300">
+    Повідомлення
+  </div>
+
+  <!-- ========================================================================
+       ЛОГИКА ПРИЛОЖЕНИЯ (ЧАСЫ, ПОГОДА, СВЯТА, TICKER-FADE, БУДИЛЬНИК, WAKE LOCK)
+       ======================================================================== -->
+  <script>
+    /* ------------------------------------------------------------------------
+       1. СЛОВАРЬ ЛОКАЛИЗАЦИИ (UK / RU / EN)
+       ------------------------------------------------------------------------ */
+    const I18N = {
+      uk: {
+        screenOn: 'Екран',
+        nextHolidayLabel: 'Найближче свято',
+        feelsLike: 'Відчувається як',
+        humidity: 'Вологість',
+        pressure: 'Тиск',
+        wind: 'Вітер',
+        nbuRates: 'Курс НБУ',
+        weekCalendar: 'Поточний тиждень',
+        settingsTitle: 'Налаштування панелі',
+        settingsSubtitle: 'Зберігаються автоматично на цьому пристрої',
+        themeLabel: 'Візуальна тема',
+        cityLabel: 'Місто',
+        weatherSceneLabel: 'Сценарій фону',
+        langLabel: 'Мова інтерфейсу',
+        profileLabel: 'Профіль екрана',
+        displayOptionsLabel: 'Параметри екрана',
+        showSeconds: 'Показувати секунди',
+        use24h: '24-годинний формат часу',
+        compactMode: 'Компактний режим',
+        pixelShiftLabel: 'Захист від вигоряння (Pixel Shift)',
+        pixelShiftHint: 'Зсув сітки на 2-3px кожні 5 хв',
+        alarmTitle: 'Будильник',
+        alarmActive: 'Увімкнено',
+        testAlarm: 'Тест',
+        alarmNote: 'Для надійного спрацювання залишайте вкладку відкритою з увімкненим режимом екрана.',
+        resetBtn: 'Скинути налаштування',
+        alarmRinging: 'Будильник',
+        snooze5: 'Відкласти на 5 хв',
+        stopAlarm: 'Вимкнути',
+        daysFull: ['Неділя', 'Понеділок', 'Вівторок', 'Середа', 'Четвер', 'Пʼятниця', 'Субота'],
+        daysShort: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'],
+        monthsGen: ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'],
+        monthsNom: ['Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень', 'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'],
+        aqiGood: 'Добре',
+        aqiModerate: 'Помірно',
+        categories: {
+          news: { name: 'Новини', icon: '📰' },
+          facts: { name: 'Цікаві факти', icon: '💡' },
+          quotes: { name: 'Крилаті фрази', icon: '💬' },
+          jokes: { name: 'Анекдоти', icon: '😄' }
+        }
+      },
+      ru: {
+        screenOn: 'Экран',
+        nextHolidayLabel: 'Ближайший праздник',
+        feelsLike: 'Ощущается как',
+        humidity: 'Влажность',
+        pressure: 'Давление',
+        wind: 'Ветер',
+        nbuRates: 'Курс НБУ',
+        weekCalendar: 'Текущая неделя',
+        settingsTitle: 'Настройки панели',
+        settingsSubtitle: 'Сохраняются автоматически на этом устройстве',
+        themeLabel: 'Визуальная тема',
+        cityLabel: 'Город',
+        weatherSceneLabel: 'Сценарий фона',
+        langLabel: 'Язык интерфейса',
+        profileLabel: 'Профиль экрана',
+        displayOptionsLabel: 'Параметры экрана',
+        showSeconds: 'Показывать секунды',
+        use24h: '24-часовой формат времени',
+        compactMode: 'Компактный режим',
+        pixelShiftLabel: 'Защита от выгорания (Pixel Shift)',
+        pixelShiftHint: 'Сдвиг сетки на 2-3px каждые 5 мин',
+        alarmTitle: 'Будильник',
+        alarmActive: 'Включён',
+        testAlarm: 'Тест',
+        alarmNote: 'Для надёжного срабатывания оставляйте вкладку открытой с активным экраном.',
+        resetBtn: 'Сбросить настройки',
+        alarmRinging: 'Будильник',
+        snooze5: 'Отложить на 5 мин',
+        stopAlarm: 'Выключить',
+        daysFull: ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'],
+        daysShort: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
+        monthsGen: ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'],
+        monthsNom: ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'],
+        aqiGood: 'Хорошо',
+        aqiModerate: 'Умеренно',
+        categories: {
+          news: { name: 'Новости', icon: '📰' },
+          facts: { name: 'Факты', icon: '💡' },
+          quotes: { name: 'Цитаты', icon: '💬' },
+          jokes: { name: 'Анекдоты', icon: '😄' }
+        }
+      },
+      en: {
+        screenOn: 'Screen',
+        nextHolidayLabel: 'Upcoming Holiday',
+        feelsLike: 'Feels like',
+        humidity: 'Humidity',
+        pressure: 'Pressure',
+        wind: 'Wind',
+        nbuRates: 'NBU Rates',
+        weekCalendar: 'Current Week',
+        settingsTitle: 'Dashboard Settings',
+        settingsSubtitle: 'Saved locally on this device',
+        themeLabel: 'Visual Theme',
+        cityLabel: 'City',
+        weatherSceneLabel: 'Backdrop Scene',
+        langLabel: 'Language',
+        profileLabel: 'Display Profile',
+        displayOptionsLabel: 'Screen Options',
+        showSeconds: 'Show seconds',
+        use24h: '24-hour clock format',
+        compactMode: 'Compact mode',
+        pixelShiftLabel: 'Burn-in Protection (Pixel Shift)',
+        pixelShiftHint: 'Shifts layout by 2-3px every 5 min',
+        alarmTitle: 'Alarm Clock',
+        alarmActive: 'Enabled',
+        testAlarm: 'Test',
+        alarmNote: 'Keep this tab open with Screen Lock enabled for reliable wake-up.',
+        resetBtn: 'Reset settings',
+        alarmRinging: 'Alarm',
+        snooze5: 'Snooze 5 min',
+        stopAlarm: 'Dismiss',
+        daysFull: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+        daysShort: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
+        monthsGen: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+        monthsNom: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+        aqiGood: 'Good',
+        aqiModerate: 'Moderate',
+        categories: {
+          news: { name: 'News', icon: '📰' },
+          facts: { name: 'Fun Facts', icon: '💡' },
+          quotes: { name: 'Quotes', icon: '💬' },
+          jokes: { name: 'Humor', icon: '😄' }
+        }
+      }
+    };
+
+    /* ------------------------------------------------------------------------
+       2. ДАННЫЕ ГОРОДОВ И ЛЕНТЫ КОНТЕНТА
+       ------------------------------------------------------------------------ */
+    const CITIES_DATA = {
+      kyiv: {
+        name: { uk: 'Київ', ru: 'Киев', en: 'Kyiv' },
+        temp: '+2°', feels: '-1°',
+        desc: { uk: 'Хмарно з проясненнями', ru: 'Облачно с прояснениями', en: 'Partly Cloudy' },
+        scene: 'cloudy', humidity: '78%', pressure: '1018 гПа', wind: '3.4 м/с',
+        aqi: 28, pm25: '6.8', sunrise: '07:41', sunset: '15:54', sunProgress: 0.72
+      },
+      lviv: {
+        name: { uk: 'Львів', ru: 'Львов', en: 'Lviv' },
+        temp: '+4°', feels: '+1°',
+        desc: { uk: 'Невеликий дощ', ru: 'Небольшой дождь', en: 'Light Rain' },
+        scene: 'rain', humidity: '86%', pressure: '1014 гПа', wind: '4.1 м/с',
+        aqi: 21, pm25: '5.1', sunrise: '08:04', sunset: '16:21', sunProgress: 0.68
+      },
+      odesa: {
+        name: { uk: 'Одеса', ru: 'Одесса', en: 'Odesa' },
+        temp: '+7°', feels: '+5°',
+        desc: { uk: 'Ясно та сонячно', ru: 'Ясно и солнечно', en: 'Clear & Sunny' },
+        scene: 'clear', humidity: '65%', pressure: '1022 гПа', wind: '2.8 м/с',
+        aqi: 34, pm25: '8.2', sunrise: '07:29', sunset: '16:04', sunProgress: 0.75
+      },
+      kharkiv: {
+        name: { uk: 'Харків', ru: 'Харьков', en: 'Kharkiv' },
+        temp: '0°', feels: '-4°',
+        desc: { uk: 'Похмуро, без опадів', ru: 'Пасмурно, без осадков', en: 'Overcast' },
+        scene: 'cloudy', humidity: '81%', pressure: '1020 гПа', wind: '4.5 м/с',
+        aqi: 31, pm25: '7.4', sunrise: '07:18', sunset: '15:33', sunProgress: 0.78
+      },
+      dnipro: {
+        name: { uk: 'Дніпро', ru: 'Днепр', en: 'Dnipro' },
+        temp: '+3°', feels: '0°',
+        desc: { uk: 'Малохмарно', ru: 'Малооблачно', en: 'Mostly Clear' },
+        scene: 'clear', humidity: '72%', pressure: '1019 гПа', wind: '3.0 м/с',
+        aqi: 39, pm25: '9.5', sunrise: '07:21', sunset: '15:43', sunProgress: 0.76
+      }
+    };
+
+    const TICKER_ITEMS = [
+      { cat: 'news', text: 'У Києві спостерігається стабільний атмосферний тиск та чисте повітря у більшості районів.' },
+      { cat: 'facts', text: 'Найвищий атмосферний тиск на Землі (1084.8 гПа) було зафіксовано в Монголії у 2001 році.' },
+      { cat: 'quotes', text: '«Немає поганої погоди — є лише неправильно підібраний одяг.» — Скандинавська приказка' },
+      { cat: 'jokes', text: 'Синоптики ніколи не помиляються з прогнозом погоди — вони просто іноді плутають дати і міста.' },
+      { cat: 'news', text: 'Національний банк України оновив офіційний курс основних валют на поточний банківський день.' },
+      { cat: 'facts', text: 'Сонячному світлу потрібно приблизно 8 хвилин і 20 секунд, щоб подолати відстань від Сонця до Землі.' }
+    ];
+
+    /* ------------------------------------------------------------------------
+       3. СОСТОЯНИЕ ПРИЛОЖЕНИЯ И LOCALSTORAGE
+       ------------------------------------------------------------------------ */
+    const DEFAULT_STATE = {
+      theme: 'dark',
+      city: 'kyiv',
+      weatherScene: 'cloudy',
+      lang: 'uk',
+      profile: 'auto',
+      showSeconds: true,
+      use24h: true,
+      compactMode: false,
+      pixelShift: true,
+      alarmEnabled: true,
+      alarmTime: '07:00',
+      tickerCategory: 'all'
+    };
+
+    let state = { ...DEFAULT_STATE };
+    try {
+      const saved = JSON.parse(localStorage.getItem('meteo_bento_v3'));
+      if (saved) state = { ...DEFAULT_STATE, ...saved };
+    } catch (e) {
+      console.warn('Не вдалося завантажити налаштування:', e);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('meteo_bento_v3', JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    /* ------------------------------------------------------------------------
+       4. ЧАСЫ, ДАТА, ПРАЗДНИКИ УКРАИНЫ И НЕДЕЛЬНЫЙ КАЛЕНДАРЬ
+       ------------------------------------------------------------------------ */
+    function updateClockAndDate() {
+      const now = new Date();
+      const langDict = I18N[state.lang] || I18N.uk;
+
+      let hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+
+      const ampmEl = document.getElementById('clock-ampm');
+      if (!state.use24h) {
+        const isPM = hours >= 12;
+        ampmEl.textContent = isPM ? 'PM' : 'AM';
+        ampmEl.classList.remove('hidden');
+        hours = hours % 12 || 12;
+      } else {
+        ampmEl.classList.add('hidden');
+      }
+
+      document.getElementById('clock-hours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('clock-minutes').textContent = minutes;
+      document.getElementById('clock-seconds-wrap').textContent = ':' + seconds;
+      document.getElementById('clock-seconds-wrap').style.display = state.showSeconds ? 'inline' : 'none';
+
+      // Форматирование даты
+      const dayName = langDict.daysFull[now.getDay()];
+      const dayNum = now.getDate();
+      const monthGen = langDict.monthsGen[now.getMonth()];
+      const year = now.getFullYear();
+
+      document.getElementById('date-display').textContent =
+        state.lang === 'en'
+          ? `${dayName}, ${monthGen} ${dayNum}, ${year}`
+          : `${dayName}, ${dayNum} ${monthGen} ${year}`;
+
+      // Проверка срабатывания будильника (в 00 секунд)
+      const currentHHMM = `${String(now.getHours()).padStart(2, '0')}:${minutes}`;
+      if (state.alarmEnabled && currentHHMM === state.alarmTime && now.getSeconds() === 0 && !alarmIsRinging) {
+        triggerAlarmNow();
+      }
+    }
+
+    function renderWeekCalendar() {
+      const now = new Date();
+      const langDict = I18N[state.lang] || I18N.uk;
+      document.getElementById('calendar-month-label').textContent = langDict.monthsNom[now.getMonth()];
+
+      // Находим понедельник текущей недели
+      const currentDay = now.getDay(); // 0 (Вс) - 6 (Сб)
+      const diffToMonday = currentDay === 0 ? -6 : 1 - currentDay;
+      const monday = new Date(now);
+      monday.setDate(now.getDate() + diffToMonday);
+
+      const grid = document.getElementById('week-calendar-grid');
+      grid.innerHTML = '';
+
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        const isToday = d.toDateString() === now.toDateString();
+        const isWeekend = i >= 5;
+
+        const cell = document.createElement('div');
+        cell.className = `py-1.5 rounded-xl flex flex-col items-center justify-center transition ${
+          isToday ? 'font-bold shadow-sm' : ''
+        }`;
+
+        if (isToday) {
+          cell.style.background = 'var(--accent)';
+          cell.style.color = state.theme === 'oled' ? '#000000' : '#0F172A';
+        } else {
+          cell.style.background = 'var(--pill-bg)';
+          cell.style.color = isWeekend ? '#FB7185' : 'var(--text-primary)';
+        }
+
+        cell.innerHTML = `
+          <span class="text-[10px] uppercase opacity-75">${langDict.daysShort[i]}</span>
+          <span class="text-sm font-semibold tabular-nums mt-0.5">${d.getDate()}</span>
+        `;
+        grid.appendChild(cell);
+      }
+    }
+
+    function updateHolidayDisplay() {
+      const now = new Date();
+      const m = now.getMonth() + 1;
+      const d = now.getDate();
+
+      // База праздников Украины (ММ-ДД)
+      const holidays = [
+        { m: 1, d: 1, uk: 'Новий рік', ru: 'Новый год', en: 'New Year’s Day' },
+        { m: 1, d: 22, uk: 'День Соборності України', ru: 'День Соборности Украины', en: 'Unity Day of Ukraine' },
+        { m: 3, d: 8, uk: 'Міжнародний жіночий день', ru: 'Международный женский день', en: 'International Women’s Day' },
+        { m: 5, d: 8, uk: 'День пам’яті та перемоги', ru: 'День памяти и победы', en: 'Day of Remembrance and Victory' },
+        { m: 6, d: 28, uk: 'День Конституції України', ru: 'День Конституции Украины', en: 'Constitution Day of Ukraine' },
+        { m: 7, d: 15, uk: 'День Української Державності', ru: 'День Украинской Государственности', en: 'Statehood Day' },
+        { m: 8, d: 24, uk: 'День Незалежності України', ru: 'День Независимости Украины', en: 'Independence Day of Ukraine' },
+        { m: 10, d: 1, uk: 'День захисників і захисниць України', ru: 'День защитников и защитниц Украины', en: 'Defenders Day of Ukraine' },
+        { m: 12, d: 6, uk: 'День Збройних Сил України', ru: 'День Вооружённых Сил Украины', en: 'Armed Forces Day of Ukraine' },
+        { m: 12, d: 25, uk: 'Різдво Христове', ru: 'Рождество Христово', en: 'Christmas Day' }
+      ];
+
+      // Поиск ближайшего праздника
+      let next = holidays.find(h => h.m > m || (h.m === m && h.d >= d)) || holidays[0];
+      const isToday = next.m === m && next.d === d;
+      const isTomorrow = next.m === m && next.d === d + 1;
+
+      const prefix = isToday
+        ? (state.lang === 'uk' ? 'Сьогодні • ' : state.lang === 'ru' ? 'Сегодня • ' : 'Today • ')
+        : isTomorrow
+          ? (state.lang === 'uk' ? 'Завтра • ' : state.lang === 'ru' ? 'Завтра • ' : 'Tomorrow • ')
+          : `${String(next.d).padStart(2, '0')}.${String(next.m).padStart(2, '0')} • `;
+
+      document.getElementById('holiday-display').textContent = prefix + next[state.lang];
+    }
+
+    /* ------------------------------------------------------------------------
+       5. ОБНОВЛЕНИЕ ПОГОДЫ И SVG-ДУГИ СОЛНЕЧНОГО ЦИКЛА
+       ------------------------------------------------------------------------ */
+    function renderWeather() {
+      const cityObj = CITIES_DATA[state.city] || CITIES_DATA.kyiv;
+      const langDict = I18N[state.lang] || I18N.uk;
+
+      document.getElementById('weather-city').textContent = cityObj.name[state.lang];
+      document.getElementById('weather-desc').textContent = cityObj.desc[state.lang];
+      document.getElementById('weather-temp').textContent = cityObj.temp;
+      document.getElementById('weather-feels').textContent = cityObj.feels;
+      document.getElementById('weather-humidity').textContent = cityObj.humidity;
+      document.getElementById('weather-pressure').textContent = cityObj.pressure;
+      document.getElementById('weather-wind').textContent = cityObj.wind;
+      document.getElementById('pm25-val').textContent = cityObj.pm25;
+      document.getElementById('sunrise-text').textContent = `↑ ${cityObj.sunrise}`;
+      document.getElementById('sunset-text').textContent = `↓ ${cityObj.sunset}`;
+
+      // Капсула AQI
+      const aqiLabel = cityObj.aqi <= 35 ? langDict.aqiGood : langDict.aqiModerate;
+      document.getElementById('aqi-text').textContent = `AQI ${cityObj.aqi} • ${aqiLabel}`;
+
+      // Положение солнца на SVG-дуге (полуэллипс от x=20 до x=180, центр x=100, y=52, rx=80, ry=46)
+      const p = Math.max(0.05, Math.min(0.95, cityObj.sunProgress));
+      const angle = Math.PI * (1 - p); // от PI (слева) до 0 (справа)
+      const sunX = 100 + 80 * Math.cos(angle);
+      const sunY = 52 - 46 * Math.sin(angle);
+
+      const marker = document.getElementById('sun-marker');
+      if (marker) {
+        marker.setAttribute('transform', `translate(${sunX.toFixed(1)}, ${sunY.toFixed(1)})`);
+      }
+      const arc = document.getElementById('sun-progress-arc');
+      if (arc) {
+        const totalLen = 185;
+        arc.setAttribute('stroke-dashoffset', (totalLen * (1 - p)).toFixed(1));
+      }
+
+      // Динамическая SVG-иконка погоды
+      const iconBox = document.getElementById('weather-icon-box');
+      const scene = state.weatherScene;
+      if (scene === 'clear') {
+        iconBox.innerHTML = `
+          <svg viewBox="0 0 64 64" class="w-16 h-16">
+            <circle cx="32" cy="32" r="14" fill="#FBBF24" />
+            <g stroke="#FBBF24" stroke-width="3" stroke-linecap="round">
+              <line x1="32" y1="6" x2="32" y2="12"/><line x1="32" y1="52" x2="32" y2="58"/>
+              <line x1="6" y1="32" x2="12" y2="32"/><line x1="52" y1="32" x2="58" y2="32"/>
+              <line x1="13.6" y1="13.6" x2="17.8" y2="17.8"/><line x1="46.2" y1="46.2" x2="50.4" y2="50.4"/>
+              <line x1="13.6" y1="50.4" x2="17.8" y2="46.2"/><line x1="46.2" y1="17.8" x2="50.4" y2="13.6"/>
+            </g>
+          </svg>`;
+      } else if (scene === 'rain') {
+        iconBox.innerHTML = `
+          <svg viewBox="0 0 64 64" class="w-16 h-16">
+            <path d="M20 40h25a11 11 0 0 0 1.5-21.9A15 15 0 0 0 17.5 22 10 10 0 0 0 20 40z" fill="#94A3B8"/>
+            <g stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round">
+              <line x1="22" y1="46" x2="19" y2="54"/><line x1="32" y1="46" x2="29" y2="54"/><line x1="42" y1="46" x2="39" y2="54"/>
+            </g>
+          </svg>`;
+      } else if (scene === 'night') {
+        iconBox.innerHTML = `
+          <svg viewBox="0 0 64 64" class="w-16 h-16">
+            <path d="M41 44A18 18 0 0 1 23 26c0-4.6 1.7-8.8 4.6-12A18 18 0 1 0 49 39.4 17.9 17.9 0 0 1 41 44z" fill="#FDE047"/>
+          </svg>`;
+      } else {
+        iconBox.innerHTML = `
+          <svg viewBox="0 0 64 64" class="w-16 h-16">
+            <circle cx="24" cy="24" r="10" fill="#FBBF24"/>
+            <path d="M22 44h24a10 10 0 0 0 1.4-19.9A13.5 13.5 0 0 0 21 27.5 9 9 0 0 0 22 44z" fill="#E2E8F0"/>
+          </svg>`;
+      }
+    }
+
+    /* ------------------------------------------------------------------------
+       6. НИЖНЯЯ ЛЕНТА КОНТЕНТА (TICKER-FADE С ПРОГРЕСС-БАРОМ)
+       ------------------------------------------------------------------------ */
+    let tickerIndex = 0;
+    let tickerProgress = 0;
+    const TICKER_DURATION_MS = 10000;
+
+    function getFilteredTickerItems() {
+      if (state.tickerCategory === 'all') return TICKER_ITEMS;
+      const filtered = TICKER_ITEMS.filter(item => item.cat === state.tickerCategory);
+      return filtered.length ? filtered : TICKER_ITEMS;
+    }
+
+    function showTickerSlide(index) {
+      const items = getFilteredTickerItems();
+      tickerIndex = index % items.length;
+      const item = items[tickerIndex];
+      const langDict = I18N[state.lang] || I18N.uk;
+      const catMeta = langDict.categories[item.cat] || { name: 'Інфо', icon: '✨' };
+
+      const textEl = document.getElementById('ticker-text');
+      textEl.classList.remove('ticker-fade-in');
+      textEl.classList.add('ticker-fade-out');
+
+      setTimeout(() => {
+        document.getElementById('ticker-cat-icon').textContent = catMeta.icon;
+        document.getElementById('ticker-cat-name').textContent = catMeta.name;
+        textEl.textContent = item.text;
+        textEl.classList.remove('ticker-fade-out');
+        textEl.classList.add('ticker-fade-in');
+      }, 280);
+
+      tickerProgress = 0;
+    }
+
+    function nextTickerItem() {
+      showTickerSlide(tickerIndex + 1);
+    }
+
+    function cycleTickerCategory() {
+      const order = ['all', 'news', 'facts', 'quotes', 'jokes'];
+      const nextIdx = (order.indexOf(state.tickerCategory) + 1) % order.length;
+      state.tickerCategory = order[nextIdx];
+      saveState();
+      showTickerSlide(0);
+      showToast(state.tickerCategory === 'all' ? 'Стрічка: Всі категорії' : `Категорія: ${I18N[state.lang].categories[state.tickerCategory].name}`);
+    }
+
+    setInterval(() => {
+      tickerProgress += 100;
+      const pct = Math.min(100, (tickerProgress / TICKER_DURATION_MS) * 100);
+      document.getElementById('ticker-progress-bar').style.width = pct + '%';
+      if (tickerProgress >= TICKER_DURATION_MS) {
+        nextTickerItem();
+      }
+    }, 100);
+
+    /* ------------------------------------------------------------------------
+       7. БУДИЛЬНИК И МЯГКИЙ WEB AUDIO API СИНТЕЗАТОР
+       ------------------------------------------------------------------------ */
+    let alarmIsRinging = false;
+    let audioCtx = null;
+    let alarmBeepInterval = null;
+
+    function playGentleChime() {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.22);
+
+          gain.gain.setValueAtTime(0.001, audioCtx.currentTime + idx * 0.22);
+          gain.gain.exponentialRampToValueAtTime(0.15, audioCtx.currentTime + idx * 0.22 + 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + idx * 0.22 + 1.2);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + idx * 0.22);
+          osc.stop(audioCtx.currentTime + idx * 0.22 + 1.3);
+        });
+      } catch (e) {
+        console.warn('AudioContext обмежений браузером до взаємодії:', e);
+      }
+    }
+
+    function triggerAlarmNow() {
+      alarmIsRinging = true;
+      toggleSettings(false);
+
+      const cityObj = CITIES_DATA[state.city] || CITIES_DATA.kyiv;
+      document.getElementById('alarm-ring-time').textContent = state.alarmTime;
+      document.getElementById('alarm-ring-weather').textContent =
+        `${cityObj.name[state.lang]} • ${cityObj.temp} ${cityObj.desc[state.lang]}`;
+
+      const overlay = document.getElementById('alarm-overlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+
+      playGentleChime();
+      alarmBeepInterval = setInterval(playGentleChime, 2600);
+    }
+
+    function stopAlarm() {
+      alarmIsRinging = false;
+      clearInterval(alarmBeepInterval);
+      const overlay = document.getElementById('alarm-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    function snoozeAlarm() {
+      stopAlarm();
+      const now = new Date();
+      now.setMinutes(now.getMinutes() + 5);
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      state.alarmTime = `${hh}:${mm}`;
+      state.alarmEnabled = true;
+      saveState();
+      syncUIWithState();
+      showToast(`⏰ Відкладено до ${state.alarmTime}`);
+    }
+
+    function updateAlarmSettings() {
+      state.alarmEnabled = document.getElementById('chk-alarm-enabled').checked;
+      state.alarmTime = document.getElementById('input-alarm-time').value || '07:00';
+      saveState();
+      syncUIWithState();
+    }
+
+    /* ------------------------------------------------------------------------
+       8. ЗАЩИТА ОТ ВЫГОРАНИЯ (PIXEL SHIFT) И WAKE LOCK API
+       ------------------------------------------------------------------------ */
+    let wakeLockSentinel = null;
+
+    async function toggleWakeLock() {
+      const dot = document.getElementById('wakelock-dot');
+      if (!('wakeLock' in navigator)) {
+        showToast('Wake Lock не підтримується цим браузером');
+        return;
+      }
+
+      try {
+        if (wakeLockSentinel) {
+          await wakeLockSentinel.release();
+          wakeLockSentinel = null;
+          dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+          showToast('Утримання екрана вимкнено');
+        } else {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+          showToast('Екран утримується активним');
+          wakeLockSentinel.addEventListener('release', () => {
+            dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+          });
+        }
+      } catch (err) {
+        showToast('Не вдалося активувати Wake Lock');
+      }
+    }
+
+    function applyPixelShift(forceDemo = false) {
+      const wrapper = document.getElementById('pixel-shift-wrapper');
+      if (!state.pixelShift && !forceDemo) {
+        wrapper.style.transform = 'translate(0px, 0px)';
+        return;
+      }
+      const offsetX = (Math.random() * 6 - 3).toFixed(1);
+      const offsetY = (Math.random() * 6 - 3).toFixed(1);
+      wrapper.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+    }
+
+    function triggerPixelShiftDemo() {
+      applyPixelShift(true);
+      showToast('OLED Pixel Shift: сітку зсунуто');
+    }
+
+    // Автоматический сдвиг каждые 5 минут
+    setInterval(() => applyPixelShift(false), 5 * 60 * 1000);
+
+    /* ------------------------------------------------------------------------
+       9. УПРАВЛЕНИЕ ТЕМАМИ, ЯЗЫКОМ И ПАНЕЛЬЮ НАСТРОЕК
+       ------------------------------------------------------------------------ */
+    function setTheme(themeName) {
+      state.theme = themeName;
+      saveState();
+      syncUIWithState();
+    }
+
+    function cycleTheme() {
+      const themes = ['dark', 'oled', 'glass', 'contrast'];
+      const next = themes[(themes.indexOf(state.theme) + 1) % themes.length];
+      setTheme(next);
+    }
+
+    function changeCity(cityKey) {
+      state.city = cityKey;
+      state.weatherScene = CITIES_DATA[cityKey].scene;
+      saveState();
+      syncUIWithState();
+    }
+
+    function changeWeatherScene(scene) {
+      state.weatherScene = scene;
+      saveState();
+      syncUIWithState();
+    }
+
+    function setLanguage(lang) {
+      state.lang = lang;
+      saveState();
+      syncUIWithState();
+    }
+
+    function setProfile(profile) {
+      state.profile = profile;
+      saveState();
+      syncUIWithState();
+    }
+
+    function toggleOption(key, value) {
+      state[key] = value;
+      saveState();
+      syncUIWithState();
+    }
+
+    function resetSettings() {
+      state = { ...DEFAULT_STATE };
+      saveState();
+      syncUIWithState();
+      showToast('Налаштування скинуто до стандартних');
+    }
+
+    function toggleSettings(open) {
+      const drawer = document.getElementById('settings-drawer');
+      const backdrop = document.getElementById('settings-backdrop');
+      if (open) {
+        backdrop.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          backdrop.classList.remove('opacity-0');
+          drawer.classList.add('open');
+        });
+      } else {
+        drawer.classList.remove('open');
+        backdrop.classList.add('opacity-0');
+        setTimeout(() => backdrop.classList.add('hidden'), 300);
+      }
+    }
+
+    function openSettingsToAlarm() {
+      toggleSettings(true);
+      setTimeout(() => {
+        document.getElementById('settings-alarm-section').scrollIntoView({ behavior: 'smooth' });
+      }, 250);
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      box.textContent = msg;
+      box.classList.remove('opacity-0');
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => box.classList.add('opacity-0'), 2600);
+    }
+
+    /* ------------------------------------------------------------------------
+       10. СИНХРОНИЗАЦИЯ ИНТЕРФЕЙСА С СОСТОЯНИЕМ
+       ------------------------------------------------------------------------ */
+    function syncUIWithState() {
+      document.body.setAttribute('data-theme', state.theme);
+      document.body.setAttribute('data-weather', state.weatherScene);
+      document.body.setAttribute('data-profile', state.profile);
+      document.body.classList.toggle('compact-mode', state.compactMode);
+
+      // Быстрая кнопка темы
+      const themeMeta = {
+        dark: { icon: '🌑', label: 'Dark Slate' },
+        oled: { icon: '🕯️', label: 'OLED Night' },
+        glass: { icon: '🌌', label: 'Dark Glass' },
+        contrast: { icon: '📺', label: 'Contrast' }
+      }[state.theme] || { icon: '🌑', label: 'Dark Slate' };
+      document.getElementById('theme-quick-icon').textContent = themeMeta.icon;
+      document.getElementById('theme-quick-label').textContent = themeMeta.label;
+
+      // Подсветка активной кнопки темы в настройках
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        const isCurrent = btn.getAttribute('data-theme-opt') === state.theme;
+        btn.style.background = isCurrent ? 'rgba(56, 189, 248, 0.16)' : 'rgba(30, 41, 59, 0.7)';
+        btn.style.borderColor = isCurrent ? '#38BDF8' : 'rgba(255,255,255,0.1)';
+      });
+
+      // Синхронизация контролов настроек
+      document.getElementById('select-city').value = state.city;
+      document.getElementById('select-weather-scene').value = state.weatherScene;
+      document.getElementById('select-lang').value = state.lang;
+      document.getElementById('select-profile').value = state.profile;
+      document.getElementById('chk-seconds').checked = state.showSeconds;
+      document.getElementById('chk-24h').checked = state.use24h;
+      document.getElementById('chk-compact').checked = state.compactMode;
+      document.getElementById('chk-pixelshift').checked = state.pixelShift;
+      document.getElementById('chk-alarm-enabled').checked = state.alarmEnabled;
+      document.getElementById('input-alarm-time').value = state.alarmTime;
+
+      // Пилюля будильника на главном экране
+      document.getElementById('alarm-pill-text').textContent = state.alarmTime;
+      const alarmDot = document.getElementById('alarm-status-dot');
+      alarmDot.className = state.alarmEnabled
+        ? 'w-2 h-2 rounded-full bg-emerald-400'
+        : 'w-2 h-2 rounded-full bg-slate-500';
+
+      // Перевод статических подписей data-i18n
+      const dict = I18N[state.lang] || I18N.uk;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      // Перерисовка динамических блоков
+      updateClockAndDate();
+      renderWeekCalendar();
+      updateHolidayDisplay();
+      renderWeather();
+      showTickerSlide(tickerIndex);
+    }
+
+    // Проявление кнопки настроек при касании/движении мыши
+    let uiActivityTimer;
+    ['mousemove', 'touchstart', 'click'].forEach(evt => {
+      window.addEventListener(evt, () => {
+        document.body.classList.add('ui-active');
+        clearTimeout(uiActivityTimer);
+        uiActivityTimer = setTimeout(() => document.body.classList.remove('ui-active'), 3500);
+      }, { passive: true });
+    });
+
+    // Инициализация при загрузке
+    window.addEventListener('load', () => {
+      syncUIWithState();
+      setInterval(updateClockAndDate, 1000);
+    });
+  </script>
 </body>
 </html>

@@ -69,42 +69,6 @@ jobs:
               raise SystemExit("Fuel feed is incomplete; refusing to publish an empty or partial update")
           PY
 
-      - name: Prepare YASNO outage schedules
-        run: |
-          python - <<'PY'
-          import json, urllib.request, datetime
-          base = "https://app.yasno.ua/api/blackout-service/public/shutdowns"
-          sources = {"25-902": (25, 902), "3-301": (3, 301), "3-303": (3, 303)}
-          result = {"source": "YASNO", "updated_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(), "schedules": {}, "errors": {}}
-          for key, (region, dso) in sources.items():
-              url = f"{base}/regions/{region}/dsos/{dso}/planned-outages"
-              req = urllib.request.Request(url, headers={
-                  "User-Agent": "Mozilla/5.0 (compatible; MeteoDashboard/1.0)",
-                  "Accept": "application/json, text/plain, */*",
-                  "Referer": "https://static.yasno.ua/"
-              })
-              try:
-                  with urllib.request.urlopen(req, timeout=25) as response:
-                      data = json.loads(response.read().decode("utf-8"))
-                  if not isinstance(data, dict) or not data:
-                      raise ValueError("Empty or invalid JSON response")
-                  result["schedules"][key] = data
-                  print(f"{key}: loaded {len(data)} groups")
-              except Exception as exc:
-                  result["errors"][key] = str(exc)
-                  print(f"{key}: ERROR: {exc}")
-          with open("outage-schedules.json", "w", encoding="utf-8") as file:
-              json.dump(result, file, ensure_ascii=False, separators=(",", ":"))
-          kyiv = result["schedules"].get("25-902")
-          if not isinstance(kyiv, dict) or "1.1" not in kyiv:
-              raise SystemExit("YASNO Kyiv schedule or required group 1.1 is missing; refusing to publish partial data")
-          if len(kyiv) < 20:
-              raise SystemExit("YASNO Kyiv schedule is incomplete; refusing to publish partial data")
-          for key in ("3-301", "3-303"):
-              if key not in result["schedules"]:
-                  print(f"WARNING: optional YASNO region {key} unavailable")
-          PY
-
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:

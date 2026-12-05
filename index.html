@@ -180,7 +180,7 @@ body[data-device="tv"] .card{padding:2.5vw}
 const $ = id => document.getElementById(id);
 const WCODE = {0:'Ясно',1:'Переважно ясно',2:'Мінлива хмарність',3:'Хмарно',45:'Туман',48:'Паморозь',51:'Мряка',53:'Мряка',55:'Мряка',61:'Дощ',63:'Дощ',65:'Сильний дощ',71:'Сніг',73:'Сніг',75:'Сильний сніг',77:'Крупа',80:'Злива',81:'Злива',82:'Сильна злива',85:'Снігопад',86:'Сильний снігопад',95:'Гроза',96:'Гроза з градом',99:'Гроза з градом'};
 const DAYS_BY_LANG={uk:['Нд','Пн','Вт','Ср','Чт','Пт','Сб'],ru:['Вс','Пн','Вт','Ср','Чт','Пт','Сб'],en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']};
-const DAYS=new Proxy([], {get:(_,i)=>DAYS_BY_LANG[S?.language||'uk']?.[i]});
+const DAYS={get(index){return (DAYS_BY_LANG[S.language]||DAYS_BY_LANG.uk)[index]}};
 const CITIES={kyiv:['Київ',50.45,30.52],lviv:['Львів',49.84,24.03],kharkiv:['Харків',49.99,36.23],odesa:['Одеса',46.48,30.73],dnipro:['Дніпро',48.46,35.05],vinnytsia:['Вінниця',49.23,28.47],poltava:['Полтава',49.59,34.55],chernihiv:['Чернігів',51.50,31.29],zaporizhzhia:['Запоріжжя',47.84,35.14],ivano:['Івано-Франківськ',48.92,24.71]};
 const FEEDS={tsn:['ТСН','https://tsn.ua/rss/full.rss'],pravda:['Українська правда','https://www.pravda.com.ua/rss/']};
 const CURS=['USD','EUR','PLN','GBP'];
@@ -210,7 +210,7 @@ function translateUI(){
   [...$('feed').options].forEach(o=>{if(o.value==='tsn')o.text='TSN';if(o.value==='pravda')o.text='Ukrainska Pravda'});
  }
 }
-function applyDevice(){if((S.device||'auto')==='auto')document.body.dataset.device=matchMedia('(orientation:landscape)').matches?'iphone-landscape':'iphone-portrait'}
+function applyDevice(){const d=S.device||'auto';if(d==='auto')document.body.dataset.device=matchMedia('(orientation:landscape)').matches?'iphone-landscape':'iphone-portrait';else document.body.dataset.device=d}
 function apply(){
  const root=document.documentElement.style;
  Object.entries(S.colors).forEach(([k,v])=>root.setProperty('--'+k,v));
@@ -334,7 +334,7 @@ function buildPanel(){
 }
 function refreshAll(){weather();rates();news();calendar()}
 $('gear').onclick=()=>$('panel').hidden=false;$('closebtn').onclick=()=>$('panel').hidden=true;
-buildPanel();apply();calendar();refreshAll();setInterval(tick,1000);setInterval(calendar,3600000);setInterval(weather,900000);setInterval(rates,3600000);setInterval(news,600000);
+buildPanel();translateUI();apply();calendar();refreshAll();setInterval(tick,1000);setInterval(calendar,3600000);setInterval(weather,900000);setInterval(rates,3600000);setInterval(news,600000);
 </script>
 </body>
 </html>

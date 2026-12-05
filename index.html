@@ -124,9 +124,23 @@ body[data-device="tv"] .card{padding:2.5vw}
 @keyframes dataPulse{0%,100%{box-shadow:0 0 0 0 rgba(86,214,160,0)}35%{box-shadow:0 0 0 2px rgba(86,214,160,.22)}}
 .weather-extra{display:flex;gap:8px 12px;flex-wrap:wrap;margin-top:9px;color:var(--muted);font-size:clamp(10px,1.2vw,15px)}
 .weather-extra b{color:var(--text);font-weight:600}
+
+/* Full-screen live weather atmosphere */
+#weatherFX{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:0;transition:opacity 1s ease}
+body[data-weather="rain"] #weatherFX,body[data-weather="snow"] #weatherFX,body[data-weather="storm"] #weatherFX{opacity:1}
+body[data-weather="rain"]{background:radial-gradient(ellipse at 72% 12%,rgba(31,92,133,.28),transparent 58%),linear-gradient(145deg,#07131e,#0b1723 55%,#101a25)}
+body[data-weather="snow"]{background:radial-gradient(ellipse at 50% 0%,rgba(132,180,218,.22),transparent 65%),linear-gradient(145deg,#101d2b,#172638 58%,#0d1a29)}
+body[data-weather="storm"]{background:radial-gradient(ellipse at 75% 8%,rgba(91,75,145,.24),transparent 58%),linear-gradient(145deg,#080b18,#111426 58%,#090e19)}
+body[data-weather="rain"] .card,body[data-weather="snow"] .card,body[data-weather="storm"] .card,body[data-weather="rain"] .ticker,body[data-weather="snow"] .ticker,body[data-weather="storm"] .ticker{background:color-mix(in srgb,var(--card) 78%,transparent);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+body[data-weather="storm"].lightning-flash::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:rgba(210,225,255,.2);animation:lightningFlash .32s ease-out}
+@keyframes lightningFlash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+.wrap{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){#weatherFX{display:none}body[data-weather="storm"].lightning-flash::after{display:none}}
+
 </style>
 </head>
 <body>
+<canvas id="weatherFX" aria-hidden="true"></canvas>
 <div class="wrap" id="wrap">
  <section class="left">
   <div class="clockbox"><div class="time" id="time">--:--</div><div class="date" id="date"></div></div>
@@ -302,6 +316,54 @@ function calendar(){
  $('holidayList').style.display=S.showHolidays?'':'none';
  $('holidayList').innerHTML=S.showHolidays?(monthHolidays.length?monthHolidays.map(x=>'<div><b>'+x.day+'</b> · '+x.name+'</div>').join(''):({uk:'Свят у цьому місяці немає',ru:'В этом месяце праздников нет',en:'No holidays this month'})[S.language]):'';
 }
+
+let weatherFXFrame=0,weatherFXParticles=[],weatherFXKind='clear',weatherFXSize={w:0,h:0},lastLightning=0;
+function resizeWeatherFX(){
+ const canvas=$('weatherFX');if(!canvas)return;
+ const dpr=Math.min(window.devicePixelRatio||1,1.5),w=window.innerWidth,h=window.innerHeight;
+ canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';
+ const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);weatherFXSize={w,h};
+ const count=weatherFXKind==='snow'?Math.min(110,Math.round(w*h/10500)):Math.min(155,Math.round(w*h/7500));
+ weatherFXParticles=Array.from({length:count},()=>({x:Math.random()*w,y:Math.random()*h,z:.35+Math.random()*.9,s:Math.random(),phase:Math.random()*Math.PI*2}));
+}
+function setWeatherScene(code){
+ const kind=([71,73,75,77,85,86].includes(code))?'snow':([95,96,99].includes(code))?'storm':([51,53,55,61,63,65,80,81,82].includes(code))?'rain':'clear';
+ if(kind===weatherFXKind)return;
+ weatherFXKind=kind;document.body.dataset.weather=kind;
+ if(kind!=='clear'&&!weatherFXParticles.length)resizeWeatherFX();
+ if(kind==='clear')document.body.classList.remove('lightning-flash');
+}
+function drawWeatherFX(now){
+ const canvas=$('weatherFX');if(!canvas)return;
+ const ctx=canvas.getContext('2d'),{w,h}=weatherFXSize;
+ ctx.clearRect(0,0,w,h);
+ if(weatherFXKind!=='clear'&&w&&h){
+  const snow=weatherFXKind==='snow',storm=weatherFXKind==='storm';
+  for(const p of weatherFXParticles){
+   const depth=p.z,alpha=snow?.25+depth*.55:.12+depth*.34;
+   if(snow){
+    p.y+=(.35+depth*1.25);p.x+=Math.sin(now*.00055+p.phase)*.45;
+    if(p.y>h+8){p.y=-8;p.x=Math.random()*w}
+    if(p.x>w+8)p.x=-8;if(p.x< -8)p.x=w+8;
+    ctx.beginPath();ctx.fillStyle='rgba(231,244,255,'+alpha+')';ctx.shadowColor='rgba(190,225,255,.55)';ctx.shadowBlur=5*depth;ctx.arc(p.x,p.y,1+depth*2.1,0,Math.PI*2);ctx.fill();
+   }else{
+    p.y+= (7+depth*15);p.x-= (2+depth*4);
+    if(p.y>h+45||p.x< -50){p.y=-20-Math.random()*100;p.x=Math.random()*w+30}
+    ctx.strokeStyle='rgba(160,205,238,'+(alpha*(storm?1.25:1))+')';ctx.lineWidth=.6+depth*.8;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-4-depth*2,p.y+13+depth*22);ctx.stroke();
+   }
+  }
+  ctx.shadowBlur=0;
+  if(storm&&now-lastLightning>6500+Math.random()*9000){
+   lastLightning=now;document.body.classList.add('lightning-flash');setTimeout(()=>document.body.classList.remove('lightning-flash'),350);
+  }
+ }
+ weatherFXFrame=requestAnimationFrame(drawWeatherFX);
+}
+function startWeatherFX(){resizeWeatherFX();if(!weatherFXFrame)weatherFXFrame=requestAnimationFrame(drawWeatherFX)}
+window.addEventListener('resize',resizeWeatherFX,{passive:true});
+window.addEventListener('orientationchange',()=>setTimeout(resizeWeatherFX,180));
+startWeatherFX();
+
 async function weather(){
  const c=CITIES[S.city]||CITIES.kyiv;$('cityname').textContent=CITY_NAMES[S.city]?.[S.language]||c[0];$('wdesc').textContent=({uk:'Завантаження…',ru:'Загрузка…',en:'Loading…'})[S.language]||'Завантаження…';
  try{
@@ -310,9 +372,9 @@ async function weather(){
   $('temp').textContent=Math.round(v.temperature_2m)+'°';$('wdesc').textContent=({uk:WCODE[v.weather_code],ru:({0:'Ясно',1:'Преимущественно ясно',2:'Переменная облачность',3:'Облачно',45:'Туман',48:'Изморозь',51:'Морось',53:'Морось',55:'Морось',61:'Дождь',63:'Дождь',65:'Сильный дождь',71:'Снег',73:'Снег',75:'Сильный снег',80:'Ливень',81:'Ливень',82:'Сильный ливень',85:'Снегопад',86:'Сильный снегопад',95:'Гроза',96:'Гроза с градом',99:'Гроза с градом'}[v.weather_code]||'Погода обновлена'),en:({0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Cloudy',45:'Fog',48:'Rime fog',51:'Drizzle',53:'Drizzle',55:'Drizzle',61:'Rain',63:'Rain',65:'Heavy rain',71:'Snow',73:'Snow',75:'Heavy snow',80:'Showers',81:'Showers',82:'Heavy showers',85:'Snowfall',86:'Heavy snowfall',95:'Thunderstorm',96:'Thunderstorm with hail',99:'Thunderstorm with hail'}[v.weather_code]||'Weather updated')})[S.language]||WCODE[v.weather_code]||'Погода оновлена';
   $('feels').textContent=({uk:'Відчувається як ',ru:'Ощущается как ',en:'Feels like '})[S.language]+Math.round(v.apparent_temperature)+'°';
   $('humidity').textContent=Math.round(v.relative_humidity_2m)+'%';$('pressure').textContent=Math.round(v.surface_pressure);
-  $('wind').textContent=Math.round(v.wind_speed_10m);$('gust').textContent=Math.round(v.wind_gusts_10m||0)+' км/ч';$('windDir').textContent=windDirection(v.wind_direction_10m);$('weatherIcon').textContent=weatherEmoji(v.weather_code,v.is_day);$('c-weather').classList.remove('updated');void $('c-weather').offsetWidth;$('c-weather').classList.add('updated');
+  $('wind').textContent=Math.round(v.wind_speed_10m);$('gust').textContent=Math.round(v.wind_gusts_10m||0)+' км/ч';$('windDir').textContent=windDirection(v.wind_direction_10m);$('weatherIcon').textContent=weatherEmoji(v.weather_code,v.is_day);setWeatherScene(v.weather_code);$('c-weather').classList.remove('updated');void $('c-weather').offsetWidth;$('c-weather').classList.add('updated');
   $('forecast').innerHTML=j.daily.time.slice(1).map((t,i)=>'<span>'+DAYS[new Date(t+'T12:00:00').getDay()]+' '+Math.round(j.daily.temperature_2m_min[i+1])+'° / '+Math.round(j.daily.temperature_2m_max[i+1])+'°</span>').join('');
- }catch(e){$('wdesc').textContent=({uk:'Немає зв’язку з погодним сервісом',ru:'Нет связи с погодным сервисом',en:'Weather service unavailable'})[S.language];$('feels').textContent='';console.warn('Weather:',e)}
+ }catch(e){setWeatherScene(-1);$('wdesc').textContent=({uk:'Немає зв’язку з погодним сервісом',ru:'Нет связи с погодным сервисом',en:'Weather service unavailable'})[S.language];$('feels').textContent='';console.warn('Weather:',e)}
 }
 function windDirection(deg){const names={uk:['Пн','ПнСх','Сх','ПдСх','Пд','ПдЗх','Зх','ПнЗх'],ru:['С','СВ','В','ЮВ','Ю','ЮЗ','З','СЗ'],en:['N','NE','E','SE','S','SW','W','NW']};return (names[S.language]||names.uk)[Math.round((Number(deg)||0)/45)%8]}
 function weatherEmoji(code,isDay){if(code===0)return isDay?'☀️':'🌙';if([1,2].includes(code))return isDay?'🌤️':'☁️';if([3,45,48].includes(code))return '☁️';if([51,53,55,61,63,65,80,81,82].includes(code))return '🌧️';if([71,73,75,77,85,86].includes(code))return '🌨️';if([95,96,99].includes(code))return '⛈️';return '🌡️'}

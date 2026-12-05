@@ -2157,16 +2157,33 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  const soundSelect=$("alarmSound"),musicFile=$("alarmMusicFile"),soundStatus=$("alarmSoundStatus"),previewBtn=$("alarmPreview"),customAudio=$("alarmCustomAudio");
  let alarm=null,lastFired="",audio=null,beepTimer=null,customAudioUrl=null,customBlob=null;
  try{alarm=JSON.parse(localStorage.getItem("meteoAlarm")||"null")}catch(e){}
- const ru=()=>{try{return JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}").lang==="ru"}catch(e){return false}};
+ const lang=()=>{try{return JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}").lang||"uk"}catch(e){return "uk"}};
+ const ru=()=>lang()==="ru",en=()=>lang()==="en";
  function render(){
-  const r=ru();const indicator=$("alarmIndicator");indicator.hidden=!alarm?.enabled;indicator.title=alarm?.enabled?(r?"Будильник включён: ":"Будильник увімкнено: ")+alarm.time:(r?"Будильник выключен":"Будильник вимкнено");indicator.setAttribute("aria-label",indicator.title);$("alarmTitle").textContent=r?"Будильник":"Будильник";
-  $("alarmSave").textContent=alarm?.enabled?(r?"Изменить":"Змінити"):(r?"Включить":"Увімкнути");
-  $("alarmOff").textContent=r?"Выключить":"Вимкнути";
-  status.textContent=alarm?.enabled?(r?"Будильник установлен на ":"Будильник встановлено на ")+alarm.time:(r?"Будильник выключен. Он сработает, только если страница открыта и устройство не приостановило её.":"Будильник вимкнено. Він спрацює, лише якщо сторінка відкрита й пристрій не призупинив її.");
-  time.value=alarm?.time||"07:00";
-  soundSelect.value=alarm?.sound||"classic";
-  soundStatus.textContent=(alarm?.sound==="custom"&&customBlob)?(r?"Своя музыка загружена":"Власну музику завантажено"):(r?"Можно выбрать встроенный сигнал или загрузить свой аудиофайл":"Можна вибрати вбудований сигнал або завантажити власний аудіофайл");
+  const r=ru(),e=en(),t=(uk,ruText,enText)=>e?enText:r?ruText:uk,indicator=$("alarmIndicator");
+  indicator.hidden=!alarm?.enabled;
+  indicator.title=alarm?.enabled?t("Будильник увімкнено: ","Будильник включён: ","Alarm enabled: ")+alarm.time:t("Будильник вимкнено","Будильник выключен","Alarm disabled");
+  indicator.setAttribute("aria-label",indicator.title);
+  $("alarmTitle").textContent=t("Будильник","Будильник","Alarm");
+  $("alarmSave").textContent=alarm?.enabled?t("Змінити","Изменить","Change"):t("Увімкнути","Включить","Enable");
+  $("alarmOff").textContent=t("Вимкнути","Выключить","Disable");
+  status.textContent=alarm?.enabled?t("Будильник встановлено на ","Будильник установлен на ","Alarm is set for ")+alarm.time:t("Будильник вимкнено. Він спрацює, лише якщо сторінка відкрита й пристрій не призупинив її.","Будильник выключен. Он сработает, только если страница открыта и устройство не приостановило её.","Alarm is off. It only rings while this page remains open and the device does not suspend it.");
+  time.setAttribute("aria-label",t("Час будильника","Время будильника","Alarm time"));
+  $("alarmSound").previousElementSibling.textContent=t("Звук будильника","Звук будильника","Alarm sound");
+  soundSelect.options[0].text=t("Класичний дзвінок","Классический звонок","Classic bell");
+  soundSelect.options[1].text=t("Електронний сигнал","Электронный сигнал","Digital signal");
+  soundSelect.options[2].text=t("М'яка мелодія","Мягкая мелодия","Gentle melody");
+  soundSelect.options[3].text=t("Моя музика","Моя музыка","My music");
+  $("alarmMusicFile").previousElementSibling.textContent=t("Додати власну музику (MP3, M4A, WAV, до 15 МБ)","Добавить свою музыку (MP3, M4A, WAV, до 15 МБ)","Add your music (MP3, M4A, WAV, up to 15 MB)");
+  $("alarmPreview").textContent=t("▶ Перевірити звук","▶ Проверить звук","▶ Test sound");
+  $("alarmClose").textContent=t("Закрити","Закрыть","Close");
+  $("alarmStop").textContent=t("Зупинити","Остановить","Stop");
+  $("alarmRinging").querySelector("h2").textContent=t("⏰ Час прокидатися!","⏰ Пора вставать!","⏰ Time to wake up!");
+  $("alarmRinging").querySelector("p").textContent=t("Будильник спрацював","Сработал будильник","Alarm is ringing");
+  soundStatus.textContent=(alarm?.sound==="custom"&&customBlob)?t("Власну музику завантажено","Своя музыка загружена","Custom audio loaded"):t("Можна вибрати сигнал або завантажити аудіофайл","Можно выбрать сигнал или загрузить аудиофайл","Choose a tone or upload an audio file");
+  time.value=alarm?.time||"07:00";soundSelect.value=alarm?.sound||"classic";
  }
+ window.addEventListener("meteo-language-change",render);
  function show(){render();modal.classList.add("open");modal.setAttribute("aria-hidden","false")}
  function hide(){modal.classList.remove("open");modal.setAttribute("aria-hidden","true")}
  function save(){localStorage.setItem("meteoAlarm",JSON.stringify(alarm));render()}

@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-05T17:36:57Z" />
+  <meta name="meteo-build" content="2026-12-05T19:42:00Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -1154,7 +1154,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   document.documentElement.style.fontFamily=cfg.font==="system"?' -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif':cfg.font;
   document.documentElement.style.setProperty("--ui-scale",cfg.scale);
   const ticker=document.querySelector(".ticker-card");
-  if(ticker)ticker.classList.toggle("news-hidden",!cfg.news);
+  if(ticker)ticker.classList.remove("news-hidden");
   $("gsLang").value=cfg.lang;
   document.documentElement.lang=cfg.lang;
   const ru=cfg.lang==="ru";
@@ -1174,14 +1174,15 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   $("gsTheme").value=cfg.theme;$("gsPalette").value=cfg.palette||"cyan";$("gsFont").value=cfg.font;$("gsScale").value=cfg.scale;
   $("gsNewsOn").checked=cfg.news;$("gsChurchOn").checked=cfg.church!==false;$("gsFeed").value=cfg.feed;$("gsSpeed").value=cfg.speed;
   $("gsCustomText").value=cfg.customText||"";$("gsCustomText").placeholder=ru?"Введите свой текст…":"Введіть власний текст…";$("gsCustomTextNote").textContent=ru?"Текст сохранится на этом устройстве и будет показываться вместе с новостями.":"Текст збережеться на цьому пристрої та показуватиметься разом із новинами.";
-  const out=$("output");if(out)out.style.animationDuration=cfg.speed+"s";
+  const out=$("output");if(out)out.style.animationDuration=tickerDuration()+"s";
  };
  const feeds={tsn:"https://tsn.ua/rss/full.rss",pravda:"https://www.pravda.com.ua/rss/"};
  let latestNewsText="";
- const renderTicker=()=>{const out=$("output");if(!out)return;const custom=(cfg.customText||"").trim();out.textContent=[latestNewsText,custom].filter(Boolean).join("   •   ");if(!out.textContent)out.textContent=cfg.lang==="ru"?"Добавьте свой текст в настройках":"Додайте власний текст у налаштуваннях";out.style.animationDuration=cfg.speed+"s";};
+ const tickerDuration=()=>Math.max(30,210-(Number(cfg.speed)||100));
+ const renderTicker=()=>{const out=$("output");if(!out)return;const custom=(cfg.customText||"").trim();const news=cfg.news?latestNewsText:"";out.textContent=[news,custom].filter(Boolean).join("   •   ");if(!out.textContent)out.textContent=cfg.lang==="ru"?"Добавьте свой текст в настройках":"Додайте власний текст у налаштуваннях";out.style.animationDuration=tickerDuration()+"s";};
  async function loadNews(){
   const out=$("output"); if(!out)return;
-  out.textContent=cfg.lang==="ru"?"Загрузка новостей…":"Завантаження новин…";
+  renderTicker();
   const url=feeds[cfg.feed]||feeds.tsn;
   try{
    const r=await fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(url),{cache:"no-store"});
@@ -1207,11 +1208,11 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  $("gsPalette").addEventListener("change",e=>{cfg.palette=e.target.value;save();apply()});
  $("gsFont").addEventListener("change",e=>{cfg.font=e.target.value;save();apply()});
  $("gsScale").addEventListener("input",e=>{cfg.scale=+e.target.value;save();apply()});
- $("gsNewsOn").addEventListener("change",e=>{cfg.news=e.target.checked;save();apply()});
+ $("gsNewsOn").addEventListener("change",e=>{cfg.news=e.target.checked;save();renderTicker()});
  $("gsAlertRegion").addEventListener("change",e=>{try{localStorage.setItem("meteoAlertRegion",e.target.value)}catch(err){};window.fetchAirAlert()});
  $("gsChurchOn").addEventListener("change",e=>{cfg.church=e.target.checked;save();window.dispatchEvent(new Event("meteo-holidays-settings"))});
  $("gsFeed").addEventListener("change",e=>{cfg.feed=e.target.value;save();loadNews()});
- $("gsSpeed").addEventListener("input",e=>{cfg.speed=+e.target.value;save();apply()});
+ $("gsSpeed").addEventListener("input",e=>{cfg.speed=+e.target.value;save();renderTicker()});
  $("gsCustomText").addEventListener("input",e=>{cfg.customText=e.target.value;save();renderTicker()});
  $("gsRefresh").addEventListener("click",()=>{loadNews();const refresh=$("refreshNowBtn");if(refresh)refresh.click()});
  $("gsWeather").addEventListener("click",()=>{$("toggleWeatherControlsBtn").click();close()});
@@ -1224,7 +1225,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 /* Automatic app updates for the iPhone Home Screen version */
 (function(){
   if (!('serviceWorker' in navigator)) return;
-  const BUILD = "2026-12-05T17:36:57Z";
+  const BUILD = "2026-12-05T19:42:00Z";
   let refreshing = false;
   const checkPageVersion = async () => {
     if (document.hidden) return;

@@ -169,7 +169,7 @@ body[data-device="tv"] .card{padding:2.5vw}
   <label class="setting">Город <select id="city"></select></label>
   <label class="setting">Валюты <span id="curs"></span></label>
   <label class="setting">Источник новостей <select id="feed"></select></label>
-  <label class="setting">Скорость новостной строки <span><input type="range" id="speed" min="30" max="400" step="10"><b id="speedv"></b></span></label>
+  <label class="setting">Скорость новостной строки <span><input type="range" id="speed" min="30" max="400" step="10"><b id="speedV"></b></span></label>
   <h3>Управление</h3>
   <div class="setting"><span>Обновить данные вручную</span><button id="refresh">Обновить</button></div>
   <div class="setting"><span>Сбросить все настройки</span><button class="danger" id="reset">Сбросить</button></div>
@@ -180,7 +180,7 @@ body[data-device="tv"] .card{padding:2.5vw}
 const $ = id => document.getElementById(id);
 const WCODE = {0:'Ясно',1:'Переважно ясно',2:'Мінлива хмарність',3:'Хмарно',45:'Туман',48:'Паморозь',51:'Мряка',53:'Мряка',55:'Мряка',61:'Дощ',63:'Дощ',65:'Сильний дощ',71:'Сніг',73:'Сніг',75:'Сильний сніг',77:'Крупа',80:'Злива',81:'Злива',82:'Сильна злива',85:'Снігопад',86:'Сильний снігопад',95:'Гроза',96:'Гроза з градом',99:'Гроза з градом'};
 const DAYS_BY_LANG={uk:['Нд','Пн','Вт','Ср','Чт','Пт','Сб'],ru:['Вс','Пн','Вт','Ср','Чт','Пт','Сб'],en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']};
-const DAYS={get(index){return (DAYS_BY_LANG[S.language]||DAYS_BY_LANG.uk)[index]}};
+const DAYS=new Proxy({}, {get:(_,index)=>(DAYS_BY_LANG[S.language]||DAYS_BY_LANG.uk)[index]});
 const CITIES={kyiv:['Київ',50.45,30.52],lviv:['Львів',49.84,24.03],kharkiv:['Харків',49.99,36.23],odesa:['Одеса',46.48,30.73],dnipro:['Дніпро',48.46,35.05],vinnytsia:['Вінниця',49.23,28.47],poltava:['Полтава',49.59,34.55],chernihiv:['Чернігів',51.50,31.29],zaporizhzhia:['Запоріжжя',47.84,35.14],ivano:['Івано-Франківськ',48.92,24.71]};
 const FEEDS={tsn:['ТСН','https://tsn.ua/rss/full.rss'],pravda:['Українська правда','https://www.pravda.com.ua/rss/']};
 const CURS=['USD','EUR','PLN','GBP'];
@@ -328,7 +328,7 @@ function buildPanel(){
  $('curs').innerHTML=CURS.map(c=>'<label style="display:inline-flex;align-items:center;gap:5px;margin-left:8px">'+c+'<input type="checkbox" value="'+c+'"></label>').join('');
  document.querySelectorAll('#curs input').forEach(el=>{el.checked=S.cur.includes(el.value);el.onchange=()=>{S.cur=[...document.querySelectorAll('#curs input:checked')].map(i=>i.value);save();rates()}});
  $('feed').innerHTML=Object.keys(FEEDS).map(k=>'<option value="'+k+'">'+FEEDS[k][0]+'</option>').join('');$('feed').value=S.feed;$('feed').onchange=()=>{S.feed=$('feed').value;save();news()};
- bindRange('speed','speed','',v=>v+' px/с');$('speed').oninput=()=>{S.speed=+$('speed').value;$('speedv').textContent=S.speed+' px/с';save();setSpeed()};
+ bindRange('speed','speed','',v=>v+' px/с');$('speed').oninput=()=>{S.speed=+$('speed').value;$('speedV').textContent=S.speed+' px/с';save();setSpeed()};
  $('refresh').onclick=()=>refreshAll();
  $('reset').onclick=()=>{if(confirm('Сбросить все настройки панели?')){S=JSON.parse(JSON.stringify(DEF));save();buildPanel();translateUI();apply();refreshAll()}};
 }

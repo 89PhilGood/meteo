@@ -1,70 +1,83 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Дисплей</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
+    :root {
+      --bg-color: #05070d;
+      --card-bg: rgba(15, 20, 32, 0.86);
+      --card-border: rgba(255, 255, 255, 0.09);
+      --chip-bg: rgba(255, 255, 255, 0.07);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #38bdf8;
+      --ok: #34d399;
+      --warn: #fbbf24;
+    }
+
     * {
       box-sizing: border-box;
     }
 
-    html, body {
+    html {
       margin: 0;
       padding: 0;
       width: 100%;
       min-height: 100%;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding:
+        max(16px, env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-right))
+        max(36px, env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
+      min-height: 100dvh;
+      width: 100%;
       overflow-x: hidden;
       overflow-y: auto;
-      background-color: #000000;
-      color: #ffffff;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
     }
 
-    .screen {
-      position: relative;
-      width: 100%;
-      min-height: 100vh;
-      padding: 24px 20px 44px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      animation: oledShift 24s ease-in-out infinite alternate;
-      z-index: 1;
-    }
-
-    /* Слой анимированной погоды */
+    /* Фоновый слой анимированной погоды */
     .weather-layer {
       position: fixed;
       inset: 0;
       pointer-events: none;
       overflow: hidden;
       z-index: 0;
-      opacity: 0.75;
+      opacity: 0.78;
     }
 
     .sun-glow {
       position: absolute;
-      top: -60px;
-      right: -60px;
+      top: -64px;
+      right: -64px;
       width: 240px;
       height: 240px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 204, 64, 0.35) 0%, rgba(255, 165, 0, 0.08) 55%, transparent 75%);
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.36) 0%, rgba(245, 158, 11, 0.08) 55%, transparent 75%);
       animation: sunPulse 7s ease-in-out infinite alternate;
       display: none;
     }
 
     .moon-glow {
       position: absolute;
-      top: 28px;
-      right: 36px;
+      top: 24px;
+      right: 28px;
       width: 68px;
       height: 68px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, rgba(226, 238, 255, 0.55), rgba(148, 175, 224, 0.12) 65%, transparent 80%);
-      box-shadow: 0 0 36px rgba(180, 205, 255, 0.22);
+      background: radial-gradient(circle at 35% 35%, rgba(226, 238, 255, 0.6), rgba(148, 175, 224, 0.12) 65%, transparent 80%);
+      box-shadow: 0 0 36px rgba(180, 205, 255, 0.24);
       animation: moonFloat 8s ease-in-out infinite alternate;
       display: none;
     }
@@ -72,7 +85,7 @@
     .cloud {
       position: absolute;
       border-radius: 999px;
-      background: rgba(185, 202, 225, 0.14);
+      background: rgba(186, 204, 228, 0.14);
       filter: blur(1px);
       display: none;
     }
@@ -86,49 +99,27 @@
     }
 
     .cloud.c1 {
-      top: 10%;
-      left: -180px;
+      top: 9%;
+      left: -200px;
       width: 150px;
       height: 44px;
-      animation: cloudDrift 38s linear infinite;
+      animation: cloudDrift 40s linear infinite;
     }
 
-    .cloud.c1::before {
-      width: 66px;
-      height: 66px;
-      top: -28px;
-      left: 22px;
-    }
-
-    .cloud.c1::after {
-      width: 50px;
-      height: 50px;
-      top: -18px;
-      left: 68px;
-    }
+    .cloud.c1::before { width: 66px; height: 66px; top: -28px; left: 22px; }
+    .cloud.c1::after { width: 50px; height: 50px; top: -18px; left: 68px; }
 
     .cloud.c2 {
-      top: 22%;
-      left: -240px;
+      top: 21%;
+      left: -250px;
       width: 190px;
       height: 52px;
-      opacity: 0.7;
-      animation: cloudDrift 52s linear -18s infinite;
+      opacity: 0.72;
+      animation: cloudDrift 54s linear -18s infinite;
     }
 
-    .cloud.c2::before {
-      width: 82px;
-      height: 82px;
-      top: -34px;
-      left: 30px;
-    }
-
-    .cloud.c2::after {
-      width: 62px;
-      height: 62px;
-      top: -22px;
-      left: 88px;
-    }
+    .cloud.c2::before { width: 82px; height: 82px; top: -34px; left: 30px; }
+    .cloud.c2::after { width: 62px; height: 62px; top: -22px; left: 88px; }
 
     .particle {
       position: absolute;
@@ -141,7 +132,7 @@
       width: 2px;
       height: 16px;
       border-radius: 2px;
-      background: linear-gradient(to bottom, transparent, rgba(125, 196, 255, 0.65));
+      background: linear-gradient(to bottom, transparent, rgba(125, 196, 255, 0.68));
       animation: rainFall linear infinite;
     }
 
@@ -149,7 +140,7 @@
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: rgba(240, 248, 255, 0.8);
+      background: rgba(240, 248, 255, 0.85);
       box-shadow: 0 0 6px rgba(255, 255, 255, 0.45);
       animation: snowFall linear infinite;
     }
@@ -164,75 +155,39 @@
       display: none;
     }
 
-    /* Активация погодных режимов */
     body.weather-clear .sun-glow,
     body.weather-partly .sun-glow,
-    body.weather-partly .cloud.c1 {
-      display: block;
-    }
-
-    body.weather-night .moon-glow {
-      display: block;
-    }
-
+    body.weather-partly .cloud.c1 { display: block; }
+    body.weather-night .moon-glow { display: block; }
     body.weather-clouds .cloud,
     body.weather-rain .cloud,
     body.weather-snow .cloud,
-    body.weather-storm .cloud {
-      display: block;
-    }
-
-    body.weather-storm .lightning-flash {
-      display: block;
-      animation: lightningPulse 9s infinite;
-    }
+    body.weather-storm .cloud { display: block; }
+    body.weather-storm .lightning-flash { display: block; animation: lightningPulse 9s infinite; }
 
     @keyframes sunPulse {
       0% { transform: scale(0.95); opacity: 0.75; }
       100% { transform: scale(1.08); opacity: 1; }
     }
-
     @keyframes moonFloat {
-      0% { transform: translateY(0px); opacity: 0.75; }
+      0% { transform: translateY(0); opacity: 0.75; }
       100% { transform: translateY(8px); opacity: 1; }
     }
-
     @keyframes cloudDrift {
       0% { transform: translateX(0); }
-      100% { transform: translateX(calc(100vw + 320px)); }
+      100% { transform: translateX(calc(100vw + 340px)); }
     }
-
     @keyframes rainFall {
-      0% {
-        transform: translate3d(0, -24px, 0);
-        opacity: 0;
-      }
-      15% {
-        opacity: 0.85;
-      }
-      100% {
-        transform: translate3d(-28px, calc(100vh + 32px), 0);
-        opacity: 0;
-      }
+      0% { transform: translate3d(0, -24px, 0); opacity: 0; }
+      15% { opacity: 0.85; }
+      100% { transform: translate3d(-28px, calc(100vh + 32px), 0); opacity: 0; }
     }
-
     @keyframes snowFall {
-      0% {
-        transform: translate3d(0, -20px, 0);
-        opacity: 0;
-      }
-      15% {
-        opacity: 0.9;
-      }
-      50% {
-        transform: translate3d(18px, 50vh, 0);
-      }
-      100% {
-        transform: translate3d(-14px, calc(100vh + 24px), 0);
-        opacity: 0;
-      }
+      0% { transform: translate3d(0, -20px, 0); opacity: 0; }
+      15% { opacity: 0.9; }
+      50% { transform: translate3d(18px, 50vh, 0); }
+      100% { transform: translate3d(-14px, calc(100vh + 24px), 0); opacity: 0; }
     }
-
     @keyframes lightningPulse {
       0%, 92%, 96%, 100% { opacity: 0; }
       93% { opacity: 1; }
@@ -240,111 +195,225 @@
       95% { opacity: 0.85; }
     }
 
-    /* Компактная строка погоды (появляется при задании погоды) */
-    .weather-badge {
-      display: none;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 16px;
-      padding: 8px 16px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      font-size: clamp(14px, 1.5vw, 20px);
-      line-height: 1.3;
-      color: #e5e7eb;
-    }
-
-    .weather-badge.visible {
-      display: inline-flex;
-    }
-
-    .weather-icon {
-      font-size: 1.25em;
-    }
-
-    /* Контейнер текста и карточек: без жёсткого overflow: hidden, чтобы строки не обрезались */
-    .content {
+    .dashboard {
+      position: relative;
+      z-index: 1;
       width: 100%;
-      max-width: 960px;
-      padding: 8px 4px;
-      overflow: visible;
-      white-space: pre-line;
-      word-break: break-word;
-      overflow-wrap: anywhere;
-      font-size: clamp(18px, 2.4vw, 32px);
-      line-height: 1.55;
-      text-align: center;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
       gap: 12px;
-      width: 100%;
-      max-width: 960px;
-      margin-top: 16px;
-    }
-
-    .card {
-      min-width: 0;
-      padding: 14px 16px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      text-align: left;
-      overflow: visible;
-    }
-
-    .card-title {
-      font-size: 14px;
-      line-height: 1.35;
-      color: #9ca3af;
-      margin-bottom: 6px;
-      word-break: break-word;
-      overflow-wrap: anywhere;
-    }
-
-    .card-value {
-      font-size: clamp(16px, 2vw, 24px);
-      line-height: 1.4;
-      font-weight: 600;
-      color: #ffffff;
-      white-space: pre-line;
-      word-break: break-word;
-      overflow-wrap: anywhere;
+      animation: oledShift 28s ease-in-out infinite alternate;
     }
 
     @keyframes oledShift {
-      0% {
-        transform: translate(-2px, -2px);
-      }
-      50% {
-        transform: translate(2px, 2px);
-      }
-      100% {
-        transform: translate(-2px, 2px);
-      }
+      0% { transform: translate(-2px, -1px); }
+      50% { transform: translate(2px, 1px); }
+      100% { transform: translate(-1px, 2px); }
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--chip-bg);
+      border: 1px solid var(--card-border);
+      font-size: 13px;
+      line-height: 1.25;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .chip.muted { color: var(--text-muted); }
+    .chip.ok { color: var(--ok); }
+    .chip.warn { color: var(--warn); }
+
+    .card {
+      width: 100%;
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      overflow: visible;
+    }
+
+    .clock-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .time-block {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .time-hm {
+      font-size: clamp(44px, 11vw, 72px);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    .time-sec {
+      font-size: clamp(18px, 4vw, 28px);
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .weather-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: var(--chip-bg);
+      border: 1px solid var(--card-border);
+      font-size: 15px;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .date-line {
+      margin-top: 10px;
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .sub-line {
+      margin-top: 4px;
+      font-size: 14px;
+      line-height: 1.4;
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+    }
+
+    .meta-chips {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .day-cell {
+      min-width: 0;
+      padding: 8px 4px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid transparent;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .day-cell.today {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
+    .day-name {
+      font-size: 12px;
+      line-height: 1.2;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .day-num {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .section-label {
+      font-size: 13px;
+      line-height: 1.3;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      overflow-wrap: anywhere;
+    }
+
+    .rate-main {
+      font-size: clamp(20px, 4.5vw, 28px);
+      font-weight: 700;
+      line-height: 1.3;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+
+    .sun-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .sun-svg {
+      width: 100%;
+      height: 54px;
+      display: block;
+    }
+
+    .custom-message {
+      white-space: pre-line;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    select, button.mini-btn {
+      background: var(--chip-bg);
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 13px;
+      line-height: 1.25;
+      cursor: pointer;
     }
 
     @media (max-width: 480px) {
-      .screen {
-        padding: 20px 16px 36px;
-      }
-
-      .grid-2 {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media (orientation: landscape) and (max-height: 500px) {
-      .screen {
-        padding: 16px 32px 28px;
-      }
-
-      .content {
-        font-size: clamp(16px, 3.2vh, 26px);
-        line-height: 1.45;
-      }
+      .two-col { grid-template-columns: 1fr; }
+      .card { padding: 14px; }
     }
   </style>
 </head>
@@ -357,21 +426,106 @@
   </div>
   <div class="lightning-flash" aria-hidden="true"></div>
 
-  <div class="screen">
-    <div id="weatherBadge" class="weather-badge">
-      <span id="weatherIcon" class="weather-icon">❄️</span>
-      <span id="weatherInfo"></span>
+  <main class="dashboard">
+    <div class="chips-row">
+      <span class="chip ok" id="syncChip">● Автооновлення увімкнено</span>
+      <span class="chip muted" id="lastUpdateChip">Оновлено: --:--</span>
+      <button type="button" class="chip muted" id="refreshNowBtn">Оновити зараз</button>
+      <button type="button" class="chip muted" id="toggleWeatherControlsBtn">Налаштування</button>
     </div>
-    <div id="output" class="content">Готово к работе.</div>
-  </div>
+
+    <div class="card" id="weatherSettingsPanel" style="display: none;">
+      <div class="section-label">Ручне керування та OLED Shift</div>
+      <div class="controls-bar">
+        <select id="weatherModeSelect" aria-label="Режим погоди">
+          <option value="auto">🔄 Авто за погодою</option>
+          <option value="snow">❄️ Сніг</option>
+          <option value="rain">🌧️ Дощ</option>
+          <option value="clear">☀️ Ясно</option>
+          <option value="partly">⛅ Мінлива хмарність</option>
+          <option value="clouds">☁️ Хмарно</option>
+          <option value="storm">⛈️ Гроза</option>
+          <option value="night">🌙 Ніч</option>
+          <option value="none">Без анімації</option>
+        </select>
+        <button type="button" class="mini-btn" id="toggleOledBtn">OLED Shift: активний</button>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="clock-top">
+        <div class="time-block">
+          <span id="clockHM" class="time-hm">--:--</span>
+          <span id="clockSec" class="time-sec">:--</span>
+        </div>
+        <div class="weather-pill" id="weatherSummary">
+          <span id="weatherEmoji">❄️</span>
+          <span id="weatherText">Київ • завантаження погоди...</span>
+        </div>
+      </div>
+
+      <div id="dateText" class="date-line">Завантаження дати...</div>
+      <div id="dayNoteText" class="sub-line"></div>
+
+      <div class="meta-chips">
+        <span class="chip muted">Київ</span>
+        <span class="chip muted" id="daylightDurationBadge">Тривалість дня: --:--</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-label" id="calendarMonthLabel">Календар</div>
+      <div class="week-grid" id="weekGrid"></div>
+    </section>
+
+    <section class="two-col">
+      <div class="card">
+        <div class="section-label">USD / UAH (НБУ)</div>
+        <div class="rate-main" id="usdRate">--.-- грн</div>
+        <div class="sub-line" id="usdNote">Оновлення з НБУ...</div>
+      </div>
+      <div class="card">
+        <div class="section-label">EUR / UAH (НБУ)</div>
+        <div class="rate-main" id="eurRate">--.-- грн</div>
+        <div class="sub-line" id="eurNote">Оновлення з НБУ...</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="sun-row">
+        <span id="sunriseText">🌅 Схід: --:--</span>
+        <span id="sunsetText">🌇 Захід: --:--</span>
+      </div>
+      <svg class="sun-svg" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M 16 52 A 134 44 0 0 1 284 52" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2" stroke-dasharray="4 4" />
+        <path id="sunArcActive" d="M 16 52 A 134 44 0 0 1 284 52" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="420" stroke-dashoffset="420" />
+        <circle id="sunMarker" cx="16" cy="52" r="6" fill="#fbbf24" />
+      </svg>
+    </section>
+
+    <section class="card">
+      <div class="section-label">Статус та нотатки</div>
+      <div id="output" class="custom-message">Дані оновлюються автоматично кожні 30 хвилин.</div>
+    </section>
+  </main>
 
   <script>
     (function () {
-      const el = document.getElementById("output");
+      const KYIV_LAT = 50.4501;
+      const KYIV_LON = 30.5234;
+      const REFRESH_INTERVAL_MS = 30 * 60 * 1000;
+
+      const outputEl = document.getElementById("output");
       const weatherLayer = document.getElementById("weatherLayer");
-      const weatherBadge = document.getElementById("weatherBadge");
-      const weatherIcon = document.getElementById("weatherIcon");
-      const weatherInfo = document.getElementById("weatherInfo");
+      const weatherEmojiEl = document.getElementById("weatherEmoji");
+      const weatherTextEl = document.getElementById("weatherText");
+      const weatherModeSelect = document.getElementById("weatherModeSelect");
+      const settingsPanel = document.getElementById("weatherSettingsPanel");
+      const toggleSettingsBtn = document.getElementById("toggleWeatherControlsBtn");
+      const toggleOledBtn = document.getElementById("toggleOledBtn");
+      const refreshNowBtn = document.getElementById("refreshNowBtn");
+      const syncChip = document.getElementById("syncChip");
+      const lastUpdateChip = document.getElementById("lastUpdateChip");
 
       const WEATHER_MODES = ["clear", "night", "partly", "clouds", "rain", "snow", "storm", "none"];
       const ICONS = {
@@ -382,115 +536,352 @@
         rain: "🌧️",
         snow: "❄️",
         storm: "⛈️",
-        none: ""
+        none: "✨"
       };
 
+      let currentMode = null;
+      let autoDetectedMode = "snow";
+      let isManualWeatherMode = false;
+      let oledEnabled = true;
+      let sunTimesMinutes = { sunrise: 7 * 60 + 41, sunset: 15 * 60 + 55 };
+
       function clearParticles() {
-        weatherLayer.querySelectorAll(".particle").forEach((node) => node.remove());
+        weatherLayer.querySelectorAll(".particle").forEach((n) => n.remove());
       }
 
       function spawnParticles(type, count) {
         clearParticles();
-        const fragment = document.createDocumentFragment();
+        const frag = document.createDocumentFragment();
         for (let i = 0; i < count; i++) {
           const p = document.createElement("span");
-          p.className = `particle ${type}`;
-          const left = (Math.random() * 100).toFixed(2);
-          const duration = type === "rain"
+          p.className = "particle " + type;
+          p.style.left = (Math.random() * 100).toFixed(2) + "%";
+          p.style.animationDuration = type === "rain"
             ? (0.75 + Math.random() * 0.65).toFixed(2) + "s"
             : (5.5 + Math.random() * 5.5).toFixed(2) + "s";
-          const delay = (-Math.random() * 8).toFixed(2) + "s";
-          p.style.left = left + "%";
-          p.style.animationDuration = duration;
-          p.style.animationDelay = delay;
+          p.style.animationDelay = (-Math.random() * 8).toFixed(2) + "s";
           if (type === "snow") {
-            const size = (3 + Math.random() * 4).toFixed(1) + "px";
-            p.style.width = size;
-            p.style.height = size;
+            const sz = (3 + Math.random() * 4).toFixed(1) + "px";
+            p.style.width = sz;
+            p.style.height = sz;
           }
-          fragment.appendChild(p);
+          frag.appendChild(p);
         }
-        weatherLayer.appendChild(fragment);
+        weatherLayer.appendChild(frag);
       }
 
-      function detectMode(conditionText) {
-        const s = (conditionText || "").toLowerCase();
-        if (s.includes("гроз") || s.includes("молн") || s.includes("storm") || s.includes("thunder")) return "storm";
-        if (s.includes("снег") || s.includes("снегопад") || s.includes("snow") || s.includes("метел")) return "snow";
-        if (s.includes("дожд") || s.includes("ливень") || s.includes("rain") || s.includes("морос")) return "rain";
-        if (s.includes("перемен") || s.includes("облачно с проясн") || s.includes("partly")) return "partly";
-        if (s.includes("облач") || s.includes("пасмур") || s.includes("cloud") || s.includes("туман")) return "clouds";
-        if (s.includes("ноч") || s.includes("night") || s.includes("лун")) return "night";
-        if (s.includes("ясно") || s.includes("солн") || s.includes("clear") || s.includes("sun")) return "clear";
-        return "snow";
+      function mapWeatherCodeToMode(code, isDay) {
+        if (code === 95 || code === 96 || code === 99) return "storm";
+        if (code === 71 || code === 73 || code === 75 || code === 77 || code === 85 || code === 86) return "snow";
+        if (
+          code === 51 || code === 53 || code === 55 || code === 56 || code === 57 ||
+          code === 61 || code === 63 || code === 65 || code === 66 || code === 67 ||
+          code === 80 || code === 81 || code === 82
+        ) return "rain";
+        if (code === 1 || code === 2) return isDay === 0 ? "night" : "partly";
+        if (code === 3 || code === 45 || code === 48) return "clouds";
+        if (code === 0) return isDay === 0 ? "night" : "clear";
+        return isDay === 0 ? "night" : "partly";
+      }
+
+      function mapWeatherCodeToText(code) {
+        if (code === 0) return "Ясно";
+        if (code === 1) return "Переважно ясно";
+        if (code === 2) return "Мінлива хмарність";
+        if (code === 3) return "Хмарно";
+        if (code === 45 || code === 48) return "Туман";
+        if (code === 51 || code === 53 || code === 55) return "Мряка";
+        if (code === 61 || code === 63 || code === 65) return "Дощ";
+        if (code === 71 || code === 73 || code === 75 || code === 77) return "Сніг";
+        if (code === 80 || code === 81 || code === 82) return "Злива";
+        if (code === 85 || code === 86) return "Снігопад";
+        if (code === 95 || code === 96 || code === 99) return "Гроза";
+        return "Погода";
+      }
+
+      function applyWeatherMode(mode) {
+        const validMode = WEATHER_MODES.includes(mode) ? mode : "snow";
+        if (currentMode !== validMode) {
+          document.body.classList.remove(...WEATHER_MODES.map((m) => "weather-" + m));
+          document.body.classList.add("weather-" + validMode);
+          clearParticles();
+          if (validMode === "rain") spawnParticles("rain", 40);
+          else if (validMode === "snow") spawnParticles("snow", 30);
+          else if (validMode === "storm") spawnParticles("rain", 46);
+          currentMode = validMode;
+        }
+        weatherEmojiEl.textContent = ICONS[validMode] || "❄️";
       }
 
       window.setWeather = function (optionsOrCondition, tempText) {
-        let mode = "snow";
+        let mode = autoDetectedMode;
         let label = "";
-        let customIcon = "";
-
         if (typeof optionsOrCondition === "string") {
-          const lower = optionsOrCondition.toLowerCase().trim();
+          const trimmed = optionsOrCondition.trim();
+          const lower = trimmed.toLowerCase();
           if (WEATHER_MODES.includes(lower)) {
             mode = lower;
+            isManualWeatherMode = true;
           } else {
-            mode = detectMode(optionsOrCondition);
-            label = optionsOrCondition;
+            label = trimmed;
           }
           if (tempText !== undefined && tempText !== null && String(tempText).trim() !== "") {
-            label = label ? `${label}, ${tempText}` : String(tempText);
+            label = label ? (label + " • " + String(tempText).trim()) : String(tempText).trim();
           }
         } else if (optionsOrCondition && typeof optionsOrCondition === "object") {
-          const c = optionsOrCondition.condition || optionsOrCondition.mode || "";
-          const cLower = String(c).toLowerCase().trim();
-          mode = WEATHER_MODES.includes(cLower) ? cLower : detectMode(c);
-          const parts = [];
-          if (optionsOrCondition.city) parts.push(optionsOrCondition.city);
-          if (optionsOrCondition.temp !== undefined && optionsOrCondition.temp !== null) {
-            const t = String(optionsOrCondition.temp).trim();
-            parts.push(/^[+-]?\d/.test(t) && !t.includes("°") ? `${t}°C` : t);
+          if (optionsOrCondition.mode && WEATHER_MODES.includes(String(optionsOrCondition.mode).toLowerCase())) {
+            mode = String(optionsOrCondition.mode).toLowerCase();
+            isManualWeatherMode = true;
           }
-          if (optionsOrCondition.description) parts.push(optionsOrCondition.description);
+          const parts = [];
+          if (optionsOrCondition.city) parts.push(String(optionsOrCondition.city).trim());
+          if (optionsOrCondition.temp !== undefined && optionsOrCondition.temp !== null && String(optionsOrCondition.temp).trim() !== "") {
+            const t = String(optionsOrCondition.temp).trim();
+            parts.push(/^[+-]?\d/.test(t) && !t.includes("°") ? (t + "°C") : t);
+          }
+          if (optionsOrCondition.description) parts.push(String(optionsOrCondition.description).trim());
           label = parts.join(" • ");
-          customIcon = optionsOrCondition.icon || "";
         }
-
-        document.body.classList.remove(...WEATHER_MODES.map((m) => `weather-${m}`));
-        document.body.classList.add(`weather-${mode}`);
-        clearParticles();
-
-        if (mode === "rain") {
-          spawnParticles("rain", 42);
-        } else if (mode === "snow") {
-          spawnParticles("snow", 32);
-        } else if (mode === "storm") {
-          spawnParticles("rain", 48);
-        }
-
-        if (label) {
-          weatherIcon.textContent = customIcon || ICONS[mode] || "🌤️";
-          weatherInfo.textContent = label;
-          weatherBadge.classList.add("visible");
-        } else {
-          weatherInfo.textContent = "";
-          weatherBadge.classList.remove("visible");
-        }
+        applyWeatherMode(mode);
+        if (label) weatherTextEl.textContent = label;
       };
 
       window.setDisplayText = function (rawText) {
         if (typeof rawText !== "string") {
-          el.textContent = "";
+          outputEl.textContent = "";
           return;
         }
-        const normalized = rawText
+        outputEl.textContent = rawText
           .replace(/\\r\\n|\\r|\\n/g, "\n")
           .replace(/\r\n|\r/g, "\n");
-        el.textContent = normalized;
       };
 
-      // Инициализируем лёгкий снегопад по умолчанию без блокировки основного текста
-      spawnParticles("snow", 26);
+      function parseIsoTimeToMinutes(isoStr) {
+        if (!isoStr || typeof isoStr !== "string" || !isoStr.includes("T")) return null;
+        const timePart = isoStr.split("T")[1];
+        const parts = timePart.split(":");
+        if (parts.length < 2) return null;
+        const h = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10);
+        if (Number.isNaN(h) || Number.isNaN(m)) return null;
+        return h * 60 + m;
+      }
+
+      function formatMinutes(mins) {
+        const total = Math.max(0, Math.round(mins));
+        const h = Math.floor(total / 60) % 24;
+        const m = total % 60;
+        return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+      }
+
+      async function fetchWeatherAndSun() {
+        const url =
+          "https://api.open-meteo.com/v1/forecast?latitude=" + KYIV_LAT +
+          "&longitude=" + KYIV_LON +
+          "&current=temperature_2m,weather_code,is_day&daily=sunrise,sunset&timezone=Europe%2FKyiv&forecast_days=1";
+        const resp = await fetch(url, { cache: "no-store" });
+        if (!resp.ok) throw new Error("Weather HTTP " + resp.status);
+        const data = await resp.json();
+
+        const current = data.current || {};
+        const temp = typeof current.temperature_2m === "number"
+          ? (current.temperature_2m > 0 ? "+" + Math.round(current.temperature_2m) : String(Math.round(current.temperature_2m))) + "°C"
+          : "--°C";
+        const code = current.weather_code;
+        const desc = mapWeatherCodeToText(code);
+        autoDetectedMode = mapWeatherCodeToMode(code, current.is_day);
+
+        if (!isManualWeatherMode) {
+          applyWeatherMode(autoDetectedMode);
+        }
+        weatherTextEl.textContent = "Київ • " + temp + " • " + desc;
+
+        const daily = data.daily || {};
+        const sunriseIso = Array.isArray(daily.sunrise) ? daily.sunrise[0] : null;
+        const sunsetIso = Array.isArray(daily.sunset) ? daily.sunset[0] : null;
+        const srMin = parseIsoTimeToMinutes(sunriseIso);
+        const ssMin = parseIsoTimeToMinutes(sunsetIso);
+
+        if (srMin !== null && ssMin !== null && ssMin > srMin) {
+          sunTimesMinutes = { sunrise: srMin, sunset: ssMin };
+          document.getElementById("sunriseText").textContent = "🌅 Схід: " + formatMinutes(srMin);
+          document.getElementById("sunsetText").textContent = "🌇 Захід: " + formatMinutes(ssMin);
+          const diff = ssMin - srMin;
+          const dh = Math.floor(diff / 60);
+          const dm = diff % 60;
+          document.getElementById("daylightDurationBadge").textContent =
+            "Тривалість дня: " + dh + " год " + String(dm).padStart(2, "0") + " хв";
+        }
+      }
+
+      async function fetchNbuRates() {
+        const resp = await fetch("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json", { cache: "no-store" });
+        if (!resp.ok) throw new Error("NBU HTTP " + resp.status);
+        const list = await resp.json();
+        if (!Array.isArray(list)) throw new Error("NBU bad format");
+
+        const usd = list.find((item) => item && item.cc === "USD");
+        const eur = list.find((item) => item && item.cc === "EUR");
+
+        if (usd && typeof usd.rate === "number") {
+          document.getElementById("usdRate").textContent = usd.rate.toFixed(2) + " грн";
+          document.getElementById("usdNote").textContent = "Курс НБУ" + (usd.exchangedate ? " на " + usd.exchangedate : "");
+        }
+        if (eur && typeof eur.rate === "number") {
+          document.getElementById("eurRate").textContent = eur.rate.toFixed(2) + " грн";
+          document.getElementById("eurNote").textContent = "Курс НБУ" + (eur.exchangedate ? " на " + eur.exchangedate : "");
+        }
+      }
+
+      async function refreshAllData() {
+        syncChip.className = "chip warn";
+        syncChip.textContent = "● Оновлення...";
+        let anyError = false;
+
+        try {
+          await fetchWeatherAndSun();
+        } catch (e) {
+          anyError = true;
+        }
+
+        try {
+          await fetchNbuRates();
+        } catch (e) {
+          anyError = true;
+        }
+
+        const now = new Date();
+        const stamp = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+        lastUpdateChip.textContent = "Оновлено: " + stamp;
+
+        if (!anyError) {
+          syncChip.className = "chip ok";
+          syncChip.textContent = "● Дані актуальні";
+        } else {
+          syncChip.className = "chip warn";
+          syncChip.textContent = "● Часткове оновлення";
+        }
+      }
+
+      function renderCalendar(now) {
+        const monthGenitive = [
+          "січня", "лютого", "березня", "квітня", "травня", "червня",
+          "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"
+        ];
+        const weekDaysShort = ["ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ", "НД"];
+        const weekDaysFull = [
+          "Неділя", "Понеділок", "Вівторок", "Середа", "Четвер", "П'ятниця", "Субота"
+        ];
+
+        const dayOfWeek = now.getDay();
+        const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+        const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + mondayOffset);
+
+        document.getElementById("dateText").textContent =
+          weekDaysFull[dayOfWeek] + ", " + now.getDate() + " " + monthGenitive[now.getMonth()] + " " + now.getFullYear() + " р.";
+        document.getElementById("calendarMonthLabel").textContent =
+          "Тиждень • " + monthGenitive[now.getMonth()] + " " + now.getFullYear();
+
+        const dayNoteEl = document.getElementById("dayNoteText");
+        if (now.getMonth() === 11 && now.getDate() === 5) {
+          dayNoteEl.textContent = "🇺🇦 Сьогодні: Міжнародний день волонтера";
+        } else {
+          dayNoteEl.textContent = "";
+        }
+
+        const weekGrid = document.getElementById("weekGrid");
+        weekGrid.innerHTML = "";
+        const frag = document.createDocumentFragment();
+
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+          const isToday =
+            d.getFullYear() === now.getFullYear() &&
+            d.getMonth() === now.getMonth() &&
+            d.getDate() === now.getDate();
+
+          const cell = document.createElement("div");
+          cell.className = "day-cell" + (isToday ? " today" : "");
+
+          const dn = document.createElement("span");
+          dn.className = "day-name";
+          dn.textContent = weekDaysShort[i];
+
+          const num = document.createElement("span");
+          num.className = "day-num";
+          num.textContent = String(d.getDate());
+
+          cell.appendChild(dn);
+          cell.appendChild(num);
+          frag.appendChild(cell);
+        }
+        weekGrid.appendChild(frag);
+      }
+
+      function updateSunArc(now) {
+        const currentMinutes = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+        const span = Math.max(1, sunTimesMinutes.sunset - sunTimesMinutes.sunrise);
+        let progress = (currentMinutes - sunTimesMinutes.sunrise) / span;
+        progress = Math.max(0, Math.min(1, progress));
+
+        const angle = Math.PI * (1 - progress);
+        const cx = 150 + 134 * Math.cos(angle);
+        const cy = 52 - 44 * Math.sin(angle);
+
+        const marker = document.getElementById("sunMarker");
+        const activePath = document.getElementById("sunArcActive");
+        marker.setAttribute("cx", cx.toFixed(1));
+        marker.setAttribute("cy", cy.toFixed(1));
+        activePath.style.strokeDashoffset = String((420 * (1 - progress)).toFixed(1));
+      }
+
+      function tick() {
+        const now = new Date();
+        document.getElementById("clockHM").textContent =
+          String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+        document.getElementById("clockSec").textContent = ":" + String(now.getSeconds()).padStart(2, "0");
+        renderCalendar(now);
+        updateSunArc(now);
+      }
+
+      weatherModeSelect.addEventListener("change", function () {
+        if (this.value === "auto") {
+          isManualWeatherMode = false;
+          applyWeatherMode(autoDetectedMode);
+        } else {
+          isManualWeatherMode = true;
+          applyWeatherMode(this.value);
+        }
+      });
+
+      toggleSettingsBtn.addEventListener("click", function () {
+        settingsPanel.style.display = settingsPanel.style.display === "none" ? "block" : "none";
+      });
+
+      toggleOledBtn.addEventListener("click", function () {
+        oledEnabled = !oledEnabled;
+        document.querySelector(".dashboard").style.animation = oledEnabled
+          ? "oledShift 28s ease-in-out infinite alternate"
+          : "none";
+        toggleOledBtn.textContent = "OLED Shift: " + (oledEnabled ? "активний" : "вимкнено");
+      });
+
+      refreshNowBtn.addEventListener("click", function () {
+        refreshAllData();
+      });
+
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) {
+          tick();
+          refreshAllData();
+        }
+      });
+
+      applyWeatherMode("snow");
+      tick();
+      setInterval(tick, 1000);
+      refreshAllData();
+      setInterval(refreshAllData, REFRESH_INTERVAL_MS);
     })();
   </script>
 </body>

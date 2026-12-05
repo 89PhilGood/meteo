@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-06T04:20:00Z" />
+  <meta name="meteo-build" content="2026-12-06T04:35:00Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -1479,7 +1479,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 
       async function fetchNbuPreviousRates(rateDateText) {
         if(!rateDateText)return {};
-        const cacheKey="meteoNbuPrevious:"+rateDateText;
+        const cacheKey="meteoNbuPrevious:v2:"+rateDateText;
         try{const cached=JSON.parse(localStorage.getItem(cacheKey)||"null");if(cached&&Date.now()-cached.savedAt<24*60*60*1000)return cached.rates||{};}catch(e){}
         const parts=rateDateText.split(".");
         if(parts.length!==3)return {};
@@ -1488,7 +1488,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         let previous={};
         for(let offset=1;offset<=7;offset++){
           const day=new Date(base);day.setDate(day.getDate()-offset);
-          const dateParam=String(day.getDate()).padStart(2,"0")+String(day.getMonth()+1).padStart(2,"0")+day.getFullYear();
+          const dateParam=day.getFullYear()+String(day.getMonth()+1).padStart(2,"0")+String(day.getDate()).padStart(2,"0");
           try{
             const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);
             let response;

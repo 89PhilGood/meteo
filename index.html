@@ -2146,7 +2146,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  const CACHE_KEY="meteoFuelStationsCache";
  const API="https://20.com.ua/api/v1/stations/bbox";
  const fuels={a95:{ru:"А-95",uk:"А-95"},a95plus:{ru:"А-95+",uk:"А-95+"},dp:{ru:"Дизель",uk:"Дизель"},dpplus:{ru:"Дизель+",uk:"Дизель+"},gaz:{ru:"Автогаз",uk:"Автогаз"}};
- let settings={},priceRows=[],stations=[],loaded=false,stationLoading=false,loadingPrices=false;
+ let settings={},priceRows=[],stations=[],loaded=false,stationLoading=false,loadingPrices=false,fuelDiagnosticMessage="модуль запускается";
  const readSettings=()=>{try{return JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")}catch(e){return {}}};
  const writeSettings=()=>{try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings))}catch(e){}};
  const isRu=()=>readSettings().lang==="ru";
@@ -2250,7 +2250,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   if(favorites.length){box.classList.add("fuel-network-muted");box.innerHTML='<div class="fuel-sub">'+(en?"Average prices for selected fuel station networks are shown below.":ru?"Ниже показаны средние цены по выбранным сетям.":"Нижче показані середні ціни за обраними мережами.")+'</div>'}
   else{box.classList.remove("fuel-network-muted");box.innerHTML=""}
   const names=selected(),rows=priceRows.filter(x=>x.fuel===fuel&&names.includes(x.network)&&Number.isFinite(Number(x.avg_uah))).sort((a,b)=>Number(a.avg_uah)-Number(b.avg_uah));
-  if(!loaded){box.innerHTML+='<div class="fuel-sub">'+(en?"Loading prices…":ru?"Загружаем цены…":"Завантажуємо ціни…")+'</div>';return}
+  if(!loaded){const diagnostic=document.createElement("div");diagnostic.className="fuel-sub";diagnostic.style.whiteSpace="pre-wrap";diagnostic.style.overflowWrap="anywhere";diagnostic.textContent="Диагностика топлива: "+fuelDiagnosticMessage;box.append(diagnostic);return}
   if(!favorites.length&&!rows.length){box.innerHTML='<div class="fuel-sub">'+(en?"No prices available for this fuel type at the selected networks.":ru?"Для выбранных сетей пока нет цены на этот вид топлива.":"Для вибраних мереж поки немає ціни на цей вид пального.")+'</div>';return}
   rows.slice(0,favorites.length?3:6).forEach(row=>{
    const wrap=document.createElement("div"),line=document.createElement("div");line.className="fuel-network-row";
@@ -2280,6 +2280,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   renderNetworkOptions();renderPrices();renderStationPicker();
  }
  function fuelDiagnostic(message){
+  fuelDiagnosticMessage=String(message);
   const box=$("fuelNetworkList");
   if(box){box.textContent="Диагностика топлива: "+message;box.style.whiteSpace="pre-wrap";box.style.overflowWrap="anywhere"}
  }

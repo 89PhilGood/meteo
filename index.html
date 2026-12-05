@@ -1810,13 +1810,16 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       window.addEventListener("pageshow", function () {
         refreshAllData(true);
       });
+      window.addEventListener("focus", function () {
+        if (!document.hidden) refreshAllData(true);
+      });
 
       window.addEventListener("meteo-weather-location-change",()=>{try{weatherLocation=JSON.parse(localStorage.getItem("meteoWeatherLocation")||"null")||DEFAULT_WEATHER_LOCATION;}catch(e){weatherLocation=DEFAULT_WEATHER_LOCATION;}refreshAllData(true);});
       applyWeatherMode("clear");
       tick();
       setInterval(tick, 1000);
       refreshAllData(true);
-      setInterval(refreshAllData, REFRESH_INTERVAL_MS);
+      setInterval(() => { if (!document.hidden) refreshAllData(true); }, REFRESH_INTERVAL_MS);
       setInterval(fetchAirAlert, 60 * 1000);
       window.addEventListener("online", () => refreshAllData(true));
     })();

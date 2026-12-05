@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-05T23:22:00Z" />
+  <meta name="meteo-build" content="2026-12-05T23:24:00Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -816,7 +816,7 @@ body.layout-dragging .dashboard>.card{transition:transform .12s ease}
   <label class="setting-row"><span>Размер текста</span><input id="gsScale" type="range" min="0.85" max="1.25" step="0.05"></label>
   <h3 id="layoutHeading">Положение блоков</h3>
   <p class="settings-note" id="layoutNote">Зажмите любую свободную область блока и перетащите его на новое место. Порядок сохранится автоматически.</p>
-  <div class="setting-row"><span id="layoutResetLabel">Вернуть исходное расположение</span><button type="button" id="layoutReset">Сбросить</button></div>
+  <div class="setting-row"><span id="layoutResetLabel">Сбросить расположение и размеры</span><button type="button" id="layoutReset">Сбросить</button></div>
   <h3>Повітряна тривога</h3>
   <label class="setting-row"><span>Город / область</span><select id="gsAlertRegion"><option value="kyiv">Київ • завантаження регіонів…</option></select></label>
   <p class="settings-note" id="alertRegionNote">Вибір зберігається лише на цьому пристрої. Дані: Tryvoha.online.</p>
@@ -1412,7 +1412,7 @@ body.layout-dragging .dashboard>.card{transition:transform .12s ease}
   }
   $("layoutHeading").textContent=cfg.lang==="ru"?"Компоновка блоков":"Компонування блоків";
   $("layoutNote").textContent=cfg.lang==="ru"?"Зажмите любую свободную область блока и перетащите его на новое место. Порядок сохранится автоматически.":"Затисніть будь-яку вільну ділянку блока й перетягніть його на нове місце. Порядок збережеться автоматично.";
-  $("layoutResetLabel").textContent=cfg.lang==="ru"?"Вернуть исходное расположение":"Повернути початкове розташування";
+  $("layoutResetLabel").textContent=cfg.lang==="ru"?"Вернуть исходное расположение":"Скинути розташування та розміри";
   $("layoutReset").textContent=cfg.lang==="ru"?"Сбросить":"Скинути";
   const ticker=document.querySelector(".ticker-card");
   if(ticker)ticker.classList.remove("news-hidden");
@@ -1561,7 +1561,7 @@ body.layout-dragging .dashboard>.card{transition:transform .12s ease}
   grip.addEventListener("touchcancel",finish);
  });
  document.addEventListener("click",e=>{if(Date.now()<suppressClickUntil){e.preventDefault();e.stopPropagation();}},true);
- $("layoutReset").addEventListener("click",()=>{cfg.layoutOrder={clock:1,weather:2,calendar:3,finance:4};save();apply();});
+ $("layoutReset").addEventListener("click",()=>{cfg.layoutOrder={clock:1,weather:2,calendar:3,finance:4};cfg.layoutSize={};save();apply();});
  $("gsLang").addEventListener("change",e=>{cfg.lang=e.target.value;save();apply();$("refreshNowBtn").click()});
  $("gsTheme").addEventListener("change",e=>{cfg.theme=e.target.value;save();apply()});
  $("gsPalette").addEventListener("change",e=>{cfg.palette=e.target.value;save();apply()});

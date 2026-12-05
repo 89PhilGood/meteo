@@ -113,6 +113,23 @@ body[data-device="desktop"] .time{font-size:clamp(100px,13vw,34vh)}
 body[data-device="tv"] .wrap{grid-template-columns:1fr 1fr;gap:2.2vw;padding:3vw}
 body[data-device="tv"]{font-size:1.25rem}
 body[data-device="tv"] .card{padding:2.5vw}
+
+/* Landscape calendar fit: reserve enough height for all 6 possible week rows */
+@media (orientation:landscape) and (max-height:560px){
+ .left{display:grid;grid-template-rows:auto minmax(0,1fr);justify-content:stretch;gap:7px}
+ .clockbox{gap:2px;min-height:0}
+ .time{font-size:min(17vw,22vh);line-height:.88}
+ .time.sec{font-size:min(14vw,18vh)}
+ .date{font-size:min(2.2vw,3vh);line-height:1.1}
+ #c-cal{display:flex;flex-direction:column;min-height:0;padding:7px 10px}
+ #c-cal h2{font-size:clamp(10px,1.25vw,1.7vh);margin-bottom:3px;letter-spacing:.08em}
+ .cal{flex:1;height:100%;table-layout:fixed;font-size:clamp(10px,1.35vw,1.7vh);line-height:1}
+ .cal tr{height:14.28%}
+ .cal td,.cal th{padding:0;line-height:1}
+ .cal td.holiday:not(.today)::after{width:3px;height:3px}
+ .holiday-list{font-size:clamp(8px,.9vw,1.15vh);line-height:1.1;margin-top:3px;max-height:1.1em;white-space:nowrap;overflow:hidden}
+}
+
 </style>
 </head>
 <body>

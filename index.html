@@ -261,6 +261,67 @@ body[data-weather="storm"].lightning-flash::after{content:"";position:fixed;inse
   }
 }
 
+
+/* iPhone dashboard redesign: prioritize readable clock, temperature and daylight times. */
+.sun-times {
+  display:grid; grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr);
+  align-items:center; gap:10px; margin-top:clamp(12px,2vh,22px);
+  padding:clamp(10px,1.5vh,16px) clamp(12px,1.5vw,20px);
+  border:1px solid rgba(255,190,115,.22); border-radius:18px;
+  background:linear-gradient(110deg,rgba(255,170,85,.12),rgba(255,210,130,.035) 48%,rgba(111,151,220,.12));
+}
+.sun-time {display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:8px;min-width:0}
+.sun-symbol {grid-row:span 2;font-size:clamp(22px,3vw,34px);filter:drop-shadow(0 0 8px rgba(255,190,100,.25))}
+.sun-label {font-size:clamp(10px,1vw,13px);color:var(--muted);white-space:nowrap}
+.sun-time b {font-size:clamp(20px,2.5vw,30px);font-weight:650;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.sunset {justify-self:end}
+.sun-track {height:3px;border-radius:10px;background:linear-gradient(90deg,#f6b35c,#f7d98b,#879bd4);position:relative}
+.sun-track:after {content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:50%;background:#ffd88b;box-shadow:0 0 10px #ffc66d;transform:translate(-50%,-50%)}
+@media (max-width:900px) {
+  #c-weather .metrics, #c-weather .forecast, #c-weather .weather-extra {display:none!important}
+  #c-weather {overflow:visible;display:flex;flex-direction:column;justify-content:center;gap:8px}
+  #c-weather h2 {font-size:clamp(12px,1.5vw,16px);margin-bottom:4px}
+  #c-weather .weather-main {gap:clamp(8px,2vw,18px);align-items:center}
+  #c-weather .weather-scene {width:clamp(58px,10vw,94px);height:clamp(58px,10vw,94px)}
+  #c-weather .weather-icon {font-size:clamp(48px,8vw,76px)}
+  #c-weather .temp {font-size:clamp(62px,10vw,100px);line-height:.95}
+  #c-weather .weather-summary {font-size:clamp(13px,1.8vw,19px);line-height:1.3}
+  #c-weather .sun-times {width:100%;margin-top:clamp(10px,2vh,20px)}
+}
+@media (max-width:900px) and (orientation:landscape) {
+  .wrap {grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:10px;padding:8px 12px}
+  .left {justify-content:space-evenly;gap:8px;min-width:0}
+  .clockbox {flex:0 0 auto;min-height:0;gap:2px}
+  .time {font-size:clamp(76px,15vw,27vh)!important;line-height:.9}
+  .time.sec {font-size:clamp(62px,12vw,21vh)!important}
+  .date {font-size:clamp(12px,2vw,17px)}
+  .left #c-cal {flex:1 1 auto;min-height:0;padding:8px 12px}
+  #c-cal h2 {font-size:clamp(11px,1.5vw,15px);margin-bottom:5px}
+  #c-cal .cal {font-size:clamp(12px,1.7vw,17px)}
+  #c-cal .cal td,#c-cal .cal th {padding:2px 0}
+  .right {grid-template-rows:minmax(0,1fr) auto;gap:8px;min-width:0}
+  #c-weather {min-height:0;padding:12px 16px}
+  #c-weather .temp {font-size:clamp(66px,10vw,104px)}
+  #c-weather .sun-times {margin-top:12px;padding:10px 14px}
+  #c-rates {padding:6px 10px}
+  .ticker {padding:6px 0}
+}
+@media (max-width:650px) and (orientation:portrait) {
+  .clockbox {min-height:26vh;justify-content:center}
+  .time {font-size:clamp(78px,26vw,128px)!important}
+  .time.sec {font-size:clamp(62px,20vw,100px)!important}
+  .left #c-cal {min-height:0}
+  #c-weather {min-height:270px;padding:18px}
+  #c-weather .weather-main {flex-wrap:nowrap}
+  #c-weather .temp {font-size:clamp(70px,22vw,112px)}
+  #c-weather .weather-summary {font-size:clamp(13px,4vw,17px)}
+  #c-weather .sun-times {margin-top:16px;padding:14px 12px;gap:7px}
+  #c-weather .sun-time {column-gap:5px}
+  #c-weather .sun-time b {font-size:clamp(20px,6vw,28px)}
+  #c-weather .sun-symbol {font-size:25px}
+  .sun-track {width:24px}
+}
+
 </style>
 </head>
 <body>
@@ -277,9 +338,9 @@ body[data-weather="storm"].lightning-flash::after{content:"";position:fixed;inse
    <div class="metrics">
     <div class="metric"><b id="humidity">--%</b><span>Вологість</span></div>
     <div class="metric"><b id="pressure">--</b><span>Тиск, гПа</span></div>
-    <div class="metric"><b id="wind">--</b><span>Вітер, км/год</span></div>
+    
    </div>
-   <div class="forecast" id="forecast"></div><div class="weather-extra" id="weatherExtra"><section class="detail-group astro-group"><div class="detail-heading" id="astroHeading">☀️ Солнце и Луна</div><div class="detail-items"><div class="detail-item"><span class="detail-label">🌅 <span id="sunriseLabel">Схід</span></span><b id="sunrise">--:--</b></div><div class="detail-item"><span class="detail-label">🌇 <span id="sunsetLabel">Захід</span></span><b id="sunset">--:--</b></div><div class="detail-item moon-item" id="moonInfo"><span class="detail-label" id="moonLabel">🌙 Фаза Луны</span><b><span id="moonName">Місяць</span> <span id="moonPhase">--</span></b></div></div></section><section class="detail-group air-group"><div class="detail-heading" id="airHeading">🌬️ Воздух и ветер</div><div class="detail-items"><div class="detail-item"><span class="detail-label">🌫️ AQI</span><b id="aqi">--</b></div><div class="detail-item"><span class="detail-label">PM2.5</span><b id="pm25">--</b></div><div class="detail-item"><span class="detail-label" id="gustLabel">Порывы</span><b id="gust">--</b></div><div class="detail-item"><span class="detail-label" id="windDirLabel">Направление</span><b id="windDir">--</b></div></div></section></div>
+   <div class="sun-times" id="sunTimes"><div class="sun-time sunrise"><span class="sun-symbol">🌅</span><span class="sun-label" id="sunriseLabel">Схід</span><b id="sunrise">--:--</b></div><div class="sun-track"><span></span></div><div class="sun-time sunset"><span class="sun-symbol">🌇</span><span class="sun-label" id="sunsetLabel">Захід</span><b id="sunset">--:--</b></div></div><div class="forecast" id="forecast"></div><div class="weather-extra" id="weatherExtra"><section class="detail-group air-group"><div class="detail-heading" id="airHeading">🌫️ Якість повітря</div><div class="detail-items"><div class="detail-item"><span class="detail-label">AQI</span><b id="aqi">--</b></div><div class="detail-item"><span class="detail-label">PM2.5</span><b id="pm25">--</b></div></div></section></div>
   </div>
   <div class="card" id="c-rates"><h2>Курс НБУ</h2><div class="rates" id="rbox">Завантаження…</div></div>
  </section>

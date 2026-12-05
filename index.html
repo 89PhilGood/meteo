@@ -512,7 +512,7 @@
     .power-outage-clock.is-on {color:#86efac}
     .power-outage-clock.is-possible {color:#fcd34d}
     .power-outage-clock.is-unknown {color:var(--text-muted)}
-    .ticker-card { grid-column:1 / -1; grid-row:3; min-width:0; min-height:44px; height:44px; box-sizing:border-box; display:flex; flex-wrap:nowrap; align-items:center; gap:8px; padding:5px 10px; border:1px solid var(--card-border); border-radius:14px; background:var(--card-bg); overflow:hidden; }
+    .ticker-card #globalSettingsBtn{flex:0 0 auto;min-width:34px;min-height:30px;padding:3px 8px;font-size:16px;line-height:1;border-radius:8px;cursor:pointer}\n    .ticker-card { grid-column:1 / -1; grid-row:3; min-width:0; min-height:44px; height:44px; box-sizing:border-box; display:flex; flex-wrap:nowrap; align-items:center; gap:8px; padding:5px 10px; border:1px solid var(--card-border); border-radius:14px; background:var(--card-bg); overflow:hidden; }
     .ticker-label { font-size:11px; font-weight:800; letter-spacing:.14em; color:var(--accent); }
     .ticker-track { flex:1; min-width:0; overflow:hidden; white-space:nowrap; }
     .ticker-track .custom-message { display:inline-block; font-size:13px; line-height:1.3; white-space:nowrap; animation:tickerScroll 24s linear infinite; }
@@ -532,7 +532,7 @@
       .card-calendar { min-height:190px!important; }
       .card-finance,.card-fuel { min-height:180px!important; }
       .ticker-card { min-height:44px; height:44px; padding:5px 8px; gap:7px; }
-      .ticker-card .ticker-label,.ticker-card .ticker-track,.ticker-card #syncChip,.ticker-card #lastUpdateChip,.ticker-card #refreshNowBtn {display:none!important}
+      .ticker-card .ticker-label,.ticker-card .ticker-track,.ticker-card #syncChip,.ticker-card #lastUpdateChip {display:none!important}
       .ticker-card .power-outage-clock {max-width:none;flex:1 1 auto;font-size:12px}
     }
     @media (orientation:landscape) and (max-height:560px) {
@@ -757,7 +757,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 
   <main class="dashboard">
   <section class="card card-clock">
-    <div class="clock-heading"><div class="section-label">ЧАСЫ</div><div class="clock-actions"><div id="powerOutageClock" class="power-outage-clock" aria-live="polite"><span class="power-outage-icon">⚡</span><span id="powerOutageText">График отключений не настроен</span></div><button id="globalSettingsBtn" type="button" aria-label="Настройки" title="Настройки">⚙</button></div></div>
+    <div class="clock-heading"><div class="section-label">ЧАСЫ</div><div class="clock-actions"><div id="powerOutageClock" class="power-outage-clock" aria-live="polite"><span class="power-outage-icon">⚡</span><span id="powerOutageText">График отключений не настроен</span></div></div></div>
     <div class="time-block"><span id="clockHM" class="time-hm">--:--</span><span id="clockSec" class="time-sec">:--</span><span id="alarmIndicator" class="alarm-indicator" aria-label="Будильник включён" title="Будильник включён" hidden>🔔</span></div>
     <div id="dateText" class="date-line">Завантаження дати...</div>
     <div id="dayNoteText" class="sub-line"></div>
@@ -811,6 +811,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
     <span class="chip muted" id="syncChip">● Автооновлення увімкнено</span>
     <span class="chip muted" id="lastUpdateChip">Оновлено: --:--</span>
     <button type="button" class="chip muted" id="refreshNowBtn">↻</button>
+    <button type="button" class="chip muted" id="globalSettingsBtn" aria-label="Настройки" title="Настройки">⚙</button>
   </section>
 </main>
 

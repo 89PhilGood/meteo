@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-05T17:27:58.193Z" />
+  <meta name="meteo-build" content="2026-12-05T17:30:04.278Z" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -637,6 +637,8 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   </select></label>
   <label class="setting-row"><span>Шрифт</span><select id="gsFont"><option value="system">Системный</option><option value="Arial, sans-serif">Arial</option><option value="Verdana, sans-serif">Verdana</option><option value="Georgia, serif">Georgia</option><option value="monospace">Моноширинный</option></select></label>
   <label class="setting-row"><span>Размер текста</span><input id="gsScale" type="range" min="0.85" max="1.25" step="0.05"></label>
+  <h3>Календарь</h3>
+  <label class="setting-row"><span>Показывать церковные праздники</span><input id="gsChurchOn" type="checkbox" checked></label>
   <h3>Новости и бегущая строка</h3>
   <label class="setting-row"><span>Показывать новости</span><input id="gsNewsOn" type="checkbox" checked></label>
   <label class="setting-row"><span>Источник новостей</span><select id="gsFeed"><option value="tsn">ТСН</option><option value="pravda">Українська правда</option></select></label>
@@ -951,14 +953,14 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           ["10-27","День української писемності та мови","День украинской письменности и языка"],["11-21","День Гідності та Свободи","День достоинства и свободы"],
           ["11-30","День апостола Андрія Первозваного","День апостола Андрея Первозванного"],["12-06","День Збройних Сил України","День Вооружённых сил Украины"],
           ["12-06","День святого Миколая","День святого Николая"],["12-25","Різдво Христове","Рождество Христово"],["12-31","Переддень Нового року","Канун Нового года"]
-        ].map(([md,uk,ruName])=>({date:year+"-"+md,name:ru?ruName:uk}));
+        ].map(([md,uk,ruName])=>{const name=ru?ruName:uk;const churchNames=["Богоявлення","Богоявление","Крещение Господне","апостола Андр","апостола Андрей","святого Миколая","святого Николая","Різдво Христове","Рождество Христово"];return {date:year+"-"+md,name,church:churchNames.some(x=>name.includes(x))}});
         const dateKey = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
         const nthWeekday = (month, weekday, nth) => { const first=new Date(year,month-1,1); return new Date(year,month-1,1+((weekday-first.getDay()+7)%7)+(nth-1)*7); };
         const lastWeekday = (month, weekday) => { const last=new Date(year,month,0); return new Date(year,month-1,last.getDate()-((last.getDay()-weekday+7)%7)); };
         [[nthWeekday(5,0,2),"День матері","День матери"],[nthWeekday(5,4,3),"День вишиванки","День вышиванки"],[lastWeekday(5,0),"День Києва","День Киева"],[nthWeekday(6,0,3),"День батька","День отца"],[nthWeekday(10,0,1),"День працівників освіти","День работников образования"]].forEach(([d,uk,ruName])=>fixed.push({date:dateKey(d),name:ru?ruName:uk}));
         const easter=orthodoxEaster(year); const trinity=new Date(easter);trinity.setDate(trinity.getDate()+49);
         const palm=new Date(easter);palm.setDate(palm.getDate()-7); const friday=new Date(easter);friday.setDate(friday.getDate()-2);
-        fixed.push({date:dateKey(palm),name:ru?"Вербное воскресенье":"Вербна неділя"},{date:dateKey(friday),name:ru?"Страстная пятница":"Страсна п’ятниця"},{date:dateKey(easter),name:ru?"Пасха":"Великдень"},{date:dateKey(trinity),name:ru?"Троица":"Трійця"});
+        fixed.push({date:dateKey(palm),name:ru?"Вербное воскресенье":"Вербна неділя",church:true},{date:dateKey(friday),name:ru?"Страстная пятница":"Страсна п’ятниця",church:true},{date:dateKey(easter),name:ru?"Пасха":"Великдень",church:true},{date:dateKey(trinity),name:ru?"Троица":"Трійця",church:true});
         return fixed.sort((a,b)=>a.date.localeCompare(b.date));
       }
 
@@ -972,7 +974,9 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + mondayOffset);
         document.getElementById("dateText").textContent = weekDaysFull[dayOfWeek] + ", " + now.getDate() + " " + monthGenitive[now.getMonth()] + " " + now.getFullYear() + (ru ? " г." : " р.");
         document.getElementById("calendarMonthLabel").textContent = (ru ? "Неделя • " : "Тиждень • ") + monthGenitive[now.getMonth()] + " " + now.getFullYear();
-        const holidays=[...getUkraineHolidays(now.getFullYear()-1),...getUkraineHolidays(now.getFullYear()),...getUkraineHolidays(now.getFullYear()+1)];
+        const allHolidays=[...getUkraineHolidays(now.getFullYear()-1),...getUkraineHolidays(now.getFullYear()),...getUkraineHolidays(now.getFullYear()+1)];
+        const showChurch=(()=>{try{return JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}").church!==false}catch(e){return true}})();
+        const holidays=allHolidays.filter(h=>showChurch||!h.church);
         const holidayMap=new Map();holidays.forEach(h=>{const names=holidayMap.get(h.date)||[];if(!names.includes(h.name))names.push(h.name);holidayMap.set(h.date,names);});
         const keyFor=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
         const dayNoteEl=document.getElementById("dayNoteText");
@@ -1002,6 +1006,8 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           }else holidayEl.textContent=ru?"🇺🇦 Праздники не найдены":"🇺🇦 Свята не знайдено";
         }
       }
+
+      window.addEventListener("meteo-holidays-settings",()=>renderCalendar(new Date()));
 
       function updateSunArc(now) {
         const currentMinutes = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
@@ -1075,7 +1081,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 <script>
 (function(){
  const $=id=>document.getElementById(id);
- const defaults={theme:"dark",palette:"cyan",font:"system",scale:1,news:true,feed:"tsn",speed:100,lang:"uk"};
+ const defaults={theme:"dark",palette:"cyan",font:"system",scale:1,news:true,feed:"tsn",speed:100,lang:"uk",church:true};
  let cfg={...defaults};
  try{cfg={...cfg,...JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}")}}catch(e){}
  const save=()=>{try{localStorage.setItem("meteoBentoSettings",JSON.stringify(cfg))}catch(e){}};
@@ -1089,7 +1095,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   $("gsLang").value=cfg.lang;
   document.documentElement.lang=cfg.lang;
   const ru=cfg.lang==="ru";
-  const translations={"ЧАСЫ":ru?"ЧАСЫ":"ГОДИННИК","ПОГОДА • КИЇВ":ru?"ПОГОДА • КИЕВ":"ПОГОДА • КИЇВ","КАЛЕНДАР":ru?"КАЛЕНДАРЬ":"КАЛЕНДАР","КУРСИ НБУ":ru?"КУРСЫ НБУ":"КУРСИ НБУ","Налаштування":ru?"Настройки":"Налаштування","Анімація погоди та OLED Shift":ru?"Анимация погоды и OLED Shift":"Анімація погоди та OLED Shift","Налаштування анімації погоди":ru?"Настройки анимации погоды":"Налаштування анімації погоди","Размер текста":ru?"Размер текста":"Розмір тексту","Показывать новости":ru?"Показывать новости":"Показувати новини","Источник новостей":ru?"Источник новостей":"Джерело новин","Скорость строки":ru?"Скорость строки":"Швидкість рядка","Обновить новости и данные":ru?"Обновить новости и данные":"Оновити новини та дані","Открыть":ru?"Открыть":"Відкрити","Внешний вид":ru?"Внешний вид":"Зовнішній вигляд","Новости и бегущая строка":ru?"Новости и бегущая строка":"Новини та біжучий рядок","Анимация":ru?"Анимация":"Анімація","Настройки панели":ru?"Настройки панели":"Налаштування панелі","Цветовая схема":ru?"Цветовая схема":"Колірна схема"};
+  const translations={"Показывать церковные праздники":ru?"Показывать церковные праздники":"Показувати церковні свята","ЧАСЫ":ru?"ЧАСЫ":"ГОДИННИК","ПОГОДА • КИЇВ":ru?"ПОГОДА • КИЕВ":"ПОГОДА • КИЇВ","КАЛЕНДАР":ru?"КАЛЕНДАРЬ":"КАЛЕНДАР","КУРСИ НБУ":ru?"КУРСЫ НБУ":"КУРСИ НБУ","Налаштування":ru?"Настройки":"Налаштування","Анімація погоди та OLED Shift":ru?"Анимация погоды и OLED Shift":"Анімація погоди та OLED Shift","Налаштування анімації погоди":ru?"Настройки анимации погоды":"Налаштування анімації погоди","Размер текста":ru?"Размер текста":"Розмір тексту","Показывать новости":ru?"Показывать новости":"Показувати новини","Источник новостей":ru?"Источник новостей":"Джерело новин","Скорость строки":ru?"Скорость строки":"Швидкість рядка","Обновить новости и данные":ru?"Обновить новости и данные":"Оновити новини та дані","Открыть":ru?"Открыть":"Відкрити","Внешний вид":ru?"Внешний вид":"Зовнішній вигляд","Новости и бегущая строка":ru?"Новости и бегущая строка":"Новини та біжучий рядок","Анимация":ru?"Анимация":"Анімація","Настройки панели":ru?"Настройки панели":"Налаштування панелі","Цветовая схема":ru?"Цветовая схема":"Колірна схема"};
   document.querySelectorAll(".section-label,#toggleWeatherControlsBtn,#globalSettings h3,#globalSettings .settings-top strong,#globalSettings .setting-row span,#gsRefresh,#gsWeather").forEach(el=>{const key=el.dataset.baseText||(el.dataset.baseText=el.textContent.trim());if(translations[key]!==undefined)el.textContent=translations[key];});
   Object.assign(translations,{"Основные настройки":ru?"Основные настройки":"Основні налаштування","Язык интерфейса":ru?"Язык интерфейса":"Мова інтерфейсу","Тема":ru?"Тема":"Тема","Шрифт":ru?"Шрифт":"Шрифт","Тёмная":ru?"Тёмная":"Темна","Светлая":ru?"Светлая":"Світла","Системный":ru?"Системный":"Системний","Моноширинный":ru?"Моноширинный":"Моноширинний","Настройки":ru?"Настройки":"Налаштування","Цветовая схема":ru?"Цветовая схема":"Колірна схема"});
   const paletteNames=ru?{cyan:"Арктический синий",violet:"Фиолетовый",emerald:"Изумрудный",rose:"Рубиновый",amber:"Янтарный",ocean:"Океан",mono:"Графит"}:{cyan:"Арктичний синій",violet:"Фіолетовий",emerald:"Смарагдовий",rose:"Рубіновий",amber:"Бурштиновий",ocean:"Океан",mono:"Графіт"};
@@ -1103,7 +1109,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   $("globalSettingsBtn").title=ru?"Настройки":"Налаштування";
   $("globalSettingsBtn").setAttribute("aria-label",ru?"Настройки":"Налаштування");
   $("gsTheme").value=cfg.theme;$("gsPalette").value=cfg.palette||"cyan";$("gsFont").value=cfg.font;$("gsScale").value=cfg.scale;
-  $("gsNewsOn").checked=cfg.news;$("gsFeed").value=cfg.feed;$("gsSpeed").value=cfg.speed;
+  $("gsNewsOn").checked=cfg.news;$("gsChurchOn").checked=cfg.church!==false;$("gsFeed").value=cfg.feed;$("gsSpeed").value=cfg.speed;
   const out=$("output");if(out)out.style.animationDuration=cfg.speed+"s";
  };
  const feeds={tsn:"https://tsn.ua/rss/full.rss",pravda:"https://www.pravda.com.ua/rss/"};
@@ -1136,6 +1142,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
  $("gsFont").addEventListener("change",e=>{cfg.font=e.target.value;save();apply()});
  $("gsScale").addEventListener("input",e=>{cfg.scale=+e.target.value;save();apply()});
  $("gsNewsOn").addEventListener("change",e=>{cfg.news=e.target.checked;save();apply()});
+ $("gsChurchOn").addEventListener("change",e=>{cfg.church=e.target.checked;save();window.dispatchEvent(new Event("meteo-holidays-settings"))});
  $("gsFeed").addEventListener("change",e=>{cfg.feed=e.target.value;save();loadNews()});
  $("gsSpeed").addEventListener("input",e=>{cfg.speed=+e.target.value;save();apply()});
  $("gsRefresh").addEventListener("click",()=>{loadNews();const refresh=$("refreshNowBtn");if(refresh)refresh.click()});
@@ -1149,7 +1156,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 /* Automatic app updates for the iPhone Home Screen version */
 (function(){
   if (!('serviceWorker' in navigator)) return;
-  const BUILD = "2026-12-05T17:27:58.193Z";
+  const BUILD = "2026-12-05T17:30:04.278Z";
   let refreshing = false;
   const checkPageVersion = async () => {
     if (document.hidden) return;

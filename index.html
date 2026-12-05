@@ -124,16 +124,6 @@ body[data-device="tv"] .card{padding:2.5vw}
 @keyframes dataPulse{0%,100%{box-shadow:0 0 0 0 rgba(86,214,160,0)}35%{box-shadow:0 0 0 2px rgba(86,214,160,.22)}}
 .weather-extra{display:flex;gap:8px 12px;flex-wrap:wrap;margin-top:9px;color:var(--muted);font-size:clamp(10px,1.2vw,15px)}
 .weather-extra b{color:var(--text);font-weight:600}
-.radar-card{display:flex;flex-direction:column;min-height:0}
-.radar-map{position:relative;flex:1;min-height:55px;overflow:hidden;border-radius:12px;background:#18212b}
-.radar-map img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.radar-map #radarLayer{opacity:.82;mix-blend-mode:screen}
-.radar-marker{position:absolute;left:50%;top:50%;width:9px;height:9px;border:2px solid white;border-radius:50%;background:var(--accent);transform:translate(-50%,-50%);box-shadow:0 0 0 5px rgba(86,214,160,.2),0 0 14px var(--accent)}
-.radar-foot{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:5px;color:var(--muted);font-size:10px}
-.radar-credit{color:var(--muted);text-decoration:none}
-@media (orientation:landscape){.right{grid-template-rows:1.15fr .7fr .85fr}}
-@media (orientation:landscape) and (max-height:560px){.right{grid-template-rows:1.2fr .7fr .8fr}.radar-map{min-height:38px}.radar-foot{margin-top:2px}}
-@media (max-width:650px) and (orientation:portrait){.right{grid-template-rows:auto auto auto}.radar-map{min-height:130px}}
 </style>
 </head>
 <body>
@@ -153,7 +143,7 @@ body[data-device="tv"] .card{padding:2.5vw}
    </div>
    <div class="forecast" id="forecast"></div><div class="weather-extra" id="weatherExtra"><span>🌫️ AQI <b id="aqi">--</b></span><span>PM2.5 <b id="pm25">--</b></span><span>Порывы <b id="gust">--</b></span><span>Направление <b id="windDir">--</b></span></div>
   </div>
-  <div class="card" id="c-rates"><h2>Курс НБУ</h2><div class="rates" id="rbox">Завантаження…</div></div><div class="card radar-card" id="c-radar"><h2 id="radarTitle">Радар осадков</h2><div class="radar-map"><img id="radarBase" alt=""><img id="radarLayer" alt=""><span class="radar-marker"></span></div><div class="radar-foot"><span id="radarTime">Загрузка радара…</span><a class="radar-credit" href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer · OpenStreetMap</a></div></div>
+  <div class="card" id="c-rates"><h2>Курс НБУ</h2><div class="rates" id="rbox">Завантаження…</div></div>
  </section>
  <div class="ticker" id="ticker"><span id="ntext">Завантаження новин…</span></div>
 </div>
@@ -257,7 +247,7 @@ function apply(){
  $('time').style.transform='scale('+S.clockScale+')';
  $('date').style.display=S.showDate?'':'none';
  $('c-weather').style.display=S.show.weather?'':'none';$('c-rates').style.display=S.show.rates?'':'none';
- $('right').style.display=(S.show.weather||S.show.rates)?'':'none';$('c-radar').style.display=S.show.weather?'':'none';
+ $('right').style.display=(S.show.weather||S.show.rates)?'':'none';
  $('c-cal').style.display=S.show.calendar?'':'none';$('ticker').style.display=S.show.news?'':'none';
  $('wrap').classList.toggle('one',!S.show.weather&&!S.show.rates);$('wrap').classList.toggle('nonews',!S.show.news);
  $('wrap').classList.toggle('big',!S.show.weather&&!S.show.rates&&!S.show.calendar);$('wrap').classList.toggle('compact',S.compact);
@@ -328,9 +318,6 @@ function windDirection(deg){const names={uk:['Пн','ПнСх','Сх','ПдСх'
 function weatherEmoji(code,isDay){if(code===0)return isDay?'☀️':'🌙';if([1,2].includes(code))return isDay?'🌤️':'☁️';if([3,45,48].includes(code))return '☁️';if([51,53,55,61,63,65,80,81,82].includes(code))return '🌧️';if([71,73,75,77,85,86].includes(code))return '🌨️';if([95,96,99].includes(code))return '⛈️';return '🌡️'}
 async function airQuality(){const c=CITIES[S.city]||CITIES.kyiv;try{const u='https://air-quality-api.open-meteo.com/v1/air-quality?latitude='+c[1]+'&longitude='+c[2]+'&current=european_aqi,pm2_5,pm10&timezone=auto';const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw Error('AQI '+r.status);const j=await r.json(),v=j.current;$('aqi').textContent=Math.round(v.european_aqi);$('pm25').textContent=Number(v.pm2_5).toFixed(1)+' мкг';$('aqi').title=aqiLabel(v.european_aqi)}catch(e){$('aqi').textContent='—';$('pm25').textContent='—';console.warn('Air quality:',e)}}
 function aqiLabel(v){if(v<=20)return 'Хорошее';if(v<=40)return 'Удовлетворительное';if(v<=60)return 'Умеренное';if(v<=80)return 'Плохое';if(v<=100)return 'Очень плохое';return 'Крайне плохое'}
-let radarFrames=[],radarIndex=0,radarTimer=null,radarHost='',radarTile={z:6,x:0,y:0};
-async function radar(){const c=CITIES[S.city]||CITIES.kyiv;try{const z=6,n=2**z,lat=c[1]*Math.PI/180,x=Math.floor((c[2]+180)/360*n),y=Math.floor((1-Math.log(Math.tan(lat)+1/Math.cos(lat))/Math.PI)/2*n);radarTile={z,x,y};$('radarBase').src='https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png';const api=await fetch('https://api.rainviewer.com/public/weather-maps.json',{cache:'no-store'});if(!api.ok)throw Error('Radar API '+api.status);const data=await api.json();radarHost=data.host;radarFrames=(data.radar?.past||[]).slice(-6);if(!radarFrames.length)throw Error('No radar frames');radarIndex=0;showRadarFrame();if(radarTimer)clearInterval(radarTimer);radarTimer=setInterval(()=>{radarIndex=(radarIndex+1)%radarFrames.length;showRadarFrame()},1400);$('radarTitle').textContent=tr('Радар осадков')+' · '+(CITY_NAMES[S.city]?.[S.language]||c[0])}catch(e){$('radarTime').textContent=tr('Радар временно недоступен');console.warn('Radar:',e)}}
-function showRadarFrame(){const f=radarFrames[radarIndex],{z,x,y}=radarTile;$('radarLayer').src=radarHost+f.path+'/256/'+z+'/'+x+'/'+y+'/2/1_1.png';$('radarTime').textContent=new Date(f.time*1000).toLocaleTimeString(({uk:'uk-UA',ru:'ru-RU',en:'en-US'})[S.language]||'uk-UA',{hour:'2-digit',minute:'2-digit'})+' · '+tr('прошлые осадки')}
 async function rates(){
  try{const r=await fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();
  const items=S.cur.map(cc=>{const x=j.find(i=>i.cc===cc);return x?'<div class="rate">'+cc+' '+x.rate.toFixed(2)+'</div>':''}).join('');
@@ -376,10 +363,10 @@ function buildPanel(){
  $('refresh').onclick=()=>refreshAll();
  $('reset').onclick=()=>{if(confirm(({uk:'Скинути всі налаштування панелі?',ru:'Сбросить все настройки панели?',en:'Reset all dashboard settings?'}[S.language]))){S=JSON.parse(JSON.stringify(DEF));save();buildPanel();translateUI();apply();refreshAll()}};
 }
-function refreshAll(){weather();airQuality();radar();rates();news();calendar()}
+function refreshAll(){weather();airQuality();rates();news();calendar()}
 $('gear').onclick=()=>$('panel').hidden=false;$('closebtn').onclick=()=>$('panel').hidden=true;
 window.addEventListener('resize',()=>{if((S.device||'auto')==='auto')applyDevice()});window.addEventListener('orientationchange',()=>{if((S.device||'auto')==='auto')setTimeout(applyDevice,150)});if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{if((S.device||'auto')==='auto')applyDevice()});
-buildPanel();translateUI();apply();calendar();refreshAll();setInterval(tick,1000);setInterval(calendar,3600000);setInterval(weather,900000);setInterval(airQuality,1800000);setInterval(radar,600000);setInterval(rates,3600000);setInterval(news,600000);
+buildPanel();translateUI();apply();calendar();refreshAll();setInterval(tick,1000);setInterval(calendar,3600000);setInterval(weather,900000);setInterval(airQuality,1800000);setInterval(rates,3600000);setInterval(news,600000);
 </script>
 </body>
 </html>

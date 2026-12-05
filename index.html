@@ -181,7 +181,7 @@ function apply(){
  $('c-cal').style.display=S.show.calendar?'':'none';$('ticker').style.display=S.show.news?'':'none';
  $('wrap').classList.toggle('one',!S.show.weather&&!S.show.rates);$('wrap').classList.toggle('nonews',!S.show.news);
  $('wrap').classList.toggle('big',!S.show.weather&&!S.show.rates&&!S.show.calendar);$('wrap').classList.toggle('compact',S.compact);
- updateNight();tick();
+ updateNight();tick();if($('holidayList'))calendar();
 }
 function tick(){
  const d=new Date(),opts={hour:'2-digit',minute:'2-digit',hour12:!S.hour24};

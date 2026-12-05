@@ -510,7 +510,18 @@ body { font-size:calc(16px * var(--ui-scale)); }
 #globalSettings button { border:1px solid var(--card-border); background:var(--chip-bg); color:var(--text-main); border-radius:10px; padding:8px 12px; }
 #globalSettings .settings-note { color:var(--text-muted); font-size:12px; line-height:1.45; margin-top:14px; }
 .ticker-card .ticker-track .custom-message { white-space:nowrap!important; word-break:normal!important; overflow-wrap:normal!important; font-size:13px; animation:tickerScroll 100s linear infinite; }
-.ticker-card.news-hidden { display:none!important; }
+.weather-pill #weatherEmoji { display:inline-block; transform-origin:50% 65%; animation:weatherIconFloat 3.2s ease-in-out infinite; }
+body.weather-clear .card-weather { background-image:radial-gradient(circle at 88% 8%,rgba(251,191,36,.16),transparent 44%); }
+body.weather-night .card-weather { background-image:radial-gradient(circle at 88% 8%,rgba(129,160,220,.17),transparent 48%); }
+body.weather-rain .card-weather,body.weather-storm .card-weather { background-image:linear-gradient(135deg,rgba(56,130,190,.12),transparent 65%); }
+body.weather-snow .card-weather { background-image:radial-gradient(circle at 90% 8%,rgba(190,220,255,.14),transparent 48%); }
+body.weather-clouds .card-weather,body.weather-partly .card-weather { background-image:linear-gradient(135deg,rgba(160,180,205,.10),transparent 70%); }
+body.weather-none .weather-layer,body.weather-none .lightning-flash { display:none!important; }
+@keyframes weatherIconFloat { 0%,100% { transform:translateY(0) rotate(-3deg); } 50% { transform:translateY(-4px) rotate(3deg); } }
+body.weather-rain .weather-pill #weatherEmoji,body.weather-storm .weather-pill #weatherEmoji { animation-duration:1.5s; }
+body.weather-snow .weather-pill #weatherEmoji { animation-duration:4.5s; }
+@media (prefers-reduced-motion:reduce) { .weather-pill #weatherEmoji { animation:none!important; }.weather-layer { display:none!important; } }
+.ticker-card.news-hidden .ticker-track { display:none!important; }
 @media (max-width:520px) { #globalSettings .settings-sheet { padding:15px; } }
 
 </style>
@@ -584,6 +595,8 @@ body { font-size:calc(16px * var(--ui-scale)); }
 <div id="globalSettings" aria-hidden="true">
  <div class="settings-sheet" role="dialog" aria-modal="true" aria-label="Настройки панели">
   <div class="settings-top"><strong>Настройки панели</strong><button type="button" id="closeGlobalSettings">Готово ✕</button></div>
+  <h3>Основные настройки</h3>
+  <label class="setting-row"><span>Язык интерфейса</span><select id="gsLang"><option value="uk">Українська</option><option value="ru">Русский</option></select></label>
   <h3>Внешний вид</h3>
   <label class="setting-row"><span>Тема</span><select id="gsTheme"><option value="dark">Тёмная</option><option value="light">Светлая</option></select></label>
   <label class="setting-row"><span>Шрифт</span><select id="gsFont"><option value="system">Системный</option><option value="Arial, sans-serif">Arial</option><option value="Verdana, sans-serif">Verdana</option><option value="Georgia, serif">Georgia</option><option value="monospace">Моноширинный</option></select></label>
@@ -605,6 +618,7 @@ body { font-size:calc(16px * var(--ui-scale)); }
       const KYIV_LAT = 50.4501;
       const KYIV_LON = 30.5234;
       const REFRESH_INTERVAL_MS = 30 * 60 * 1000;
+      const getLang = () => { try { return JSON.parse(localStorage.getItem("meteoBentoSettings") || "{}").lang || "uk"; } catch(e) { return "uk"; } };
 
       const outputEl = document.getElementById("output");
       const weatherLayer = document.getElementById("weatherLayer");
@@ -676,18 +690,9 @@ body { font-size:calc(16px * var(--ui-scale)); }
       }
 
       function mapWeatherCodeToText(code) {
-        if (code === 0) return "Ясно";
-        if (code === 1) return "Переважно ясно";
-        if (code === 2) return "Мінлива хмарність";
-        if (code === 3) return "Хмарно";
-        if (code === 45 || code === 48) return "Туман";
-        if (code === 51 || code === 53 || code === 55) return "Мряка";
-        if (code === 61 || code === 63 || code === 65) return "Дощ";
-        if (code === 71 || code === 73 || code === 75 || code === 77) return "Сніг";
-        if (code === 80 || code === 81 || code === 82) return "Злива";
-        if (code === 85 || code === 86) return "Снігопад";
-        if (code === 95 || code === 96 || code === 99) return "Гроза";
-        return "Погода";
+        const ru = getLang() === "ru";
+        const labels = {0:["Ясно","Ясно"],1:["Переважно ясно","Преимущественно ясно"],2:["Мінлива хмарність","Переменная облачность"],3:["Хмарно","Облачно"],45:["Туман","Туман"],48:["Туман","Туман"],51:["Мряка","Морось"],53:["Мряка","Морось"],55:["Мряка","Морось"],61:["Дощ","Дождь"],63:["Дощ","Дождь"],65:["Дощ","Сильный дождь"],71:["Сніг","Снег"],73:["Сніг","Снег"],75:["Сніг","Сильный снег"],77:["Сніг","Снежные зёрна"],80:["Злива","Ливень"],81:["Злива","Ливень"],82:["Злива","Сильный ливень"],85:["Снігопад","Снегопад"],86:["Снігопад","Сильный снегопад"],95:["Гроза","Гроза"],96:["Гроза","Гроза"],99:["Гроза","Сильная гроза"]};
+        return (labels[code] || ["Погода","Погода"])[ru ? 1 : 0];
       }
 
       function applyWeatherMode(mode) {
@@ -785,7 +790,7 @@ body { font-size:calc(16px * var(--ui-scale)); }
         if (!isManualWeatherMode) {
           applyWeatherMode(autoDetectedMode);
         }
-        weatherTextEl.textContent = "Київ • " + temp + " • " + desc;
+        weatherTextEl.textContent = (getLang() === "ru" ? "Киев • " : "Київ • ") + temp + " • " + desc;
 
         const daily = data.daily || {};
         const sunriseIso = Array.isArray(daily.sunrise) ? daily.sunrise[0] : null;
@@ -795,13 +800,14 @@ body { font-size:calc(16px * var(--ui-scale)); }
 
         if (srMin !== null && ssMin !== null && ssMin > srMin) {
           sunTimesMinutes = { sunrise: srMin, sunset: ssMin };
-          document.getElementById("sunriseText").textContent = "🌅 Схід: " + formatMinutes(srMin);
-          document.getElementById("sunsetText").textContent = "🌇 Захід: " + formatMinutes(ssMin);
+          const ru = getLang() === "ru";
+          document.getElementById("sunriseText").textContent = (ru ? "🌅 Восход: " : "🌅 Схід: ") + formatMinutes(srMin);
+          document.getElementById("sunsetText").textContent = (ru ? "🌇 Закат: " : "🌇 Захід: ") + formatMinutes(ssMin);
           const diff = ssMin - srMin;
           const dh = Math.floor(diff / 60);
           const dm = diff % 60;
           document.getElementById("daylightDurationBadge").textContent =
-            "Тривалість дня: " + dh + " год " + String(dm).padStart(2, "0") + " хв";
+            (ru ? "Длительность дня: " + dh + " ч " + String(dm).padStart(2, "0") + " мин" : "Тривалість дня: " + dh + " год " + String(dm).padStart(2, "0") + " хв");
         }
       }
 
@@ -826,7 +832,7 @@ body { font-size:calc(16px * var(--ui-scale)); }
 
       async function refreshAllData() {
         syncChip.className = "chip warn";
-        syncChip.textContent = "● Оновлення...";
+        syncChip.textContent = getLang() === "ru" ? "● Обновление..." : "● Оновлення...";
         let anyError = false;
 
         try {
@@ -843,39 +849,35 @@ body { font-size:calc(16px * var(--ui-scale)); }
 
         const now = new Date();
         const stamp = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
-        lastUpdateChip.textContent = "Оновлено: " + stamp;
+        lastUpdateChip.textContent = (getLang() === "ru" ? "Обновлено: " : "Оновлено: ") + stamp;
 
         if (!anyError) {
           syncChip.className = "chip ok";
-          syncChip.textContent = "● Дані актуальні";
+          syncChip.textContent = getLang() === "ru" ? "● Данные актуальны" : "● Дані актуальні";
         } else {
           syncChip.className = "chip warn";
-          syncChip.textContent = "● Часткове оновлення";
+          syncChip.textContent = getLang() === "ru" ? "● Частичное обновление" : "● Часткове оновлення";
         }
       }
 
       function renderCalendar(now) {
-        const monthGenitive = [
-          "січня", "лютого", "березня", "квітня", "травня", "червня",
-          "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"
-        ];
-        const weekDaysShort = ["ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ", "НД"];
-        const weekDaysFull = [
-          "Неділя", "Понеділок", "Вівторок", "Середа", "Четвер", "П'ятниця", "Субота"
-        ];
+        const ru = getLang() === "ru";
+        const monthGenitive = ru ? ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"] : ["січня","лютого","березня","квітня","травня","червня","липня","серпня","вересня","жовтня","листопада","грудня"];
+        const weekDaysShort = ru ? ["ПН","ВТ","СР","ЧТ","ПТ","СБ","ВС"] : ["ПН","ВТ","СР","ЧТ","ПТ","СБ","НД"];
+        const weekDaysFull = ru ? ["Воскресенье","Понедельник","Вторник","Среда","Четверг","Пятница","Суббота"] : ["Неділя","Понеділок","Вівторок","Середа","Четвер","П'ятниця","Субота"];
 
         const dayOfWeek = now.getDay();
         const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
         const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + mondayOffset);
 
         document.getElementById("dateText").textContent =
-          weekDaysFull[dayOfWeek] + ", " + now.getDate() + " " + monthGenitive[now.getMonth()] + " " + now.getFullYear() + " р.";
+          weekDaysFull[dayOfWeek] + ", " + now.getDate() + " " + monthGenitive[now.getMonth()] + " " + now.getFullYear() + (ru ? " г." : " р.");
         document.getElementById("calendarMonthLabel").textContent =
-          "Тиждень • " + monthGenitive[now.getMonth()] + " " + now.getFullYear();
+          (ru ? "Неделя • " : "Тиждень • ") + monthGenitive[now.getMonth()] + " " + now.getFullYear();
 
         const dayNoteEl = document.getElementById("dayNoteText");
         if (now.getMonth() === 11 && now.getDate() === 5) {
-          dayNoteEl.textContent = "🇺🇦 Сьогодні: Міжнародний день волонтера";
+          dayNoteEl.textContent = ru ? "🇺🇦 Сегодня: Международный день волонтёра" : "🇺🇦 Сьогодні: Міжнародний день волонтера";
         } else {
           dayNoteEl.textContent = "";
         }
@@ -979,7 +981,7 @@ body { font-size:calc(16px * var(--ui-scale)); }
 <script>
 (function(){
  const $=id=>document.getElementById(id);
- const defaults={theme:"dark",font:"system",scale:1,news:true,feed:"tsn",speed:100};
+ const defaults={theme:"dark",font:"system",scale:1,news:true,feed:"tsn",speed:100,lang:"uk"};
  let cfg={...defaults};
  try{cfg={...cfg,...JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}")}}catch(e){}
  const save=()=>{try{localStorage.setItem("meteoBentoSettings",JSON.stringify(cfg))}catch(e){}};
@@ -989,6 +991,13 @@ body { font-size:calc(16px * var(--ui-scale)); }
   document.documentElement.style.setProperty("--ui-scale",cfg.scale);
   const ticker=document.querySelector(".ticker-card");
   if(ticker)ticker.classList.toggle("news-hidden",!cfg.news);
+  $("gsLang").value=cfg.lang;
+  document.documentElement.lang=cfg.lang;
+  const ru=cfg.lang==="ru";
+  const translations={"ЧАСЫ":ru?"ЧАСЫ":"ГОДИННИК","ПОГОДА • КИЇВ":ru?"ПОГОДА • КИЕВ":"ПОГОДА • КИЇВ","КАЛЕНДАР":ru?"КАЛЕНДАРЬ":"КАЛЕНДАР","КУРСИ НБУ":ru?"КУРСЫ НБУ":"КУРСИ НБУ","Налаштування":ru?"Настройки":"Налаштування","Анімація погоди та OLED Shift":ru?"Анимация погоды и OLED Shift":"Анімація погоди та OLED Shift","Налаштування анімації погоди":ru?"Настройки анимации погоды":"Налаштування анімації погоди","Размер текста":ru?"Размер текста":"Розмір тексту","Показывать новости":ru?"Показывать новости":"Показувати новини","Источник новостей":ru?"Источник новостей":"Джерело новин","Скорость строки":ru?"Скорость строки":"Швидкість рядка","Обновить новости и данные":ru?"Обновить новости и данные":"Оновити новини та дані","Открыть":ru?"Открыть":"Відкрити","Внешний вид":ru?"Внешний вид":"Зовнішній вигляд","Новости и бегущая строка":ru?"Новости и бегущая строка":"Новини та біжучий рядок","Анимация":ru?"Анимация":"Анімація","Настройки панели":ru?"Настройки панели":"Налаштування панелі"};
+  document.querySelectorAll(".section-label,#toggleWeatherControlsBtn,#globalSettings h3,#globalSettings .settings-top strong,#globalSettings .setting-row span,#gsRefresh,#gsWeather").forEach(el=>{const key=el.dataset.baseText||(el.dataset.baseText=el.textContent.trim());if(translations[key]!==undefined)el.textContent=translations[key];});
+  $("globalSettingsBtn").title=ru?"Настройки":"Налаштування";
+  $("globalSettingsBtn").setAttribute("aria-label",ru?"Настройки":"Налаштування");
   $("gsTheme").value=cfg.theme;$("gsFont").value=cfg.font;$("gsScale").value=cfg.scale;
   $("gsNewsOn").checked=cfg.news;$("gsFeed").value=cfg.feed;$("gsSpeed").value=cfg.speed;
   const out=$("output");if(out)out.style.animationDuration=cfg.speed+"s";
@@ -1017,6 +1026,7 @@ body { font-size:calc(16px * var(--ui-scale)); }
  $("closeGlobalSettings").addEventListener("click",close);
  panel.addEventListener("click",e=>{if(e.target===panel)close()});
  document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+ $("gsLang").addEventListener("change",e=>{cfg.lang=e.target.value;save();apply();$("refreshNowBtn").click()});
  $("gsTheme").addEventListener("change",e=>{cfg.theme=e.target.value;save();apply()});
  $("gsFont").addEventListener("change",e=>{cfg.font=e.target.value;save();apply()});
  $("gsScale").addEventListener("input",e=>{cfg.scale=+e.target.value;save();apply()});

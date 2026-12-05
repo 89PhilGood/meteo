@@ -1181,7 +1181,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         cells.push(value);return cells;
       }
       function normalizeFuelCode(value) {
-        const v=String(value||"").trim().toLowerCase().replace(/[\\s_]/g,"");
+        const v=String(value||"").trim().toLowerCase().replace(/[\s_]/g,"");
         const map={"a95":"a95","95":"a95","a95+":"a95plus","a95plus":"a95plus","95+":"a95plus","dp":"dp","diesel":"dp","дп":"dp","dp+":"dpplus","dpplus":"dpplus","дп+":"dpplus","gaz":"gaz","gas":"gaz","lpg":"gaz","автогаз":"gaz"};
         return map[v]||v;
       }
@@ -1193,7 +1193,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         const list=document.getElementById("fuelNetworkList");
         const updated=document.getElementById("fuelUpdated");
         if(!select||!main||!note||!list||!updated)return;
-        const lines=csv.replace(/^\\uFEFF/,"").trim().split(/\\r?\\n/);
+        const lines=csv.replace(/^\uFEFF/,"").trim().split(/\r?\n/);
         if(lines.length<2)throw new Error("CSV пустой или содержит только заголовок");
         const headers=parseFuelCsvRow(lines.shift()).map(x=>x.trim().replace(/^\\uFEFF/,"").toLowerCase());
         const ix=Object.fromEntries(headers.map((h,i)=>[h,i]));

@@ -24,7 +24,8 @@ self.addEventListener("fetch", event => {
       const cacheKey = new Request(url.origin + url.pathname);
       try {
         const response = await fetch(new Request(request, { cache: "no-store" }));
-        if (response && response.ok) await cache.put(cacheKey, response.clone());
+        if (!response || !response.ok) throw new Error("Data feed request failed");
+        await cache.put(cacheKey, response.clone());
         return response;
       } catch (error) {
         const cached = await cache.match(cacheKey);

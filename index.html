@@ -56,13 +56,31 @@
     }
 
     /* Фоновый слой анимированной погоды */
+    /* Один общий атмосферный слой за всеми карточками */
     .weather-layer {
       position: fixed;
       inset: 0;
       pointer-events: none;
       overflow: hidden;
       z-index: 0;
-      opacity: 0.78;
+      opacity: 0.36;
+      transition: opacity 1.2s ease;
+    }
+    .weather-atmosphere {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, rgba(35,75,112,.12), transparent 58%);
+      opacity: 0;
+      transition: opacity 1.4s ease;
+    }
+    body.weather-rain .weather-atmosphere,
+    body.weather-storm .weather-atmosphere { opacity: .8; }
+    body.weather-snow .weather-atmosphere { opacity: .55; }
+    body.weather-clouds .weather-atmosphere { opacity: .42; }
+    body.weather-night .weather-atmosphere { opacity: .65; background: radial-gradient(ellipse at 78% 12%, rgba(65,91,151,.16), transparent 58%); }
+    body.weather-none .weather-layer { opacity: 0; }
+    @media(prefers-reduced-motion:reduce) {
+      .weather-layer, .weather-atmosphere { transition: none !important; }
     }
 
     .sun-glow {
@@ -1810,7 +1828,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 
     /* Low-load rendering profile for older iPads (including iPad mini 2 / Safari 12) */
     @media screen and (min-width:768px) and (max-width:1050px) {
-      .weather-layer { opacity: .55; }
+      .weather-layer { opacity: .28; }
       .particle { will-change: auto; }
       .card-weather::before, .card-weather .weather-icon {
         animation: none !important;
@@ -2275,6 +2293,13 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
 <!-- Ukraine air alerts and holiday calendar -->
 </head>
 <body class="weather-snow">
+  <div class="weather-layer" id="weatherLayer" aria-hidden="true">
+    <div class="weather-atmosphere"></div>
+    <div class="sun-glow"></div>
+    <div class="moon-glow"></div>
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+  </div>
   <div class="lightning-flash" aria-hidden="true"></div>
 
   <main class="dashboard">
@@ -2289,12 +2314,7 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
   </section>
 
   <section class="card card-weather" id="weatherCard" tabindex="0" role="button" aria-label="Открыть подробный прогноз">
-  <div class="weather-layer" id="weatherLayer" aria-hidden="true">
-    <div class="sun-glow"></div>
-    <div class="moon-glow"></div>
-    <div class="cloud c1"></div>
-    <div class="cloud c2"></div>
-  </div>
+
     <button type="button" id="openWeatherDetails" class="visually-hidden" tabindex="-1" aria-hidden="true">Открыть прогноз</button>
     <div class="weather-head">
       <div class="section-label">ПОГОДА • КИЇВ</div>

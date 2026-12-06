@@ -1986,6 +1986,15 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 /* Personal calendar markers: keep emoji visible on compact iPad cells */
 .card-calendar .calendar-day-indicators{min-height:15px!important;height:auto!important;overflow:visible!important;}
 .card-calendar .calendar-personal-icon{display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;width:auto!important;min-width:14px!important;height:14px!important;max-width:none!important;overflow:visible!important;font-size:12px!important;line-height:14px!important;visibility:visible!important;opacity:1!important;}
+
+
+/* Personal date marker placement on compact iPad calendar cells */
+@media screen and (min-width:768px) and (max-width:1050px) and (orientation:landscape) {
+  .card-calendar .day-cell.has-personal-date { position:relative!important; overflow:visible!important; z-index:2!important; }
+  .card-calendar .day-cell.has-personal-date .day-num { position:absolute!important; top:1px!important; font-size:13px!important; line-height:14px!important; }
+  .card-calendar .day-cell.has-personal-date .calendar-day-indicators { position:absolute!important; left:0!important; right:0!important; bottom:0!important; min-height:9px!important; height:9px!important; margin:0!important; overflow:visible!important; }
+  .card-calendar .calendar-personal-icon { min-width:9px!important; height:9px!important; font-size:9px!important; line-height:9px!important; }
+}
 </style>
 <!-- Ukraine air alerts and holiday calendar -->
 </head>
@@ -2749,10 +2758,16 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         const datePrompt = en ? "Date (YYYY-MM-DD):" : ru ? "Дата (ГГГГ-ММ-ДД):" : "Дата (РРРР-ММ-ДД):";
         const date = window.prompt(datePrompt, new Date().getFullYear()+"-"+String(new Date().getMonth()+1).padStart(2,"0")+"-"+String(new Date().getDate()).padStart(2,"0"));
         if (date === null) return;
-        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date.trim());
-        if (!match) { window.alert(en ? "Use YYYY-MM-DD format." : ru ? "Используй формат ГГГГ-ММ-ДД." : "Використай формат РРРР-ММ-ДД."); return; }
-        const check = new Date(Number(match[1]),Number(match[2])-1,Number(match[3]));
-        if (check.getFullYear()!==Number(match[1]) || check.getMonth()!==Number(match[2])-1 || check.getDate()!==Number(match[3])) {
+        const rawDate = date.trim();
+        let parts = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(rawDate);
+        if (!parts) {
+          const localized = /^(\\d{2})[.\\/](\\d{2})[.\\/](\\d{4})$/.exec(rawDate);
+          if (localized) parts = [localized[0],localized[3],localized[2],localized[1]];
+        }
+        if (!parts) { window.alert(en ? "Use YYYY-MM-DD or DD.MM.YYYY format." : ru ? "Введи дату как ГГГГ-ММ-ДД или ДД.ММ.ГГГГ." : "Введи дату як РРРР-ММ-ДД або ДД.ММ.РРРР."); return; }
+        const normalizedDate = parts[1]+"-"+parts[2]+"-"+parts[3];
+        const check = new Date(Number(parts[1]),Number(parts[2])-1,Number(parts[3]));
+        if (check.getFullYear()!==Number(parts[1]) || check.getMonth()!==Number(parts[2])-1 || check.getDate()!==Number(parts[3])) {
           window.alert(en ? "Invalid date." : ru ? "Некорректная дата." : "Некоректна дата."); return;
         }
         const title = window.prompt(en ? "Event name:" : ru ? "Название события:" : "Назва події:");
@@ -2760,7 +2775,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         const icon = window.prompt(en ? "Icon (emoji):" : ru ? "Значок (эмодзи):" : "Значок (емодзі):","📌");
         if (icon === null) return;
         const items = getPersonalDates();
-        items.push({date:date.trim(),title:title.trim().slice(0,60),icon:icon.trim().slice(0,4)||"📌"});
+        items.push({date:normalizedDate,title:title.trim().slice(0,60),icon:icon.trim().slice(0,4)||"📌"});
         try {
           localStorage.setItem(PERSONAL_DATES_KEY,JSON.stringify(items));
           renderCalendar(new Date());
@@ -2828,7 +2843,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           const dayPersonalDates=personalDateMap[dayKey]||[];
           const holiday=(holidayMap.get(dayKey)||[]).join(" • ");
           const cell=document.createElement("div");
-          cell.className="day-cell"+(isToday?" today":"")+(holiday?" has-holiday":"")+(isWeekend&&!isToday?" weekend":"")+(d.getMonth()!==now.getMonth()?" outside-month":"");
+          cell.className="day-cell"+(isToday?" today":"")+(holiday?" has-holiday":"")+(dayPersonalDates.length?" has-personal-date":"")+(isWeekend&&!isToday?" weekend":"")+(d.getMonth()!==now.getMonth()?" outside-month":"");
           if(holiday || dayPersonalDates.length)cell.title=[holiday].concat(dayPersonalDates.map(item=>item.title)).filter(Boolean).join(" • ");
           const num=document.createElement("span");num.className="day-num";num.textContent=String(d.getDate());
           const indicators=document.createElement("span");indicators.className="calendar-day-indicators";

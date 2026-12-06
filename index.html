@@ -2053,25 +2053,54 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 @media(prefers-reduced-motion:reduce){.card-calendar #weekGrid.calendar-slide-next,.card-calendar #weekGrid.calendar-slide-prev{animation:none!important;}}
 
 
-    /* Personal-date emoji stay inside a fixed slot, regardless of emoji count */
+    /* Stable emoji column for Safari 12: no flex-gap, overlap or vertical baseline drift */
+    .card-calendar .holiday-item{
+      display:flex!important;
+      flex-direction:row!important;
+      align-items:center!important;
+      justify-content:flex-start!important;
+      min-width:0!important;
+    }
     .card-calendar .holiday-item-icon{
+      position:static!important;
+      display:block!important;
       box-sizing:border-box!important;
-      flex:0 0 28px!important;
-      width:28px!important;
-      min-width:28px!important;
-      max-width:28px!important;
+      flex:0 0 84px!important;
+      width:84px!important;
+      min-width:84px!important;
+      max-width:84px!important;
+      height:auto!important;
+      margin:0 10px 0 0!important;
+      padding:0!important;
       overflow:hidden!important;
       white-space:nowrap!important;
       text-overflow:clip!important;
+      text-align:left!important;
+      font-size:18px!important;
+      line-height:1!important;
+      letter-spacing:2px!important;
+      vertical-align:middle!important;
+      transform:none!important;
+    }
+    .card-calendar .holiday-item-copy{
+      position:static!important;
+      flex:1 1 0!important;
+      width:0!important;
+      min-width:0!important;
+      margin:0!important;
     }
     @media screen and (orientation:landscape) and (min-width:768px) and (max-width:1050px){
       .card-calendar .holiday-item-icon{
-        flex-basis:26px!important;
-        width:26px!important;
-        min-width:26px!important;
-        max-width:26px!important;
+        flex-basis:84px!important;
+        width:84px!important;
+        min-width:84px!important;
+        max-width:84px!important;
+        margin-right:10px!important;
+        font-size:18px!important;
+        line-height:1!important;
       }
     }
+
 </style>
 <!-- Ukraine air alerts and holiday calendar -->
 </head>

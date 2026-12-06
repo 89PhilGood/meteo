@@ -1744,8 +1744,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
     <div class="calendar-head">
       <div class="calendar-heading">
         <span id="calendarMonthLabel">Грудень 2026</span>
-        <span class="calendar-separator"></span>
-        <span class="calendar-season" id="calendarSeason">Зима</span>
+        
       </div>
       <span class="calendar-week-number" id="calendarWeekNumber">Тиждень 49</span>
     </div>
@@ -2422,10 +2421,6 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         document.getElementById("dateText").textContent = dateLine.charAt(0).toLocaleUpperCase(ru?"ru-RU":"uk-UA") + dateLine.slice(1);
         const monthNames = en ? ["January","February","March","April","May","June","July","August","September","October","November","December"] : ru ? ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"] : ["Січень","Лютий","Березень","Квітень","Травень","Червень","Липень","Серпень","Вересень","Жовтень","Листопад","Грудень"];
         document.getElementById("calendarMonthLabel").textContent = monthNames[now.getMonth()] + " " + now.getFullYear();
-        const seasonNames = en ? ["Winter","Spring","Summer","Autumn"] : ru ? ["Зима","Весна","Лето","Осень"] : ["Зима","Весна","Літо","Осінь"];
-        const month = now.getMonth();
-        const seasonIndex = (month === 11 || month <= 1) ? 0 : month <= 4 ? 1 : month <= 7 ? 2 : 3;
-        document.getElementById("calendarSeason").textContent = ["❄️","🌱","☀️","🍂"][seasonIndex] + " " + seasonNames[seasonIndex];
         const isoThursday = new Date(now.getFullYear(),now.getMonth(),now.getDate());
         isoThursday.setDate(isoThursday.getDate() + 3 - ((isoThursday.getDay()+6)%7));
         const isoYearStart = new Date(isoThursday.getFullYear(),0,1);

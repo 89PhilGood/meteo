@@ -1,3 +1,3161 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="meteo-build" content="2026-12-06T08:48:47.110Z"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Meteo" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Дисплей — Часи, Календар, Погода, Курси</title>
+  <style>
+    :root {
+      --bg-color: #05070d;
+      --card-bg: rgba(15, 20, 32, 0.86);
+      --card-border: rgba(255, 255, 255, 0.09);
+      --chip-bg: rgba(255, 255, 255, 0.07);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #38bdf8;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --text: var(--text-main);
+      --input-bg: var(--chip-bg);
+      --line: var(--card-border);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding:
+        max(16px, env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-right))
+        max(36px, env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
+      min-height: 100dvh;
+      width: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+    }
+
+    /* Фоновый слой анимированной погоды */
+    /* Один общий атмосферный слой за всеми карточками */
+    .weather-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+      opacity: 0.36;
+      transition: opacity 1.2s ease;
+    }
+    .weather-atmosphere {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, rgba(35,75,112,.12), transparent 58%);
+      opacity: 0;
+      transition: opacity 1.4s ease;
+    }
+    body.weather-rain .weather-atmosphere,
+    body.weather-storm .weather-atmosphere { opacity: .8; }
+    body.weather-snow .weather-atmosphere { opacity: .55; }
+    body.weather-clouds .weather-atmosphere { opacity: .42; }
+    body.weather-night .weather-atmosphere { opacity: .65; background: radial-gradient(ellipse at 78% 12%, rgba(65,91,151,.16), transparent 58%); }
+    body.weather-none .weather-layer { opacity: 0; }
+    @media(prefers-reduced-motion:reduce) {
+      .weather-layer, .weather-atmosphere { transition: none !important; }
+    }
+
+    .sun-glow {
+      position: absolute;
+      top: -64px;
+      right: -64px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.36) 0%, rgba(245, 158, 11, 0.08) 55%, transparent 75%);
+      animation: sunPulse 7s ease-in-out infinite alternate;
+      display: none;
+    }
+
+    .moon-glow {
+      position: absolute;
+      top: 24px;
+      right: 28px;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, rgba(226, 238, 255, 0.6), rgba(148, 175, 224, 0.12) 65%, transparent 80%);
+      box-shadow: 0 0 36px rgba(180, 205, 255, 0.24);
+      animation: moonFloat 8s ease-in-out infinite alternate;
+      display: none;
+    }
+
+    .cloud {
+      position: absolute;
+      border-radius: 999px;
+      background: rgba(186, 204, 228, 0.14);
+      filter: blur(1px);
+      display: none;
+    }
+
+    .cloud::before,
+    .cloud::after {
+      content: "";
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+
+    .cloud.c1 {
+      top: 9%;
+      left: -200px;
+      width: 150px;
+      height: 44px;
+      animation: cloudDrift 40s linear infinite;
+    }
+
+    .cloud.c1::before { width: 66px; height: 66px; top: -28px; left: 22px; }
+    .cloud.c1::after { width: 50px; height: 50px; top: -18px; left: 68px; }
+
+    .cloud.c2 {
+      top: 21%;
+      left: -250px;
+      width: 190px;
+      height: 52px;
+      opacity: 0.72;
+      animation: cloudDrift 54s linear -18s infinite;
+    }
+
+    .cloud.c2::before { width: 82px; height: 82px; top: -34px; left: 30px; }
+    .cloud.c2::after { width: 62px; height: 62px; top: -22px; left: 88px; }
+
+    .particle {
+      position: absolute;
+      top: -24px;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .particle.rain {
+      width: 2px;
+      height: 16px;
+      border-radius: 2px;
+      background: linear-gradient(to bottom, transparent, rgba(125, 196, 255, 0.68));
+      animation: rainFall linear infinite;
+    }
+
+    .particle.snow {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(240, 248, 255, 0.85);
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.45);
+      animation: snowFall linear infinite;
+    }
+
+    .lightning-flash {
+      position: fixed;
+      inset: 0;
+      background: rgba(210, 230, 255, 0.14);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 0;
+      display: none;
+    }
+
+    body.weather-clear .sun-glow,
+    body.weather-partly .sun-glow,
+    body.weather-partly .cloud.c1 { display: block; }
+    body.weather-night .moon-glow { display: block; }
+    body.weather-clouds .cloud,
+    body.weather-rain .cloud,
+    body.weather-snow .cloud,
+    body.weather-storm .cloud { display: block; }
+    body.weather-storm .lightning-flash { display: block; animation: lightningPulse 9s infinite; }
+
+    @keyframes sunPulse {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      100% { transform: scale(1.08); opacity: 1; }
+    }
+    @keyframes moonFloat {
+      0% { transform: translateY(0); opacity: 0.75; }
+      100% { transform: translateY(8px); opacity: 1; }
+    }
+    @keyframes cloudDrift {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(calc(100vw + 340px)); }
+    }
+    @keyframes rainFall {
+      0% { transform: translate3d(0, -24px, 0); opacity: 0; }
+      15% { opacity: 0.85; }
+      100% { transform: translate3d(-28px, calc(100vh + 32px), 0); opacity: 0; }
+    }
+    @keyframes snowFall {
+      0% { transform: translate3d(0, -20px, 0); opacity: 0; }
+      15% { opacity: 0.9; }
+      50% { transform: translate3d(18px, 50vh, 0); }
+      100% { transform: translate3d(-14px, calc(100vh + 24px), 0); opacity: 0; }
+    }
+    @keyframes lightningPulse {
+      0%, 92%, 96%, 100% { opacity: 0; }
+      93% { opacity: 1; }
+      94% { opacity: 0.1; }
+      95% { opacity: 0.85; }
+    }
+
+    .dashboard {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: oledShift 28s ease-in-out infinite alternate;
+    }
+
+    /* Automatic night dimming and whole-dashboard air-alert frame */
+    .dashboard{transition:transform 1.4s ease-in-out}
+    /* A fixed dim layer is more reliable than filtering a transformed container on iOS */
+    #nightDimOverlay{
+      position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.25);
+      opacity:0;pointer-events:none;transition:opacity 1.6s ease;
+    }
+    body.dashboard-dim #nightDimOverlay{opacity:1}
+    @media(prefers-reduced-motion:reduce){#nightDimOverlay{transition:none!important}}
+    .dashboard::after{
+      content:"";position:absolute;inset:-5px;z-index:8;pointer-events:none;
+      border:2px solid rgba(239,68,68,0);border-radius:24px;
+      opacity:0;transition:opacity .35s ease;
+    }
+    body.air-alert-active .dashboard::after{
+      opacity:1;border-color:rgba(248,65,65,.9);
+      animation:dashboardAlertPulse 2s ease-in-out infinite;
+    }
+    body.air-alert-yellow .dashboard::after{
+      opacity:1;border-color:rgba(245,158,11,.95);
+      animation:dashboardYellowPulse 2s ease-in-out infinite;
+    }
+    @keyframes dashboardYellowPulse{
+      0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.10),inset 0 0 0 0 rgba(245,158,11,0)}
+      50%{box-shadow:0 0 0 7px rgba(245,158,11,.09),inset 0 0 18px rgba(245,158,11,.04)}
+    }
+    @keyframes dashboardAlertPulse{
+      0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.12),inset 0 0 0 0 rgba(239,68,68,0)}
+      50%{box-shadow:0 0 0 7px rgba(239,68,68,.10),inset 0 0 18px rgba(239,68,68,.045)}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .dashboard{transition:none!important}
+      body.air-alert-active .dashboard::after,body.air-alert-yellow .dashboard::after{animation:none!important}
+    }
+
+    @keyframes oledShift {
+      0% { transform: translate(-2px, -1px); }
+      50% { transform: translate(2px, 1px); }
+      100% { transform: translate(-1px, 2px); }
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--chip-bg);
+      border: 1px solid var(--card-border);
+      font-size: 13px;
+      line-height: 1.25;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .chip.muted { color: var(--text-muted); }
+    .chip.ok { color: var(--ok); }
+    .chip.warn { color: var(--warn); }
+
+    .card {
+      width: 100%;
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      overflow: visible;
+    }
+
+    .clock-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .time-block {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .time-hm {
+      font-size: clamp(44px, 11vw, 72px);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+    .time-hm.minute-change{
+      animation:clockMinuteFlip 420ms cubic-bezier(.2,.75,.25,1) both;
+      transform-origin:50% 65%;
+      backface-visibility:hidden;
+    }
+    @keyframes clockMinuteFlip{
+      0%{opacity:.55;transform:perspective(420px) translateY(9px) rotateX(-13deg);filter:blur(1.2px);text-shadow:0 0 0 rgba(56,189,248,0)}
+      55%{opacity:1;transform:perspective(420px) translateY(-1px) rotateX(2deg);filter:blur(0);text-shadow:0 0 18px rgba(56,189,248,.22)}
+      100%{opacity:1;transform:perspective(420px) translateY(0) rotateX(0);filter:blur(0);text-shadow:0 0 0 rgba(56,189,248,0)}
+    }
+    @media(prefers-reduced-motion:reduce){.time-hm.minute-change{animation:none!important}}
+
+    .time-sec {
+      font-size: clamp(18px, 4vw, 28px);
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .pulse-ring-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;width:clamp(42px,4.8vw,62px);height:clamp(42px,4.8vw,62px);flex:0 0 auto;align-self:center;font-variant-numeric:tabular-nums}
+    .pulse-ring-svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+    .pulse-ring-progress{transition:stroke-dashoffset .35s cubic-bezier(.22,1,.36,1),filter .35s ease;filter:drop-shadow(0 0 2px rgba(56,189,248,.28))}
+    .pulse-ring-progress.no-transition{transition:none!important}
+    .pulse-text{font-size:clamp(15px,1.7vw,21px);font-weight:750;line-height:1;color:#94a3b8;display:inline-block;transform-origin:center;backface-visibility:hidden}
+    .pulse-text.pulse-tick{animation:secondPulse .42s cubic-bezier(.22,1,.36,1)}
+    @keyframes secondPulse{0%{transform:scale(.94);opacity:.68;color:#38bdf8}55%{transform:scale(1.035);opacity:1;color:#e0f2fe}100%{transform:scale(1);opacity:1;color:#94a3b8}}
+    @media(prefers-reduced-motion:reduce){.pulse-ring-progress{transition:none!important}.pulse-text.pulse-tick{animation:none!important}}
+
+    .weather-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: var(--chip-bg);
+      border: 1px solid var(--card-border);
+      font-size: 15px;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .date-line {
+      margin-top: 10px;
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .sub-line {
+      margin-top: 4px;
+      font-size: 14px;
+      line-height: 1.4;
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+    }
+
+    .meta-chips {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .day-cell {
+      min-width: 0;
+      padding: 8px 4px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid transparent;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .day-cell.today {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
+    .day-name {
+      font-size: 12px;
+      line-height: 1.2;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .day-num {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .section-label {
+      font-size: 13px;
+      line-height: 1.3;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      overflow-wrap: anywhere;
+    }
+
+    .rate-value-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 10px;min-width:0}
+    .rate-trend{font-size:clamp(11px,1.1vw,14px);font-weight:750;white-space:nowrap;line-height:1.2}
+    .rate-trend.up{color:#22c55e}
+    .rate-trend.down{color:#ef4444}
+    .rate-trend.flat{color:var(--text-muted)}
+    .rate-main {
+      font-size: clamp(20px, 4.5vw, 28px);
+      font-weight: 700;
+      line-height: 1.3;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+
+    .sun-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .sun-svg {
+      width: 100%;
+      height: 54px;
+      display: block;
+    }
+
+    .custom-message {
+      white-space: pre-line;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    select, button.mini-btn {
+      background: var(--chip-bg);
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 13px;
+      line-height: 1.25;
+      cursor: pointer;
+    }
+
+    @media (max-width: 480px) {
+      .two-col { grid-template-columns: 1fr; }
+      .card { padding: 14px; }
+    }
+  
+    /* Bento dashboard layout */
+    body { padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+    .dashboard {
+      max-width: none; min-height: calc(100dvh - 16px); height: calc(100dvh - 16px);
+      display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+      grid-template-rows: repeat(2,minmax(0,1fr)) auto; gap: 10px;
+      animation: none; align-content: stretch;
+    }
+    .dashboard > .card { min-width:0; min-height:0; padding: clamp(12px,1.8vw,24px); border-radius:22px; overflow:hidden; display:flex; flex-direction:column; justify-content:center; }
+    .card-clock { grid-column:1; grid-row:1; }
+    .card-weather { grid-column:2; grid-row:1; gap:12px; }
+    .card-calendar { grid-column:1; grid-row:2; }
+    .card-finance,.card-fuel { grid-column:2; grid-row:2; }
+    .market-hidden { display:none!important; }
+    .card-clock .time-hm { font-size:clamp(54px,8vw,112px); }
+    .time-block { gap:8px; }
+    .time-block { min-width:0; max-width:100%; gap:clamp(5px,.8vw,10px); }
+    .time-hm { font-size:clamp(76px,12vw,170px); letter-spacing:-.06em; min-width:0; }
+    .time-sec { font-size:clamp(24px,3.2vw,46px); flex:0 0 auto; }
+    .time-sec { font-size:clamp(22px,3vw,42px); }
+    .date-line { font-size:clamp(17px,2vw,27px); margin-top:18px; }
+    .section-label { font-size:clamp(12px,1.15vw,16px); letter-spacing:.12em; }
+    .weather-head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .weather-pill { font-size:clamp(17px,2vw,28px); padding:12px 16px; }
+    .weather-updated { font-size:clamp(11px,1.05vw,14px); color:var(--text-muted); margin-top:-5px; }
+    .weather-meta { display:flex; }
+    .sun-row { font-size:clamp(13px,1.25vw,17px); margin:4px 0 0; }
+    .sun-svg { height:clamp(48px,7vh,82px); flex:none; }
+    .week-grid { gap:clamp(4px,.8vw,10px); margin-top:16px; }
+    .day-cell { padding:clamp(8px,1.5vh,18px) 3px; gap:8px; border-radius:14px; }
+    .day-name { font-size:clamp(11px,1.1vw,16px); }
+    .day-num { font-size:clamp(19px,2.4vw,34px); }
+    .rates-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .rate-caption { display:flex;align-items:center;gap:8px;color:var(--text-muted);font-size:clamp(13px,1.3vw,18px);margin-bottom:8px; }
+    .currency-badge{display:inline-flex;align-items:center;justify-content:center;width:clamp(23px,2vw,30px);height:clamp(23px,2vw,30px);border-radius:8px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.28);color:#7dd3fc;font-size:clamp(14px,1.4vw,19px);font-weight:800;line-height:1}
+    .card-finance .sub-line{margin-top:12px;line-height:1.35}
+    .rate-main { font-size:clamp(22px,2.7vw,38px); }
+    .fuel-head {display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+    .fuel-select {max-width:112px;min-width:0;padding:5px 7px;border-radius:9px;border:1px solid var(--card-border);background:var(--chip-bg);color:var(--text-main);font:inherit;font-size:12px}
+    .fuel-main {font-size:clamp(27px,3vw,40px);font-weight:800;letter-spacing:-.04em;line-height:1.1;margin-top:10px;white-space:nowrap}
+    .fuel-main small {font-size:.42em;font-weight:600;letter-spacing:0;color:var(--text-muted)}
+    .fuel-sub {font-size:11px;color:var(--text-muted);margin-top:4px;line-height:1.3}
+    .fuel-network-list {display:grid;gap:5px;margin-top:10px;min-width:0}
+    .fuel-network-row {display:flex;justify-content:space-between;gap:8px;font-size:12px;line-height:1.25;min-width:0}
+    .fuel-network-row span:first-child {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-muted)}
+    .fuel-network-row strong {white-space:nowrap;font-variant-numeric:tabular-nums}
+    .fuel-updated {font-size:10px;color:var(--text-muted);margin-top:8px}
+    .fuel-settings-heading {font-size:13px;color:var(--text-muted);margin:12px 0 6px}
+    .fuel-settings-list {display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;max-height:190px;overflow:auto;padding:5px 2px}
+    .fuel-network-option {display:flex;align-items:center;gap:7px;font-size:12px;min-width:0;padding:4px 2px}
+    .fuel-network-option input {accent-color:var(--accent);flex:0 0 auto}
+    .fuel-network-option span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .fuel-network-row {align-items:center}
+    .fuel-network-brand {display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;flex:0 0 23px;border-radius:7px;background:var(--chip-bg);border:1px solid var(--card-border);font-size:9px;font-weight:800;color:var(--accent);margin-right:6px}
+    .fuel-network-name {display:flex;align-items:center;min-width:0;flex:1}
+    .fuel-network-price {font-size:clamp(15px,1.6vw,22px);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .fuel-network-meta {font-size:10px;color:var(--text-muted);margin-left:29px;margin-top:-2px}
+    #fuelNetworkList {max-height:100%;overflow:auto}
+    #fuelNetworkList .fuel-network-row {min-height:25px}
+    #fuelNetworkList .fuel-sub {line-height:1.35}
+    .fuel-find-btn {width:100%;border:1px solid var(--card-border);border-radius:9px;background:var(--chip-bg);color:var(--text);padding:9px 11px;font:inherit;font-size:12px;font-weight:700;text-align:left;cursor:pointer;margin:4px 0 7px}
+    .fuel-station-search {width:100%;box-sizing:border-box;border:1px solid var(--card-border);border-radius:8px;background:var(--input-bg,var(--chip-bg));color:var(--text);padding:8px 10px;font:inherit;font-size:12px;margin-bottom:6px}
+    .fuel-station-hint {font-size:10px;color:var(--text-muted);margin:3px 0 7px;line-height:1.35}
+    .fuel-stations-list {display:flex;flex-direction:column;gap:5px;max-height:230px;overflow:auto}
+    .fuel-station-option {display:flex;align-items:center;gap:7px;padding:7px 6px;border:1px solid var(--card-border);border-radius:8px;min-width:0}
+    .fuel-station-option-main {flex:1;min-width:0}
+    .fuel-station-option-name {font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .fuel-station-option-meta {font-size:10px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+    .fuel-station-star {border:0;background:transparent;color:var(--text-muted);font-size:19px;line-height:1;padding:2px 5px;cursor:pointer}
+    .fuel-station-star.active {color:#f5b942}
+    .fuel-favorites-heading {font-size:11px;font-weight:800;color:var(--text-muted);letter-spacing:.06em;margin:7px 0 5px}
+    .fuel-favorite-list {display:flex;flex-direction:column;gap:5px;max-height:112px;overflow:auto}
+    .fuel-favorite-row {display:flex;align-items:center;gap:6px;min-width:0}
+    .fuel-favorite-info {min-width:0;flex:1}
+    .fuel-favorite-name {font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .fuel-favorite-meta {font-size:9px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .fuel-favorite-price {font-size:15px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .fuel-favorite-list:empty {display:none}
+    .fuel-favorites-heading:has(+ .fuel-favorite-list:empty) {display:none}
+    .fuel-network-list {min-height:0}
+    .fuel-network-list.fuel-network-muted {opacity:.82}
+    @media (orientation:portrait) and (max-width:700px){.card-weather .weather-pill{font-size:clamp(20px,5.2vw,27px);line-height:1.35;padding:13px 15px}.card-weather .weather-updated{font-size:13px;line-height:1.4}.card-weather .weather-meta .chip{font-size:13px;padding:7px 10px}}
+    .card-weather .sun-svg {display:none!important}
+    .card-weather .weather-pill {font-size:clamp(19px,2.2vw,30px);line-height:1.35}
+    .ticker-card { grid-column:1 / -1; grid-row:3; min-width:0; min-height:44px; height:44px; box-sizing:border-box; display:flex; flex-wrap:nowrap; align-items:center; gap:8px; padding:5px 10px; border:1px solid var(--card-border); border-radius:14px; background:var(--card-bg); overflow:hidden; }
+    .ticker-label { font-size:11px; font-weight:800; letter-spacing:.14em; color:var(--accent); }
+    .ticker-track { flex:1; min-width:0; overflow:hidden; white-space:nowrap; }
+    .ticker-track .custom-message { display:inline-block; font-size:13px; line-height:1.3; white-space:nowrap; animation:tickerScroll 24s linear infinite; }
+    @keyframes tickerScroll { 0% { transform:translateX(100%); } 100% { transform:translateX(-100%); } }
+    .ticker-card .chip { font-size:11px; padding:5px 8px; white-space:nowrap; }
+    .weather-settings { margin-top:0; padding:10px!important; border-radius:12px!important; background:rgba(4,8,16,.94)!important; }
+    .weather-settings .controls-bar { margin-top:6px; }
+    .weather-settings select,.weather-settings button { max-width:100%; }
+    @media (orientation:portrait) and (max-width:700px) {
+      body { overflow-y:auto; }
+      .dashboard { height:auto; min-height:calc(100dvh - 16px); grid-template-columns:minmax(0,1fr); grid-template-rows:auto; }
+      .card-clock,.card-weather,.card-calendar,.card-finance,.card-fuel,.ticker-card { grid-column:1; grid-row:auto; }
+      .dashboard > .card { min-height:190px; }
+      .card-clock { min-height:230px!important; }
+      .time-hm { font-size:clamp(76px,22vw,112px); }
+      .card-weather { min-height:250px!important; }
+      .card-calendar { min-height:190px!important; }
+      .card-finance,.card-fuel { min-height:180px!important; }
+      .ticker-card { min-height:44px; height:44px; padding:5px 8px; gap:7px; }
+      .ticker-card .ticker-label,.ticker-card .ticker-track,.ticker-card #syncChip,.ticker-card #lastUpdateChip,.ticker-card #refreshNowBtn {display:none!important}
+    }
+    @media (orientation:landscape) and (max-height:560px) {
+      .dashboard { gap:7px; grid-template-rows:minmax(0,1fr) minmax(0,1fr) 38px; }
+      .dashboard > .card { padding:10px 14px; border-radius:16px; }
+      .time-hm { font-size:clamp(68px,19vh,104px); }
+      .time-sec { font-size:clamp(20px,5.5vh,30px); }
+      .time-block { gap:6px; }
+      .date-line { margin-top:8px; font-size:16px; }
+      .week-grid { margin-top:8px; gap:4px; }
+      .day-cell { padding:6px 2px; gap:3px; }
+      .day-num { font-size:20px; }
+      .sun-svg { height:42px; }
+      .ticker-card { min-height:36px; height:36px; padding:3px 8px; gap:6px; }
+      .ticker-track .custom-message { font-size:11px; }
+    }
+    @media (min-width:1100px) {
+      .dashboard { gap:14px; }
+      .dashboard > .card { padding:clamp(20px,2vw,34px); }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      .ticker-track .custom-message { animation:none; }
+      .dashboard { animation:none; }
+    }
+
+  
+.alarm-field-label,.alarm-file-label{display:block;text-align:left;font-size:13px;opacity:.82;margin:10px 0 5px}.alarm-sound-select,#alarmMusicFile{width:100%;max-width:100%;padding:10px;border-radius:12px;border:1px solid var(--line,rgba(255,255,255,.18));background:var(--card-bg,rgba(255,255,255,.08));color:inherit;font:inherit}.alarm-sound-select option{color:#111}.alarm-sound-status{font-size:12px;opacity:.75;margin:7px 0}.alarm-preview{margin:5px 0 12px;padding:9px 13px;border-radius:12px}
+.alarm-indicator{display:inline-flex;align-items:center;justify-content:center;align-self:center;font-size:clamp(20px,2.8vw,38px);line-height:1;padding:7px;border-radius:50%;background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.38);filter:drop-shadow(0 0 7px rgba(251,191,36,.28));flex:0 0 auto}.alarm-indicator[hidden]{display:none!important}
+/* Restored global settings and news ticker */
+html[data-theme="light"] {
+  --bg-color:#e9eef5; --card-bg:rgba(255,255,255,.94); --card-border:rgba(25,45,70,.14);
+  --chip-bg:rgba(30,60,90,.07); --text-main:#172334; --text-muted:#607086;
+}
+html[data-theme="light"] body { background:var(--bg-color); }
+html[data-theme="light"] .weather-settings { background:rgba(255,255,255,.97)!important; }
+html { --ui-scale:1; }
+body { font-size:calc(16px * var(--ui-scale)); }
+#globalSettingsBtn { position:fixed; z-index:30; top:max(10px,env(safe-area-inset-top)); right:max(12px,env(safe-area-inset-right)); width:42px; height:42px; border-radius:50%; border:1px solid var(--card-border); background:var(--card-bg); color:var(--text-main); font-size:21px; box-shadow:0 4px 18px rgba(0,0,0,.22); }
+#globalSettings { position:fixed; z-index:40; inset:0; background:rgba(0,0,0,.68); display:none; align-items:flex-start; justify-content:center; padding: max(18px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom)); overflow:auto; }
+#globalSettings.open { display:flex; }
+#globalSettings .settings-sheet { width:min(560px,100%); max-height:100%; overflow:auto; background:var(--bg-color); color:var(--text-main); border:1px solid var(--card-border); border-radius:18px; padding:18px; box-shadow:0 18px 60px rgba(0,0,0,.45); }
+#globalSettings .settings-top { display:flex; justify-content:space-between; align-items:center; gap:12px; position:sticky; top:-18px; background:var(--bg-color); padding:4px 0 14px; z-index:1; }
+#globalSettings h3 { margin:18px 0 8px; color:var(--accent); font-size:13px; letter-spacing:.08em; text-transform:uppercase; }
+#globalSettings .setting-row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--card-border); font-size:14px; }
+#globalSettings select,#globalSettings input[type=range] { max-width:52%; accent-color:var(--accent); }
+#globalSettings select { background:var(--card-bg); color:var(--text-main); border:1px solid var(--card-border); border-radius:9px; padding:8px; }
+#globalSettings button { border:1px solid var(--card-border); background:var(--chip-bg); color:var(--text-main); border-radius:10px; padding:8px 12px; }
+#globalSettings .settings-note { color:var(--text-muted); font-size:12px; line-height:1.45; margin-top:14px; }
+.ticker-card .ticker-track .custom-message { white-space:nowrap!important; word-break:normal!important; overflow-wrap:normal!important; font-size:13px; animation:tickerScroll 100s linear infinite; }
+.weather-pill #weatherEmoji { display:inline-block; transform-origin:50% 65%; animation:weatherIconFloat 3.2s ease-in-out infinite; }
+body.weather-clear .card-weather { background-image:radial-gradient(circle at 88% 8%,rgba(251,191,36,.16),transparent 44%); }
+body.weather-night .card-weather { background-image:radial-gradient(circle at 88% 8%,rgba(129,160,220,.17),transparent 48%); }
+body.weather-rain .card-weather,body.weather-storm .card-weather { background-image:linear-gradient(135deg,rgba(56,130,190,.12),transparent 65%); }
+body.weather-snow .card-weather { background-image:radial-gradient(circle at 90% 8%,rgba(190,220,255,.14),transparent 48%); }
+body.weather-clouds .card-weather,body.weather-partly .card-weather { background-image:linear-gradient(135deg,rgba(160,180,205,.10),transparent 70%); }
+body.weather-none .weather-layer,body.weather-none .lightning-flash { display:none!important; }
+@keyframes weatherIconFloat { 0%,100% { transform:translateY(0) rotate(-3deg); } 50% { transform:translateY(-4px) rotate(3deg); } }
+body.weather-rain .weather-pill #weatherEmoji,body.weather-storm .weather-pill #weatherEmoji { animation-duration:1.5s; }
+body.weather-snow .weather-pill #weatherEmoji { animation-duration:4.5s; }
+@media (prefers-reduced-motion:reduce) { .weather-pill #weatherEmoji { animation:none!important; }.weather-layer { display:none!important; } }
+.ticker-card.news-hidden .ticker-track { display:none!important; }
+@media (max-width:520px) { #globalSettings .settings-sheet { padding:15px; } }
+#globalSettings input[type=color] { width:64px; height:36px; padding:2px; border:1px solid var(--card-border); border-radius:9px; background:var(--card-bg); }
+#globalSettings input[type=file] { width:56%; min-width:0; color:var(--text-muted); font-size:12px; }
+#globalSettings .setting-row input[type=color],#globalSettings .setting-row input[type=file] { flex:0 1 auto; }
+
+
+
+/* User-selectable dashboard color palettes */
+html[data-theme="dark"][data-palette="cyan"] { --bg-color:#050b14; --card-bg:rgba(13,25,42,.9); --card-border:rgba(56,189,248,.20); --chip-bg:rgba(56,189,248,.10); --accent:#38bdf8; }
+html[data-theme="dark"][data-palette="violet"] { --bg-color:#100b1c; --card-bg:rgba(31,22,48,.91); --card-border:rgba(192,132,252,.22); --chip-bg:rgba(192,132,252,.10); --accent:#c084fc; }
+html[data-theme="dark"][data-palette="emerald"] { --bg-color:#06140f; --card-bg:rgba(14,35,27,.92); --card-border:rgba(52,211,153,.20); --chip-bg:rgba(52,211,153,.10); --accent:#34d399; }
+html[data-theme="dark"][data-palette="rose"] { --bg-color:#190b12; --card-bg:rgba(43,20,31,.92); --card-border:rgba(251,113,133,.22); --chip-bg:rgba(251,113,133,.10); --accent:#fb7185; }
+html[data-theme="dark"][data-palette="amber"] { --bg-color:#181107; --card-bg:rgba(43,32,15,.92); --card-border:rgba(251,191,36,.22); --chip-bg:rgba(251,191,36,.10); --accent:#fbbf24; }
+html[data-theme="dark"][data-palette="ocean"] { --bg-color:#06131a; --card-bg:rgba(12,34,43,.92); --card-border:rgba(45,212,191,.22); --chip-bg:rgba(45,212,191,.10); --accent:#2dd4bf; }
+html[data-theme="dark"][data-palette="mono"] { --bg-color:#0c0d10; --card-bg:rgba(28,30,35,.94); --card-border:rgba(203,213,225,.15); --chip-bg:rgba(203,213,225,.08); --accent:#cbd5e1; }
+html[data-theme="light"][data-palette="cyan"] { --accent:#0284c7; --card-border:rgba(2,132,199,.20); --chip-bg:rgba(2,132,199,.08); }
+html[data-theme="light"][data-palette="violet"] { --accent:#9333ea; --card-border:rgba(147,51,234,.20); --chip-bg:rgba(147,51,234,.08); }
+html[data-theme="light"][data-palette="emerald"] { --accent:#059669; --card-border:rgba(5,150,105,.20); --chip-bg:rgba(5,150,105,.08); }
+html[data-theme="light"][data-palette="rose"] { --accent:#e11d48; --card-border:rgba(225,29,72,.20); --chip-bg:rgba(225,29,72,.08); }
+html[data-theme="light"][data-palette="amber"] { --accent:#b45309; --card-border:rgba(180,83,9,.20); --chip-bg:rgba(180,83,9,.08); }
+html[data-theme="light"][data-palette="ocean"] { --accent:#0f766e; --card-border:rgba(15,118,110,.20); --chip-bg:rgba(15,118,110,.08); }
+html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:rgba(71,85,105,.18); --chip-bg:rgba(71,85,105,.07); }
+
+/* Ukraine holidays and live air-alert indicator */
+/* Swipe left on a personal holiday row to delete it */
+.card-calendar .personal-holiday-item{touch-action:pan-y;}
+/* Compact two-event holiday panel, compatible with Safari 12 */
+.card-calendar .holiday-next{display:block!important;min-width:0!important;margin-top:auto!important;padding:8px 11px!important;border:1px solid var(--card-border)!important;border-radius:12px!important;background:rgba(4,8,16,.42)!important;}
+.card-calendar .holiday-list-head{margin:0 0 5px;color:var(--text-muted);font-size:10px;font-weight:800;letter-spacing:.08em;line-height:1.2;}
+.card-calendar .holiday-list{display:block;min-width:0;}
+.card-calendar .holiday-item{display:flex;align-items:center;min-width:0;padding:4px 0;}
+.card-calendar .holiday-item+.holiday-item{border-top:1px solid var(--card-border);}
+.card-calendar .holiday-item-icon{flex:0 0 25px;width:25px;font-size:16px;line-height:1.2;text-align:left;}
+.card-calendar .holiday-item-copy{display:block;flex:1 1 auto;min-width:0;}
+.card-calendar .holiday-item-name{display:block;min-width:0;color:var(--text-main);font-size:12px;font-weight:700;line-height:1.2;white-space:normal;overflow-wrap:anywhere;}
+.card-calendar .holiday-item-countdown{display:block;margin-top:2px;color:var(--text-muted);font-size:10px;line-height:1.15;}
+.card-calendar .holiday-item-date{flex:0 0 auto;margin-left:8px;padding:4px 7px;border-radius:8px;background:rgba(251,191,36,.10);color:#fcd88b;font-size:11px;font-weight:800;white-space:nowrap;}
+.card-calendar .holiday-item.is-today .holiday-item-date{background:rgba(52,211,153,.14);color:#6ee7b7;}
+@media (orientation:landscape) and (min-width:768px) and (max-width:1050px){.card-calendar .holiday-next{padding:5px 9px!important}.card-calendar .holiday-list-head{font-size:9px;margin-bottom:2px}.card-calendar .holiday-item{padding:2px 0}.card-calendar .holiday-item-icon{font-size:14px;flex-basis:22px;width:22px}.card-calendar .holiday-item-name{font-size:11px}.card-calendar .holiday-item-countdown{font-size:9px}.card-calendar .holiday-item-date{font-size:10px;padding:3px 6px}}
+
+.holiday-next{margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--chip-bg);color:var(--text-main);font-size:clamp(11px,1.1vw,14px);line-height:1.35;min-height:34px;}
+.day-cell.has-holiday{border-color:rgba(251,191,36,.38);background:rgba(251,191,36,.08);}
+.day-cell.has-holiday .day-num::after{content:"•";display:block;color:#fbbf24;font-size:14px;line-height:8px;}
+.alert-status{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:0 0 auto;padding:6px 9px;border-radius:999px;text-decoration:none;font-size:11px;font-weight:800;white-space:nowrap;border:1px solid var(--card-border);color:var(--text-muted);background:var(--chip-bg);}
+.alert-status.safe{color:#34d399;border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.10);}
+.alert-status.active{color:#fff;background:#dc2626;border-color:#ef4444;animation:alertPulse 1.2s ease-in-out infinite;}
+.alert-status.yellow{color:#422006;background:#facc15;border-color:#eab308;animation:yellowAlertPulse 1.5s ease-in-out infinite;}
+@keyframes yellowAlertPulse{0%,100%{box-shadow:0 0 0 0 rgba(234,179,8,.18)}50%{box-shadow:0 0 0 5px rgba(234,179,8,0)}}
+.alert-status.partial{color:#fff;background:#d97706;border-color:#f59e0b;}
+.alert-status.unknown{color:var(--text-muted);}
+@keyframes alertPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.22)}50%{box-shadow:0 0 0 5px rgba(239,68,68,0)}}
+@media(max-width:520px){.alert-status{font-size:10px;padding:5px 7px}.ticker-card{gap:7px}.holiday-next{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.alert-status.active,.alert-status.yellow{animation:none}}
+/* Detailed weather forecast */
+.weather-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;color:var(--text-muted);font-size:clamp(11px,1vw,14px);line-height:1.3}
+.weather-quick span{background:var(--chip-bg);border:1px solid var(--card-border);border-radius:9px;padding:6px 8px;min-width:0}
+.weather-details-btn{align-self:flex-start;margin-top:2px;font-size:12px!important}
+.weather-modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:12px}
+.weather-modal.open{display:flex}
+.weather-modal-sheet{width:min(900px,100%);max-height:min(92dvh,900px);overflow:auto;background:var(--bg-color);color:var(--text-main);border:1px solid var(--card-border);border-radius:20px;padding:18px;box-shadow:0 18px 60px rgba(0,0,0,.5)}
+.weather-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:20px}
+.weather-modal-head button,.weather-city-search button{border:1px solid var(--card-border);background:var(--chip-bg);color:var(--text-main);border-radius:10px;padding:9px 12px}
+.weather-city-search{display:flex;gap:8px;margin-top:16px}
+.weather-city-search input{flex:1;min-width:0;background:var(--chip-bg);color:var(--text-main);border:1px solid var(--card-border);border-radius:10px;padding:10px 12px;font-size:15px}
+.weather-city-hint,.weather-source-note{color:var(--text-muted);font-size:12px;line-height:1.4;margin-top:8px}
+.weather-modal-sheet h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:20px 0 10px}
+.hourly-forecast{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x proximity}
+.hourly-item{flex:0 0 76px;text-align:center;background:var(--chip-bg);border:1px solid var(--card-border);border-radius:12px;padding:10px 6px;scroll-snap-align:start}
+.hourly-item strong{display:block;font-size:17px;margin:5px 0}
+.hourly-item span{display:block;color:var(--text-muted);font-size:11px;line-height:1.35}
+.daily-forecast{display:grid;gap:6px}
+.daily-item{display:grid;grid-template-columns:minmax(64px,1fr) 34px minmax(60px,.7fr) minmax(90px,1.2fr);gap:8px;align-items:center;background:var(--chip-bg);border:1px solid var(--card-border);border-radius:10px;padding:9px 11px;font-size:13px}
+.daily-item .muted{color:var(--text-muted)}
+@media(max-width:520px){.weather-modal{padding:6px}.weather-modal-sheet{padding:13px;border-radius:15px}.daily-item{grid-template-columns:minmax(54px,1fr) 28px minmax(52px,.7fr) minmax(72px,1fr);gap:5px;padding:8px 6px;font-size:11px}.weather-quick{font-size:11px}}
+
+/* Keep the weather tile inside its grid cell */
+.card-weather{min-width:0;max-width:100%;box-sizing:border-box;gap:clamp(6px,1vh,10px)!important;overflow:hidden}
+.weather-head{min-width:0;flex-wrap:wrap}
+.weather-head-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0;flex-wrap:wrap}
+.weather-head-actions .chip{font-size:clamp(10px,.9vw,12px);padding:5px 8px;white-space:nowrap}
+.weather-pill{display:flex;width:100%;max-width:100%;min-width:0;box-sizing:border-box;padding:clamp(7px,1vh,11px) clamp(9px,1vw,14px);font-size:clamp(14px,1.65vw,23px);gap:7px}
+.weather-pill #weatherText{min-width:0;overflow-wrap:anywhere;line-height:1.25}
+.weather-updated{min-width:0;overflow-wrap:anywhere}
+.sun-row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sun-svg{width:100%;max-width:100%;min-width:0}
+@media (orientation:landscape) and (max-height:560px){
+ .card-weather{gap:5px!important}
+ .weather-head-actions .chip{font-size:10px;padding:4px 6px}
+ .weather-pill{font-size:clamp(13px,2.5vh,18px);padding:5px 8px}
+ .sun-svg{height:clamp(30px,5vh,48px)}
+ .weather-updated{font-size:10px}
+}
+@media (orientation:portrait) and (max-width:700px){
+ .card-weather{gap:10px!important}
+ .weather-pill{font-size:clamp(15px,4vw,19px)}
+ .weather-head-actions .chip{font-size:11px}
+}
+
+/* Settings gear is placed at the end of the bottom ticker row */
+#globalSettingsBtn{position:static;flex:0 0 40px;width:40px;height:40px;border-radius:50%;border:1px solid var(--card-border);background:var(--chip-bg);color:var(--text-main);font-size:21px;line-height:1;box-shadow:0 3px 12px rgba(0,0,0,.16);cursor:pointer}
+.ticker-card #globalSettingsBtn{position:static!important;display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto!important;width:auto!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0;padding:5px 8px!important;border-radius:8px;font-size:11px!important;line-height:normal;cursor:pointer;z-index:2}
+.clock-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-width:0}
+.card-clock{position:relative}
+
+/* Weather tile opens its forecast; weather animation controls live in global settings */
+.visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.card-weather{cursor:pointer}
+.card-weather:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#weatherSettingsPanel{display:block!important;margin:0;padding:12px;background:var(--chip-bg);border:1px solid var(--card-border);box-shadow:none}
+#globalSettings #weatherSettingsPanel .section-label{margin-bottom:8px}
+#globalSettings #weatherSettingsPanel .controls-bar{display:flex;flex-wrap:wrap;gap:10px}
+#globalSettings #weatherModeSelect{min-width:0;flex:1 1 220px}
+#globalSettings #toggleOledBtn{flex:0 1 auto}
+
+/* Hard containment for the weather tile on short landscape screens */
+.card-weather{
+  width:100%;height:100%;min-width:0;min-height:0;max-width:100%;
+  display:flex;flex-direction:column;justify-content:space-evenly;
+  gap:clamp(3px,.65vh,7px)!important;padding:clamp(9px,1.25vw,16px)!important;
+  overflow:hidden!important;contain:layout paint;
+}
+.card-weather>*{min-width:0;max-width:100%;flex-shrink:1}
+.card-weather .weather-head{flex:0 0 auto;min-height:0}
+.card-weather .weather-pill{flex:0 1 auto;width:100%;min-height:0;max-height:2.8em;overflow:hidden}
+.card-weather .weather-pill #weatherText{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  overflow:hidden;overflow-wrap:anywhere;min-width:0;line-height:1.25
+}
+.card-weather .weather-updated{flex:0 1 auto;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-weather .weather-meta{flex:0 1 auto;min-height:0}
+.card-weather .weather-meta .chip{max-width:100%;white-space:normal;line-height:1.15}
+.card-weather .sun-row{flex:0 1 auto;min-height:0;display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:nowrap;font-size:clamp(10px,1vw,14px);line-height:1.2}
+.card-weather .sun-row span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-weather .sun-svg{display:block;flex:0 1 auto;width:100%;height:clamp(24px,4.5vh,48px);min-height:0;max-height:48px}
+@media (orientation:landscape) and (max-height:560px){
+  .card-weather{gap:3px!important;padding:7px 10px!important;justify-content:space-around}
+  .card-weather .section-label{font-size:11px;line-height:1.1}
+  .card-weather .weather-pill{font-size:clamp(13px,2.2vh,17px);padding:4px 7px;max-height:2.5em}
+  .card-weather .weather-updated{font-size:9px;margin:0}
+  .card-weather .weather-meta .chip{font-size:10px;padding:3px 6px}
+  .card-weather .sun-row{font-size:10px;margin:0}
+  .card-weather .sun-svg{height:clamp(18px,3.5vh,30px);max-height:30px}
+}
+@media (orientation:portrait) and (max-width:700px){
+  .card-weather{height:auto;min-height:250px;justify-content:center;gap:9px!important}
+  .card-weather .weather-pill{max-height:none}
+  .card-weather .weather-updated{white-space:normal}
+  .card-weather .sun-row{flex-wrap:wrap}
+  .card-weather .sun-svg{height:42px}
+}
+
+/* Clock tap opens the alarm panel */
+.card-clock{cursor:pointer}
+.card-clock:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#alarmModal{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.68)}
+#alarmModal.open{display:flex}
+.alarm-sheet{width:min(420px,100%);padding:22px;border:1px solid var(--card-border);border-radius:22px;background:var(--card-bg);color:var(--text-main);box-shadow:0 18px 60px rgba(0,0,0,.35)}
+.alarm-sheet h2{margin:0 0 16px;font-size:22px}
+.alarm-time{display:block;width:100%;box-sizing:border-box;margin:10px 0 16px;padding:12px;border:1px solid var(--card-border);border-radius:12px;background:var(--chip-bg);color:var(--text-main);font:inherit;font-size:32px;text-align:center}
+.alarm-actions{display:flex;gap:8px;flex-wrap:wrap}
+.alarm-actions button{flex:1;min-width:100px;padding:10px 12px;border:1px solid var(--card-border);border-radius:12px;background:var(--chip-bg);color:var(--text-main);font:inherit;cursor:pointer}
+.alarm-actions .primary{background:var(--accent);color:white;border-color:transparent}
+#alarmStatus{margin:0 0 14px;color:var(--text-muted);font-size:13px;line-height:1.4}
+#alarmRinging{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,10,20,.9);color:white;text-align:center}
+#alarmRinging.open{display:flex}
+#alarmRinging .alarm-sheet{background:#172033;color:white;border-color:#52617a}
+#alarmRinging .alarm-sheet h2{font-size:30px}
+
+/* Typography consistency and heading alignment without moving card content */
+*, *::before, *::after { font-family: inherit; }
+.card-clock, .card-weather {
+  position: relative;
+  padding: clamp(12px,1.8vw,24px) !important;
+}
+.clock-heading, .weather-head {
+  display: flex;
+  align-items: flex-start !important;
+  justify-content: space-between;
+  width: 100%;
+  margin: 0;
+}
+.clock-heading { position: static; }
+.card-clock > .clock-heading > .section-label,
+.card-weather > .weather-head .section-label {
+  position: absolute;
+  top: clamp(12px,1.8vw,24px);
+  left: clamp(12px,1.8vw,24px);
+  margin: 0;
+  padding: 0;
+  font-family: inherit !important;
+  font-size: clamp(12px,1.15vw,16px) !important;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: .12em;
+}
+
+
+
+    /* Calendar: refreshed compact week-strip design */
+    .card-calendar { gap:0!important; justify-content:flex-start!important; padding:clamp(12px,1.6vw,20px)!important; }
+    .calendar-head { display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:clamp(10px,1.2vw,16px);min-width:0; }
+    .calendar-heading { display:flex;align-items:center;gap:9px;min-width:0;font-size:clamp(13px,1.35vw,18px);font-weight:700;letter-spacing:-.02em; }
+    .calendar-separator { width:4px;height:4px;border-radius:50%;background:var(--text-muted);opacity:.65;flex:0 0 auto; }
+    .calendar-season { color:var(--text-muted);font-size:.82em;font-weight:500; }
+    .calendar-week-number { flex:0 0 auto;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.045);border:1px solid var(--card-border);color:var(--text-muted);font-size:clamp(10px,.9vw,12px);font-weight:600;white-space:nowrap; }
+    .calendar-add-date { flex:0 0 auto;padding:5px 9px;border:1px solid var(--card-border);border-radius:9px;background:var(--chip-bg);color:var(--text-main);font:inherit;font-size:11px;font-weight:750;white-space:nowrap;cursor:pointer; }
+    .calendar-add-date:active { opacity:.7; }
+    .calendar-personal-icon { display:inline-block;flex:0 0 auto;font-size:12px;line-height:1;min-width:12px;text-align:center; }
+    .card-calendar .week-grid { margin:0 0 clamp(10px,1.2vw,16px)!important;gap:clamp(4px,.55vw,8px)!important; }
+    .card-calendar .day-cell { min-width:0;padding:clamp(7px,1.05vh,13px) 2px!important;gap:2px!important;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.045);transition:border-color .2s,background .2s; }
+    .card-calendar .day-name { font-size:clamp(9px,.78vw,11px)!important;font-weight:700;letter-spacing:.08em;color:var(--text-muted); }
+    .card-calendar .day-num { font-size:clamp(16px,1.75vw,25px)!important;font-weight:750;line-height:1.2; }
+    .card-calendar .day-cell.outside-month { background:rgba(255,255,255,.018);border-color:transparent; }
+    .card-calendar .day-cell.outside-month .day-name,.card-calendar .day-cell.outside-month .day-num { color:var(--text-muted);opacity:.48; }
+    .card-calendar .day-cell.weekend:not(.today) { background:rgba(251,191,36,.045);border-color:rgba(251,191,36,.12); }
+    .card-calendar .day-cell.weekend:not(.today) .day-name { color:rgba(252,211,77,.78); }
+    .card-calendar .day-cell.weekend:not(.today) .day-num { color:#fde7ae; }
+    .card-calendar .day-cell.today { background:rgba(56,189,248,.13)!important;border:1px solid rgba(56,189,248,.55)!important;box-shadow:0 0 18px rgba(56,189,248,.09); }
+    .card-calendar .day-cell.today .day-name { color:#7dd3fc; }
+    .card-calendar .day-cell.today .day-num { color:#fff;font-weight:850; }
+    .calendar-day-dot { width:5px;height:5px;border-radius:50%;background:transparent;margin-top:3px; }
+    .day-cell.today .calendar-day-dot { width:6px;height:6px;background:#38bdf8;box-shadow:0 0 7px rgba(56,189,248,.8); }
+    .day-cell.has-holiday .calendar-day-dot { background:#fbbf24;box-shadow:0 0 6px rgba(251,191,36,.65); }
+    .day-cell.today.has-holiday .calendar-day-dot { background:linear-gradient(90deg,#38bdf8 50%,#fbbf24 50%); }
+    .holiday-next { display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;margin-top:auto;padding:clamp(9px,1.1vw,14px);border-radius:14px;background:rgba(4,8,16,.58);border:1px solid var(--card-border); }
+    .holiday-accent { width:5px;height:32px;display:flex;flex-direction:column;overflow:hidden;border-radius:5px;flex:0 0 5px; }
+    .holiday-accent span { flex:1; }.holiday-accent span:first-child { background:#0057b7; }.holiday-accent span:last-child { background:#ffd700; }
+    .holiday-copy { flex:1;min-width:0; }
+    .holiday-caption { color:var(--text-muted);font-size:clamp(9px,.82vw,11px);font-weight:600;margin-bottom:3px; }
+    .holiday-name { color:var(--text-main);font-size:clamp(11px,1.05vw,14px);font-weight:700;line-height:1.3;overflow-wrap:anywhere; }
+    .holiday-date { display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;padding:6px 9px;border-radius:10px;background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.22);color:#fcd88b;font-size:clamp(9px,.85vw,11px);font-weight:700;white-space:nowrap; }
+    .holiday-date-dot { width:6px;height:6px;border-radius:50%;background:#fbbf24;flex:0 0 auto; }
+    @media (orientation:portrait) and (max-width:700px) {
+      .card-calendar { min-height:190px!important; }
+      .calendar-head { margin-bottom:12px; }
+      .card-calendar .day-cell { padding:10px 2px!important; }
+      .holiday-next { gap:8px; }
+      .holiday-name { font-size:12px; }
+      .holiday-date { padding:6px 7px; }
+    }
+
+    /* Компактный календарь: меньше вертикальных отступов без изменения общей сетки */
+    .dashboard > .card.card-calendar {
+      padding:16px 20px!important;
+      justify-content:space-between!important;
+    }
+    .card-calendar .calendar-head { margin-bottom:8px!important; }
+    .card-calendar .week-grid { margin:0 0 8px!important; }
+    .card-calendar .day-cell { padding:8px 4px!important; gap:3px!important; }
+    .card-calendar .calendar-day-indicators {
+      display:flex; flex-direction:row; align-items:center; justify-content:center;
+      gap:3px; min-height:6px; margin-top:1px;
+    }
+    .card-calendar .calendar-day-dot { display:block; margin:0; flex:0 0 5px; }
+    .card-calendar .calendar-day-indicators {
+      display:flex!important; flex-direction:row!important; align-items:center;
+      justify-content:center; gap:3px!important;
+    }
+    .card-calendar .day-cell.has-holiday .day-num::after { display:none!important; }
+    .card-calendar .calendar-day-dot { display:block; margin:0; flex:0 0 5px; }
+    .card-calendar .holiday-next {
+      margin-top:0!important; padding:8px 12px!important; line-height:1.25;
+      min-height:0; gap:8px;
+    }
+    .card-calendar .holiday-caption { display:none!important; }
+    .card-calendar .holiday-name {
+      line-height:1.25!important; white-space:nowrap; overflow:hidden;
+      text-overflow:ellipsis; overflow-wrap:normal;
+    }
+    @media (orientation:portrait) and (max-width:700px) {
+      .dashboard > .card.card-calendar { padding:16px 20px!important; }
+      .card-calendar .day-cell { padding:8px 4px!important; }
+    }
+
+    /* Убираем дублирующие названия виджетов: назначение блоков очевидно по содержимому */
+    .dashboard > .card .section-label { display:none!important; }
+    /* Большие часы: размер ограничен шириной карточки, края остаются свободными */
+    .card-clock { padding:clamp(14px,2.2vw,28px)!important; gap:0; }
+    .clock-heading { position:static; min-height:0; padding:0; margin:0 0 clamp(12px,2vh,22px); }
+    .time-block { width:100%; max-width:100%; justify-content:center; align-items:baseline; gap:clamp(4px,.7vw,10px); }
+    .card-clock .time-hm { font-size:clamp(58px,12vw,150px); line-height:.98; letter-spacing:-.065em; white-space:nowrap; }
+    .card-clock .time-sec { font-size:clamp(19px,3vw,38px); align-self:center; transform:translateY(-.06em); }
+    .card-clock .date-line { margin-top:clamp(12px,2vh,20px); text-align:center; font-size:clamp(15px,1.9vw,25px); }
+    .card-clock .sub-line { text-align:center; font-size:clamp(11px,1.2vw,15px); }
+    @media (max-width:520px) {
+      .card-clock .time-hm { font-size:clamp(54px,11.8vw,88px); }
+      .card-clock .time-sec { font-size:clamp(17px,3vw,25px); }
+    }
+
+    /* Weather card redesigned to match the clean clock and calendar typography */
+    .card-weather{justify-content:space-between!important;gap:clamp(5px,1.1vh,12px)!important;padding:clamp(14px,2.2vw,28px)!important}
+    .card-weather .weather-head{display:none!important}
+    .weather-city{font-size:clamp(14px,1.35vw,19px);font-weight:650;letter-spacing:.02em;color:var(--text-muted);line-height:1.2}
+    .weather-main{display:flex;align-items:center;gap:clamp(10px,1.5vw,20px);min-width:0}
+    .weather-icon{font-size:clamp(42px,5.5vw,76px);line-height:1;flex:0 0 auto;filter:drop-shadow(0 3px 12px rgba(0,0,0,.14))}
+    .weather-temp-main{font-size:clamp(58px,8.2vw,116px);font-weight:750;line-height:.95;letter-spacing:-.075em;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .weather-condition{font-size:clamp(16px,1.8vw,25px);font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .card-weather .weather-updated{font-size:clamp(10px,1vw,13px);line-height:1.25;color:var(--text-muted);margin:0;white-space:nowrap}
+    .weather-sun-info{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;align-items:center;margin-top:auto}
+    .weather-sun-item{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;border:1px solid var(--card-border);border-radius:12px;background:var(--chip-bg);min-width:0}
+    .weather-sun-label{font-size:clamp(10px,.95vw,13px);font-weight:700;letter-spacing:.1em;color:var(--text-muted)}
+    .weather-sun-item strong{font-size:clamp(16px,1.8vw,24px);font-weight:700;font-variant-numeric:tabular-nums}
+    .weather-daylight{grid-column:1/-1;font-size:clamp(11px,1.05vw,14px);color:var(--text-muted);line-height:1.3}
+    .card-weather .sun-svg{display:none!important}
+    @media (orientation:landscape) and (max-height:560px){
+      .card-weather{gap:4px!important;padding:9px 14px!important}
+      .weather-city{font-size:12px}
+      .weather-icon{font-size:clamp(30px,5vh,48px)}
+      .weather-temp-main{font-size:clamp(48px,10vh,72px)}
+      .weather-condition{font-size:clamp(13px,2.4vh,18px)}
+      .card-weather .weather-updated{font-size:9px}
+      .weather-sun-info{gap:5px 8px}
+      .weather-sun-item{padding:5px 8px}
+      .weather-sun-item strong{font-size:16px}
+      .weather-daylight{font-size:10px}
+    }
+    @media (orientation:portrait) and (max-width:700px){
+      .card-weather{min-height:250px!important;gap:10px!important}
+      .weather-temp-main{font-size:clamp(68px,19vw,104px)}
+      .weather-icon{font-size:clamp(48px,13vw,68px)}
+      .weather-condition{white-space:normal}
+    }
+
+  
+    /* Weather layout follows the supplied two-column reference */
+    .card-weather{justify-content:center!important;padding:clamp(14px,2vw,26px)!important;gap:0!important}
+    .card-weather .weather-head{display:none!important}
+    .weather-layout{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(10px,1.5vw,20px);align-items:stretch;width:100%;min-width:0}
+    .weather-primary{display:grid;grid-template-rows:minmax(0,1fr) auto;align-self:stretch;gap:clamp(10px,2vh,22px);min-width:0;min-height:100%;height:100%}
+    .weather-city{font-size:clamp(11px,1.05vw,15px);font-weight:650;text-transform:uppercase;letter-spacing:.12em;color:#38bdf8;line-height:1.3;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .weather-main{display:flex;align-items:center;gap:clamp(8px,1.1vw,16px);min-width:0}
+    .weather-temp-main{font-size:clamp(42px,6.1vw,86px);font-weight:800;line-height:1;letter-spacing:-.065em;color:var(--text-main);font-variant-numeric:tabular-nums;white-space:nowrap}
+    .weather-icon{width:clamp(34px,4vw,52px);height:clamp(34px,4vw,52px);display:flex;align-items:center;justify-content:center;flex:0 0 auto;font-size:clamp(25px,3.1vw,40px);border-radius:14px;background:rgba(251,191,36,.10);border:1px solid rgba(251,191,36,.28);filter:drop-shadow(0 0 7px rgba(186,214,255,.20))}
+    .weather-condition-row{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding-top:clamp(7px,1vh,12px);margin-top:0;align-self:end;width:100%;border-top:1px solid var(--card-border);min-width:0}
+    .weather-condition{font-size:clamp(11px,1.15vw,16px);font-weight:600;color:var(--text-main);line-height:1.25;white-space:normal;min-width:0}
+    .card-weather .weather-updated{font-size:clamp(9px,.8vw,11px);color:var(--text-muted);white-space:nowrap;flex:0 0 auto;line-height:1.2;margin:0}
+    .weather-sun-panel{display:flex;flex-direction:column;justify-content:center;gap:clamp(5px,.8vh,9px);padding:clamp(7px,.9vw,12px);background:var(--chip-bg);border:1px solid var(--card-border);border-radius:16px;min-width:0}
+    .weather-sun-item{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:clamp(5px,.65vh,8px) clamp(6px,.7vw,10px);border:0;border-radius:10px;background:rgba(148,163,184,.08);min-width:0}
+    .weather-sun-label{display:flex;align-items:center;gap:6px;font-size:clamp(9px,.85vw,12px);font-weight:500;letter-spacing:0;color:var(--text-muted);white-space:nowrap}
+    .weather-dot{display:inline-block;width:7px;height:7px;border-radius:50%;flex:0 0 auto}
+    .sunrise-dot{background:#fbbf24}.sunset-dot{background:#f97316}
+    .weather-sun-item strong,.weather-daylight strong{font-size:clamp(10px,1vw,14px);font-weight:700;color:var(--text-main);font-variant-numeric:tabular-nums;white-space:nowrap}
+    .weather-daylight{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:clamp(6px,.7vh,9px) clamp(7px,.7vw,10px);border-radius:10px;background:rgba(14,165,233,.10);border:1px solid rgba(14,165,233,.20);font-size:clamp(9px,.85vw,12px);color:#38bdf8;min-width:0}
+    .card-weather .sun-svg{display:none!important}
+    @media (orientation:landscape) and (max-height:560px){
+      .card-weather{padding:9px 12px!important}
+      .weather-layout{gap:9px}
+      .weather-primary{gap:6px}
+      .weather-city{font-size:10px;margin-bottom:2px}
+      .weather-temp-main{font-size:clamp(38px,8vh,62px)}
+      .weather-icon{width:30px;height:30px;font-size:23px;border-radius:10px}
+      .weather-condition-row{padding-top:5px;gap:5px}
+      .weather-condition{font-size:11px}
+      .card-weather .weather-updated{font-size:8px}
+      .weather-sun-panel{padding:6px;gap:4px;border-radius:12px}
+      .weather-sun-item{padding:4px 5px}
+      .weather-sun-label{font-size:9px;gap:4px}
+      .weather-sun-item strong,.weather-daylight strong{font-size:10px}
+      .weather-daylight{padding:5px;font-size:9px}
+    }
+    @media (orientation:portrait) and (max-width:700px){
+      .weather-layout{grid-template-columns:minmax(0,1fr);gap:12px}
+      .weather-primary{gap:12px}
+      .weather-temp-main{font-size:clamp(60px,17vw,90px)}
+      .weather-sun-panel{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+      .weather-daylight{grid-column:1/-1}
+    }
+
+    /* Weather animation tuned for the redesigned weather card */
+    .card-weather{position:relative;isolation:isolate;overflow:hidden}
+    .card-weather::before{content:"";position:absolute;inset:-22%;z-index:0;pointer-events:none;opacity:0;transform:translateZ(0)}
+    .card-weather > *{position:relative;z-index:1}
+    body.weather-clear .card-weather::before{opacity:1;background:radial-gradient(ellipse at 88% 12%,rgba(251,191,36,.22),transparent 42%);animation:weatherSunGlow 7s ease-in-out infinite alternate}
+    body.weather-partly .card-weather::before,body.weather-clouds .card-weather::before{opacity:.8;background:radial-gradient(ellipse at 18% 25%,rgba(190,210,235,.13),transparent 34%),radial-gradient(ellipse at 76% 65%,rgba(148,175,205,.12),transparent 38%);animation:weatherCloudDrift 28s ease-in-out infinite alternate}
+    body.weather-rain .card-weather::before,body.weather-storm .card-weather::before{opacity:.72;background:repeating-linear-gradient(108deg,transparent 0 18px,rgba(125,196,255,.13) 19px 20px,transparent 21px 38px);background-size:100% 100%;animation:weatherRainSweep 1.35s linear infinite}
+    body.weather-snow .card-weather::before{opacity:.62;background-image:radial-gradient(circle,rgba(240,248,255,.68) 0 1.5px,transparent 2.5px),radial-gradient(circle,rgba(210,230,255,.48) 0 2px,transparent 3px),radial-gradient(circle,rgba(255,255,255,.34) 0 1px,transparent 2px);background-size:58px 72px,91px 106px,43px 51px;background-position:0 0,24px 35px,12px 18px;animation:weatherSnowDrift 13s linear infinite}
+    body.weather-night .card-weather::before{opacity:.9;background:radial-gradient(ellipse at 84% 15%,rgba(150,180,235,.2),transparent 38%);animation:weatherSunGlow 9s ease-in-out infinite alternate}
+    body.weather-storm .card-weather::before{animation:weatherRainSweep 1.1s linear infinite,weatherStormFlash 8s ease-in-out infinite}
+    body.weather-none .card-weather::before{display:none}
+    .card-weather .weather-icon{animation:weatherIconFloat 3.2s ease-in-out infinite;will-change:transform}
+    body.weather-clear .card-weather .weather-icon{animation:weatherIconFloat 4.5s ease-in-out infinite}
+    body.weather-rain .card-weather .weather-icon,body.weather-storm .card-weather .weather-icon{animation:weatherIconFloat 1.7s ease-in-out infinite}
+    body.weather-snow .card-weather .weather-icon{animation:weatherIconFloat 5s ease-in-out infinite}
+    body.weather-clouds .card-weather .weather-icon,body.weather-partly .card-weather .weather-icon{animation:weatherIconFloat 4s ease-in-out infinite}
+    @keyframes weatherSunGlow{from{transform:scale(.96) translate3d(0,0,0);opacity:.55}to{transform:scale(1.06) translate3d(-1%,1%,0);opacity:1}}
+    @keyframes weatherCloudDrift{from{transform:translate3d(-2%,0,0)}to{transform:translate3d(2%,1%,0)}}
+    @keyframes weatherRainSweep{from{background-position:0 0}to{background-position:-38px 72px}}
+    @keyframes weatherSnowDrift{from{background-position:0 -80px,24px -45px,12px -110px}to{background-position:0 420px,24px 485px,12px 390px}}
+    @keyframes weatherStormFlash{0%,91%,94%,100%{filter:brightness(1)}92%,95%{filter:brightness(1.18)}}
+    @media (prefers-reduced-motion:reduce){.card-weather::before,.card-weather .weather-icon{animation:none!important}}
+
+
+
+    /* iPad mini 2 · 1024×768 · Safari 12 */
+    @media screen and (min-width:768px) and (max-width:1050px) and (orientation:landscape) {
+      html, body { width:100%; height:100%; margin:0; }
+      body { box-sizing:border-box; padding:8px; overflow:hidden; }
+      .dashboard {
+        width:100%; max-width:none; height:calc(100vh - 16px); min-height:0;
+        display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+        grid-template-rows:minmax(0,1fr) minmax(0,1fr) 48px;
+        grid-gap:10px; gap:10px; align-content:stretch;
+      }
+      .dashboard > .card {
+        min-width:0; min-height:0; padding:15px 16px;
+        box-sizing:border-box; overflow:hidden;
+      }
+
+      /* Clock */
+      .card-clock { justify-content:center; }
+      .card-clock .time-block { width:100%; justify-content:center; align-items:center; }
+      .card-clock .time-hm { font-size:100px; line-height:1; }
+      .card-clock .pulse-ring-wrap { width:48px; height:48px; }
+      .card-clock .pulse-text { font-size:17px; }
+      .card-clock .date-line { margin-top:15px; font-size:24px; line-height:1.25; }
+
+      /* Weather */
+      .card-weather { justify-content:center!important; padding:14px 14px!important; }
+      .weather-layout {
+        display:grid; grid-template-columns:minmax(0,1.45fr) minmax(190px,1fr);
+        grid-template-rows:minmax(0,1fr); grid-gap:9px; gap:9px;
+        align-items:stretch; width:100%; min-width:0; min-height:0;
+      }
+      .weather-primary {
+        display:flex; flex-direction:column; justify-content:space-between;
+        min-width:0; min-height:0; height:100%;
+      }
+      .weather-primary > div:first-child { margin-bottom:10px; }
+      .weather-city { font-size:15px; line-height:1.25; margin-bottom:7px; }
+      .weather-main {
+        display:flex!important; flex-direction:row!important; align-items:center!important;
+        justify-content:flex-start!important; white-space:nowrap; margin:0;
+      }
+      .weather-temp-main { font-size:70px!important; line-height:1!important; }
+      .weather-icon { width:48px; height:48px; font-size:40px; margin-left:9px; }
+      .weather-condition-row {
+        display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-end;
+        width:100%; min-width:0; padding-top:8px; border-top:1px solid var(--card-border);
+      }
+      .weather-condition { font-size:15px; line-height:1.25; margin-right:0; }
+      .card-weather .weather-updated { font-size:11px; margin-top:4px; }
+      .weather-sun-panel {
+        display:flex; flex-direction:column; justify-content:center;
+        min-width:190px; box-sizing:border-box; padding:10px 12px; gap:0;
+      }
+      .weather-sun-panel > * + * { margin-top:10px; }
+      .weather-sun-item { display:flex; flex-direction:row; align-items:center; justify-content:space-between; padding:9px 9px; }
+      .weather-sun-label { font-size:12px; }
+      .weather-sun-item strong { font-size:17px; }
+      .weather-daylight { display:flex; align-items:center; justify-content:space-between; padding:9px; font-size:12px; }
+      .weather-daylight strong { font-size:13px; }
+
+      /* Calendar */
+      .week-grid { grid-gap:7px; gap:7px; margin-top:14px; }
+      .day-cell { padding:12px 3px; }
+      .day-name { font-size:15px; }
+      .day-num { font-size:24px; }
+      .holiday-caption { font-size:13px; }
+      .holiday-name, .holiday-date { font-size:17px; }
+
+      /* Exchange rates */
+      .rates-grid { grid-gap:12px; gap:12px; }
+      .rate-caption { font-size:16px; }
+      .card-finance .rate-main { font-size:37px; line-height:1.2; }
+      .card-finance .sub-line { font-size:13px; margin-top:8px; }
+
+      /* Bottom ticker: reserve room for the central message */
+      .ticker-card {
+        display:flex; flex-direction:row; flex-wrap:nowrap; align-items:center;
+        min-width:0; width:100%; height:48px; min-height:48px;
+        box-sizing:border-box; padding:6px 9px; gap:0; overflow:hidden;
+      }
+      .ticker-card > * { min-width:0; }
+      .ticker-card > * + * { margin-left:8px; }
+      .ticker-card #airAlertStatus {
+        flex:0 1 165px; min-width:112px; max-width:165px;
+        font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      }
+      .ticker-card .ticker-label { flex:0 0 auto; margin-left:8px; margin-right:0; font-size:12px; }
+      .ticker-card .ticker-track {
+        display:block; flex:1 1 180px; width:auto; min-width:120px;
+        margin-left:8px; margin-right:4px; overflow:hidden;
+      }
+      .ticker-card .ticker-track .custom-message { display:inline-block; font-size:13px; }
+      .ticker-card #syncChip,
+      .ticker-card #lastUpdateChip,
+      .ticker-card #refreshNowBtn,
+      .ticker-card #globalSettingsBtn { flex:0 0 auto; white-space:nowrap; }
+      .ticker-card .chip { font-size:11px; padding:5px 7px; margin-left:7px; }
+
+      /* iPad mini 2 refinement: lighter sunrise panel */
+      .weather-layout { grid-template-columns:minmax(0,1.5fr) minmax(175px,.9fr); grid-gap:12px; }
+      .weather-sun-panel {
+        min-width:175px; padding:4px 7px!important;
+        background:transparent!important; border:0!important; box-shadow:none!important;
+        border-radius:0!important;
+      }
+      .weather-sun-panel > * + * { margin-top:7px; }
+      .weather-sun-item { padding:5px 2px!important; border:0!important; background:transparent!important; }
+      .weather-sun-label { font-size:14px!important; }
+      .weather-sun-item strong { font-size:19px!important; }
+      .weather-daylight { padding:5px 2px!important; background:transparent!important; border:0!important; }
+      .weather-daylight strong { font-size:15px!important; }
+
+      /* Calendar: use available card height instead of leaving dead space */
+      .card-calendar { justify-content:flex-start!important; }
+      .calendar-head { flex:0 0 auto; margin-bottom:4px; }
+      .calendar-heading { font-size:17px; line-height:1.2; }
+      .calendar-week-number { font-size:13px; }
+      .week-grid {
+        flex:1 1 auto; min-height:0; align-content:stretch;
+        grid-template-rows:minmax(0,1fr); margin-top:7px; margin-bottom:8px;
+      }
+      .day-cell { height:100%; justify-content:center; padding:8px 2px!important; }
+      .day-name { font-size:16px!important; line-height:1.2; margin-bottom:3px; }
+      .day-num { font-size:27px!important; line-height:1.1!important; }
+      .holiday-next { flex:0 0 auto; min-height:58px; padding:9px 12px!important; }
+      .holiday-caption { font-size:13px!important; }
+      .holiday-name { font-size:18px!important; line-height:1.2; }
+      .holiday-date { font-size:18px!important; }
+
+      /* Ticker: give the moving message the space; keep controls compact */
+      .ticker-card { padding:5px 7px; }
+      .ticker-card #airAlertStatus {
+        flex:0 0 142px; width:142px; min-width:0; max-width:142px;
+        font-size:11px; padding:5px 6px; margin:0;
+      }
+      .ticker-card .ticker-label { flex:0 0 auto; margin-left:6px; font-size:12px; }
+      .ticker-card .ticker-track {
+        flex:1 1 auto; width:auto; min-width:80px;
+        margin-left:8px; margin-right:6px;
+      }
+      .ticker-card .ticker-track .custom-message {
+        font-size:15px; line-height:1.35; font-weight:600;
+        color:#e2e8f0; opacity:.94;
+        animation-duration:32s;
+        -webkit-animation-duration:32s;
+        will-change:transform;
+      }
+      .ticker-card #syncChip { display:none!important; }
+      .ticker-card #lastUpdateChip,
+      .ticker-card #refreshNowBtn,
+      .ticker-card #globalSettingsBtn {
+        font-size:10px; padding:4px 5px; margin-left:5px;
+      }
+
+      /* Safari 12: fixed calendar row, no vertical grid stretching */
+      .card-calendar .week-grid {
+        display:grid!important;
+        grid-template-columns:repeat(7,minmax(0,1fr))!important;
+        grid-template-rows:64px!important;
+        flex:0 0 68px!important;
+        height:68px!important; min-height:68px!important; max-height:68px!important;
+        align-content:start!important; align-items:stretch!important;
+        margin-top:7px!important; margin-bottom:8px!important;
+      }
+      .card-calendar .day-cell {
+        display:flex!important; flex:initial!important;
+        flex-direction:column!important; align-items:center!important;
+        justify-content:center!important; height:64px!important;
+        min-height:64px!important; max-height:64px!important;
+        padding:5px 2px!important; margin:0!important;
+        overflow:hidden;
+      }
+      .card-calendar .day-name {
+        display:block; margin:0 0 3px!important;
+        font-size:14px!important; line-height:1.15!important;
+      }
+      .card-calendar .day-num {
+        display:block; margin:0!important;
+        font-size:22px!important; line-height:1.15!important;
+      }
+
+      /* Ticker: fixed-width side controls, flexible clipped center */
+      .ticker-card { width:100%; min-width:0; justify-content:flex-start; }
+      .ticker-card #airAlertStatus {
+        display:block; flex:0 0 142px!important;
+        width:142px!important; min-width:142px!important; max-width:142px!important;
+        white-space:nowrap!important; overflow:hidden; text-overflow:ellipsis;
+        margin:0!important;
+      }
+      .ticker-card .ticker-label {
+        display:block; flex:0 0 auto!important;
+        white-space:nowrap; margin-left:6px!important; margin-right:0!important;
+      }
+      .ticker-card .ticker-track {
+        display:block!important; flex:1 1 0%!important;
+        width:0!important; min-width:0!important; max-width:none!important;
+        overflow:hidden!important; white-space:nowrap;
+        margin-left:8px!important; margin-right:6px!important;
+      }
+      .ticker-card .ticker-track .custom-message {
+        max-width:none; white-space:nowrap; font-size:14px!important;
+        opacity:.94; 
+      }
+      .ticker-card #syncChip,
+      .ticker-card #lastUpdateChip,
+      .ticker-card #refreshNowBtn,
+      .ticker-card #globalSettingsBtn {
+        display:inline-flex!important; flex:0 0 auto!important;
+        min-width:0!important; max-width:none!important;
+        white-space:nowrap!important; margin-left:4px!important;
+        font-size:10px!important; padding:4px 5px!important;
+      }
+      .ticker-card #syncChip { max-width:105px!important; overflow:hidden; }
+      .ticker-card #lastUpdateChip { max-width:112px!important; overflow:hidden; }
+    }
+  
+    /* Custom user message stays still; news ticker runs slower */
+    .ticker-card.custom-static-mode .ticker-track { white-space:normal!important; display:flex!important; align-items:center!important; justify-content:center!important; text-align:center!important; }
+    .ticker-card.custom-static-mode .ticker-track .custom-message { display:block!important; width:100%!important; margin:0 auto!important; text-align:center!important; animation:none!important; -webkit-animation:none!important; transform:none!important; white-space:normal!important; overflow:hidden!important; max-height:32px!important; line-height:15px!important; text-overflow:clip!important; overflow-wrap:anywhere!important; }
+
+    /* iPad mini 2 landscape: larger type, centered weather, Safari 12-safe layout */
+    @media screen and (min-width:768px) and (max-width:1050px) {
+      .card-clock .time-block { justify-content:center!important; }
+      .card-clock .time-hm { font-size:108px!important; line-height:1!important; letter-spacing:-2px!important; }
+      .card-clock .pulse-ring-wrap { margin-left:10px!important; }
+      .card-clock .pulse-text { font-size:20px!important; }
+      .card-clock .date-line { margin-top:12px!important; font-size:23px!important; line-height:1.25!important; }
+
+      .card-weather { text-align:center!important; align-items:center!important; }
+      .card-weather .weather-head { justify-content:center!important; text-align:center!important; }
+      .card-weather .weather-layout {
+        display:flex!important; flex-direction:column!important; align-items:center!important;
+        justify-content:center!important; width:100%!important; min-width:0!important;
+      }
+      .card-weather .weather-primary {
+        display:flex!important; flex-direction:column!important; align-items:center!important;
+        justify-content:center!important; width:100%!important; min-width:0!important;
+        text-align:center!important;
+      }
+      .card-weather .weather-primary > div:first-child { width:100%; text-align:center!important; margin-bottom:8px!important; }
+      .card-weather .weather-city { text-align:center!important; font-size:17px!important; margin-bottom:7px!important; }
+      .card-weather .weather-main {
+        display:flex!important; flex-direction:row!important; align-items:center!important;
+        justify-content:center!important; width:100%!important; text-align:center!important;
+      }
+      .card-weather .weather-temp-main { font-size:72px!important; line-height:1!important; }
+      .card-weather .weather-icon { width:56px!important; height:56px!important; font-size:48px!important; margin-left:12px!important; }
+      .card-weather .weather-condition-row {
+        display:flex!important; flex-direction:column!important; align-items:center!important;
+        justify-content:center!important; width:100%!important; text-align:center!important;
+        padding-top:7px!important; border-top:0!important;
+      }
+      .card-weather .weather-condition { font-size:16px!important; text-align:center!important; }
+      .card-weather .weather-updated { text-align:center!important; }
+
+      .card-weather .weather-sun-panel {
+        display:flex!important; flex-direction:row!important; flex-wrap:nowrap!important;
+        align-items:center!important; justify-content:center!important; width:100%!important;
+        min-width:0!important; margin-top:10px!important; padding:4px 0!important;
+        background:transparent!important; border:0!important; box-shadow:none!important;
+      }
+      .card-weather .weather-sun-panel > * + * { margin-top:0!important; }
+      .card-weather .weather-sun-item,
+      .card-weather .weather-daylight {
+        display:flex!important; flex-direction:row!important; align-items:center!important;
+        justify-content:center!important; flex:0 1 auto!important; min-width:0!important;
+        margin:0 8px!important; padding:3px 0!important; white-space:nowrap!important;
+        background:transparent!important; border:0!important; box-shadow:none!important;
+      }
+      .card-weather .weather-sun-label { display:inline-flex!important; align-items:center!important; font-size:13px!important; }
+      .card-weather .weather-sun-item:first-child .weather-sun-label:before { content:"↑"; margin-right:4px; color:#fbbf24; font-weight:800; }
+      .card-weather .weather-sun-item:nth-child(2) .weather-sun-label:before { content:"↓"; margin-right:4px; color:#f97316; font-weight:800; }
+      .card-weather .weather-sun-item strong,
+      .card-weather .weather-daylight strong { margin-left:5px!important; font-size:16px!important; }
+      .card-weather .weather-daylight { font-size:13px!important; }
+
+      .card-finance .rate-main { font-size:38px!important; line-height:1.1!important; }
+      .card-finance .rate-caption { font-size:17px!important; margin-bottom:9px!important; }
+      .card-finance .currency-badge { width:32px!important; height:32px!important; font-size:20px!important; }
+      .card-finance .rate-trend { margin-left:7px!important; font-size:17px!important; }
+      .card-finance .sub-line { margin-top:8px!important; font-size:14px!important; }
+
+      /* iPad mini 2: give weather astronomy, calendar and exchange rates more room */
+      .card-weather .weather-temp-main { font-size:78px!important; line-height:1!important; }
+      .card-weather .weather-condition { font-size:20px!important; line-height:1.25!important; }
+      .card-weather .weather-sun-panel {
+        display:grid!important; grid-template-columns:1fr 1fr!important;
+        grid-template-rows:auto auto!important; align-items:center!important;
+        justify-items:center!important; row-gap:7px!important; column-gap:0!important;
+        width:100%!important; margin-top:12px!important; padding:5px 0!important;
+      }
+      .card-weather .weather-sun-item {
+        display:flex!important; flex-direction:row!important; align-items:center!important;
+        justify-content:center!important; width:100%!important; margin:0!important;
+        padding:4px 2px!important; white-space:nowrap!important;
+      }
+      .card-weather .weather-sun-label { font-size:16px!important; }
+      .card-weather .weather-sun-item strong { margin-left:6px!important; font-size:18px!important; }
+      .card-weather .weather-daylight {
+        grid-column:1/-1!important; display:flex!important; flex-direction:row!important;
+        align-items:center!important; justify-content:center!important; width:100%!important;
+        margin:0!important; padding:5px 0!important; font-size:16px!important;
+      }
+      .card-weather .weather-daylight strong { margin-left:8px!important; font-size:19px!important; }
+
+      .card-calendar .week-grid {
+        grid-template-rows:72px!important; height:76px!important;
+        min-height:76px!important; max-height:76px!important;
+        flex:0 0 76px!important; margin-top:8px!important; margin-bottom:9px!important;
+      }
+      .card-calendar .day-cell {
+        height:72px!important; min-height:72px!important; max-height:72px!important;
+        padding:7px 3px!important;
+      }
+      .card-calendar .day-name { font-size:15px!important; }
+      .card-calendar .day-num { font-size:25px!important; line-height:1.2!important; }
+      .card-calendar .holiday-next {
+        gap:12px!important; min-height:62px!important; padding:9px 12px!important;
+        border:0!important; background:rgba(4,8,16,.38)!important;
+        border-radius:12px!important; margin-top:auto!important;
+      }
+      .card-calendar .holiday-accent { height:36px!important; }
+      .card-calendar .holiday-copy { text-align:left!important; }
+      .card-calendar .holiday-name { font-size:18px!important; line-height:1.25!important; }
+      .card-calendar .holiday-date {
+        margin-left:8px!important; padding:7px 10px!important;
+        font-size:17px!important; border:0!important;
+      }
+
+      .card-finance .rates-grid {
+        display:grid!important; grid-template-columns:1fr 1fr!important;
+        justify-items:stretch!important; align-items:center!important;
+        gap:10px!important; width:100%!important;
+      }
+      .card-finance .rates-grid > div {
+        display:flex!important; flex-direction:column!important;
+        align-items:center!important; justify-content:center!important;
+        min-width:0!important; text-align:center!important;
+      }
+      .card-finance .rate-caption {
+        display:flex!important; align-items:center!important; justify-content:center!important;
+        width:100%!important; font-size:18px!important; gap:0!important;
+      }
+      .card-finance .currency-badge {
+        flex:0 0 32px!important; margin-right:9px!important;
+        width:32px!important; height:32px!important;
+      }
+      .card-finance .rate-value-row {
+        display:flex!important; align-items:center!important; justify-content:center!important;
+        width:100%!important; text-align:center!important;
+      }
+      .card-finance .rate-main { font-size:42px!important; line-height:1.1!important; }
+      .card-finance .rate-trend { font-size:16px!important; }
+      .card-finance .sub-line { text-align:center!important; font-size:13px!important; }
+
+      .ticker-card { height:54px!important; min-height:54px!important; padding:6px 9px!important; }
+      .ticker-card #airAlertStatus {
+        flex:0 0 190px!important; width:190px!important; min-width:190px!important;
+        max-width:190px!important; padding:7px 8px!important; font-size:14px!important;
+        line-height:1.2!important; font-weight:800!important; text-align:center!important;
+        border-radius:9px!important; white-space:nowrap!important;
+      }
+      .ticker-card .ticker-label { font-size:13px!important; }
+      .ticker-card .ticker-track { min-width:0!important; }
+      .ticker-card .ticker-track .custom-message { font-size:14px!important; line-height:1.25!important; }
+      .ticker-card #lastUpdateChip { font-size:11px!important; }
+    }
+
+  
+    /* iPad mini 2 calendar: larger week cells and a cleaner holiday strip */
+    @media screen and (min-width:768px) and (max-width:1050px) {
+      .card-calendar {
+        justify-content:space-between!important;
+      }
+      .card-calendar .week-grid {
+        display:grid!important;
+        grid-template-columns:repeat(7,minmax(0,1fr))!important;
+        gap:6px!important;
+        margin-top:12px!important;
+        margin-bottom:12px!important;
+        align-items:stretch!important;
+      }
+      .card-calendar .day-cell {
+        min-width:0!important;
+        min-height:62px!important;
+        height:auto!important;
+        padding:8px 2px!important;
+        gap:7px!important;
+        border-radius:10px!important;
+      }
+      .card-calendar .day-name {
+        font-size:12px!important;
+        line-height:1.2!important;
+      }
+      .card-calendar .day-num {
+        font-size:23px!important;
+        line-height:1.15!important;
+      }
+      .card-calendar .holiday-next {
+        display:flex!important;
+        flex-direction:row!important;
+        align-items:center!important;
+        justify-content:space-between!important;
+        gap:10px!important;
+        min-width:0!important;
+        min-height:48px!important;
+        margin-top:8px!important;
+        padding:9px 12px!important;
+        border:1px solid rgba(251,191,36,.22)!important;
+        border-radius:12px!important;
+        font-size:14px!important;
+        line-height:1.3!important;
+      }
+      .card-calendar .holiday-accent {
+        flex:0 0 auto!important;
+        margin-right:2px!important;
+      }
+      .card-calendar .holiday-copy {
+        flex:1 1 auto!important;
+        min-width:0!important;
+      }
+      .card-calendar .holiday-caption {
+        font-size:11px!important;
+        line-height:1.2!important;
+        margin-bottom:3px!important;
+      }
+      .card-calendar .holiday-name {
+        font-size:15px!important;
+        line-height:1.25!important;
+        font-weight:700!important;
+        white-space:normal!important;
+        overflow-wrap:anywhere!important;
+      }
+      .card-calendar .holiday-date {
+        flex:0 0 auto!important;
+        margin-left:8px!important;
+        font-size:14px!important;
+        font-weight:800!important;
+        white-space:nowrap!important;
+      }
+    }
+
+
+    /* Full month calendar: weekday header plus six complete Monday-first weeks */
+    .card-calendar .week-grid {
+      grid-template-columns:repeat(7,minmax(0,1fr))!important;
+      grid-auto-rows:minmax(0,auto);
+    }
+    .card-calendar .month-weekday {
+      min-width:0;
+      padding:3px 1px 5px;
+      text-align:center;
+      color:var(--text-muted);
+      font-size:11px;
+      line-height:1.2;
+      font-weight:800;
+      letter-spacing:.02em;
+    }
+    .card-calendar .day-cell.outside-month { opacity:.32; }
+    @media screen and (min-width:768px) and (max-width:1050px) {
+      .card-calendar .week-grid {
+        gap:4px!important;
+        margin-top:4px!important;
+        margin-bottom:6px!important;
+      }
+      .card-calendar .month-weekday { font-size:12px!important; padding:2px 1px 4px!important; }
+      .card-calendar .day-cell {
+        min-height:34px!important;
+        height:34px!important;
+        padding:4px 1px!important;
+        gap:0!important;
+        justify-content:center!important;
+        border-radius:8px!important;
+      }
+      .card-calendar .day-num { font-size:18px!important; line-height:1.1!important; }
+      .card-calendar .calendar-day-indicators { min-height:4px!important; margin-top:2px!important; }
+      .card-calendar .calendar-day-dot { flex-basis:4px!important; width:4px!important; height:4px!important; }
+    }
+
+
+    /* Full-month grid sizing: override the legacy one-week fixed-height rules */
+    @media screen and (min-width:768px) and (max-width:1050px) and (orientation:landscape) {
+      .card-calendar {
+        display:flex!important;
+        flex-direction:column!important;
+        justify-content:flex-start!important;
+        min-height:0!important;
+        overflow:hidden!important;
+      }
+      .card-calendar .calendar-head {
+        flex:0 0 auto!important;
+        margin-bottom:4px!important;
+      }
+      .card-calendar .week-grid {
+        display:grid!important;
+        grid-template-columns:repeat(7,minmax(0,1fr))!important;
+        grid-template-rows:repeat(7,minmax(0,1fr))!important;
+        grid-auto-rows:minmax(0,1fr)!important;
+        flex:1 1 0!important;
+        width:100%!important;
+        height:auto!important;
+        min-height:0!important;
+        max-height:none!important;
+        align-content:stretch!important;
+        align-items:stretch!important;
+        gap:3px!important;
+        margin:3px 0 6px!important;
+        overflow:hidden!important;
+      }
+      .card-calendar .month-weekday {
+        display:flex!important;
+        align-items:center!important;
+        justify-content:center!important;
+        min-height:0!important;
+        padding:0!important;
+        font-size:11px!important;
+      }
+      .card-calendar .day-cell {
+        display:flex!important;
+        flex:initial!important;
+        flex-direction:column!important;
+        align-items:center!important;
+        justify-content:center!important;
+        width:auto!important;
+        height:auto!important;
+        min-height:0!important;
+        max-height:none!important;
+        padding:2px 1px!important;
+        margin:0!important;
+        gap:1px!important;
+        overflow:hidden!important;
+      }
+      .card-calendar .day-num { font-size:17px!important; line-height:1.05!important; }
+      .card-calendar .calendar-day-indicators { min-height:3px!important; margin-top:1px!important; }
+      .card-calendar .calendar-day-dot { width:3px!important; height:3px!important; flex-basis:3px!important; }
+      .card-calendar .holiday-next {
+        flex:0 0 auto!important;
+        min-height:42px!important;
+        margin-top:0!important;
+        padding:6px 10px!important;
+      }
+      .card-calendar .holiday-name { font-size:14px!important; }
+      .card-calendar .holiday-date { font-size:13px!important; }
+    }
+
+
+    /* Calendar heading: month and season on separate lines, week badge isolated */
+    .card-calendar .calendar-head {
+      display:grid!important;
+      grid-template-columns:minmax(0,1fr) auto!important;
+      align-items:start!important;
+      column-gap:10px!important;
+      row-gap:3px!important;
+      min-width:0!important;
+      margin-bottom:6px!important;
+    }
+    .card-calendar .calendar-heading {
+      display:flex!important;
+      flex-direction:column!important;
+      align-items:flex-start!important;
+      justify-content:center!important;
+      gap:3px!important;
+      min-width:0!important;
+      line-height:1.15!important;
+    }
+    .card-calendar #calendarMonthLabel {
+      display:block!important;
+      max-width:100%!important;
+      font-size:clamp(16px,1.8vw,22px)!important;
+      line-height:1.15!important;
+      white-space:nowrap!important;
+    }
+    .card-calendar .calendar-separator { display:none!important; }
+    .card-calendar .calendar-season {
+      display:inline-block!important;
+      padding:2px 7px!important;
+      border-radius:999px!important;
+      background:var(--chip-bg)!important;
+      border:1px solid var(--card-border)!important;
+      font-size:11px!important;
+      line-height:1.2!important;
+      white-space:nowrap!important;
+    }
+    .card-calendar .calendar-week-number {
+      align-self:start!important;
+      margin:0!important;
+      padding:4px 7px!important;
+      font-size:11px!important;
+      line-height:1.2!important;
+    }
+    @media screen and (max-width:520px) {
+      .card-calendar .calendar-head { column-gap:6px!important; }
+      .card-calendar #calendarMonthLabel { font-size:16px!important; }
+      .card-calendar .calendar-week-number { font-size:10px!important; }
+    }
+
+
+    /* iPad mini 2: minimalist calendar heading, month plus muted metadata */
+    @media screen and (min-width:768px) and (max-width:1050px) {
+      .card-calendar .calendar-head {
+        display:-webkit-box!important;
+        display:-webkit-flex!important;
+        display:flex!important;
+        -webkit-box-align:baseline!important;
+        -webkit-align-items:baseline!important;
+        align-items:baseline!important;
+        -webkit-box-pack:justify!important;
+        -webkit-justify-content:space-between!important;
+        justify-content:space-between!important;
+        grid-template-columns:none!important;
+        column-gap:0!important;
+        row-gap:0!important;
+        margin-bottom:6px!important;
+        min-width:0!important;
+      }
+      .card-calendar .calendar-heading {
+        display:-webkit-box!important;
+        display:-webkit-flex!important;
+        display:flex!important;
+        -webkit-box-orient:horizontal!important;
+        -webkit-box-direction:normal!important;
+        -webkit-flex-direction:row!important;
+        flex-direction:row!important;
+        -webkit-box-align:baseline!important;
+        -webkit-align-items:baseline!important;
+        align-items:baseline!important;
+        min-width:0!important;
+        font-size:21px!important;
+        line-height:1.15!important;
+        font-weight:800!important;
+      }
+      .card-calendar #calendarMonthLabel {
+        font-size:21px!important;
+        font-weight:800!important;
+        line-height:1.15!important;
+        margin-right:12px!important;
+        white-space:nowrap!important;
+      }
+      .card-calendar .calendar-separator { display:none!important; }
+      .card-calendar .calendar-season {
+        display:inline-block!important;
+        position:relative!important;
+        top:-1px!important;
+        font-size:13px!important;
+        font-weight:500!important;
+        line-height:1.15!important;
+        color:#94a3b8!important;
+        white-space:nowrap!important;
+        vertical-align:baseline!important;
+      }
+      .card-calendar .calendar-week-number {
+        -webkit-flex-shrink:0!important;
+        flex-shrink:0!important;
+        align-self:baseline!important;
+        margin-left:8px!important;
+        padding:0!important;
+        border:0!important;
+        background:transparent!important;
+        color:#94a3b8!important;
+        font-size:13px!important;
+        font-weight:500!important;
+        line-height:1.15!important;
+        white-space:nowrap!important;
+      }
+    }
+
+
+/* Holiday layout: stack heading and event rows; never let the list sit beside the heading */
+.card-calendar .holiday-next{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  gap:4px!important;
+  width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
+.card-calendar .holiday-list{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
+.card-calendar .holiday-item{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  gap:6px!important;
+  width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
+.card-calendar .holiday-item-icon{
+  flex:0 0 22px!important;
+  width:22px!important;
+  text-align:center!important;
+}
+.card-calendar .holiday-item-copy{
+  display:block!important;
+  flex:1 1 auto!important;
+  width:auto!important;
+  min-width:0!important;
+}
+.card-calendar .holiday-item-name{
+  display:block!important;
+  max-height:none!important;
+  overflow:visible!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+}
+.card-calendar .holiday-item-date{
+  flex:0 0 auto!important;
+  margin-left:4px!important;
+  white-space:nowrap!important;
+}
+.card-calendar .calendar-day-indicators{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:2px!important;
+  max-width:100%!important;
+  overflow:hidden!important;
+}
+.card-calendar .calendar-day-dot.holiday-dot-church{background:#a78bfa!important;}
+.card-calendar .calendar-day-dot.holiday-dot-military{background:#38bdf8!important;}
+.card-calendar .calendar-day-dot.holiday-dot-memorial{background:#f59e0b!important;}
+.card-calendar .calendar-day-dot.holiday-dot-national{background:#22c55e!important;}
+.card-calendar .calendar-day-dot.holiday-dot-heart{background:#fb7185!important;}
+.card-calendar .calendar-day-dot.holiday-dot-general{background:#fbbf24!important;}
+@media (orientation:landscape) and (min-width:768px) and (max-width:1050px){
+  .card-calendar .holiday-next{padding:5px 8px!important;gap:3px!important;}
+  .card-calendar .holiday-item{padding:2px 0!important;gap:4px!important;}
+  .card-calendar .holiday-item-icon{flex-basis:20px!important;width:20px!important;font-size:13px!important;}
+  .card-calendar .holiday-item-name{font-size:10px!important;line-height:1.2!important;}
+  .card-calendar .holiday-item-countdown{font-size:9px!important;}
+  .card-calendar .holiday-item-date{font-size:9px!important;padding:2px 4px!important;}
+}
+
+/* Keep the complete air-alert label visible on iPad mini 2 */
+@media screen and (orientation:landscape) and (min-width:768px) and (max-width:1050px){
+  .ticker-card #airAlertStatus{
+    display:flex!important;
+    flex:0 0 190px!important;
+    width:190px!important;
+    min-width:190px!important;
+    max-width:190px!important;
+    min-height:38px!important;
+    height:auto!important;
+    box-sizing:border-box!important;
+    align-items:center!important;
+    justify-content:center!important;
+    padding:4px 6px!important;
+    white-space:normal!important;
+    overflow:visible!important;
+    text-overflow:clip!important;
+    overflow-wrap:anywhere!important;
+    word-break:normal!important;
+    line-height:1.15!important;
+    font-size:12px!important;
+    text-align:center!important;
+  }
+}
+
+    /* Low-load rendering profile for older iPads (including iPad mini 2 / Safari 12) */
+    @media screen and (min-width:768px) and (max-width:1050px) {
+      .weather-layer { opacity: .28; }
+      .particle { will-change: auto; }
+      .card-weather::before, .card-weather .weather-icon {
+        animation: none !important;
+        will-change: auto !important;
+      }
+      .particle.snow { box-shadow: none !important; }
+      .cloud { filter: none !important; }
+      .sun-glow, .moon-glow { animation: none !important; }
+      .pulse-ring-progress { transition: none !important; filter: none !important; }
+      .pulse-text.pulse-tick, .time-hm.minute-change { animation: none !important; }
+      body.air-alert-active .dashboard::after,
+      body.air-alert-yellow .dashboard::after {
+        animation: none !important;
+        box-shadow: none !important;
+      }
+    }
+
+    /* Moon phase uses the same compact row style as sunrise and sunset */
+    .weather-sun-item.weather-moon-item{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:clamp(5px,.65vh,8px) clamp(6px,.7vw,10px);border:0;border-radius:10px;background:rgba(148,163,184,.08);min-width:0}
+    .weather-moon-item .weather-sun-label{display:flex;align-items:center;gap:6px;min-width:0;white-space:normal}
+    .weather-moon-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 20px;width:20px;height:20px;font-size:18px;line-height:1}
+    .weather-moon-item #moonPhaseName{font-size:inherit;font-weight:inherit;line-height:1.2}
+    .weather-moon-item #moonPhaseIllumination{font-size:clamp(10px,1vw,14px);font-weight:700;color:var(--text-main);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+    /* iPad mini 2 landscape: orderly centered astronomy stack, Safari 12-safe */
+    @media screen and (min-width:768px) and (max-width:1050px) and (orientation:landscape) {
+      .card-weather .weather-sun-panel {
+        display:grid!important;
+        grid-template-columns:1fr 1fr!important;
+        grid-template-rows:auto auto auto!important;
+        align-items:center!important;
+        justify-items:stretch!important;
+        width:100%!important;
+        min-width:0!important;
+        margin-top:10px!important;
+        padding:5px 0!important;
+        grid-row-gap:5px!important;
+        grid-column-gap:0!important;
+      }
+      .card-weather .weather-sun-panel > * + * { margin-top:0!important; }
+      .card-weather .weather-sun-item {
+        display:flex!important;
+        flex-direction:row!important;
+        align-items:center!important;
+        justify-content:center!important;
+        width:100%!important;
+        min-width:0!important;
+        margin:0!important;
+        padding:4px 2px!important;
+        white-space:nowrap!important;
+      }
+      .card-weather .weather-sun-item:nth-child(1) { grid-column:1!important; grid-row:1!important; }
+      .card-weather .weather-sun-item:nth-child(2) { grid-column:2!important; grid-row:1!important; }
+      .card-weather .weather-daylight {
+        grid-column:1 / 3!important;
+        grid-row:2!important;
+        display:flex!important;
+        flex-direction:row!important;
+        align-items:center!important;
+        justify-content:center!important;
+        width:100%!important;
+        margin:0!important;
+        padding:4px 0!important;
+        white-space:nowrap!important;
+      }
+      .card-weather .weather-sun-item.weather-moon-item {
+        grid-column:1 / 3!important;
+        grid-row:3!important;
+        display:flex!important;
+        flex-direction:row!important;
+        align-items:center!important;
+        justify-content:center!important;
+        width:100%!important;
+        min-width:0!important;
+        margin:0!important;
+        padding:7px 4px 2px!important;
+        border-top:1px solid rgba(255,255,255,.10)!important;
+        white-space:nowrap!important;
+        text-align:center!important;
+      }
+      .card-weather .weather-moon-item .weather-sun-label {
+        display:inline-flex!important;
+        flex:0 0 auto!important;
+        align-items:center!important;
+        justify-content:center!important;
+        white-space:nowrap!important;
+        margin:0 7px 0 0!important;
+        font-size:14px!important;
+        letter-spacing:0!important;
+      }
+      .card-weather .weather-moon-icon {
+        display:inline-flex!important;
+        flex:0 0 20px!important;
+        width:20px!important;
+        align-items:center!important;
+        justify-content:center!important;
+        margin-right:6px!important;
+      }
+      .card-weather .weather-moon-item #moonPhaseName {
+        display:inline!important;
+        white-space:nowrap!important;
+        word-break:keep-all!important;
+        overflow-wrap:normal!important;
+      }
+      .card-weather .weather-moon-item #moonPhaseIllumination {
+        display:inline-block!important;
+        flex:0 0 auto!important;
+        white-space:nowrap!important;
+        margin:0!important;
+        font-size:14px!important;
+      }
+    }
+
+
+    /* Holiday rows: reserve real space for the icon and date badge (Safari 12 has no flex gap) */
+    .card-calendar .holiday-item{
+      display:flex!important;
+      flex-direction:row!important;
+      align-items:center!important;
+      gap:0!important;
+      min-width:0!important;
+      overflow:hidden!important;
+    }
+    .card-calendar .holiday-item-icon{
+      display:inline-flex!important;
+      flex:0 0 28px!important;
+      width:28px!important;
+      min-width:28px!important;
+      max-width:28px!important;
+      align-items:center!important;
+      justify-content:center!important;
+      margin:0 8px 0 0!important;
+      padding:0!important;
+      text-align:center!important;
+      white-space:nowrap!important;
+      line-height:1.2!important;
+    }
+    .card-calendar .holiday-item-copy{
+      display:block!important;
+      flex:1 1 0!important;
+      width:0!important;
+      min-width:0!important;
+      margin:0!important;
+      overflow:hidden!important;
+    }
+    .card-calendar .holiday-item-name{
+      display:block!important;
+      min-width:0!important;
+      overflow-wrap:anywhere!important;
+      word-break:normal!important;
+    }
+    .card-calendar .holiday-item-date{
+      display:inline-block!important;
+      flex:0 0 auto!important;
+      margin:0 0 0 8px!important;
+      white-space:nowrap!important;
+    }
+    @media screen and (orientation:landscape) and (min-width:768px) and (max-width:1050px){
+      .card-calendar .holiday-item-icon{
+        flex-basis:26px!important;
+        width:26px!important;
+        min-width:26px!important;
+        max-width:26px!important;
+        margin-right:7px!important;
+      }
+      .card-calendar .holiday-item-date{margin-left:6px!important;}
+    }
+
+
+    /* iPad landscape: real sunrise/sunset marker spacing (Safari 12 compatible) */
+    @media screen and (min-width:768px) and (max-width:1050px) and (orientation:landscape) {
+      .card-weather .weather-sun-label .weather-dot {
+        margin-right:8px!important;
+      }
+    }
+
+
+
+/* Selected calendar date: subtle highlight without changing grid dimensions */
+.card-calendar .day-cell.selected{
+  background:rgba(56,189,248,.19)!important;
+  border-color:rgba(56,189,248,.8)!important;
+  box-shadow:inset 0 0 0 1px rgba(56,189,248,.16),0 0 10px rgba(56,189,248,.12)!important;
+}
+.card-calendar .day-cell{cursor:pointer;}
+.card-calendar .day-cell:focus{outline:2px solid rgba(56,189,248,.75);outline-offset:1px;}
+
+/* Center calendar date numerals precisely inside each day tile on iPad */
+@media screen and (min-width:768px) and (max-width:1050px){
+  .card-calendar .day-cell{position:relative!important;}
+  .card-calendar .day-num{
+    position:absolute!important;
+    left:50%!important;
+    top:50%!important;
+    transform:translate(-50%,-50%)!important;
+    display:block!important;
+    margin:0!important;
+    line-height:1!important;
+    text-align:center!important;
+  }
+  .card-calendar .calendar-day-indicators{
+    position:absolute!important;
+    left:0!important;
+    right:0!important;
+    bottom:2px!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    min-height:3px!important;
+    margin:0!important;
+  }
+}
+
+/* Keep the holiday area compact: two visible rows, swipe/scroll for more */
+.card-calendar .holiday-list{
+  max-height:72px!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior:contain;
+  touch-action:pan-y;
+}
+.card-calendar .holiday-list.is-selected-date{max-height:144px!important;}
+@media (orientation:landscape) and (min-width:768px) and (max-width:1050px){
+  .card-calendar .holiday-list{max-height:56px!important;overflow-y:scroll!important;-webkit-overflow-scrolling:touch!important;}
+  .card-calendar .holiday-list.is-selected-date{max-height:112px!important;}
+}
+/* Category labels and iOS Safari scrolling for the holiday list */
+.card-calendar .holiday-item-copy{overflow:visible!important;}
+.card-calendar .holiday-item-category{display:block!important;margin-top:2px!important;color:var(--text-muted)!important;font-size:9px!important;font-weight:700!important;line-height:1.15!important;letter-spacing:.02em!important;}
+.card-calendar .holiday-list{min-height:0!important;max-height:72px!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain;}
+.card-calendar .holiday-list.is-selected-date{max-height:72px!important;overflow-y:auto!important;}
+.card-calendar .holiday-item{overflow:visible!important;}
+@media (orientation:landscape) and (min-width:768px) and (max-width:1050px){
+.card-calendar .holiday-list{max-height:56px!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;}
+.card-calendar .holiday-list.is-selected-date{max-height:56px!important;overflow-y:auto!important;}
+.card-calendar .holiday-item-category{font-size:8px!important;}
+}
+.card-calendar #weekGrid.calendar-slide-next{animation:calendarSlideNext .24s cubic-bezier(.22,.7,.25,1) both;}
+.card-calendar #weekGrid.calendar-slide-prev{animation:calendarSlidePrev .24s cubic-bezier(.22,.7,.25,1) both;}
+@keyframes calendarSlideNext{from{opacity:.55;transform:translate3d(22px,0,0);}to{opacity:1;transform:translate3d(0,0,0);}}
+@keyframes calendarSlidePrev{from{opacity:.55;transform:translate3d(-22px,0,0);}to{opacity:1;transform:translate3d(0,0,0);}}
+@media(prefers-reduced-motion:reduce){.card-calendar #weekGrid.calendar-slide-next,.card-calendar #weekGrid.calendar-slide-prev{animation:none!important;}}
+
+
+    /* Stable emoji column for Safari 12: no flex-gap, overlap or vertical baseline drift */
+    .card-calendar .holiday-item{
+      display:flex!important;
+      flex-direction:row!important;
+      align-items:center!important;
+      justify-content:flex-start!important;
+      min-width:0!important;
+    }
+    .card-calendar .holiday-item-icon{
+      position:static!important;
+      display:block!important;
+      box-sizing:border-box!important;
+      flex:0 0 84px!important;
+      width:84px!important;
+      min-width:84px!important;
+      max-width:84px!important;
+      height:auto!important;
+      margin:0 10px 0 0!important;
+      padding:0!important;
+      overflow:hidden!important;
+      white-space:nowrap!important;
+      text-overflow:clip!important;
+      text-align:left!important;
+      font-size:18px!important;
+      line-height:1!important;
+      letter-spacing:2px!important;
+      vertical-align:middle!important;
+      transform:none!important;
+    }
+    .card-calendar .holiday-item-copy{
+      position:static!important;
+      flex:1 1 0!important;
+      width:0!important;
+      min-width:0!important;
+      margin:0!important;
+    }
+    @media screen and (orientation:landscape) and (min-width:768px) and (max-width:1050px){
+      .card-calendar .holiday-item-icon{
+        flex-basis:84px!important;
+        width:84px!important;
+        min-width:84px!important;
+        max-width:84px!important;
+        margin-right:10px!important;
+        font-size:18px!important;
+        line-height:1!important;
+      }
+    }
+
+
+/* iPad holiday rows: stable icon column with text flowing beside it (Safari 12) */
+@media screen and (max-width:1050px) and (min-width:768px){
+  .card-calendar .holiday-item{
+    display:flex!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    gap:0!important;
+    width:100%!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
+  }
+  .card-calendar .holiday-item-icon{
+    position:static!important;
+    display:inline-flex!important;
+    flex:0 0 34px!important;
+    width:34px!important;
+    min-width:34px!important;
+    max-width:34px!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    margin:0 10px 0 0!important;
+    padding:0!important;
+    font-size:18px!important;
+    line-height:1.1!important;
+    text-align:left!important;
+    white-space:nowrap!important;
+  }
+  .card-calendar .holiday-item-copy{
+    position:static!important;
+    display:block!important;
+    flex:1 1 auto!important;
+    width:auto!important;
+    min-width:0!important;
+    margin:0!important;
+    padding:0!important;
+    overflow:visible!important;
+    text-align:left!important;
+  }
+  .card-calendar .holiday-item-name{
+    display:block!important;
+    min-width:0!important;
+    white-space:normal!important;
+    word-wrap:break-word!important;
+    overflow-wrap:break-word!important;
+    word-break:normal!important;
+    line-height:1.25!important;
+    text-align:left!important;
+  }
+  .card-calendar .holiday-item-category,
+  .card-calendar .holiday-item-countdown{
+    white-space:normal!important;
+    line-height:1.2!important;
+  }
+  .card-calendar .holiday-item-date{
+    flex:0 0 auto!important;
+    margin:0 0 0 8px!important;
+    white-space:nowrap!important;
+  }
+}
+
+    
+    /* Final iPad holiday row layout: one icon column, readable text, Safari 12 */
+    @media screen and (min-width:768px) and (max-width:1050px){
+      .card-calendar .holiday-item{
+        display:flex!important;
+        flex-direction:row!important;
+        align-items:center!important;
+        justify-content:flex-start!important;
+        gap:0!important;
+        width:100%!important;
+        min-width:0!important;
+        box-sizing:border-box!important;
+        overflow:visible!important;
+      }
+      .card-calendar .holiday-item-icon{
+        position:static!important;
+        display:block!important;
+        box-sizing:border-box!important;
+        flex:0 0 auto!important;
+        width:auto!important;
+        min-width:0!important;
+        max-width:none!important;
+        height:auto!important;
+        margin:0 10px 0 0!important;
+        padding:0!important;
+        overflow:visible!important;
+        white-space:nowrap!important;
+        text-align:left!important;
+        font-size:18px!important;
+        line-height:1.1!important;
+        letter-spacing:0!important;
+        transform:none!important;
+      }
+      .card-calendar .holiday-item-copy{
+        position:static!important;
+        display:block!important;
+        flex:1 1 0!important;
+        width:0!important;
+        min-width:0!important;
+        margin:0!important;
+        padding:0!important;
+        overflow:visible!important;
+        text-align:left!important;
+      }
+      .card-calendar .holiday-item-name{
+        display:block!important;
+        min-width:0!important;
+        max-height:none!important;
+        overflow:visible!important;
+        white-space:normal!important;
+        word-wrap:break-word!important;
+        overflow-wrap:break-word!important;
+        word-break:normal!important;
+        line-height:1.25!important;
+        text-align:left!important;
+      }
+      .card-calendar .holiday-item-category,
+      .card-calendar .holiday-item-countdown{
+        display:block!important;
+        white-space:normal!important;
+        line-height:1.2!important;
+      }
+      .card-calendar .holiday-item-date{
+        display:inline-block!important;
+        flex:0 0 auto!important;
+        margin:0 0 0 8px!important;
+        white-space:nowrap!important;
+      }
+    }
+
+/* Personal date editor */
+#personalDateModal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(0,0,0,.78);overflow-y:auto;-webkit-overflow-scrolling:touch}
+#personalDateModal.open{display:flex}
+#personalDateModal .personal-date-sheet{width:min(520px,100%);max-height:calc(100vh - 28px);overflow-y:auto;background:var(--bg-color);color:var(--text-main);border:1px solid var(--card-border);border-radius:20px;padding:18px;box-shadow:0 18px 60px rgba(0,0,0,.5)}
+#personalDateModal .personal-date-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;font-size:19px;font-weight:800}
+#personalDateModal .personal-date-head button{width:42px;height:42px;border:1px solid var(--card-border);border-radius:12px;background:var(--chip-bg);color:var(--text-main);font-size:20px}
+#personalDateModal .pd-field{display:block;margin:13px 0 0;font-size:13px;font-weight:700;color:var(--text-muted)}
+#personalDateModal .pd-field input{display:block;width:100%;min-height:48px;margin-top:7px;padding:11px 13px;border:1px solid var(--card-border);border-radius:12px;background:var(--chip-bg);color:var(--text-main);font:inherit;font-size:16px;color-scheme:dark}
+html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
+#personalDateModal .pd-emoji-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:9px}
+#personalDateModal .pd-emoji{min-width:0;min-height:48px;border:1px solid var(--card-border);border-radius:12px;background:var(--chip-bg);font-size:25px;cursor:pointer}
+#personalDateModal .pd-emoji.selected{border:2px solid var(--accent);background:rgba(56,189,248,.14)}
+#personalDateModal .pd-other{display:flex;gap:8px;align-items:center;margin-top:9px}
+#personalDateModal .pd-other input{flex:1;min-width:0;min-height:46px;padding:10px 12px;border:1px solid var(--card-border);border-radius:11px;background:var(--chip-bg);color:var(--text-main);font-size:16px}
+#personalDateModal .pd-other button{min-height:46px;padding:8px 12px;border:1px solid var(--card-border);border-radius:11px;background:var(--chip-bg);color:var(--text-main);font-weight:700}
+#personalDateModal .pd-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;margin-top:8px;padding:9px 0;border-bottom:1px solid var(--card-border);font-size:14px;font-weight:650}
+#personalDateModal .pd-toggle input{width:23px;height:23px;flex:0 0 auto;accent-color:var(--accent)}
+#personalDateModal .pd-actions{display:flex;gap:10px;margin-top:18px}
+#personalDateModal .pd-actions button{flex:1;min-height:48px;border:1px solid var(--card-border);border-radius:12px;font:inherit;font-weight:800}
+#personalDateModal .pd-cancel{background:var(--chip-bg);color:var(--text-main)}
+#personalDateModal .pd-save{background:var(--accent);color:#06111b;border-color:transparent!important}
+@media(max-width:520px){#personalDateModal{align-items:flex-end;padding:8px}#personalDateModal .personal-date-sheet{max-height:calc(100vh - 16px);border-radius:20px;padding:16px}#personalDateModal .pd-emoji-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}#personalDateModal .pd-emoji{min-height:46px}}
+</style>
+  <script>
+    (function(){
+      try{
+        var test=document.createElement("div"),first=document.createElement("div"),second=document.createElement("div");
+        test.style.cssText="position:absolute;left:-9999px;top:-9999px;display:flex;flex-direction:column;row-gap:1px;visibility:hidden;";
+        first.style.cssText="height:1px;min-height:1px;";
+        second.style.cssText="height:1px;min-height:1px;";
+        test.appendChild(first);test.appendChild(second);document.documentElement.appendChild(test);
+        if(test.getBoundingClientRect().height<3)document.documentElement.classList.add("no-flex-gap");
+        document.documentElement.removeChild(test);
+      }catch(e){document.documentElement.classList.add("no-flex-gap");}
+    })();
+  </script>
+<!-- Ukraine air alerts and holiday calendar -->
+</head>
+<body class="weather-snow">
+  <div class="weather-layer" id="weatherLayer" aria-hidden="true">
+    <div class="weather-atmosphere"></div>
+    <div class="sun-glow"></div>
+    <div class="moon-glow"></div>
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+  </div>
+  <div class="lightning-flash" aria-hidden="true"></div>
+
+  <main class="dashboard">
+  <section class="card card-clock">
+    <div class="clock-heading"><div class="section-label">ЧАСЫ</div></div>
+    <div class="time-block"><span id="clockHM" class="time-hm">--:--</span><span class="pulse-ring-wrap" role="img" aria-label="Секунды">
+<svg class="pulse-ring-svg" viewBox="0 0 68 68" aria-hidden="true">
+<circle cx="34" cy="34" r="29" fill="rgba(15,23,42,.6)" stroke="rgba(148,163,184,.16)" stroke-width="3.5"></circle>
+<circle id="sec-arc" class="pulse-ring-progress" cx="34" cy="34" r="29" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="182.21" stroke-dashoffset="182.21"></circle>
+</svg><span id="clockSec" class="pulse-text">00</span></span><span id="alarmIndicator" class="alarm-indicator" aria-label="Будильник включён" title="Будильник включён" hidden>🔔</span></div>
+    <div id="dateText" class="date-line">Завантаження дати...</div>
+  </section>
+
+  <section class="card card-weather" id="weatherCard" tabindex="0" role="button" aria-label="Открыть подробный прогноз">
+
+    <button type="button" id="openWeatherDetails" class="visually-hidden" tabindex="-1" aria-hidden="true">Открыть прогноз</button>
+    <div class="weather-head">
+      <div class="section-label">ПОГОДА • КИЇВ</div>
+    </div>
+    <div class="weather-layout">
+      <div class="weather-primary">
+        <div>
+          <div class="weather-city" id="weatherCity">Київ, Україна</div>
+          <div class="weather-main">
+            <span id="weatherTempMain" class="weather-temp-main">--°</span>
+            <span id="weatherEmoji" class="weather-icon" aria-hidden="true">❄️</span>
+          </div>
+        </div>
+        <div class="weather-condition-row">
+          <span class="weather-condition" id="weatherCondition">Завантаження погоди...</span>
+          <span class="weather-updated" id="weatherUpdated">Оновлено: --:--</span>
+        </div>
+        <span id="weatherText" class="visually-hidden">Київ • завантаження погоди...</span>
+      </div>
+      <div class="weather-sun-panel">
+        <div class="weather-sun-item"><span class="weather-sun-label"><i class="weather-dot sunrise-dot"></i><span id="sunriseLabel">Схід</span></span><strong id="sunriseText">--:--</strong></div>
+        <div class="weather-sun-item"><span class="weather-sun-label"><i class="weather-dot sunset-dot"></i><span id="sunsetLabel">Захід</span></span><strong id="sunsetText">--:--</strong></div>
+        <div class="weather-daylight"><span id="daylightLabel">День</span><strong id="daylightDurationBadge">-- год -- хв</strong></div>
+        <div class="weather-sun-item weather-moon-item" id="weatherMoonPhase" aria-label="Фаза Місяця"><span class="weather-sun-label"><span class="weather-moon-icon" id="moonPhaseIcon" aria-hidden="true">🌒</span><span id="moonPhaseName">Молодий місяць</span></span><strong id="moonPhaseIllumination">0%</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card card-calendar">
+    <div class="calendar-head">
+      <div class="calendar-heading">
+        <span id="calendarMonthLabel">Грудень 2026</span>
+      </div>
+      <button type="button" class="calendar-add-date" id="calendarAddDate">+ Дата</button>
+      <span class="calendar-week-number" id="calendarWeekNumber">Тиждень 49</span>
+    </div>
+    <div class="week-grid" id="weekGrid"></div>
+    <div class="holiday-next" id="holidayNext">
+      <div class="holiday-list-head" id="holidayCaption">Найближчі свята</div>
+      <div class="holiday-list" id="holidayList">
+        <div class="holiday-item"><span class="holiday-item-icon">🎉</span><span class="holiday-item-name">Завантаження свят…</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card card-finance" id="financeCard">
+    <div class="section-label">КУРСИ НБУ</div>
+    <div class="rates-grid">
+       <div><div class="rate-caption"><span class="currency-badge">$</span> USD / UAH</div><div class="rate-value-row"><div class="rate-main" id="usdRate">--.-- грн</div><span class="rate-trend" id="usdTrend" hidden></span></div><div class="sub-line" id="usdNote">Оновлення з НБУ...</div></div>
+       <div><div class="rate-caption"><span class="currency-badge">€</span> EUR / UAH</div><div class="rate-value-row"><div class="rate-main" id="eurRate">--.-- грн</div><span class="rate-trend" id="eurTrend" hidden></span></div><div class="sub-line" id="eurNote">Оновлення з НБУ...</div></div>
+     </div>
+   </section>
+
+  <section class="card card-fuel market-hidden" id="fuelCard" aria-label="Цены на топливо">
+    <div class="fuel-head">
+      <div class="section-label" id="fuelTitle">ЦЕНЫ НА ТОПЛИВО · ПО СЕТЯМ</div>
+      <div class="fuel-sub" id="fuelTypeCaption">А-95 · грн/л</div>
+    </div>
+    <div class="fuel-favorites-heading" id="fuelFavoritesHeading">Избранные АЗС</div>
+    <div class="fuel-favorite-list" id="fuelFavoriteList"></div>
+    <div class="fuel-network-list" id="fuelNetworkList"><div class="fuel-sub">Загрузка цен…</div></div>
+    <div class="fuel-updated" id="fuelUpdated">Источники: Пальне UA и АЗС24</div>
+  </section>
+
+  <section class="ticker-card">
+    <a class="alert-status unknown" id="airAlertStatus" href="https://tryvoha.online/" target="_blank" rel="noopener" aria-label="Статус повітряної тривоги">◌ Тривоги: завантаження</a>
+    <div class="ticker-label">LIVE</div>
+    <div class="ticker-track"><div id="output" class="custom-message">Дані оновлюються автоматично кожні 30 хвилин.</div></div>
+    <span class="chip muted" id="syncChip">● Автооновлення увімкнено</span>
+    <span class="chip muted" id="lastUpdateChip">Оновлено: --:--</span>
+    <button type="button" class="chip muted" id="refreshNowBtn">↻</button>
+    <button id="globalSettingsBtn" class="chip muted" type="button" aria-label="Настройки" title="Настройки">⚙</button>
+  </section>
+
+</main>
+
+<div id="personalDateModal" aria-hidden="true">
+  <form class="personal-date-sheet" id="personalDateForm" role="dialog" aria-modal="true" aria-labelledby="personalDateTitle">
+    <div class="personal-date-head"><span id="personalDateTitle">Новая личная дата</span><button type="button" id="personalDateClose" aria-label="Закрыть">✕</button></div>
+    <label class="pd-field"><span id="pdNameLabel">Название события</span><input id="pdName" type="text" maxlength="60" required autocomplete="off" placeholder="Например: День рождения жены"></label>
+    <label class="pd-field"><span id="pdDateLabel">Дата</span><input id="pdDate" type="date" required></label>
+    <div class="pd-field"><span id="pdEmojiLabel">Выбери значок</span>
+      <div class="pd-emoji-grid" id="pdEmojiGrid">
+        <button type="button" class="pd-emoji selected" data-emoji="🎂" aria-label="🎂">🎂</button><button type="button" class="pd-emoji" data-emoji="❤️" aria-label="❤️">❤️</button><button type="button" class="pd-emoji" data-emoji="🎉" aria-label="🎉">🎉</button><button type="button" class="pd-emoji" data-emoji="🚗" aria-label="🚗">🚗</button><button type="button" class="pd-emoji" data-emoji="🏠" aria-label="🏠">🏠</button><button type="button" class="pd-emoji" data-emoji="✈️" aria-label="✈️">✈️</button>
+        <button type="button" class="pd-emoji" data-emoji="🎓" aria-label="🎓">🎓</button><button type="button" class="pd-emoji" data-emoji="💼" aria-label="💼">💼</button><button type="button" class="pd-emoji" data-emoji="🩺" aria-label="🩺">🩺</button><button type="button" class="pd-emoji" data-emoji="🐾" aria-label="🐾">🐾</button><button type="button" class="pd-emoji" data-emoji="🎁" aria-label="🎁">🎁</button><button type="button" class="pd-emoji" data-emoji="📌" aria-label="📌">📌</button>
+      </div>
+      <div class="pd-other"><input id="pdCustomEmoji" type="text" maxlength="8" autocomplete="off" placeholder="Другой эмодзи: выбери на клавиатуре"><button type="button" id="pdOtherEmoji">Другой эмодзи</button></div>
+    </div>
+    <label class="pd-toggle"><span id="pdRepeatLabel">Повторять ежегодно</span><input id="pdRepeat" type="checkbox" checked></label>
+    <label class="pd-toggle"><span id="pdAgeLabel">Считать возраст</span><input id="pdAge" type="checkbox"></label>
+    <div class="pd-actions"><button type="button" class="pd-cancel" id="pdCancel">Отмена</button><button type="submit" class="pd-save" id="pdSave">Сохранить</button></div>
+  </form>
+</div>
+<div id="weatherDetailsModal" class="weather-modal" aria-hidden="true">
+  <div class="weather-modal-sheet" role="dialog" aria-modal="true" aria-labelledby="weatherModalTitle">
+    <div class="weather-modal-head"><strong id="weatherModalTitle">Погода и прогноз</strong><button type="button" id="closeWeatherDetails" aria-label="Закрыть">✕</button></div>
+    <div class="weather-quick" id="weatherQuick"><span id="weatherFeels">Ощущается: --°</span><span id="weatherHumidity">Влажность: --%</span><span id="weatherWind">Ветер: -- км/ч</span><span id="weatherRain">Осадки: --%</span></div>
+    <h3 id="dailyTitle">Прогноз на 5 днів</h3><div class="daily-forecast" id="dailyForecast"><span class="weather-city-hint">Загрузка прогноза…</span></div>
+    <p class="weather-source-note" id="weatherSourceNote">Данные: Open-Meteo. Прогноз может отличаться от фактических условий.</p>
+  </div>
+</div>
+<div id="globalSettings" aria-hidden="true">
+ <div class="settings-sheet" role="dialog" aria-modal="true" aria-label="Настройки панели">
+  <div class="settings-top"><strong>Настройки панели</strong><button type="button" id="closeGlobalSettings">Готово ✕</button></div>
+  <h3>Основные настройки</h3>
+  <label class="setting-row"><span>Язык интерфейса</span><select id="gsLang"><option value="uk">Українська</option><option value="ru">Русский</option><option value="en">English</option></select></label>
+  <h3>Информационный блок</h3>
+  <label class="setting-row"><span>Показывать в нижнем блоке</span><select id="gsMarketView"><option value="rates">Курсы валют</option><option value="fuel">Цены на топливо</option></select></label>
+  <div id="fuelSettingsGroup">
+   <h3 id="gsFuelSettingsTitle">Настройки топлива</h3>
+   <label class="setting-row"><span id="gsFuelTypeLabel">Вид топлива</span><select id="gsFuelType"><option value="a95">А-95</option><option value="a95plus">А-95+</option><option value="dp">Дизель</option><option value="dpplus">Дизель+</option><option value="gaz">Автогаз</option></select></label>
+   <div class="fuel-settings-heading" id="gsFuelNetworksLabel">Показывать сети АЗС</div>
+   <div id="gsFuelNetworks" class="fuel-settings-list">Загрузка списка сетей…</div>
+   <div class="fuel-settings-heading" id="gsFuelStationsTitle">Избранные заправки</div>
+   <button type="button" class="fuel-find-btn" id="gsFuelFindStations">Найти АЗС возле города погоды</button>
+   <input id="gsFuelStationSearch" class="fuel-station-search" type="search" placeholder="Поиск по названию или адресу">
+   <div id="gsFuelStationHint" class="fuel-station-hint">Список АЗС ещё не загружен.</div>
+   <div id="gsFuelStations" class="fuel-stations-list"></div>
+   <p class="settings-note" id="gsFuelNote">Цены отдельных станций показываются только если источник их предоставляет. Иначе используется средняя цена сети.</p>
+  </div>
+  <h3>Внешний вид</h3>
+  <label class="setting-row"><span>Тема</span><select id="gsTheme"><option value="dark">Тёмная</option><option value="light">Светлая</option></select></label>
+  <label class="setting-row"><span>Цветовая схема</span><select id="gsPalette">
+   <option value="cyan">Арктический синий</option><option value="violet">Фиолетовый</option><option value="emerald">Изумрудный</option><option value="rose">Рубиновый</option><option value="amber">Янтарный</option><option value="ocean">Океан</option><option value="mono">Графит</option>
+  </select></label>
+  <label class="setting-row"><span id="gsTextColorLabel">Цвет текста</span><input id="gsTextColor" type="color" value="#f3f4f6"></label>
+  <label class="setting-row"><span id="gsBgColorLabel">Цвет фона</span><input id="gsBgColor" type="color" value="#050b14"></label>
+  <label class="setting-row"><span id="gsCustomBgLabel">Свой фон (фото)</span><input id="gsCustomBgFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
+  <div class="setting-row"><span id="gsClearBgLabel">Убрать фото и свои цвета</span><button type="button" id="gsResetAppearance">Сбросить</button></div>
+  <p class="settings-note" id="gsBackgroundNote">Фото и цвета сохраняются только в этом браузере. Изображение автоматически уменьшается для экономии памяти.</p>
+  <label class="setting-row"><span>Шрифт</span><select id="gsFont"><option value="system">Системный</option><option value="Arial, sans-serif">Arial</option><option value="Verdana, sans-serif">Verdana</option><option value="Georgia, serif">Georgia</option><option value="monospace">Моноширинный</option></select></label>
+  <label class="setting-row"><span>Размер текста</span><input id="gsScale" type="range" min="0.85" max="1.25" step="0.05"></label>
+  <h3>Повітряна тривога</h3>
+  <label class="setting-row"><span>Город / область</span><select id="gsAlertRegion"><option value="kyiv">Київ • завантаження регіонів…</option></select></label>
+  <p class="settings-note" id="alertRegionNote">Вибір зберігається лише на цьому пристрої. Дані: Tryvoha.online.</p>
+  <h3>Календарь</h3>
+  <label class="setting-row"><span>Показывать церковные праздники</span><input id="gsChurchOn" type="checkbox" checked></label>
+  <h3 id="gsPersonalBackupTitle">Резервная копия личных праздников</h3>
+  <p class="settings-note" id="gsPersonalBackupNote">Экспортируй JSON-файл и сохрани его отдельно. Локальная копия не переживёт удаление приложения или данных Safari.</p>
+  <div class="setting-row"><span id="gsPersonalExportLabel">Создать резервную копию</span><button type="button" id="personalDatesExport">Экспорт JSON</button></div>
+  <div class="setting-row"><span id="gsPersonalImportLabel">Восстановить из JSON-файла</span><input type="file" id="personalDatesImport" accept=".json,application/json"></div>
+  <textarea id="personalDatesBackupText" rows="5" readonly style="display:none;width:100%;box-sizing:border-box;margin:8px 0;padding:10px;border:1px solid var(--card-border);border-radius:10px;background:var(--chip-bg);color:var(--text-main);font:12px monospace;"></textarea>
+  <div class="setting-row"><span id="gsPersonalCopyLabel">Скопировать резервную копию</span><button type="button" id="personalDatesCopy" disabled>Копировать JSON</button></div>
+  <p class="settings-note" id="personalDatesBackupStatus" role="status" aria-live="polite"></p>
+  <h3>Новости и бегущая строка</h3>
+  <label class="setting-row"><span>Показывать новости</span><input id="gsNewsOn" type="checkbox" checked></label>
+  <label class="setting-row"><span>Источник новостей</span><select id="gsFeed"><option value="tsn">ТСН</option><option value="pravda">Українська правда</option></select></label>
+  <label class="setting-row"><span>Скорость строки</span><input id="gsSpeed" type="range" min="30" max="180" step="10"></label>
+  <label class="setting-row"><span id="gsCustomTextLabel">Свой текст в строке</span><textarea id="gsCustomText" rows="2" maxlength="240" placeholder="Введите свой текст…"></textarea></label>
+  <p class="settings-note" id="gsCustomTextNote">Текст сохранится на этом устройстве и будет показываться неподвижно вместо новостей.</p>
+  <div class="setting-row"><span>Обновить новости и данные</span><button type="button" id="gsRefresh">Обновить</button></div>
+  <h3>Анимация погоды</h3>
+  <div class="card weather-settings" id="weatherSettingsPanel">
+    <div class="section-label">Анімація погоди та OLED Shift</div>
+    <div class="controls-bar">
+      <select id="weatherModeSelect" aria-label="Режим погоди">
+        <option value="auto">🔄 Авто за погодою</option><option value="snow">❄️ Сніг</option><option value="rain">🌧️ Дощ</option>
+        <option value="clear">☀️ Ясно</option><option value="partly">⛅ Мінлива хмарність</option><option value="clouds">☁️ Хмарно</option>
+        <option value="storm">⛈️ Гроза</option><option value="night">🌙 Ніч</option><option value="none">Без анімації</option>
+      </select>
+      <button type="button" class="mini-btn" id="toggleOledBtn">OLED Shift: активний</button>
+    </div>
+  </div>
+
+  <p class="settings-note">Параметры сохраняются в этом браузере. Новости загружаются из RSS выбранного источника; доступность зависит от RSS-прокси и самого сайта.</p>
+ </div>
+</div>
+
+
+  <script>
+    (function () {
+      const DEFAULT_WEATHER_LOCATION = {name:"Київ",latitude:50.4501,longitude:30.5234,timezone:"Europe/Kyiv"};
+      let weatherLocation = DEFAULT_WEATHER_LOCATION;
+      // Fixed forecast location: Kyiv. City search is intentionally disabled.
+      const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
+      let refreshInProgress = false;
+      const getLang = () => { try { return JSON.parse(localStorage.getItem("meteoBentoSettings") || "{}").lang || "uk"; } catch(e) { return "uk"; } };
+
+      const outputEl = document.getElementById("output");
+      const weatherLayer = document.getElementById("weatherLayer");
+      const weatherEmojiEl = document.getElementById("weatherEmoji");
+      const weatherTextEl = document.getElementById("weatherText");
+      const weatherModeSelect = document.getElementById("weatherModeSelect");
+      const toggleOledBtn = document.getElementById("toggleOledBtn");
+      const refreshNowBtn = document.getElementById("refreshNowBtn");
+      const syncChip = document.getElementById("syncChip");
+      const lastUpdateChip = document.getElementById("lastUpdateChip");
+
+      const WEATHER_MODES = ["clear", "night", "partly", "clouds", "rain", "snow", "storm", "none"];
+      const ICONS = {
+        clear: "☀️",
+        night: "🌙",
+        partly: "⛅",
+        clouds: "☁️",
+        rain: "🌧️",
+        snow: "❄️",
+        storm: "⛈️",
+        none: "✨"
+      };
+
+      let currentMode = null;
+      let autoDetectedMode = "clear";
+      let isManualWeatherMode = false;
+      const legacyTabletMode = window.matchMedia("(min-width:768px) and (max-width:1050px)").matches;
+      let oledEnabled = !legacyTabletMode;
+      let sunTimesMinutes = { sunrise: 7 * 60 + 41, sunset: 15 * 60 + 55 };
+      const WEATHER_UPDATED_KEY = "meteoWeatherUpdatedAt";
+      function renderWeatherUpdated(timestamp) {
+        const el = document.getElementById("weatherUpdated");
+        if (!el) return;
+        const ru = getLang() === "ru", en = getLang() === "en";
+        if (!timestamp) {
+          el.textContent = en ? "Weather not updated yet" : ru ? "Погода ещё не обновлялась" : "Погода ще не оновлювалася";
+          return;
+        }
+        const date = new Date(Number(timestamp));
+        if (Number.isNaN(date.getTime())) {
+          el.textContent = en ? "Update time unknown" : ru ? "Время обновления неизвестно" : "Час оновлення невідомий";
+          return;
+        }
+        const time = String(date.getHours()).padStart(2,"0") + ":" + String(date.getMinutes()).padStart(2,"0");
+        const today = new Date();
+        const sameDay = date.getFullYear()===today.getFullYear() && date.getMonth()===today.getMonth() && date.getDate()===today.getDate();
+        const day = String(date.getDate()).padStart(2,"0") + "." + String(date.getMonth()+1).padStart(2,"0");
+        el.textContent = (en ? "Weather updated: " : ru ? "Погода обновлена: " : "Погоду оновлено: ") + (sameDay ? time : day + " " + time);
+      }
+      try { renderWeatherUpdated(localStorage.getItem(WEATHER_UPDATED_KEY)); } catch(e) { renderWeatherUpdated(null); }
+      window.renderWeatherUpdated = renderWeatherUpdated;
+
+      // Moon phase is calculated locally from the synodic month; no API calls or recurring timer.
+      function renderMoonPhase() {
+        const icon = document.getElementById("moonPhaseIcon");
+        const name = document.getElementById("moonPhaseName");
+        const illumination = document.getElementById("moonPhaseIllumination");
+        if (!icon || !name || !illumination) return;
+        const now = new Date();
+        const utc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0);
+        const knownNewMoon = Date.UTC(2000, 0, 6, 18, 14, 0);
+        const synodicMonth = 29.530588853;
+        const age = ((utc - knownNewMoon) / 86400000 % synodicMonth + synodicMonth) % synodicMonth;
+        const fraction = age / synodicMonth;
+        const phase = Math.floor(fraction * 8 + 0.5) % 8;
+        const percent = Math.round((1 - Math.cos(2 * Math.PI * fraction)) * 50);
+        const icons = ["🌑","🌒","🌓","🌔","🌕","🌖","🌗","🌘"];
+        const labels = {
+          uk:["Новий місяць","Молодий місяць","Перша чверть","Зростаючий місяць","Повня","Спадний місяць","Остання чверть","Старий місяць"],
+          ru:["Новолуние","Молодой месяц","Первая четверть","Растущая Луна","Полнолуние","Убывающая Луна","Последняя четверть","Стареющая Луна"],
+          en:["New Moon","Waxing Crescent","First Quarter","Waxing Gibbous","Full Moon","Waning Gibbous","Last Quarter","Waning Crescent"]
+        };
+        const lang = getLang();
+        const text = labels[lang] || labels.uk;
+        icon.textContent = icons[phase];
+        name.textContent = text[phase];
+        illumination.textContent = lang === "ru" ? "Освещённость " + percent + "%" : lang === "en" ? "Illumination " + percent + "%" : "Освітленість " + percent + "%";
+      }
+      renderMoonPhase();
+      window.addEventListener("meteo-calendar-date-change", renderMoonPhase);
+
+
+      function clearParticles() {
+        weatherLayer.querySelectorAll(".particle").forEach((n) => n.remove());
+      }
+
+      function spawnParticles(type, count) {
+        clearParticles();
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < count; i++) {
+          const p = document.createElement("span");
+          p.className = "particle " + type;
+          p.style.left = (Math.random() * 100).toFixed(2) + "%";
+          p.style.animationDuration = type === "rain"
+            ? (0.75 + Math.random() * 0.65).toFixed(2) + "s"
+            : (5.5 + Math.random() * 5.5).toFixed(2) + "s";
+          p.style.animationDelay = (-Math.random() * 8).toFixed(2) + "s";
+          if (type === "snow") {
+            const sz = (3 + Math.random() * 4).toFixed(1) + "px";
+            p.style.width = sz;
+            p.style.height = sz;
+          }
+          frag.appendChild(p);
+        }
+        weatherLayer.appendChild(frag);
+      }
+
+      function mapWeatherCodeToMode(code, isDay) {
+        if (code === 95 || code === 96 || code === 99) return "storm";
+        if (code === 71 || code === 73 || code === 75 || code === 77 || code === 85 || code === 86) return "snow";
+        if (
+          code === 51 || code === 53 || code === 55 || code === 56 || code === 57 ||
+          code === 61 || code === 63 || code === 65 || code === 66 || code === 67 ||
+          code === 80 || code === 81 || code === 82
+        ) return "rain";
+        if (code === 1 || code === 2) return isDay === 0 ? "night" : "partly";
+        if (code === 3 || code === 45 || code === 48) return "clouds";
+        if (code === 0) return isDay === 0 ? "night" : "clear";
+        return isDay === 0 ? "night" : "partly";
+      }
+
+      function mapWeatherCodeToText(code) {
+        const ru = getLang() === "ru", en = getLang() === "en";
+        const labels = {0:["Ясно","Ясно","Clear"],1:["Переважно ясно","Преимущественно ясно","Mainly clear"],2:["Мінлива хмарність","Переменная облачность","Partly cloudy"],3:["Хмарно","Облачно","Overcast"],45:["Туман","Туман","Fog"],48:["Туман","Туман","Depositing rime fog"],51:["Мряка","Морось","Light drizzle"],53:["Мряка","Морось","Drizzle"],55:["Мряка","Морось","Dense drizzle"],61:["Дощ","Дождь","Light rain"],63:["Дощ","Дождь","Rain"],65:["Дощ","Сильный дождь","Heavy rain"],71:["Сніг","Снег","Light snow"],73:["Сніг","Снег","Snow"],75:["Сніг","Сильный снег","Heavy snow"],77:["Сніг","Снежные зёрна","Snow grains"],80:["Злива","Ливень","Rain showers"],81:["Злива","Ливень","Rain showers"],82:["Злива","Сильный ливень","Violent rain showers"],85:["Снігопад","Снегопад","Snow showers"],86:["Снігопад","Сильный снегопад","Heavy snow showers"],95:["Гроза","Гроза","Thunderstorm"],96:["Гроза","Гроза","Thunderstorm with hail"],99:["Гроза","Сильная гроза","Severe thunderstorm"]};
+        return (labels[code] || ["Погода","Погода","Weather"])[en ? 2 : ru ? 1 : 0];
+      }
+
+      function applyWeatherMode(mode) {
+        const validMode = WEATHER_MODES.includes(mode) ? mode : "clear";
+        if (currentMode !== validMode) {
+          document.body.classList.remove(...WEATHER_MODES.map((m) => "weather-" + m));
+          document.body.classList.add("weather-" + validMode);
+          clearParticles();
+          const compactEffects = window.matchMedia("(min-width:768px) and (max-width:1050px)").matches;
+          if (validMode === "rain") spawnParticles("rain", compactEffects ? 8 : 28);
+          else if (validMode === "snow") spawnParticles("snow", compactEffects ? 6 : 22);
+          else if (validMode === "storm") spawnParticles("rain", compactEffects ? 10 : 32);
+          currentMode = validMode;
+        }
+        weatherEmojiEl.textContent = ICONS[validMode] || "✨";
+      }
+
+      window.setWeather = function (optionsOrCondition, tempText) {
+        let mode = autoDetectedMode;
+        let label = "";
+        if (typeof optionsOrCondition === "string") {
+          const trimmed = optionsOrCondition.trim();
+          const lower = trimmed.toLowerCase();
+          if (WEATHER_MODES.includes(lower)) {
+            mode = lower;
+            isManualWeatherMode = true;
+          } else {
+            label = trimmed;
+          }
+          if (tempText !== undefined && tempText !== null && String(tempText).trim() !== "") {
+            label = label ? (label + " • " + String(tempText).trim()) : String(tempText).trim();
+          }
+        } else if (optionsOrCondition && typeof optionsOrCondition === "object") {
+          if (optionsOrCondition.mode && WEATHER_MODES.includes(String(optionsOrCondition.mode).toLowerCase())) {
+            mode = String(optionsOrCondition.mode).toLowerCase();
+            isManualWeatherMode = true;
+          }
+          const parts = [];
+          if (optionsOrCondition.city) parts.push(String(optionsOrCondition.city).trim());
+          if (optionsOrCondition.temp !== undefined && optionsOrCondition.temp !== null && String(optionsOrCondition.temp).trim() !== "") {
+            const t = String(optionsOrCondition.temp).trim();
+            parts.push(/^[+-]?\d/.test(t) && !t.includes("°") ? (t + "°C") : t);
+          }
+          if (optionsOrCondition.description) parts.push(String(optionsOrCondition.description).trim());
+          label = parts.join(" • ");
+        }
+        applyWeatherMode(mode);
+        if (label) weatherTextEl.textContent = label;
+      };
+
+      window.setDisplayText = function (rawText) {
+        if (typeof rawText !== "string") {
+          outputEl.textContent = "";
+          return;
+        }
+        outputEl.textContent = rawText
+          .replace(/\\r\\n|\\r|\\n/g, "\n")
+          .replace(/\r\n|\r/g, "\n");
+      };
+
+      function parseIsoTimeToMinutes(isoStr) {
+        if (!isoStr || typeof isoStr !== "string" || !isoStr.includes("T")) return null;
+        const timePart = isoStr.split("T")[1];
+        const parts = timePart.split(":");
+        if (parts.length < 2) return null;
+        const h = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10);
+        if (Number.isNaN(h) || Number.isNaN(m)) return null;
+        return h * 60 + m;
+      }
+
+      function formatMinutes(mins) {
+        const total = Math.max(0, Math.round(mins));
+        const h = Math.floor(total / 60) % 24;
+        const m = total % 60;
+        return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+      }
+
+      function weatherTemp(value){return typeof value==="number"?(value>0?"+":"")+Math.round(value)+"°":"--°";}
+      function weatherIcon(code,isDay=true){
+        if(code===0)return isDay?"☀️":"🌙";
+        if([1,2].includes(code))return "⛅";
+        if(code===3)return "☁️";
+        if([45,48].includes(code))return "🌫️";
+        if([51,53,55,56,57].includes(code))return "🌦️";
+        if([61,63,65,66,67,80,81,82].includes(code))return "🌧️";
+        if([71,73,75,77,85,86].includes(code))return "❄️";
+        if([95,96,99].includes(code))return "⛈️";
+        return "🌡️";
+      }
+      function renderForecast(data){
+        const ru=getLang()==="ru", en=getLang()==="en", hourly=data.hourly||{}, daily=data.daily||{};
+        const names=en?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]:ru?["Вс","Пн","Вт","Ср","Чт","Пт","Сб"]:["Нд","Пн","Вт","Ср","Чт","Пт","Сб"];
+        const dates=daily.time||[],max=daily.temperature_2m_max||[],min=daily.temperature_2m_min||[],codes=daily.weather_code||[];
+        document.getElementById("dailyForecast").innerHTML=dates.slice(0,5).map((date,i)=>{
+          const d=new Date(date+"T12:00:00"),day=i===0?(en?"Today":ru?"Сегодня":"Сьогодні"):names[d.getDay()];
+          return '<div class="daily-item"><strong>'+day+'</strong><span>'+weatherIcon(codes[i])+'</span><strong>'+weatherTemp(max[i])+' / '+weatherTemp(min[i])+'</strong><span class="muted">'+mapWeatherCodeToText(codes[i])+'</span></div>';
+        }).join("")||'<span class="weather-city-hint">'+(en?"No forecast available":ru?"Нет прогноза":"Немає прогнозу")+'</span>';
+      }
+      async function fetchWeatherAndSun() {
+        const loc=weatherLocation;
+        const params=new URLSearchParams({
+          latitude:String(loc.latitude),longitude:String(loc.longitude),timezone:loc.timezone||"auto",forecast_days:"5",
+          current:"temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,precipitation,weather_code,is_day",
+          hourly:"temperature_2m,apparent_temperature,precipitation_probability,weather_code",
+          daily:"sunrise,sunset,temperature_2m_max,temperature_2m_min,weather_code"
+        });
+        const weatherUrl="https://api.open-meteo.com/v1/forecast?"+params.toString();
+        let data=null,lastWeatherError=null,weatherCacheTime=0;
+        for(let attempt=0;attempt<2;attempt++){
+          const controller=new AbortController();
+          const timeout=window.setTimeout(()=>controller.abort(),15000);
+          try{
+            const resp=await fetch(weatherUrl,{cache:"no-store",signal:controller.signal});
+            if(!resp.ok)throw new Error("Weather HTTP "+resp.status);
+            data=await resp.json();
+            if(!data||!data.current)throw new Error("Weather response has no current data");
+            lastWeatherError=null;
+            break;
+          }catch(error){
+            lastWeatherError=error;
+            if(attempt===0)await new Promise(resolve=>window.setTimeout(resolve,900));
+          }finally{window.clearTimeout(timeout);}
+        }
+        if(lastWeatherError){
+          try{
+            const cached=JSON.parse(localStorage.getItem("meteoWeatherCache")||"null");
+            if(cached&&cached.location===loc.name&&cached.data&&cached.data.current&&Date.now()-cached.savedAt<36*60*60*1000){data=cached.data;weatherCacheTime=cached.savedAt;lastWeatherError=null;}
+          }catch(e){}
+        }
+        if(lastWeatherError)throw lastWeatherError;
+        if(!weatherCacheTime){
+          weatherCacheTime=Date.now();
+          try{localStorage.setItem("meteoWeatherCache",JSON.stringify({savedAt:weatherCacheTime,location:loc.name,data}));}catch(e){}
+        }
+        const current=data.current||{},ru=getLang()==="ru",en=getLang()==="en";
+        const temp=weatherTemp(current.temperature_2m)+"C",code=current.weather_code,desc=mapWeatherCodeToText(code);
+        autoDetectedMode=mapWeatherCodeToMode(code,current.is_day);
+        if(!isManualWeatherMode)applyWeatherMode(autoDetectedMode);
+        const displayCity=en&&/^(київ|kyiv)$/i.test(loc.name)?"Kyiv":loc.name;
+        weatherTextEl.textContent=displayCity+" • "+temp+" • "+desc;
+        const cityEl=document.getElementById("weatherCity"),tempEl=document.getElementById("weatherTempMain"),conditionEl=document.getElementById("weatherCondition"),emojiEl=document.getElementById("weatherEmoji");
+        if(cityEl)cityEl.textContent=displayCity+(en?", Ukraine":loc.name.toLowerCase().includes("укра")||loc.name.toLowerCase().includes("ukraine")?"":", Україна");
+        if(tempEl)tempEl.textContent=temp;
+        if(conditionEl)conditionEl.textContent=desc;
+        if(emojiEl)emojiEl.textContent=weatherIcon(code,current.is_day===1);
+        const sunriseLabel=document.getElementById("sunriseLabel"),sunsetLabel=document.getElementById("sunsetLabel"),daylightLabel=document.getElementById("daylightLabel");
+        if(sunriseLabel)sunriseLabel.textContent=en?"Sunrise":ru?"Восход":"Схід";
+        if(sunsetLabel)sunsetLabel.textContent=en?"Sunset":ru?"Закат":"Захід";
+        if(daylightLabel)daylightLabel.textContent=en?"Daylight":ru?"День":"День";
+        const heading=document.querySelector(".card-weather .weather-head .section-label");
+        if(heading)heading.textContent=(en?"WEATHER • ": "ПОГОДА • ")+displayCity.toLocaleUpperCase(en?"en-US":ru?"ru-RU":"uk-UA");
+        const set=(id,label,value)=>{const el=document.getElementById(id);if(el)el.textContent=label+": "+value;};
+        set("weatherFeels",en?"Feels like":ru?"Ощущается":"Відчувається",weatherTemp(current.apparent_temperature)+"°C");
+        set("weatherHumidity",en?"Humidity":ru?"Влажность":"Вологість",typeof current.relative_humidity_2m==="number"?current.relative_humidity_2m+"%":"--");
+        set("weatherWind",en?"Wind":ru?"Ветер":"Вітер",typeof current.wind_speed_10m==="number"?Math.round(current.wind_speed_10m)+(en?" km/h":" км/ч"):"--");
+        const times=data.hourly?.time||[],rain=data.hourly?.precipitation_probability||[];
+        const nextIndex=times.findIndex(t=>new Date(t).getTime()>=Date.now());
+        set("weatherRain",en?"Precipitation":ru?"Вероятность осадков":"Імовірність опадів",nextIndex>=0&&typeof rain[nextIndex]==="number"?rain[nextIndex]+"%":"--");
+        renderForecast(data);
+        const daily=data.daily||{},sunriseIso=Array.isArray(daily.sunrise)?daily.sunrise[0]:null,sunsetIso=Array.isArray(daily.sunset)?daily.sunset[0]:null;
+        const srMin=parseIsoTimeToMinutes(sunriseIso),ssMin=parseIsoTimeToMinutes(sunsetIso);
+        if(srMin!==null&&ssMin!==null&&ssMin>srMin){
+          sunTimesMinutes={sunrise:srMin,sunset:ssMin};
+          document.getElementById("sunriseText").textContent=formatMinutes(srMin);
+          document.getElementById("sunsetText").textContent=formatMinutes(ssMin);
+          const diff=ssMin-srMin,dh=Math.floor(diff/60),dm=diff%60;
+          document.getElementById("daylightDurationBadge").textContent=en?dh+" h "+String(dm).padStart(2,"0")+" min":ru?dh+" ч "+String(dm).padStart(2,"0")+" мин":dh+" год "+String(dm).padStart(2,"0")+" хв";
+        }
+        const updated=weatherCacheTime||Date.now();try{localStorage.setItem(WEATHER_UPDATED_KEY,String(updated));}catch(e){}renderWeatherUpdated(updated);
+      }
+
+      let alertRegions = [];
+      let alertRequestId = 0;
+      let alertController = null;
+      const alertRegionStorageKey = "meteoAlertRegion";
+      function selectedAlertRegion() {
+        try { return localStorage.getItem(alertRegionStorageKey) || "kyiv"; } catch(e) { return "kyiv"; }
+      }
+      async function loadAlertRegions() {
+        const select=document.getElementById("gsAlertRegion");
+        if(!select)return;
+        let requestTimeout=null;
+        try {
+          const controller=new AbortController();
+          requestTimeout=setTimeout(()=>controller.abort(),10000);
+          const response=await fetch("https://tryvoha.online/api/v1/regions",{cache:"no-store",signal:controller.signal});
+          if(!response.ok)throw new Error("HTTP "+response.status);
+          const payload=await response.json();
+          alertRegions=Array.isArray(payload)?payload:(payload.regions||payload.data||[]);
+          if(!Array.isArray(alertRegions)||!alertRegions.length)throw new Error("Empty region directory");
+          const ru=getLang()==="ru",en=getLang()==="en";
+          const current=selectedAlertRegion();
+          select.innerHTML="";
+          const groups={state:[],city:[],district:[],other:[]};
+          alertRegions.forEach(region=>{
+            if(!region||!region.slug)return;
+            const type=String(region.type||"other").toLowerCase();
+            (groups[type]||groups.other).push(region);
+          });
+          const labels=en?{state:"Regions",city:"Cities",district:"Districts",other:"Other"}:ru?{state:"Области",city:"Города",district:"Районы",other:"Другие"}:{state:"Області",city:"Міста",district:"Райони",other:"Інше"};
+          ["state","city","district","other"].forEach(type=>{
+            if(!groups[type].length)return;
+            const optgroup=document.createElement("optgroup");optgroup.label=labels[type];
+            groups[type].sort((a,b)=>(a.name_uk||a.name||a.slug).localeCompare(b.name_uk||b.name||b.slug,"uk"));
+            groups[type].forEach(region=>{
+              const option=document.createElement("option");option.value=region.slug;
+              option.textContent=en?(region.name_en||region.name_uk||region.name||region.slug):ru?(region.name_ru||region.name_uk||region.name||region.slug):(region.name_uk||region.name||region.slug);
+              optgroup.appendChild(option);
+            });
+            select.appendChild(optgroup);
+          });
+          if(!alertRegions.some(x=>x.slug===current))select.value="kyiv";
+          else select.value=current;
+          select.disabled=false;
+          document.getElementById("alertRegionNote").textContent=en?"This region is saved on this device. Source: Tryvoha.online.":ru?"Регион выбирается отдельно на каждом устройстве. Источник: Tryvoha.online.":"Регіон обирається окремо на кожному пристрої. Джерело: Tryvoha.online.";
+          fetchAirAlert();
+        } catch(error) {
+          select.innerHTML='<option value="kyiv">Київ</option>';
+          select.disabled=false;
+          console.warn("Alert region directory:",error);
+        } finally {
+          if(requestTimeout)clearTimeout(requestTimeout);
+        }
+      }
+
+      async function fetchAirAlert() {
+        const el=document.getElementById("airAlertStatus");
+        if(!el)return;
+        const ru=getLang()==="ru", en=getLang()==="en";
+        const slug=selectedAlertRegion();
+        const region=alertRegions.find(x=>x.slug===slug);
+        const regionName=region?((ru||en)?(region.name_en||region.name_uk||region.name):(region.name_uk||region.name)): (slug==="kyiv"?(en?"Kyiv":ru?"Киев":"Київ"):slug);
+        const requestId=++alertRequestId;
+        if(alertController)alertController.abort();
+        const controller=new AbortController();
+        alertController=controller;
+        let requestTimeout=null;
+        const setState=(state,label)=>{
+          if(requestId!==alertRequestId)return;
+          el.className="alert-status "+state;
+          document.body.classList.toggle("air-alert-active",state==="active");
+           document.body.classList.toggle("air-alert-yellow",state==="yellow");
+          el.textContent=label;
+          el.title=en?"Data from Tryvoha.online. This is an informational source, not an official alert channel. Follow local sirens and official alerts.":ru?"Данные Tryvoha.online. Это информационный источник, не официальный канал оповещения. Сверяйтесь с сиренами и приложением «Воздушная тревога».":"Дані Tryvoha.online. Це інформаційне джерело, не офіційний канал оповіщення. Звіряйтеся із сиренами та застосунком «Повітряна тривога».";
+          el.href="https://tryvoha.online/";
+        };
+        try{
+          requestTimeout=setTimeout(()=>controller.abort(),10000);
+          const response=await fetch("https://tryvoha.online/api/v1/alerts/"+encodeURIComponent(slug),{cache:"no-store",signal:controller.signal});
+          if(!response.ok)throw new Error("HTTP "+response.status);
+          const data=await response.json();
+          const districtActive=Array.isArray(data.districts_active)&&data.districts_active.length>0;
+          const activeRows=[
+            ...(Array.isArray(data.districts_active)?data.districts_active:[]),
+            ...(Array.isArray(data.alerts)?data.alerts:[]),
+            ...(Array.isArray(data.districts)?data.districts.filter(x=>x&&(x.active===true||x.alert===true||x.status==="active")):[])
+          ];
+          const levels=[data.level,...activeRows.map(x=>x&&x.level)].map(x=>String(x||"").toLowerCase());
+          const hasRed=levels.includes("red"),hasYellow=levels.includes("yellow");
+          const active=data.active_anywhere===true||data.active===true||data.alert===true||districtActive||
+            (Array.isArray(data.alerts)&&data.alerts.length>0)||
+            (Array.isArray(data.districts)&&data.districts.some(x=>x&&(x.active===true||x.alert===true||x.status==="active")));
+          const knownSafe=data.active_anywhere===false||data.active===false||data.alert===false||
+            (Array.isArray(data.alerts)&&data.alerts.length===0);
+          if(active&&hasRed)setState("active",(en?"🔴 RED AIR RAID ALERT • ":ru?"🔴 КРАСНАЯ ТРЕВОГА • ":"🔴 ЧЕРВОНА ТРИВОГА • ")+regionName.toLocaleUpperCase());
+          else if(active&&hasYellow)setState("yellow",(en?"🟡 YELLOW THREAT • ":ru?"🟡 ЖЁЛТАЯ УГРОЗА • ":"🟡 ЖОВТА ЗАГРОЗА • ")+regionName.toLocaleUpperCase());
+          else if(active)setState("active",(en?"🔴 AIR RAID ALERT • ":ru?"🔴 ТРЕВОГА • ":"🔴 ТРИВОГА • ")+regionName.toLocaleUpperCase());
+          else if(knownSafe)setState("safe","🟢 "+regionName.toLocaleUpperCase()+(en?" • NO ALERT":ru?" • БЕЗ ТРЕВОГИ":" • БЕЗ ТРИВОГИ"));
+          else setState("unknown","◌ "+regionName.toLocaleUpperCase()+(en?" • NO DATA":ru?" • НЕТ ДАННЫХ":" • НЕМАЄ ДАНИХ"));
+        }catch(error){
+          setState("unknown","◌ "+regionName.toLocaleUpperCase()+(en?" • OFFLINE":ru?" • НЕТ СВЯЗИ":" • НЕМАЄ ЗВ’ЯЗКУ"));
+        }finally{
+          if(requestTimeout)clearTimeout(requestTimeout);
+          if(alertController===controller)alertController=null;
+        }
+      }
+
+      window.fetchAirAlert = fetchAirAlert;
+      window.loadAlertRegions = loadAlertRegions;
+
+      async function fetchNbuPreviousRates(rateDateText) {
+        if(!rateDateText)return {};
+        const cacheKey="meteoNbuPrevious:v2:"+rateDateText;
+        try{const cached=JSON.parse(localStorage.getItem(cacheKey)||"null");if(cached&&Date.now()-cached.savedAt<24*60*60*1000)return cached.rates||{};}catch(e){}
+        const parts=rateDateText.split(".");
+        if(parts.length!==3)return {};
+        const base=new Date(Number(parts[2]),Number(parts[1])-1,Number(parts[0]));
+        if(Number.isNaN(base.getTime()))return {};
+        let previous={};
+        if(!navigator.onLine)return {};
+        for(let offset=1;offset<=5;offset++){
+          const day=new Date(base);day.setDate(day.getDate()-offset);
+          const dateParam=day.getFullYear()+String(day.getMonth()+1).padStart(2,"0")+String(day.getDate()).padStart(2,"0");
+          try{
+            const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),5000);
+            let response;
+            try{response=await fetch("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?date="+dateParam+"&json",{cache:"no-store",signal:controller.signal});}
+            finally{clearTimeout(timeout);}
+            if(!response.ok)continue;
+            const rows=await response.json();
+            if(!Array.isArray(rows))continue;
+            const usd=rows.find(x=>x&&x.cc==="USD"),eur=rows.find(x=>x&&x.cc==="EUR");
+            if(usd&&eur&&typeof usd.rate==="number"&&typeof eur.rate==="number"){previous={USD:usd.rate,EUR:eur.rate,date:dateParam};break;}
+          }catch(e){break;}
+        }
+        if(Object.keys(previous).length)try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),rates:previous}));}catch(e){}
+        return previous;
+      }
+
+      async function fetchNbuRates() {
+        let list=null;
+        try{
+          const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
+          let resp;
+          try{resp=await fetch("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json",{cache:"no-store",signal:controller.signal})}
+          finally{clearTimeout(timeout)}
+          if(!resp.ok)throw new Error("NBU HTTP "+resp.status);
+          list=await resp.json();
+          if(!Array.isArray(list))throw new Error("NBU bad format");
+          try{localStorage.setItem("meteoNbuRatesCache",JSON.stringify({savedAt:Date.now(),list}))}catch(e){}
+        }catch(error){
+          let cached=null;try{cached=JSON.parse(localStorage.getItem("meteoNbuRatesCache")||"null")}catch(e){}
+          if(cached&&Array.isArray(cached.list)&&Date.now()-cached.savedAt<72*60*60*1000)list=cached.list;
+          else throw error;
+        }
+
+        const usd = list.find((item) => item && item.cc === "USD");
+        const eur = list.find((item) => item && item.cc === "EUR");
+        const ru = getLang() === "ru", en = getLang() === "en";
+        const previousRates = await fetchNbuPreviousRates((usd||eur||{}).exchangedate);
+        const renderTrend = (id,current,previous) => {
+          const el=document.getElementById(id);
+          if(!el)return;
+          if(typeof current!=="number"||typeof previous!=="number"){el.hidden=true;el.textContent="";return;}
+          const delta=Math.round((current-previous)*100)/100;
+          const amount=(delta>0?"+":"")+delta.toFixed(2);
+          el.className="rate-trend "+(delta>0?"up":delta<0?"down":"flat");
+          el.textContent=(delta>0?"▲ ":delta<0?"▼ ":"• ")+amount;
+          el.hidden=false;
+        };
+        const rateNote = (dateText) => {
+          if (!dateText) return en ? "NBU exchange rate" : "Курс НБУ";
+          const parts = dateText.split(".");
+          const rateDate = parts.length === 3 ? new Date(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0])) : null;
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          if (rateDate && !Number.isNaN(rateDate.getTime()) && rateDate > today) {
+            return (en ? "Effective from " : ru ? "Действует с " : "Діє з ") + parts.slice(0, 2).join(".");
+          }
+          return (en ? "NBU rate as of " : "Курс НБУ на ") + dateText;
+        };
+
+        if (usd && typeof usd.rate === "number") {
+          document.getElementById("usdRate").textContent = usd.rate.toFixed(2) + (en ? " UAH" : " грн");
+          document.getElementById("usdNote").textContent = rateNote(usd.exchangedate);
+          renderTrend("usdTrend",usd.rate,previousRates.USD);
+        }
+        if (eur && typeof eur.rate === "number") {
+          document.getElementById("eurRate").textContent = eur.rate.toFixed(2) + (en ? " UAH" : " грн");
+          document.getElementById("eurNote").textContent = rateNote(eur.exchangedate);
+          renderTrend("eurTrend",eur.rate,previousRates.EUR);
+        }
+      }
+
+      let refreshQueued = false;
+      let refreshRetryTimer = null;
+      async function refreshAllData(force = false) {
+        if (document.hidden && !force) return;
+        if (refreshInProgress) { if (force) refreshQueued = true; return; }
+        refreshInProgress = true;
+        syncChip.className = "chip warn";
+        syncChip.textContent = getLang() === "en" ? "● Updating..." : getLang() === "ru" ? "● Обновление..." : "● Оновлення...";
+        let anyError = false;
+        try {
+          try { await fetchWeatherAndSun(); }
+          catch (e) {
+            anyError = true;
+            const el=document.getElementById("weatherUpdated");
+            if(el){el.textContent=getLang()==="en"?"Weather service unavailable":getLang()==="ru"?"Нет связи с погодным сервисом":"Немає зв’язку з погодним сервісом";el.title=String(e&&e.message?e.message:e);}
+          }
+          try { await fetchNbuRates(); } catch (e) { anyError = true; }
+          try { await fetchAirAlert(); } catch (e) { anyError = true; }
+          const now = new Date();
+          const stamp = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+          lastUpdateChip.textContent = (getLang()==="en"?"Updated: ":getLang()==="ru"?"Обновлено: ":"Оновлено: ")+stamp;
+          if (!anyError) {
+            syncChip.className="chip ok";
+            syncChip.textContent=getLang()==="en"?"● Data is up to date":getLang()==="ru"?"● Данные актуальны":"● Дані актуальні";
+            if(refreshRetryTimer){clearTimeout(refreshRetryTimer);refreshRetryTimer=null;}
+          } else {
+            syncChip.className="chip warn";
+            syncChip.textContent=getLang()==="ru"?"● Повторная попытка через 20 сек.":"● Повторна спроба через 20 с";
+            if(refreshRetryTimer)clearTimeout(refreshRetryTimer);
+            refreshRetryTimer=setTimeout(()=>{refreshRetryTimer=null;if(!document.hidden)refreshAllData(true);},20000);
+          }
+        } finally {
+          refreshInProgress = false;
+          if(refreshQueued){refreshQueued=false;refreshAllData(true);}
+        }
+      }
+
+      function orthodoxEaster(year) {
+        const a = year % 4, b = year % 7, c = year % 19;
+        const d = (19 * c + 15) % 30, e = (2 * a + 4 * b - d + 34) % 7;
+        const month = Math.floor((d + e + 114) / 31);
+        const day = ((d + e + 114) % 31) + 1;
+        const julian = new Date(Date.UTC(year, month - 1, day));
+        julian.setUTCDate(julian.getUTCDate() + 13);
+        return new Date(julian.getUTCFullYear(), julian.getUTCMonth(), julian.getUTCDate());
+      }
+
+      function getUkraineHolidays(year) {
+        const ru = getLang() === "ru", en = getLang() === "en";
+        const englishNames = {
+          "Новий рік":"New Year's Day","Богоявлення (Водохреще)":"Epiphany","День Соборності України":"Unity Day",
+          "Міжнародний день пам’яті жертв Голокосту":"International Holocaust Remembrance Day","День пам’яті Героїв Крут":"Kruty Heroes Remembrance Day",
+          "День святого Валентина":"Valentine's Day","Національний день молитви":"National Day of Prayer","День Героїв Небесної Сотні":"Heavenly Hundred Heroes Remembrance Day",
+          "Міжнародний день рідної мови":"International Mother Language Day","Міжнародний жіночий день":"International Women's Day",
+          "День народження Тараса Шевченка":"Taras Shevchenko's Birthday","День українського добровольця":"Ukrainian Volunteer Day",
+          "День Національної гвардії України":"National Guard of Ukraine Day","День Чорнобильської трагедії":"Chornobyl Disaster Remembrance Day",
+          "День прикордонника України":"Border Guard Day","День праці":"Labour Day","День пам’яті та перемоги над нацизмом":"Day of Remembrance and Victory over Nazism",
+          "Міжнародний день захисту дітей":"International Children's Day","День Конституції України":"Constitution Day of Ukraine",
+          "День Української Державності":"Ukrainian Statehood Day","Міжнародний день молоді":"International Youth Day",
+          "День Державного Прапора України":"State Flag Day of Ukraine","День Незалежності України":"Independence Day of Ukraine",
+          "День знань":"Knowledge Day","День захисників і захисниць України":"Defenders of Ukraine Day",
+          "День української писемності та мови":"Ukrainian Writing and Language Day","День Гідності та Свободи":"Dignity and Freedom Day",
+          "День апостола Андрія Первозваного":"St Andrew's Day","День Збройних Сил України":"Armed Forces Day of Ukraine",
+          "День святого Миколая":"St Nicholas Day","Різдво Христове":"Christmas Day","Переддень Нового року":"New Year's Eve",
+          "День матері":"Mother's Day","День вишиванки":"Vyshyvanka Day","День Києва":"Kyiv Day","День батька":"Father's Day",
+          "День працівників освіти":"Education Workers' Day","Стрітення Господнє":"The Presentation of the Lord","Благовіщення Пресвятої Богородиці":"Annunciation of the Theotokos","Різдво Іоана Предтечі":"Nativity of St John the Baptist","Святих апостолів Петра і Павла":"Saints Peter and Paul","Преображення Господнє":"Transfiguration of the Lord","Успіння Пресвятої Богородиці":"Dormition of the Theotokos","Різдво Пресвятої Богородиці":"Nativity of the Theotokos","Воздвиження Хреста Господнього":"Exaltation of the Holy Cross","Покрова Пресвятої Богородиці":"Protection of the Theotokos","Введення у храм Пресвятої Богородиці":"Entrance of the Theotokos into the Temple","Усікновення голови Іоана Предтечі":"Beheading of St John the Baptist","Вхід Господній у Єрусалим":"Palm Sunday","Великий четвер":"Maundy Thursday","Лазарева субота":"Lazarus Saturday","Вознесіння Господнє":"Ascension of the Lord","Вербна неділя":"Palm Sunday","Страсна п’ятниця":"Good Friday",
+          "Великдень":"Easter","Трійця":"Trinity Sunday"
+        };
+        const fixed = [
+          ["01-01","Новий рік","Новый год"],["01-06","Богоявлення (Водохреще)","Крещение Господне"],["02-02","Стрітення Господнє","Сретение Господне"],
+          ["01-22","День Соборності України","День Соборности Украины"],["01-27","Міжнародний день пам’яті жертв Голокосту","Международный день памяти жертв Холокоста"],
+          ["01-29","День пам’яті Героїв Крут","День памяти Героев Крут"],["02-14","День святого Валентина","День святого Валентина"],["02-24","Національний день молитви","Национальный день молитвы"],
+          ["02-20","День Героїв Небесної Сотні","День Героев Небесной Сотни"],["02-21","Міжнародний день рідної мови","Международный день родного языка"],
+          ["03-08","Міжнародний жіночий день","Международный женский день"],["03-25","Благовіщення Пресвятої Богородиці","Благовещение Пресвятой Богородицы"],["03-09","День народження Тараса Шевченка","День рождения Тараса Шевченко"],
+          ["03-14","День українського добровольця","День украинского добровольца"],["03-26","День Національної гвардії України","День Национальной гвардии Украины"],
+          ["04-26","День Чорнобильської трагедії","День Чернобыльской трагедии"],["04-30","День прикордонника України","День пограничника Украины"],
+          ["05-01","День праці","День труда"],["05-08","День пам’яті та перемоги над нацизмом","День памяти и победы над нацизмом"],
+          ["06-01","Міжнародний день захисту дітей","Международный день защиты детей"],["06-24","Різдво Іоана Предтечі","Рождество Иоанна Предтечи"],["06-29","Святих апостолів Петра і Павла","Святых апостолов Петра и Павла"],["06-28","День Конституції України","День Конституции Украины"],
+          ["07-15","День Української Державності","День Украинской Государственности"],["08-06","Преображення Господнє","Преображение Господне"],["08-12","Міжнародний день молоді","Международный день молодёжи"],["08-15","Успіння Пресвятої Богородиці","Успение Пресвятой Богородицы"],["08-29","Усікновення голови Іоана Предтечі","Усекновение главы Иоанна Предтечи"],
+          ["08-23","День Державного Прапора України","День Государственного флага Украины"],["08-24","День Незалежності України","День независимости Украины"],
+          ["09-01","День знань","День знаний"],["09-08","Різдво Пресвятої Богородиці","Рождество Пресвятой Богородицы"],["09-14","Воздвиження Хреста Господнього","Воздвижение Креста Господня"],["10-01","Покрова Пресвятої Богородиці","Покров Пресвятой Богородицы"],["10-01","День захисників і захисниць України","День защитников и защитниц Украины"],
+          ["10-27","День української писемності та мови","День украинской письменности и языка"],["11-21","Введення у храм Пресвятої Богородиці","Введение во храм Пресвятой Богородицы"],["11-21","День Гідності та Свободи","День достоинства и свободы"],
+          ["11-30","День апостола Андрія Первозваного","День апостола Андрея Первозванного"],["12-06","День Збройних Сил України","День Вооружённых сил Украины"],
+          ["12-06","День святого Миколая","День святого Николая"],["12-25","Різдво Христове","Рождество Христово"],["12-31","Переддень Нового року","Канун Нового года"]
+        ].map(([md,uk,ruName])=>{const churchNames=["Богоявлення","Богоявление","Крещение Господне","Стрітення","Сретение","Благовіщення","Благовещение","Різдво Іоана","Рождество Иоанна","апостолів Петра","апостолов Петра","Преображення","Преображение","Успіння","Успение","Усікновення","Усекновение","Різдво Пресвятої","Рождество Пресвятой","Воздвиження","Воздвижение","Покрова","Покров","Введення у храм","Введение во храм","апостола Андр","апостола Андрей","святого Миколая","святого Николая","Різдво Христове","Рождество Христово"];const name=en?(englishNames[uk]||uk):ru?ruName:uk;return {date:year+"-"+md,name,church:churchNames.some(x=>uk.includes(x)||ruName.includes(x))}});
+        const dateKey = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+        const nthWeekday = (month, weekday, nth) => { const first=new Date(year,month-1,1); return new Date(year,month-1,1+((weekday-first.getDay()+7)%7)+(nth-1)*7); };
+        const lastWeekday = (month, weekday) => { const last=new Date(year,month,0); return new Date(year,month-1,last.getDate()-((last.getDay()-weekday+7)%7)); };
+        [[nthWeekday(5,0,2),"День матері","День матери"],[nthWeekday(5,4,3),"День вишиванки","День вышиванки"],[lastWeekday(5,0),"День Києва","День Киева"],[nthWeekday(6,0,3),"День батька","День отца"],[nthWeekday(10,0,1),"День працівників освіти","День работников образования"]].forEach(([d,uk,ruName])=>fixed.push({date:dateKey(d),name:en?(englishNames[uk]||uk):ru?ruName:uk}));
+        const easter=orthodoxEaster(year); const trinity=new Date(easter);trinity.setDate(trinity.getDate()+49);
+        const palm=new Date(easter);palm.setDate(palm.getDate()-7);
+        const lazarus=new Date(easter);lazarus.setDate(lazarus.getDate()-8);
+        const thursday=new Date(easter);thursday.setDate(thursday.getDate()-3);
+        const friday=new Date(easter);friday.setDate(friday.getDate()-2);
+        const ascension=new Date(easter);ascension.setDate(ascension.getDate()+39);
+        fixed.push(
+          {date:dateKey(lazarus),name:en?"Lazarus Saturday":ru?"Лазарева суббота":"Лазарева субота",church:true},
+          {date:dateKey(palm),name:en?"Palm Sunday":ru?"Вербное воскресенье":"Вербна неділя",church:true},
+          {date:dateKey(thursday),name:en?"Maundy Thursday":ru?"Великий четверг":"Великий четвер",church:true},
+          {date:dateKey(friday),name:en?"Good Friday":ru?"Страстная пятница":"Страсна п’ятниця",church:true},
+          {date:dateKey(easter),name:en?"Easter":ru?"Пасха":"Великдень",church:true},
+          {date:dateKey(ascension),name:en?"Ascension of the Lord":ru?"Вознесение Господне":"Вознесіння Господнє",church:true},
+          {date:dateKey(trinity),name:en?"Trinity Sunday":ru?"Троица":"Трійця",church:true}
+        );
+        return fixed.sort((a,b)=>a.date.localeCompare(b.date));
+      }
+
+      const PERSONAL_DATES_KEY = "meteoPersonalDates";
+      const PERSONAL_DATES_BACKUP_KEY = "meteoPersonalDatesBackup";
+      function normalizePersonalDates(value) {
+        if (!Array.isArray(value)) return [];
+        return value.filter(item => {
+          if (!item || typeof item.title !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(item.date)) return false;
+          const p=item.date.split("-").map(Number),d=new Date(p[0],p[1]-1,p[2]);
+          return d.getFullYear()===p[0]&&d.getMonth()===p[1]-1&&d.getDate()===p[2]&&item.title.trim().length>0;
+        }).map(item=>({
+          date:item.date,title:item.title.trim().slice(0,60),icon:typeof item.icon==="string"?item.icon.slice(0,8):"📌",
+          repeatYearly:item.repeatYearly===true,countAge:item.countAge===true&&item.repeatYearly===true
+        }));
+      }
+      function savePersonalDates(items) {
+        const clean=normalizePersonalDates(items),serialized=JSON.stringify(clean);
+        localStorage.setItem(PERSONAL_DATES_KEY,serialized);
+        try{localStorage.setItem(PERSONAL_DATES_BACKUP_KEY,JSON.stringify({version:1,savedAt:new Date().toISOString(),dates:clean}));}catch(e){}
+        return clean;
+      }
+      function getPersonalDates() {
+        try {
+          const raw=localStorage.getItem(PERSONAL_DATES_KEY);
+          if(raw!==null)return normalizePersonalDates(JSON.parse(raw));
+          const backup=JSON.parse(localStorage.getItem(PERSONAL_DATES_BACKUP_KEY)||"null");
+          const restored=normalizePersonalDates(backup&&backup.dates);
+          if(restored.length)localStorage.setItem(PERSONAL_DATES_KEY,JSON.stringify(restored));
+          return restored;
+        } catch (e) {
+          try {
+            const backup=JSON.parse(localStorage.getItem(PERSONAL_DATES_BACKUP_KEY)||"null");
+            return normalizePersonalDates(backup&&backup.dates);
+          } catch (ignored) { return []; }
+        }
+      }
+      const personalDateModal=document.getElementById("personalDateModal");
+      const personalDateForm=document.getElementById("personalDateForm");
+      const pdDate=document.getElementById("pdDate");
+      const pdName=document.getElementById("pdName");
+      const pdRepeat=document.getElementById("pdRepeat");
+      const pdAge=document.getElementById("pdAge");
+      const pdCustomEmoji=document.getElementById("pdCustomEmoji");
+      let pdSelectedEmoji="🎂";
+      function closePersonalDateModal(){personalDateModal.classList.remove("open");personalDateModal.setAttribute("aria-hidden","true");}
+      function selectPersonalEmoji(value){
+        pdSelectedEmoji=value||"📌";
+        pdCustomEmoji.value="";
+        personalDateModal.querySelectorAll(".pd-emoji").forEach(button=>button.classList.toggle("selected",button.getAttribute("data-emoji")===pdSelectedEmoji));
+      }
+      function addPersonalDate(){
+        const now=new Date();
+        pdDate.value=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+        pdName.value="";pdRepeat.checked=true;pdAge.checked=false;pdAge.disabled=false;selectPersonalEmoji("🎂");
+        const ru=getLang()==="ru",en=getLang()==="en";
+        document.getElementById("personalDateTitle").textContent=en?"New personal date":ru?"Новая личная дата":"Нова особиста дата";
+        document.getElementById("pdNameLabel").textContent=en?"Event name":ru?"Название события":"Назва події";
+        pdName.placeholder=en?"For example: Wife's birthday":ru?"Например: День рождения жены":"Наприклад: День народження дружини";
+        document.getElementById("pdDateLabel").textContent=en?"Date":ru?"Дата":"Дата";
+        document.getElementById("pdEmojiLabel").textContent=en?"Choose an icon":ru?"Выбери значок":"Обери значок";
+        pdCustomEmoji.placeholder=en?"Another emoji: choose it on the keyboard":ru?"Другой эмодзи: выбери на клавиатуре":"Інший емодзі: обери на клавіатурі";
+        document.getElementById("pdOtherEmoji").textContent=en?"Other emoji":ru?"Другой эмодзи":"Інший емодзі";
+        document.getElementById("pdRepeatLabel").textContent=en?"Repeat every year":ru?"Повторять ежегодно":"Повторювати щороку";
+        document.getElementById("pdAgeLabel").textContent=en?"Calculate age":ru?"Считать возраст":"Рахувати вік";
+        document.getElementById("pdCancel").textContent=en?"Cancel":ru?"Отмена":"Скасувати";
+        document.getElementById("pdSave").textContent=en?"Save date":ru?"Сохранить":"Зберегти";
+        personalDateModal.classList.add("open");personalDateModal.setAttribute("aria-hidden","false");
+        window.setTimeout(()=>pdName.focus(),100);
+      }
       const personalBackupText=document.getElementById("personalDatesBackupText");
       const personalBackupStatus=document.getElementById("personalDatesBackupStatus");
       function personalBackupPayload(){

@@ -674,18 +674,8 @@ html[data-theme="light"][data-palette="ocean"] { --accent:#0f766e; --card-border
 html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:rgba(71,85,105,.18); --chip-bg:rgba(71,85,105,.07); }
 
 /* Ukraine holidays and live air-alert indicator */
-/* Personal date management, compact and Safari 12 compatible */
-.card-calendar .personal-dates-panel{margin-top:8px;padding:7px 10px;border:1px solid var(--card-border);border-radius:10px;background:rgba(4,8,16,.28)}
-.card-calendar .personal-dates-heading{margin-bottom:4px;color:var(--text-muted);font-size:10px;font-weight:800;letter-spacing:.06em}
-.card-calendar .personal-date-row{display:flex;align-items:center;min-width:0;padding:4px 0}
-.card-calendar .personal-date-row+.personal-date-row{border-top:1px solid var(--card-border)}
-.card-calendar .personal-date-icon{flex:0 0 25px;font-size:15px}
-.card-calendar .personal-date-copy{flex:1 1 auto;min-width:0}
-.card-calendar .personal-date-name{display:block;color:var(--text-main);font-size:11px;font-weight:700;overflow-wrap:anywhere}
-.card-calendar .personal-date-value{display:block;color:var(--text-muted);font-size:9px}
-.card-calendar .personal-date-delete{flex:0 0 30px;width:30px;height:30px;margin-left:6px;border:1px solid rgba(248,113,113,.35);border-radius:8px;background:rgba(248,113,113,.08);color:#fca5a5;font-size:15px;line-height:1;cursor:pointer}
-.card-calendar .personal-date-empty{color:var(--text-muted);font-size:10px}
-
+/* Swipe left on a personal holiday row to delete it */
+.card-calendar .personal-holiday-item{touch-action:pan-y;}
 /* Compact two-event holiday panel, compatible with Safari 12 */
 .card-calendar .holiday-next{display:block!important;min-width:0!important;margin-top:auto!important;padding:8px 11px!important;border:1px solid var(--card-border)!important;border-radius:12px!important;background:rgba(4,8,16,.42)!important;}
 .card-calendar .holiday-list-head{margin:0 0 5px;color:var(--text-muted);font-size:10px;font-weight:800;letter-spacing:.08em;line-height:1.2;}
@@ -2056,7 +2046,6 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       <span class="calendar-week-number" id="calendarWeekNumber">Тиждень 49</span>
     </div>
     <div class="week-grid" id="weekGrid"></div>
-    <div class="personal-dates-panel" id="personalDatesPanel" hidden><div class="personal-dates-heading" id="personalDatesHeading"></div><div class="personal-dates-list" id="personalDatesList"></div></div>
     <div class="holiday-next" id="holidayNext">
       <div class="holiday-list-head" id="holidayCaption">Найближчі свята</div>
       <div class="holiday-list" id="holidayList">
@@ -2784,46 +2773,6 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           window.alert(en ? "Could not save the date. Browser storage may be full." : ru ? "Не удалось сохранить дату. Возможно, память браузера заполнена." : "Не вдалося зберегти дату. Можливо, пам’ять браузера заповнена.");
         }
       }
-      function renderPersonalDates() {
-        const panel=document.getElementById("personalDatesPanel");
-        const heading=document.getElementById("personalDatesHeading");
-        const list=document.getElementById("personalDatesList");
-        if(!panel||!heading||!list)return;
-        const ru=getLang()==="ru",en=getLang()==="en";
-        const items=getPersonalDates().slice().sort((a,b)=>a.date.localeCompare(b.date));
-        panel.hidden=false;
-        heading.textContent=en?"MY DATES":ru?"МОИ ДАТЫ":"МОЇ ДАТИ";
-        list.innerHTML="";
-        if(!items.length){
-          const empty=document.createElement("div");
-          empty.className="personal-date-empty";
-          empty.textContent=en?"No saved personal dates":ru?"Личных дат пока нет":"Особистих дат поки немає";
-          list.appendChild(empty);
-          return;
-        }
-        items.forEach((event,index)=>{
-          const row=document.createElement("div");row.className="personal-date-row";
-          const icon=document.createElement("span");icon.className="personal-date-icon";icon.textContent=event.icon||"📌";
-          const copy=document.createElement("span");copy.className="personal-date-copy";
-          const name=document.createElement("span");name.className="personal-date-name";name.textContent=event.title;
-          const date=document.createElement("span");date.className="personal-date-value";date.textContent=event.date.split("-").reverse().join(".");
-          copy.appendChild(name);copy.appendChild(date);
-          const del=document.createElement("button");del.type="button";del.className="personal-date-delete";del.textContent="×";
-          del.setAttribute("aria-label",en?"Delete "+event.title:ru?"Удалить "+event.title:"Видалити "+event.title);
-          del.addEventListener("click",()=>{
-            const confirmText=en?"Delete this personal date?":ru?"Удалить эту личную дату?":"Видалити цю особисту дату?";
-            if(!window.confirm(confirmText))return;
-            const current=getPersonalDates();
-            const target=current[index];
-            if(!target)return;
-            current.splice(index,1);
-            try{localStorage.setItem(PERSONAL_DATES_KEY,JSON.stringify(current));renderCalendar(new Date());}
-            catch(e){window.alert(en?"Could not update saved dates.":ru?"Не удалось обновить сохранённые даты.":"Не вдалося оновити збережені дати.");}
-          });
-          row.appendChild(icon);row.appendChild(copy);row.appendChild(del);list.appendChild(row);
-        });
-      }
-
       const calendarAddDateButton = document.getElementById("calendarAddDate");
       if (calendarAddDateButton) calendarAddDateButton.addEventListener("click",addPersonalDate);
 
@@ -2861,7 +2810,6 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         };
         const holidayIcon=h=>({military:"🛡️",memorial:"🕯️",church:"✝️",heart:"❤️",national:"🇺🇦",general:"🎉"})[holidayType(h)];
         const personalDates = getPersonalDates();
-        renderPersonalDates();
         const personalDateMap = {};
         personalDates.forEach(item => { (personalDateMap[item.date] || (personalDateMap[item.date]=[])).push(item); });
         const weekGrid=document.getElementById("weekGrid");
@@ -2929,14 +2877,30 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
               const eventDate=new Date(Number(parts[0]),Number(parts[1])-1,Number(parts[2]));
               const daysAway=Math.round((eventDate-todayDate)/86400000);
               const countdown=daysAway===0?(en?"Today":ru?"Сегодня":"Сьогодні"):daysAway===1?(en?"Tomorrow":ru?"Завтра":"Завтра"):(en?"In "+daysAway+" days":ru?"Через "+daysAway+" дн.":"Через "+daysAway+" дн.");
-              const item=document.createElement("div");item.className="holiday-item"+(daysAway===0?" is-today":"")+" holiday-type-"+holidayType(event);
+              const item=document.createElement("div");item.className="holiday-item"+(daysAway===0?" is-today":"")+" holiday-type-"+holidayType(event)+(event.personal?" personal-holiday-item":"");
               const badge=document.createElement("span");badge.className="holiday-item-icon";badge.textContent=(event.personal?(event.icon||"📌"):holidayIcon(event));
               const copy=document.createElement("span");copy.className="holiday-item-copy";
               const title=document.createElement("span");title.className="holiday-item-name";title.textContent=event.name;
               const meta=document.createElement("span");meta.className="holiday-item-countdown";meta.textContent=countdown;
               copy.appendChild(title);copy.appendChild(meta);
               const dateLabel=document.createElement("span");dateLabel.className="holiday-item-date";dateLabel.textContent=parts[2]+"."+parts[1];
-              item.appendChild(badge);item.appendChild(copy);item.appendChild(dateLabel);holidayList.appendChild(item);
+              item.appendChild(badge);item.appendChild(copy);item.appendChild(dateLabel);
+              if(event.personal){
+                let startX=0,startY=0;
+                item.addEventListener("touchstart",e=>{if(e.touches&&e.touches.length===1){startX=e.touches[0].clientX;startY=e.touches[0].clientY;}},{passive:true});
+                item.addEventListener("touchend",e=>{
+                  if(!e.changedTouches||!e.changedTouches.length)return;
+                  const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;
+                  if(dx>-55||Math.abs(dx)<Math.abs(dy)*1.4)return;
+                  const saved=getPersonalDates();
+                  const index=saved.findIndex(entry=>entry.date===event.date&&entry.title===event.name);
+                  if(index<0)return;
+                  saved.splice(index,1);
+                  try{localStorage.setItem(PERSONAL_DATES_KEY,JSON.stringify(saved));renderCalendar(new Date());}
+                  catch(err){window.alert(en?"Could not delete this date.":ru?"Не удалось удалить эту дату.":"Не вдалося видалити цю дату.");}
+                },{passive:true});
+              }
+              holidayList.appendChild(item);
             });
           }
         }

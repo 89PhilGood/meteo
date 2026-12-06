@@ -2051,6 +2051,27 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 @keyframes calendarSlideNext{from{opacity:.55;transform:translate3d(22px,0,0);}to{opacity:1;transform:translate3d(0,0,0);}}
 @keyframes calendarSlidePrev{from{opacity:.55;transform:translate3d(-22px,0,0);}to{opacity:1;transform:translate3d(0,0,0);}}
 @media(prefers-reduced-motion:reduce){.card-calendar #weekGrid.calendar-slide-next,.card-calendar #weekGrid.calendar-slide-prev{animation:none!important;}}
+
+
+    /* Personal-date emoji stay inside a fixed slot, regardless of emoji count */
+    .card-calendar .holiday-item-icon{
+      box-sizing:border-box!important;
+      flex:0 0 28px!important;
+      width:28px!important;
+      min-width:28px!important;
+      max-width:28px!important;
+      overflow:hidden!important;
+      white-space:nowrap!important;
+      text-overflow:clip!important;
+    }
+    @media screen and (orientation:landscape) and (min-width:768px) and (max-width:1050px){
+      .card-calendar .holiday-item-icon{
+        flex-basis:26px!important;
+        width:26px!important;
+        min-width:26px!important;
+        max-width:26px!important;
+      }
+    }
 </style>
 <!-- Ukraine air alerts and holiday calendar -->
 </head>
@@ -2843,7 +2864,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         const icon = window.prompt(en ? "Icon (emoji):" : ru ? "Значок (эмодзи):" : "Значок (емодзі):","📌");
         if (icon === null) return;
         const items = getPersonalDates();
-        items.push({date:normalizedDate,title:title.trim().slice(0,60),icon:icon.trim().slice(0,4)||"📌"});
+        items.push({date:normalizedDate,title:title.trim().slice(0,60),icon:icon.trim()||"📌"});
         try {
           localStorage.setItem(PERSONAL_DATES_KEY,JSON.stringify(items));
           renderCalendar(new Date());

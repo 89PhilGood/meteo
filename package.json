@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "scripts": {
+    "build:legacy": "node scripts/build-legacy.js"
+  },
+  "devDependencies": {
+    "@babel/core": "7.26.10",
+    "@babel/preset-env": "7.26.9",
+    "postcss": "8.5.3"
+  }
+}

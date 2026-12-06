@@ -2491,11 +2491,12 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
               const eventDate=new Date(Number(parts[0]),Number(parts[1])-1,Number(parts[2]));
               const daysAway=Math.round((eventDate-todayDate)/86400000);
               const records=holidays.filter(h=>h.date===date);
-              const isChurch=records.some(h=>h.church);
               const allNames=names.join(" • ");
               const lower=allNames.toLocaleLowerCase();
               const isMemorial=/пам|голокост|чорноб|черноб|героїв крут|героев крут|heavenly hundred|remembrance|memorial/.test(lower);
-              const icon=isMemorial?"🕯️":isChurch?"✝️":/день матері|день матери|valentine|святого валентина/.test(lower)?"❤️":/незалеж|державн|конституц|прапор|соборност|зброй|захисник|defence|independence|constitution/.test(lower)?"🇺🇦":"🎉";
+              const isMilitary=/зброй|вооруж|armed forces|national guard|національної гвардії|национальной гвардии/.test(lower);
+              const isChurch=records.length>0&&records.every(h=>h.church);
+              const icon=isMilitary?"🛡️":isMemorial?"🕯️":isChurch?"✝️":/день матері|день матери|valentine|святого валентина/.test(lower)?"❤️":/незалеж|державн|конституц|прапор|соборност|захисник|defence|independence|constitution/.test(lower)?"🇺🇦":"🎉";
               const countdown=daysAway===0?(en?"Today":ru?"Сегодня":"Сьогодні"):daysAway===1?(en?"Tomorrow":ru?"Завтра":"Завтра"):(en?"In "+daysAway+" days":ru?"Через "+daysAway+" дн.":"Через "+daysAway+" дн.");
               const item=document.createElement("div");item.className="holiday-item"+(daysAway===0?" is-today":"");
               const badge=document.createElement("span");badge.className="holiday-item-icon";badge.textContent=icon;

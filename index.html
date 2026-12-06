@@ -2162,6 +2162,76 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
     white-space:nowrap!important;
   }
 }
+
+    
+    /* Final iPad holiday row layout: one icon column, readable text, Safari 12 */
+    @media screen and (min-width:768px) and (max-width:1050px){
+      .card-calendar .holiday-item{
+        display:flex!important;
+        flex-direction:row!important;
+        align-items:center!important;
+        justify-content:flex-start!important;
+        gap:0!important;
+        width:100%!important;
+        min-width:0!important;
+        box-sizing:border-box!important;
+        overflow:visible!important;
+      }
+      .card-calendar .holiday-item-icon{
+        position:static!important;
+        display:block!important;
+        box-sizing:border-box!important;
+        flex:0 0 42px!important;
+        width:42px!important;
+        min-width:42px!important;
+        max-width:42px!important;
+        height:auto!important;
+        margin:0 10px 0 0!important;
+        padding:0!important;
+        overflow:visible!important;
+        white-space:nowrap!important;
+        text-align:left!important;
+        font-size:18px!important;
+        line-height:1.1!important;
+        letter-spacing:0!important;
+        transform:none!important;
+      }
+      .card-calendar .holiday-item-copy{
+        position:static!important;
+        display:block!important;
+        flex:1 1 0!important;
+        width:0!important;
+        min-width:0!important;
+        margin:0!important;
+        padding:0!important;
+        overflow:visible!important;
+        text-align:left!important;
+      }
+      .card-calendar .holiday-item-name{
+        display:block!important;
+        min-width:0!important;
+        max-height:none!important;
+        overflow:visible!important;
+        white-space:normal!important;
+        word-wrap:break-word!important;
+        overflow-wrap:break-word!important;
+        word-break:normal!important;
+        line-height:1.25!important;
+        text-align:left!important;
+      }
+      .card-calendar .holiday-item-category,
+      .card-calendar .holiday-item-countdown{
+        display:block!important;
+        white-space:normal!important;
+        line-height:1.2!important;
+      }
+      .card-calendar .holiday-item-date{
+        display:inline-block!important;
+        flex:0 0 auto!important;
+        margin:0 0 0 8px!important;
+        white-space:nowrap!important;
+      }
+    }
 </style>
 <!-- Ukraine air alerts and holiday calendar -->
 </head>

@@ -1826,6 +1826,96 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
     .weather-moon-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 20px;width:20px;height:20px;font-size:18px;line-height:1}
     .weather-moon-item #moonPhaseName{font-size:inherit;font-weight:inherit;line-height:1.2}
     .weather-moon-item #moonPhaseIllumination{font-size:clamp(10px,1vw,14px);font-weight:700;color:var(--text-main);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+    /* iPad mini 2 landscape: orderly centered astronomy stack, Safari 12-safe */
+    @media screen and (min-width:768px) and (max-width:1050px) and (orientation:landscape) {
+      .card-weather .weather-sun-panel {
+        display:grid!important;
+        grid-template-columns:1fr 1fr!important;
+        grid-template-rows:auto auto auto!important;
+        align-items:center!important;
+        justify-items:stretch!important;
+        width:100%!important;
+        min-width:0!important;
+        margin-top:10px!important;
+        padding:5px 0!important;
+        grid-row-gap:5px!important;
+        grid-column-gap:0!important;
+      }
+      .card-weather .weather-sun-panel > * + * { margin-top:0!important; }
+      .card-weather .weather-sun-item {
+        display:flex!important;
+        flex-direction:row!important;
+        align-items:center!important;
+        justify-content:center!important;
+        width:100%!important;
+        min-width:0!important;
+        margin:0!important;
+        padding:4px 2px!important;
+        white-space:nowrap!important;
+      }
+      .card-weather .weather-sun-item:nth-child(1) { grid-column:1!important; grid-row:1!important; }
+      .card-weather .weather-sun-item:nth-child(2) { grid-column:2!important; grid-row:1!important; }
+      .card-weather .weather-daylight {
+        grid-column:1 / 3!important;
+        grid-row:2!important;
+        display:flex!important;
+        flex-direction:row!important;
+        align-items:center!important;
+        justify-content:center!important;
+        width:100%!important;
+        margin:0!important;
+        padding:4px 0!important;
+        white-space:nowrap!important;
+      }
+      .card-weather .weather-sun-item.weather-moon-item {
+        grid-column:1 / 3!important;
+        grid-row:3!important;
+        display:flex!important;
+        flex-direction:row!important;
+        align-items:center!important;
+        justify-content:center!important;
+        width:100%!important;
+        min-width:0!important;
+        margin:0!important;
+        padding:7px 4px 2px!important;
+        border-top:1px solid rgba(255,255,255,.10)!important;
+        white-space:nowrap!important;
+        text-align:center!important;
+      }
+      .card-weather .weather-moon-item .weather-sun-label {
+        display:inline-flex!important;
+        flex:0 0 auto!important;
+        align-items:center!important;
+        justify-content:center!important;
+        white-space:nowrap!important;
+        margin:0 7px 0 0!important;
+        font-size:14px!important;
+        letter-spacing:0!important;
+      }
+      .card-weather .weather-moon-icon {
+        display:inline-flex!important;
+        flex:0 0 20px!important;
+        width:20px!important;
+        align-items:center!important;
+        justify-content:center!important;
+        margin-right:6px!important;
+      }
+      .card-weather .weather-moon-item #moonPhaseName {
+        display:inline!important;
+        white-space:nowrap!important;
+        word-break:keep-all!important;
+        overflow-wrap:normal!important;
+      }
+      .card-weather .weather-moon-item #moonPhaseIllumination {
+        display:inline-block!important;
+        flex:0 0 auto!important;
+        white-space:nowrap!important;
+        margin:0!important;
+        font-size:14px!important;
+      }
+    }
+
 </style>
 <!-- Ukraine air alerts and holiday calendar -->
 </head>

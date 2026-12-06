@@ -1176,6 +1176,68 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       .ticker-card #globalSettingsBtn {
         font-size:10px; padding:4px 5px; margin-left:5px;
       }
+
+      /* Safari 12: fixed calendar row, no vertical grid stretching */
+      .card-calendar .week-grid {
+        display:grid!important;
+        grid-template-columns:repeat(7,minmax(0,1fr))!important;
+        grid-template-rows:64px!important;
+        flex:0 0 68px!important;
+        height:68px!important; min-height:68px!important; max-height:68px!important;
+        align-content:start!important; align-items:stretch!important;
+        margin-top:7px!important; margin-bottom:8px!important;
+      }
+      .card-calendar .day-cell {
+        display:flex!important; flex:initial!important;
+        flex-direction:column!important; align-items:center!important;
+        justify-content:center!important; height:64px!important;
+        min-height:64px!important; max-height:64px!important;
+        padding:5px 2px!important; margin:0!important;
+        overflow:hidden;
+      }
+      .card-calendar .day-name {
+        display:block; margin:0 0 3px!important;
+        font-size:14px!important; line-height:1.15!important;
+      }
+      .card-calendar .day-num {
+        display:block; margin:0!important;
+        font-size:22px!important; line-height:1.15!important;
+      }
+
+      /* Ticker: fixed-width side controls, flexible clipped center */
+      .ticker-card { width:100%; min-width:0; justify-content:flex-start; }
+      .ticker-card #airAlertStatus {
+        display:block; flex:0 0 142px!important;
+        width:142px!important; min-width:142px!important; max-width:142px!important;
+        white-space:nowrap!important; overflow:hidden; text-overflow:ellipsis;
+        margin:0!important;
+      }
+      .ticker-card .ticker-label {
+        display:block; flex:0 0 auto!important;
+        white-space:nowrap; margin-left:6px!important; margin-right:0!important;
+      }
+      .ticker-card .ticker-track {
+        display:block!important; flex:1 1 0%!important;
+        width:0!important; min-width:0!important; max-width:none!important;
+        overflow:hidden!important; white-space:nowrap;
+        margin-left:8px!important; margin-right:6px!important;
+      }
+      .ticker-card .ticker-track .custom-message {
+        max-width:none; white-space:nowrap; font-size:14px!important;
+        opacity:.94; animation-duration:32s!important;
+        -webkit-animation-duration:32s!important;
+      }
+      .ticker-card #syncChip,
+      .ticker-card #lastUpdateChip,
+      .ticker-card #refreshNowBtn,
+      .ticker-card #globalSettingsBtn {
+        display:inline-flex!important; flex:0 0 auto!important;
+        min-width:0!important; max-width:none!important;
+        white-space:nowrap!important; margin-left:4px!important;
+        font-size:10px!important; padding:4px 5px!important;
+      }
+      .ticker-card #syncChip { max-width:105px!important; overflow:hidden; }
+      .ticker-card #lastUpdateChip { max-width:112px!important; overflow:hidden; }
     }
   </style>
 <!-- Ukraine air alerts and holiday calendar -->

@@ -216,8 +216,7 @@
     }
 
     /* Automatic night dimming and whole-dashboard air-alert frame */
-    .dashboard{transition:filter 1.6s ease,transform 1.4s ease-in-out}
-    body.dashboard-dim .dashboard{filter:brightness(.75)}
+    .dashboard{transition:transform 1.4s ease-in-out}
     /* A fixed dim layer is more reliable than filtering a transformed container on iOS */
     #nightDimOverlay{
       position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.25);
@@ -2256,6 +2255,19 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
 #personalDateModal .pd-save{background:var(--accent);color:#06111b;border-color:transparent!important}
 @media(max-width:520px){#personalDateModal{align-items:flex-end;padding:8px}#personalDateModal .personal-date-sheet{max-height:calc(100vh - 16px);border-radius:20px;padding:16px}#personalDateModal .pd-emoji-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}#personalDateModal .pd-emoji{min-height:46px}}
 </style>
+  <script>
+    (function(){
+      try{
+        var test=document.createElement("div"),first=document.createElement("div"),second=document.createElement("div");
+        test.style.cssText="position:absolute;left:-9999px;top:-9999px;display:flex;flex-direction:column;row-gap:1px;visibility:hidden;";
+        first.style.cssText="height:1px;min-height:1px;";
+        second.style.cssText="height:1px;min-height:1px;";
+        test.appendChild(first);test.appendChild(second);document.documentElement.appendChild(test);
+        if(test.getBoundingClientRect().height<3)document.documentElement.classList.add("no-flex-gap");
+        document.documentElement.removeChild(test);
+      }catch(e){document.documentElement.classList.add("no-flex-gap");}
+    })();
+  </script>
 <!-- Ukraine air alerts and holiday calendar -->
 </head>
 <body class="weather-snow">
@@ -2583,9 +2595,9 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
           document.body.classList.add("weather-" + validMode);
           clearParticles();
           const compactEffects = window.matchMedia("(min-width:768px) and (max-width:1050px)").matches;
-          if (validMode === "rain") spawnParticles("rain", compactEffects ? 18 : 40);
-          else if (validMode === "snow") spawnParticles("snow", compactEffects ? 14 : 30);
-          else if (validMode === "storm") spawnParticles("rain", compactEffects ? 20 : 46);
+          if (validMode === "rain") spawnParticles("rain", compactEffects ? 8 : 28);
+          else if (validMode === "snow") spawnParticles("snow", compactEffects ? 6 : 22);
+          else if (validMode === "storm") spawnParticles("rain", compactEffects ? 10 : 32);
           currentMode = validMode;
         }
         weatherEmojiEl.textContent = ICONS[validMode] || "✨";
@@ -2748,6 +2760,7 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
 
       let alertRegions = [];
       let alertRequestId = 0;
+      let alertController = null;
       const alertRegionStorageKey = "meteoAlertRegion";
       function selectedAlertRegion() {
         try { return localStorage.getItem(alertRegionStorageKey) || "kyiv"; } catch(e) { return "kyiv"; }
@@ -2803,6 +2816,10 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
         const region=alertRegions.find(x=>x.slug===slug);
         const regionName=region?((ru||en)?(region.name_en||region.name_uk||region.name):(region.name_uk||region.name)): (slug==="kyiv"?(en?"Kyiv":ru?"Киев":"Київ"):slug);
         const requestId=++alertRequestId;
+        if(alertController)alertController.abort();
+        const controller=new AbortController();
+        alertController=controller;
+        let requestTimeout=null;
         const setState=(state,label)=>{
           if(requestId!==alertRequestId)return;
           el.className="alert-status "+state;
@@ -2813,8 +2830,8 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
           el.href="https://tryvoha.online/";
         };
         try{
-          const controller=new AbortController(),requestTimeout=setTimeout(()=>controller.abort(),10000);
-          const response=await fetch("https://tryvoha.online/api/v1/alerts/"+encodeURIComponent(slug),{cache:"no-store",signal:controller.signal});clearTimeout(requestTimeout);
+          requestTimeout=setTimeout(()=>controller.abort(),10000);
+          const response=await fetch("https://tryvoha.online/api/v1/alerts/"+encodeURIComponent(slug),{cache:"no-store",signal:controller.signal});
           if(!response.ok)throw new Error("HTTP "+response.status);
           const data=await response.json();
           const districtActive=Array.isArray(data.districts_active)&&data.districts_active.length>0;
@@ -2837,6 +2854,9 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
           else setState("unknown","◌ "+regionName.toLocaleUpperCase()+(en?" • NO DATA":ru?" • НЕТ ДАННЫХ":" • НЕМАЄ ДАНИХ"));
         }catch(error){
           setState("unknown","◌ "+regionName.toLocaleUpperCase()+(en?" • OFFLINE":ru?" • НЕТ СВЯЗИ":" • НЕМАЄ ЗВ’ЯЗКУ"));
+        }finally{
+          if(requestTimeout)clearTimeout(requestTimeout);
+          if(alertController===controller)alertController=null;
         }
       }
 
@@ -3502,30 +3522,38 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
   const out=$("output");if(out)out.style.animationDuration=tickerDuration()+"s";
  };
  const feeds={tsn:"https://tsn.ua/rss/full.rss",pravda:"https://www.pravda.com.ua/rss/"};
- let latestNewsText="";
+ let latestNewsText="",newsRequestId=0,newsController=null;
  try{const cached=JSON.parse(localStorage.getItem("meteoNewsCache")||"null");if(cached&&cached.feed===cfg.feed&&Date.now()-cached.savedAt<12*60*60*1000)latestNewsText=cached.text||""}catch(e){}
  const tickerDuration=()=>Math.max(60,240-(Number(cfg.speed)||100));
  const renderTicker=()=>{const out=$("output");if(!out)return;const custom=(cfg.customText||"").trim();const ticker=document.querySelector(".ticker-card");if(ticker)ticker.classList.toggle("custom-static-mode",!!custom);out.textContent=custom||((cfg.news?latestNewsText:"")|| (cfg.lang==="en"?"Add your text in settings":cfg.lang==="ru"?"Добавьте свой текст в настройках":"Додайте власний текст у налаштуваннях"));out.style.animationDuration=tickerDuration()+"s";};
  async function loadNews(){
   const out=$("output"); if(!out)return;
+  const requestId=++newsRequestId,feed=cfg.feed,lang=cfg.lang,url=feeds[feed]||feeds.tsn;
+  if(newsController)newsController.abort();
+  const controller=new AbortController();newsController=controller;
+  let requestTimeout=null;
   renderTicker();
-  const url=feeds[cfg.feed]||feeds.tsn;
   try{
-   const controller=new AbortController(),requestTimeout=setTimeout(()=>controller.abort(),12000);
-    const r=await fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(url),{cache:"no-store",signal:controller.signal});clearTimeout(requestTimeout);
+   requestTimeout=setTimeout(()=>controller.abort(),12000);
+   const r=await fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(url),{cache:"no-store",signal:controller.signal});
    if(!r.ok)throw new Error("RSS proxy "+r.status);
    const data=await r.json();
    const titles=(data.items||[]).map(x=>(x.title||"").trim()).filter(Boolean).slice(0,18);
    if(!titles.length)throw new Error("RSS пустой");
+   if(requestId!==newsRequestId)return;
    latestNewsText=titles.join("   •   ");
-   try{localStorage.setItem("meteoNewsCache",JSON.stringify({savedAt:Date.now(),feed:cfg.feed,text:latestNewsText}))}catch(e){}
+   try{localStorage.setItem("meteoNewsCache",JSON.stringify({savedAt:Date.now(),feed,text:latestNewsText}))}catch(e){}
   }catch(e){
+   if(requestId!==newsRequestId)return;
    let cached=null;try{cached=JSON.parse(localStorage.getItem("meteoNewsCache")||"null")}catch(err){}
-   if(cached&&cached.feed===cfg.feed&&Date.now()-cached.savedAt<12*60*60*1000)latestNewsText=cached.text||"";
-   else latestNewsText=(cfg.lang==="en"?"News temporarily unavailable • ":cfg.lang==="ru"?"Новости временно недоступны • ":"Новини тимчасово недоступні • ")+(cfg.feed==="tsn"?"TSN":cfg.lang==="en"?"Ukrainska Pravda":"Українська правда");
+   if(cached&&cached.feed===feed&&Date.now()-cached.savedAt<12*60*60*1000)latestNewsText=cached.text||"";
+   else latestNewsText=(lang==="en"?"News temporarily unavailable • ":lang==="ru"?"Новости временно недоступны • ":"Новини тимчасово недоступні • ")+(feed==="tsn"?"TSN":lang==="en"?"Ukrainska Pravda":"Українська правда");
    console.warn("News ticker:",e);
+  }finally{
+   if(requestTimeout)clearTimeout(requestTimeout);
+   if(newsController===controller)newsController=null;
   }
-  renderTicker();
+  if(requestId===newsRequestId)renderTicker();
  }
  const panel=$("globalSettings");
  $("globalSettingsBtn").addEventListener("click",()=>{panel.classList.add("open");panel.setAttribute("aria-hidden","false")});
@@ -3611,7 +3639,7 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
   setInterval(() => {
     checkPageVersion();
     updateServiceWorker();
-  }, 5 * 60 * 1000);
+  }, 15 * 60 * 1000);
 })();
 </script>
 
@@ -3744,7 +3772,11 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
  function stop(){ring.classList.remove("open");ring.setAttribute("aria-hidden","true");stopSound();if(navigator.vibrate)navigator.vibrate(0)}
  $("alarmStop").addEventListener("click",stop);
  setInterval(()=>{if(!alarm?.enabled)return;const now=new Date(),key=now.toDateString()+" "+alarm.time;if(now.getHours().toString().padStart(2,"0")+":"+now.getMinutes().toString().padStart(2,"0")===alarm.time&&lastFired!==key){lastFired=key;ringAlarm()}},1000);
- document.addEventListener("keydown",e=>{if(e.key==="Escape"){hide();stop()}});
+ document.addEventListener("keydown",e=>{
+  if(e.key!=="Escape")return;
+  if(modal.classList.contains("open"))hide();
+  if(ring.classList.contains("open"))stop();
+ });
  loadMusic().then(()=>render());
 })();
 </script>
@@ -3979,18 +4011,19 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
   if(stationLoading)return;const loc=weatherLoc();
   if(!force){try{const c=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");if(c&&c.name===loc.name&&Date.now()-c.time<30*60*1000&&Array.isArray(c.stations)){stations=c.stations;renderStationPicker();renderFavoriteStations();return}}catch(e){}}
   stationLoading=true;renderStationPicker();
+  let requestTimeout=null;
   try{
    const dLat=0.075,dLon=0.11,south=Math.max(-90,loc.latitude-dLat),north=Math.min(90,loc.latitude+dLat),west=Math.max(-180,loc.longitude-dLon),east=Math.min(180,loc.longitude+dLon);
    const url=API+"?"+new URLSearchParams({south:south.toFixed(5),west:west.toFixed(5),north:north.toFixed(5),east:east.toFixed(5)});
-   const controller=new AbortController(),requestTimeout=setTimeout(()=>controller.abort(),12000);
-   const response=await fetch(url,{headers:{Accept:"application/json"},cache:"no-store",signal:controller.signal});clearTimeout(requestTimeout);
+   const controller=new AbortController();requestTimeout=setTimeout(()=>controller.abort(),12000);
+   const response=await fetch(url,{headers:{Accept:"application/json"},cache:"no-store",signal:controller.signal});
    if(!response.ok)throw new Error("HTTP "+response.status);
    const data=await response.json();stations=normalizeStations(unwrapStationData(data));
    try{localStorage.setItem(CACHE_KEY,JSON.stringify({name:loc.name,time:Date.now(),stations}))}catch(e){}
    renderStationPicker();renderFavoriteStations();
   }catch(e){
    const box=$("gsFuelStationHint");if(box)box.textContent=isRu()?"Не удалось получить список АЗС. Проверьте соединение и повторите попытку.":"Не вдалося отримати список АЗС. Перевірте з'єднання та повторіть спробу.";
-  }finally{stationLoading=false;renderStationPicker()}
+  }finally{if(requestTimeout)clearTimeout(requestTimeout);stationLoading=false;renderStationPicker()}
  }
  settings=readSettings();if(!settings.fuelType)settings.fuelType="a95";$("gsFuelType").value=currentFuel();
  $("gsFuelType").addEventListener("change",e=>{settings.fuelType=e.target.value;writeSettings();renderPrices();renderFavoriteStations()});

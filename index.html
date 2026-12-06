@@ -1778,6 +1778,31 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   .card-calendar .holiday-item-countdown{font-size:9px!important;}
   .card-calendar .holiday-item-date{font-size:9px!important;padding:2px 4px!important;}
 }
+
+/* Keep the complete air-alert label visible on iPad mini 2 */
+@media screen and (orientation:landscape) and (min-width:768px) and (max-width:1050px){
+  .ticker-card #airAlertStatus{
+    display:flex!important;
+    flex:0 0 190px!important;
+    width:190px!important;
+    min-width:190px!important;
+    max-width:190px!important;
+    min-height:38px!important;
+    height:auto!important;
+    box-sizing:border-box!important;
+    align-items:center!important;
+    justify-content:center!important;
+    padding:4px 6px!important;
+    white-space:normal!important;
+    overflow:visible!important;
+    text-overflow:clip!important;
+    overflow-wrap:anywhere!important;
+    word-break:normal!important;
+    line-height:1.15!important;
+    font-size:12px!important;
+    text-align:center!important;
+  }
+}
 </style>
 <!-- Ukraine air alerts and holiday calendar -->
 </head>

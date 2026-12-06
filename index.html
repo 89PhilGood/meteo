@@ -1819,6 +1819,14 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         box-shadow: none !important;
       }
     }
+
+    /* Compact moon phase indicator: static, calculated locally, no extra network or timer */
+    .weather-moon-item{display:flex;align-items:center;gap:8px;min-width:0;padding:6px 9px;border:1px solid rgba(148,163,184,.13);border-radius:10px;background:rgba(56,189,248,.07)}
+    .weather-moon-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 27px;width:27px;height:27px;font-size:23px;line-height:1}
+    .weather-moon-copy{display:flex;flex-direction:column;min-width:0;gap:2px}
+    .weather-moon-copy strong{font-size:clamp(10px,1vw,13px);font-weight:650;line-height:1.2;white-space:normal}
+    .weather-moon-copy small{font-size:clamp(9px,.8vw,11px);line-height:1.2;color:var(--text-muted)}
+    @media (orientation:portrait) and (max-width:700px){.weather-moon-item{grid-column:1/-1}}
 </style>
 <!-- Ukraine air alerts and holiday calendar -->
 </head>
@@ -1866,6 +1874,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         <div class="weather-sun-item"><span class="weather-sun-label"><i class="weather-dot sunrise-dot"></i><span id="sunriseLabel">Схід</span></span><strong id="sunriseText">--:--</strong></div>
         <div class="weather-sun-item"><span class="weather-sun-label"><i class="weather-dot sunset-dot"></i><span id="sunsetLabel">Захід</span></span><strong id="sunsetText">--:--</strong></div>
         <div class="weather-daylight"><span id="daylightLabel">День</span><strong id="daylightDurationBadge">-- год -- хв</strong></div>
+        <div class="weather-moon-item" id="weatherMoonPhase" aria-label="Фаза Місяця"><span class="weather-moon-icon" id="moonPhaseIcon" aria-hidden="true">🌒</span><span class="weather-moon-copy"><strong id="moonPhaseName">Молодий місяць</strong><small id="moonPhaseIllumination">Освітленість 0%</small></span></div>
       </div>
     </div>
   </section>
@@ -2046,6 +2055,36 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       }
       try { renderWeatherUpdated(localStorage.getItem(WEATHER_UPDATED_KEY)); } catch(e) { renderWeatherUpdated(null); }
       window.renderWeatherUpdated = renderWeatherUpdated;
+
+      // Moon phase is calculated locally from the synodic month; no API calls or recurring timer.
+      function renderMoonPhase() {
+        const icon = document.getElementById("moonPhaseIcon");
+        const name = document.getElementById("moonPhaseName");
+        const illumination = document.getElementById("moonPhaseIllumination");
+        if (!icon || !name || !illumination) return;
+        const now = new Date();
+        const utc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0);
+        const knownNewMoon = Date.UTC(2000, 0, 6, 18, 14, 0);
+        const synodicMonth = 29.530588853;
+        const age = ((utc - knownNewMoon) / 86400000 % synodicMonth + synodicMonth) % synodicMonth;
+        const fraction = age / synodicMonth;
+        const phase = Math.floor(fraction * 8 + 0.5) % 8;
+        const percent = Math.round((1 - Math.cos(2 * Math.PI * fraction)) * 50);
+        const icons = ["🌑","🌒","🌓","🌔","🌕","🌖","🌗","🌘"];
+        const labels = {
+          uk:["Новий місяць","Молодий місяць","Перша чверть","Зростаючий місяць","Повня","Спадний місяць","Остання чверть","Старий місяць"],
+          ru:["Новолуние","Молодой месяц","Первая четверть","Растущая Луна","Полнолуние","Убывающая Луна","Последняя четверть","Стареющая Луна"],
+          en:["New Moon","Waxing Crescent","First Quarter","Waxing Gibbous","Full Moon","Waning Gibbous","Last Quarter","Waning Crescent"]
+        };
+        const lang = getLang();
+        const text = labels[lang] || labels.uk;
+        icon.textContent = icons[phase];
+        name.textContent = text[phase];
+        illumination.textContent = lang === "ru" ? "Освещённость " + percent + "%" : lang === "en" ? "Illumination " + percent + "%" : "Освітленість " + percent + "%";
+      }
+      renderMoonPhase();
+      window.addEventListener("meteo-calendar-date-change", renderMoonPhase);
+
 
       function clearParticles() {
         weatherLayer.querySelectorAll(".particle").forEach((n) => n.remove());

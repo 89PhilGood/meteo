@@ -3024,8 +3024,9 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         const icon = window.prompt(en ? "Icon (emoji):" : ru ? "Значок (эмодзи):" : "Значок (емодзі):","📌");
         if (icon === null) return;
         const repeatYearly = window.confirm(en ? "Repeat this date every year?\\n\\nOK = every year, Cancel = one-time event." : ru ? "Повторять эту дату каждый год?\\n\\nОК — ежегодно, Отмена — один раз." : "Повторювати цю дату щороку?\\n\\nОК — щороку, Скасувати — один раз.");
+        const countAge = repeatYearly && window.confirm(en ? "Calculate age on this date?\\n\\nEnable for a birthday. The birth year in the date will be used." : ru ? "Считать возраст для этой даты?\\n\\nВключи для дня рождения. Возраст будет рассчитываться по году в указанной дате." : "Рахувати вік для цієї дати?\\n\\nУвімкни для дня народження. Вік обчислюватиметься за роком у вказаній даті.");
         const items = getPersonalDates();
-        items.push({date:normalizedDate,title:title.trim().slice(0,60),icon:icon.trim()||"📌",repeatYearly:repeatYearly});
+        items.push({date:normalizedDate,title:title.trim().slice(0,60),icon:icon.trim()||"📌",repeatYearly:repeatYearly,countAge:!!countAge});
         try {
           localStorage.setItem(PERSONAL_DATES_KEY,JSON.stringify(items));
           renderCalendar(new Date());
@@ -3099,7 +3100,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           for (let year=firstPersonalYear;year<=lastPersonalYear;year++) {
             const occurrence = new Date(year,month,day);
             if (occurrence.getFullYear()!==year || occurrence.getMonth()!==month || occurrence.getDate()!==day) continue;
-            personalDates.push(Object.assign({},item,{date:keyFor(occurrence),sourceDate:item.date}));
+            personalDates.push(Object.assign({},item,{date:keyFor(occurrence),sourceDate:item.date,age:item.countAge?year-Number(originalParts[0]):null}));
           }
         });
         const personalDateMap = {};
@@ -3157,7 +3158,8 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
             if(event.date>=todayKey&&!seenEvents.has(eventKey)){seenEvents.add(eventKey);uniqueEvents.push(event);}
           });
           personalDates.forEach(event=>{
-            const personalEvent={date:event.date,name:event.title,icon:event.icon||"📌",personal:true};
+            const ageLabel=event.countAge&&event.age!==null?(en?" · "+event.age+" years":ru?" · "+event.age+" лет":" · "+event.age+" років"):"";
+            const personalEvent={date:event.date,name:event.title+ageLabel,icon:event.icon||"📌",personal:true,sourceDate:event.sourceDate};
             const eventKey=personalEvent.date+"|"+personalEvent.name;
             if(event.date>=todayKey&&!seenEvents.has(eventKey)){seenEvents.add(eventKey);uniqueEvents.push(personalEvent);}
           });
@@ -3169,7 +3171,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           if(selectedCalendarDate){
             const selectedSeen=new Set();
             displayEvents=holidays.filter(event=>event.date===selectedCalendarDate).concat(
-              personalDates.filter(event=>event.date===selectedCalendarDate).map(event=>({date:event.date,name:event.title,icon:event.icon||"📌",personal:true}))
+              personalDates.filter(event=>event.date===selectedCalendarDate).map(event=>({date:event.date,name:event.title+(event.countAge&&event.age!==null?(en?" · "+event.age+" years":ru?" · "+event.age+" лет":" · "+event.age+" років"):""),icon:event.icon||"📌",personal:true,sourceDate:event.sourceDate}))
             ).filter(event=>{
               const eventKey=event.date+"|"+event.name;
               if(selectedSeen.has(eventKey))return false;

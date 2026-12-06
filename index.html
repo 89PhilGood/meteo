@@ -1803,6 +1803,22 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
     text-align:center!important;
   }
 }
+
+    /* Low-load rendering profile for older iPads (including iPad mini 2 / Safari 12) */
+    @media screen and (min-width:768px) and (max-width:1050px) {
+      .weather-layer { opacity: .55; }
+      .particle { will-change: auto; }
+      .particle.snow { box-shadow: none !important; }
+      .cloud { filter: none !important; }
+      .sun-glow, .moon-glow { animation: none !important; }
+      .pulse-ring-progress { transition: none !important; filter: none !important; }
+      .pulse-text.pulse-tick, .time-hm.minute-change { animation: none !important; }
+      body.air-alert-active .dashboard::after,
+      body.air-alert-yellow .dashboard::after {
+        animation: none !important;
+        box-shadow: none !important;
+      }
+    }
 </style>
 <!-- Ukraine air alerts and holiday calendar -->
 </head>
@@ -2005,7 +2021,8 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       let currentMode = null;
       let autoDetectedMode = "clear";
       let isManualWeatherMode = false;
-      let oledEnabled = true;
+      const legacyTabletMode = window.matchMedia("(min-width:768px) and (max-width:1050px)").matches;
+      let oledEnabled = !legacyTabletMode;
       let sunTimesMinutes = { sunrise: 7 * 60 + 41, sunset: 15 * 60 + 55 };
       const WEATHER_UPDATED_KEY = "meteoWeatherUpdatedAt";
       function renderWeatherUpdated(timestamp) {
@@ -2081,9 +2098,10 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           document.body.classList.remove(...WEATHER_MODES.map((m) => "weather-" + m));
           document.body.classList.add("weather-" + validMode);
           clearParticles();
-          if (validMode === "rain") spawnParticles("rain", 40);
-          else if (validMode === "snow") spawnParticles("snow", 30);
-          else if (validMode === "storm") spawnParticles("rain", 46);
+          const compactEffects = window.matchMedia("(min-width:768px) and (max-width:1050px)").matches;
+          if (validMode === "rain") spawnParticles("rain", compactEffects ? 18 : 40);
+          else if (validMode === "snow") spawnParticles("snow", compactEffects ? 14 : 30);
+          else if (validMode === "storm") spawnParticles("rain", compactEffects ? 20 : 46);
           currentMode = validMode;
         }
         weatherEmojiEl.textContent = ICONS[validMode] || "✨";

@@ -1703,6 +1703,28 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       }
     }
 
+
+/* Separate holiday events without allowing names or dates to overlap */
+.card-calendar .holiday-item{display:flex!important;align-items:center!important;gap:6px!important;min-width:0!important;}
+.card-calendar .holiday-item-copy{flex:1 1 0!important;width:0!important;min-width:0!important;}
+.card-calendar .holiday-item-name{white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;max-height:2.5em;overflow:hidden;text-overflow:clip;}
+.card-calendar .holiday-item-date{margin-left:2px!important;flex:0 0 auto!important;}
+.card-calendar .holiday-item-icon{flex:0 0 22px!important;width:22px!important;text-align:center!important;}
+.card-calendar .calendar-day-indicators{flex-wrap:nowrap!important;overflow:hidden!important;max-width:100%;}
+.card-calendar .calendar-day-dot.holiday-dot-church{background:#a78bfa!important;box-shadow:0 0 5px rgba(167,139,250,.55)!important;}
+.card-calendar .calendar-day-dot.holiday-dot-military{background:#38bdf8!important;box-shadow:0 0 5px rgba(56,189,248,.55)!important;}
+.card-calendar .calendar-day-dot.holiday-dot-memorial{background:#f59e0b!important;box-shadow:0 0 5px rgba(245,158,11,.55)!important;}
+.card-calendar .calendar-day-dot.holiday-dot-national{background:#22c55e!important;box-shadow:0 0 5px rgba(34,197,94,.55)!important;}
+.card-calendar .calendar-day-dot.holiday-dot-heart{background:#fb7185!important;}
+.card-calendar .calendar-day-dot.holiday-dot-general{background:#fbbf24!important;}
+@media (orientation:landscape) and (min-width:768px) and (max-width:1050px){
+ .card-calendar .holiday-next{padding:5px 8px!important;}
+ .card-calendar .holiday-item{padding:2px 0!important;gap:5px!important;}
+ .card-calendar .holiday-item-icon{flex-basis:20px!important;width:20px!important;font-size:13px!important;}
+ .card-calendar .holiday-item-name{font-size:10px!important;line-height:1.2!important;max-height:2.4em!important;}
+ .card-calendar .holiday-item-countdown{font-size:9px!important;}
+ .card-calendar .holiday-item-date{font-size:9px!important;padding:2px 4px!important;}
+}
 </style>
 <!-- Ukraine air alerts and holiday calendar -->
 </head>
@@ -2443,6 +2465,16 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         const holidays=allHolidays.filter(h=>showChurch||!h.church);
         const holidayMap=new Map();holidays.forEach(h=>{const names=holidayMap.get(h.date)||[];if(!names.includes(h.name))names.push(h.name);holidayMap.set(h.date,names);});
         const keyFor=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+        const holidayType=h=>{
+          const name=String(h&&h.name||"").toLocaleLowerCase();
+          if(/зброй|вооруж|armed forces|national guard|національної гвардії|национальной гвардии/.test(name))return "military";
+          if(/пам|голокост|чорноб|черноб|героїв крут|героев крут|heavenly hundred|remembrance|memorial/.test(name))return "memorial";
+          if(h&&h.church)return "church";
+          if(/день матері|день матери|valentine|святого валентина/.test(name))return "heart";
+          if(/незалеж|державн|конституц|прапор|соборност|захисник|defence|independence|constitution/.test(name))return "national";
+          return "general";
+        };
+        const holidayIcon=h=>({military:"🛡️",memorial:"🕯️",church:"✝️",heart:"❤️",national:"🇺🇦",general:"🎉"})[holidayType(h)];
         const weekGrid=document.getElementById("weekGrid");
         weekGrid.innerHTML="";
         const frag=document.createDocumentFragment();
@@ -2459,14 +2491,18 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           const d=new Date(gridStart.getFullYear(),gridStart.getMonth(),gridStart.getDate()+i);
           const isToday=d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()&&d.getDate()===now.getDate();
           const isWeekend=(i%7)>=5;
-          const holiday=(holidayMap.get(keyFor(d))||[]).join(" • ");
+          const dayKey=keyFor(d);
+          const dayHolidays=holidays.filter(h=>h.date===dayKey);
+          const holiday=(holidayMap.get(dayKey)||[]).join(" • ");
           const cell=document.createElement("div");
           cell.className="day-cell"+(isToday?" today":"")+(holiday?" has-holiday":"")+(isWeekend&&!isToday?" weekend":"")+(d.getMonth()!==now.getMonth()?" outside-month":"");
           if(holiday)cell.title=holiday;
           const num=document.createElement("span");num.className="day-num";num.textContent=String(d.getDate());
           const indicators=document.createElement("span");indicators.className="calendar-day-indicators";
-          const dot=document.createElement("span");dot.className="calendar-day-dot";
-          indicators.appendChild(dot);
+          dayHolidays.slice(0,3).forEach(event=>{
+            const dot=document.createElement("span");dot.className="calendar-day-dot holiday-dot-"+holidayType(event);
+            indicators.appendChild(dot);
+          });
           cell.appendChild(num);cell.appendChild(indicators);frag.appendChild(cell);
         }
         weekGrid.appendChild(frag);
@@ -2475,9 +2511,14 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         if(holidayCaption)holidayCaption.textContent=en?"UPCOMING HOLIDAYS":ru?"БЛИЖАЙШИЕ ПРАЗДНИКИ":"НАЙБЛИЖЧІ СВЯТА";
         if(holidayList){
           const todayKey=keyFor(now);
-          const upcoming=Array.from(holidayMap.entries())
-            .filter(([date])=>date>=todayKey)
-            .sort((a,b)=>a[0].localeCompare(b[0])).slice(0,2);
+          const uniqueEvents=[];
+          const seenEvents=new Set();
+          holidays.forEach(event=>{
+            const eventKey=event.date+"|"+event.name;
+            if(event.date>=todayKey&&!seenEvents.has(eventKey)){seenEvents.add(eventKey);uniqueEvents.push(event);}
+          });
+          uniqueEvents.sort((a,b)=>a.date.localeCompare(b.date)||String(a.name).localeCompare(String(b.name)));
+          const upcoming=uniqueEvents.slice(0,2);
           holidayList.innerHTML="";
           if(!upcoming.length){
             const empty=document.createElement("div");
@@ -2486,28 +2527,21 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
             holidayList.appendChild(empty);
           }else{
             const todayDate=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-            upcoming.forEach(([date,names])=>{
-              const parts=date.split("-");
+            upcoming.forEach(event=>{
+              const parts=event.date.split("-");
               const eventDate=new Date(Number(parts[0]),Number(parts[1])-1,Number(parts[2]));
               const daysAway=Math.round((eventDate-todayDate)/86400000);
-              const records=holidays.filter(h=>h.date===date);
-              const allNames=names.join(" • ");
-              const lower=allNames.toLocaleLowerCase();
-              const isMemorial=/пам|голокост|чорноб|черноб|героїв крут|героев крут|heavenly hundred|remembrance|memorial/.test(lower);
-              const isMilitary=/зброй|вооруж|armed forces|national guard|національної гвардії|национальной гвардии/.test(lower);
-              const isChurch=records.length>0&&records.every(h=>h.church);
-              const icon=isMilitary?"🛡️":isMemorial?"🕯️":isChurch?"✝️":/день матері|день матери|valentine|святого валентина/.test(lower)?"❤️":/незалеж|державн|конституц|прапор|соборност|захисник|defence|independence|constitution/.test(lower)?"🇺🇦":"🎉";
               const countdown=daysAway===0?(en?"Today":ru?"Сегодня":"Сьогодні"):daysAway===1?(en?"Tomorrow":ru?"Завтра":"Завтра"):(en?"In "+daysAway+" days":ru?"Через "+daysAway+" дн.":"Через "+daysAway+" дн.");
-              const item=document.createElement("div");item.className="holiday-item"+(daysAway===0?" is-today":"");
-              const badge=document.createElement("span");badge.className="holiday-item-icon";badge.textContent=icon;
+              const item=document.createElement("div");item.className="holiday-item"+(daysAway===0?" is-today":"")+" holiday-type-"+holidayType(event);
+              const badge=document.createElement("span");badge.className="holiday-item-icon";badge.textContent=holidayIcon(event);
               const copy=document.createElement("span");copy.className="holiday-item-copy";
-              const title=document.createElement("span");title.className="holiday-item-name";title.textContent=allNames;
+              const title=document.createElement("span");title.className="holiday-item-name";title.textContent=event.name;
               const meta=document.createElement("span");meta.className="holiday-item-countdown";meta.textContent=countdown;
               copy.appendChild(title);copy.appendChild(meta);
               const dateLabel=document.createElement("span");dateLabel.className="holiday-item-date";dateLabel.textContent=parts[2]+"."+parts[1];
               item.appendChild(badge);item.appendChild(copy);item.appendChild(dateLabel);holidayList.appendChild(item);
             });
-          }
+          }          }
         }
       }
 

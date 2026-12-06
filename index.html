@@ -3023,8 +3023,9 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         if (title === null || !title.trim()) return;
         const icon = window.prompt(en ? "Icon (emoji):" : ru ? "Значок (эмодзи):" : "Значок (емодзі):","📌");
         if (icon === null) return;
+        const repeatYearly = window.confirm(en ? "Repeat this date every year?\\n\\nOK = every year, Cancel = one-time event." : ru ? "Повторять эту дату каждый год?\\n\\nОК — ежегодно, Отмена — один раз." : "Повторювати цю дату щороку?\\n\\nОК — щороку, Скасувати — один раз.");
         const items = getPersonalDates();
-        items.push({date:normalizedDate,title:title.trim().slice(0,60),icon:icon.trim()||"📌"});
+        items.push({date:normalizedDate,title:title.trim().slice(0,60),icon:icon.trim()||"📌",repeatYearly:repeatYearly});
         try {
           localStorage.setItem(PERSONAL_DATES_KEY,JSON.stringify(items));
           renderCalendar(new Date());
@@ -3083,7 +3084,24 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
             category==="memorial"?(en?"Memorial date":ru?"Памятная дата":"Пам’ятна дата"):
             (en?"State / national date":ru?"Государственная дата":"Державна дата");
         };
-        const personalDates = getPersonalDates();
+        const savedPersonalDates = getPersonalDates();
+        const personalDates = [];
+        const firstPersonalYear = Math.min(now.getFullYear(),viewDate.getFullYear())-1;
+        const lastPersonalYear = Math.max(now.getFullYear(),viewDate.getFullYear())+1;
+        savedPersonalDates.forEach(item => {
+          if (!item.repeatYearly) {
+            personalDates.push(item);
+            return;
+          }
+          const originalParts = item.date.split("-");
+          const month = Number(originalParts[1])-1;
+          const day = Number(originalParts[2]);
+          for (let year=firstPersonalYear;year<=lastPersonalYear;year++) {
+            const occurrence = new Date(year,month,day);
+            if (occurrence.getFullYear()!==year || occurrence.getMonth()!==month || occurrence.getDate()!==day) continue;
+            personalDates.push(Object.assign({},item,{date:keyFor(occurrence),sourceDate:item.date}));
+          }
+        });
         const personalDateMap = {};
         personalDates.forEach(item => { (personalDateMap[item.date] || (personalDateMap[item.date]=[])).push(item); });
         const weekGrid=document.getElementById("weekGrid");
@@ -3190,7 +3208,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
                   const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;
                   if(dx>-55||Math.abs(dx)<Math.abs(dy)*1.4)return;
                   const saved=getPersonalDates();
-                  const index=saved.findIndex(entry=>entry.date===event.date&&entry.title===event.name);
+                  const index=saved.findIndex(entry=>(entry.date===(event.sourceDate||event.date)|| (entry.repeatYearly&&entry.date.slice(5)===event.date.slice(5)))&&entry.title===event.name);
                   if(index<0)return;
                   saved.splice(index,1);
                   try{localStorage.setItem(PERSONAL_DATES_KEY,JSON.stringify(saved));renderCalendar(new Date());}

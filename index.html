@@ -2035,6 +2035,17 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
   .card-calendar .holiday-list{max-height:56px!important;overflow-y:scroll!important;-webkit-overflow-scrolling:touch!important;}
   .card-calendar .holiday-list.is-selected-date{max-height:112px!important;}
 }
+/* Category labels and iOS Safari scrolling for the holiday list */
+.card-calendar .holiday-item-copy{overflow:visible!important;}
+.card-calendar .holiday-item-category{display:block!important;margin-top:2px!important;color:var(--text-muted)!important;font-size:9px!important;font-weight:700!important;line-height:1.15!important;letter-spacing:.02em!important;}
+.card-calendar .holiday-list{min-height:0!important;max-height:72px!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain;}
+.card-calendar .holiday-list.is-selected-date{max-height:72px!important;overflow-y:auto!important;}
+.card-calendar .holiday-item{overflow:visible!important;}
+@media (orientation:landscape) and (min-width:768px) and (max-width:1050px){
+.card-calendar .holiday-list{max-height:56px!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;}
+.card-calendar .holiday-list.is-selected-date{max-height:56px!important;overflow-y:auto!important;}
+.card-calendar .holiday-item-category{font-size:8px!important;}
+}
 </style>
 <!-- Ukraine air alerts and holiday calendar -->
 </head>
@@ -2742,7 +2753,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         const englishNames = {
           "Новий рік":"New Year's Day","Богоявлення (Водохреще)":"Epiphany","День Соборності України":"Unity Day",
           "Міжнародний день пам’яті жертв Голокосту":"International Holocaust Remembrance Day","День пам’яті Героїв Крут":"Kruty Heroes Remembrance Day",
-          "День святого Валентина":"Valentine's Day","День Героїв Небесної Сотні":"Heavenly Hundred Heroes Remembrance Day",
+          "День святого Валентина":"Valentine's Day","Національний день молитви":"National Day of Prayer","День Героїв Небесної Сотні":"Heavenly Hundred Heroes Remembrance Day",
           "Міжнародний день рідної мови":"International Mother Language Day","Міжнародний жіночий день":"International Women's Day",
           "День народження Тараса Шевченка":"Taras Shevchenko's Birthday","День українського добровольця":"Ukrainian Volunteer Day",
           "День Національної гвардії України":"National Guard of Ukraine Day","День Чорнобильської трагедії":"Chornobyl Disaster Remembrance Day",
@@ -2761,7 +2772,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         const fixed = [
           ["01-01","Новий рік","Новый год"],["01-06","Богоявлення (Водохреще)","Крещение Господне"],
           ["01-22","День Соборності України","День Соборности Украины"],["01-27","Міжнародний день пам’яті жертв Голокосту","Международный день памяти жертв Холокоста"],
-          ["01-29","День пам’яті Героїв Крут","День памяти Героев Крут"],["02-14","День святого Валентина","День святого Валентина"],
+          ["01-29","День пам’яті Героїв Крут","День памяти Героев Крут"],["02-14","День святого Валентина","День святого Валентина"],["02-24","Національний день молитви","Национальный день молитвы"],
           ["02-20","День Героїв Небесної Сотні","День Героев Небесной Сотни"],["02-21","Міжнародний день рідної мови","Международный день родного языка"],
           ["03-08","Міжнародний жіночий день","Международный женский день"],["03-09","День народження Тараса Шевченка","День рождения Тараса Шевченко"],
           ["03-14","День українського добровольця","День украинского добровольца"],["03-26","День Національної гвардії України","День Национальной гвардии Украины"],
@@ -2854,13 +2865,23 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         const holidayType=h=>{
           const name=String(h&&h.name||"").toLocaleLowerCase();
           if(/зброй|вооруж|armed forces|national guard|національної гвардії|национальной гвардии/.test(name))return "military";
-          if(/пам|голокост|чорноб|черноб|героїв крут|героев крут|heavenly hundred|remembrance|memorial/.test(name))return "memorial";
+          if(/пам|голокост|чорноб|черноб|героїв крут|героев крут|heavenly hundred|remembrance|memorial|національн.*молит|национальн.*молит|national day of prayer/.test(name))return "memorial";
           if(h&&h.church)return "church";
           if(/день матері|день матери|valentine|святого валентина/.test(name))return "heart";
           if(/незалеж|державн|конституц|прапор|соборност|захисник|defence|independence|constitution/.test(name))return "national";
           return "general";
         };
         const holidayIcon=h=>({military:"🛡️",memorial:"🕯️",church:"✝️",heart:"❤️",national:"🇺🇦",general:"🎉"})[holidayType(h)];
+        const holidayCategoryLabel=h=>{
+          const name=String(h&&h.name||"").toLocaleLowerCase();
+          const category=h&&h.church?"church":
+            (/міжнародн|международн|international|valentine/.test(name)?"international":
+            (/пам|голокост|чорноб|черноб|героїв крут|героев крут|heavenly hundred|remembrance|memorial|національн.*молит|национальн.*молит|national day of prayer/.test(name)?"memorial":"state"));
+          return category==="church"?(en?"Church date":ru?"Церковная дата":"Церковна дата"):
+            category==="international"?(en?"International date":ru?"Международная дата":"Міжнародна дата"):
+            category==="memorial"?(en?"Memorial date":ru?"Памятная дата":"Пам’ятна дата"):
+            (en?"State / national date":ru?"Государственная дата":"Державна дата");
+        };
         const personalDates = getPersonalDates();
         const personalDateMap = {};
         personalDates.forEach(item => { (personalDateMap[item.date] || (personalDateMap[item.date]=[])).push(item); });
@@ -2956,6 +2977,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
               const copy=document.createElement("span");copy.className="holiday-item-copy";
               const title=document.createElement("span");title.className="holiday-item-name";title.textContent=event.name;
               copy.appendChild(title);
+              const category=document.createElement("span");category.className="holiday-item-category";category.textContent=holidayCategoryLabel(event);copy.appendChild(category);
               if(!selectedCalendarDate){const meta=document.createElement("span");meta.className="holiday-item-countdown";meta.textContent=countdown;copy.appendChild(meta);}
               const dateLabel=document.createElement("span");dateLabel.className="holiday-item-date";dateLabel.textContent=selectedCalendarDate?"":parts[2]+"."+parts[1];
               item.appendChild(badge);item.appendChild(copy);if(!selectedCalendarDate)item.appendChild(dateLabel);

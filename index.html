@@ -1972,28 +1972,10 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
     }
 
 
-    /* iPad landscape: consistent spacing for sun markers and generated label markers */
-    @media screen and (max-width:1050px) and (min-width:768px) {
-      .sun-times-row > * + *,
-      .astro-top-row > * + * {
-        margin-left:26px;
-      }
-
-      .sun-item .dot,
-      .astro-item .dot,
-      .sun-dot,
-      .astro-dot {
-        display:inline-block!important;
-        margin-right:9px!important;
-        margin-left:4px!important;
-        vertical-align:middle!important;
-      }
-
-      .sun-item span::before,
-      .astro-item span::before,
-      .sunrise-label::before,
-      .sunset-label::before {
-        margin-right:9px!important;
+    /* iPad landscape: real sunrise/sunset marker spacing (Safari 12 compatible) */
+    @media screen and (min-width:768px) and (max-width:1050px) and (orientation:landscape) {
+      .card-weather .weather-sun-label .weather-dot {
+        margin-right:8px!important;
       }
     }
 

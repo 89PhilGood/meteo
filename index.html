@@ -1042,16 +1042,16 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       /* Clock */
       .card-clock { justify-content:center; }
       .card-clock .time-block { width:100%; justify-content:center; align-items:center; }
-      .card-clock .time-hm { font-size:94px; line-height:1; }
+      .card-clock .time-hm { font-size:100px; line-height:1; }
       .card-clock .pulse-ring-wrap { width:48px; height:48px; }
       .card-clock .pulse-text { font-size:17px; }
-      .card-clock .date-line { margin-top:15px; font-size:22px; line-height:1.25; }
+      .card-clock .date-line { margin-top:15px; font-size:24px; line-height:1.25; }
 
-      /* Weather: keep temperature, icon and sunrise/sunset in one horizontal layout */
-      .card-weather { justify-content:center!important; padding:14px 15px!important; }
+      /* Weather */
+      .card-weather { justify-content:center!important; padding:14px 14px!important; }
       .weather-layout {
-        display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr);
-        grid-template-rows:minmax(0,1fr); grid-gap:10px; gap:10px;
+        display:grid; grid-template-columns:minmax(0,1.45fr) minmax(190px,1fr);
+        grid-template-rows:minmax(0,1fr); grid-gap:9px; gap:9px;
         align-items:stretch; width:100%; min-width:0; min-height:0;
       }
       .weather-primary {
@@ -1059,56 +1059,67 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         min-width:0; min-height:0; height:100%;
       }
       .weather-primary > div:first-child { margin-bottom:10px; }
-      .weather-city { font-size:14px; line-height:1.25; margin-bottom:7px; }
+      .weather-city { font-size:15px; line-height:1.25; margin-bottom:7px; }
       .weather-main {
         display:flex!important; flex-direction:row!important; align-items:center!important;
         justify-content:flex-start!important; white-space:nowrap; margin:0;
       }
-      .weather-temp-main { font-size:64px!important; line-height:1!important; }
-      .weather-icon { width:46px; height:46px; font-size:38px; margin-left:10px; }
+      .weather-temp-main { font-size:70px!important; line-height:1!important; }
+      .weather-icon { width:48px; height:48px; font-size:40px; margin-left:9px; }
       .weather-condition-row {
-        display:flex; flex-direction:row; align-items:center; justify-content:space-between;
-        width:100%; min-width:0; padding-top:9px; border-top:1px solid var(--card-border);
+        display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-end;
+        width:100%; min-width:0; padding-top:8px; border-top:1px solid var(--card-border);
       }
-      .weather-condition { font-size:14px; line-height:1.25; margin-right:8px; }
-      .card-weather .weather-updated { font-size:10px; }
+      .weather-condition { font-size:15px; line-height:1.25; margin-right:0; }
+      .card-weather .weather-updated { font-size:11px; margin-top:4px; }
       .weather-sun-panel {
         display:flex; flex-direction:column; justify-content:center;
-        min-width:0; padding:8px; gap:0;
+        min-width:190px; box-sizing:border-box; padding:10px 12px; gap:0;
       }
-      .weather-sun-panel > * + * { margin-top:9px; }
-      .weather-sun-item { display:flex; flex-direction:row; align-items:center; justify-content:space-between; padding:8px 7px; }
-      .weather-sun-label { font-size:11px; }
-      .weather-sun-item strong { font-size:16px; }
-      .weather-daylight { display:flex; align-items:center; justify-content:space-between; padding:8px 7px; font-size:11px; }
-      .weather-daylight strong { font-size:12px; }
+      .weather-sun-panel > * + * { margin-top:10px; }
+      .weather-sun-item { display:flex; flex-direction:row; align-items:center; justify-content:space-between; padding:9px 9px; }
+      .weather-sun-label { font-size:12px; }
+      .weather-sun-item strong { font-size:17px; }
+      .weather-daylight { display:flex; align-items:center; justify-content:space-between; padding:9px; font-size:12px; }
+      .weather-daylight strong { font-size:13px; }
 
       /* Calendar */
       .week-grid { grid-gap:7px; gap:7px; margin-top:14px; }
-      .day-cell { padding:11px 3px; }
-      .day-name { font-size:14px; }
-      .day-num { font-size:22px; }
-      .holiday-caption { font-size:12px; }
-      .holiday-name, .holiday-date { font-size:16px; }
+      .day-cell { padding:12px 3px; }
+      .day-name { font-size:15px; }
+      .day-num { font-size:24px; }
+      .holiday-caption { font-size:13px; }
+      .holiday-name, .holiday-date { font-size:17px; }
 
       /* Exchange rates */
       .rates-grid { grid-gap:12px; gap:12px; }
-      .rate-caption { font-size:15px; }
-      .card-finance .rate-main { font-size:34px; line-height:1.2; }
-      .card-finance .sub-line { font-size:12px; margin-top:8px; }
+      .rate-caption { font-size:16px; }
+      .card-finance .rate-main { font-size:37px; line-height:1.2; }
+      .card-finance .sub-line { font-size:13px; margin-top:8px; }
 
-      /* Bottom status/news ticker: no flex gap, use margins for Safari 12 */
+      /* Bottom ticker: reserve room for the central message */
       .ticker-card {
         display:flex; flex-direction:row; flex-wrap:nowrap; align-items:center;
         min-width:0; width:100%; height:48px; min-height:48px;
         box-sizing:border-box; padding:6px 9px; gap:0; overflow:hidden;
       }
-      .ticker-card > * + * { margin-left:9px; }
-      .ticker-card #airAlertStatus { flex:0 1 175px; min-width:0; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-      .ticker-card .ticker-label { flex:0 0 auto; margin-left:9px; margin-right:2px; font-size:12px; }
-      .ticker-card .ticker-track { flex:1 1 auto; min-width:40px; margin-left:8px; }
-      .ticker-card .ticker-track .custom-message { font-size:13px; }
-      .ticker-card .chip { flex:0 0 auto; font-size:11px; padding:5px 7px; margin-left:7px; }
+      .ticker-card > * { min-width:0; }
+      .ticker-card > * + * { margin-left:8px; }
+      .ticker-card #airAlertStatus {
+        flex:0 1 165px; min-width:112px; max-width:165px;
+        font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      }
+      .ticker-card .ticker-label { flex:0 0 auto; margin-left:8px; margin-right:0; font-size:12px; }
+      .ticker-card .ticker-track {
+        display:block; flex:1 1 180px; width:auto; min-width:120px;
+        margin-left:8px; margin-right:4px; overflow:hidden;
+      }
+      .ticker-card .ticker-track .custom-message { display:inline-block; font-size:13px; }
+      .ticker-card #syncChip,
+      .ticker-card #lastUpdateChip,
+      .ticker-card #refreshNowBtn,
+      .ticker-card #globalSettingsBtn { flex:0 0 auto; white-space:nowrap; }
+      .ticker-card .chip { font-size:11px; padding:5px 7px; margin-left:7px; }
     }
   </style>
 <!-- Ukraine air alerts and holiday calendar -->

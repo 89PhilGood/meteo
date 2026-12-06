@@ -1812,6 +1812,10 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
     @media screen and (min-width:768px) and (max-width:1050px) {
       .weather-layer { opacity: .55; }
       .particle { will-change: auto; }
+      .card-weather::before, .card-weather .weather-icon {
+        animation: none !important;
+        will-change: auto !important;
+      }
       .particle.snow { box-shadow: none !important; }
       .cloud { filter: none !important; }
       .sun-glow, .moon-glow { animation: none !important; }
@@ -2768,9 +2772,11 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
       async function loadAlertRegions() {
         const select=document.getElementById("gsAlertRegion");
         if(!select)return;
+        let requestTimeout=null;
         try {
-          const controller=new AbortController(),requestTimeout=setTimeout(()=>controller.abort(),10000);
-          const response=await fetch("https://tryvoha.online/api/v1/regions",{cache:"no-store",signal:controller.signal});clearTimeout(requestTimeout);
+          const controller=new AbortController();
+          requestTimeout=setTimeout(()=>controller.abort(),10000);
+          const response=await fetch("https://tryvoha.online/api/v1/regions",{cache:"no-store",signal:controller.signal});
           if(!response.ok)throw new Error("HTTP "+response.status);
           const payload=await response.json();
           alertRegions=Array.isArray(payload)?payload:(payload.regions||payload.data||[]);
@@ -2805,6 +2811,8 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
           select.innerHTML='<option value="kyiv">Київ</option>';
           select.disabled=false;
           console.warn("Alert region directory:",error);
+        } finally {
+          if(requestTimeout)clearTimeout(requestTimeout);
         }
       }
 

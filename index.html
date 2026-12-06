@@ -1120,6 +1120,62 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       .ticker-card #refreshNowBtn,
       .ticker-card #globalSettingsBtn { flex:0 0 auto; white-space:nowrap; }
       .ticker-card .chip { font-size:11px; padding:5px 7px; margin-left:7px; }
+
+      /* iPad mini 2 refinement: lighter sunrise panel */
+      .weather-layout { grid-template-columns:minmax(0,1.5fr) minmax(175px,.9fr); grid-gap:12px; }
+      .weather-sun-panel {
+        min-width:175px; padding:4px 7px!important;
+        background:transparent!important; border:0!important; box-shadow:none!important;
+        border-radius:0!important;
+      }
+      .weather-sun-panel > * + * { margin-top:7px; }
+      .weather-sun-item { padding:5px 2px!important; border:0!important; background:transparent!important; }
+      .weather-sun-label { font-size:14px!important; }
+      .weather-sun-item strong { font-size:19px!important; }
+      .weather-daylight { padding:5px 2px!important; background:transparent!important; border:0!important; }
+      .weather-daylight strong { font-size:15px!important; }
+
+      /* Calendar: use available card height instead of leaving dead space */
+      .card-calendar { justify-content:flex-start!important; }
+      .calendar-head { flex:0 0 auto; margin-bottom:4px; }
+      .calendar-heading { font-size:17px; line-height:1.2; }
+      .calendar-week-number { font-size:13px; }
+      .week-grid {
+        flex:1 1 auto; min-height:0; align-content:stretch;
+        grid-template-rows:minmax(0,1fr); margin-top:7px; margin-bottom:8px;
+      }
+      .day-cell { height:100%; justify-content:center; padding:8px 2px!important; }
+      .day-name { font-size:16px!important; line-height:1.2; margin-bottom:3px; }
+      .day-num { font-size:27px!important; line-height:1.1!important; }
+      .holiday-next { flex:0 0 auto; min-height:58px; padding:9px 12px!important; }
+      .holiday-caption { font-size:13px!important; }
+      .holiday-name { font-size:18px!important; line-height:1.2; }
+      .holiday-date { font-size:18px!important; }
+
+      /* Ticker: give the moving message the space; keep controls compact */
+      .ticker-card { padding:5px 7px; }
+      .ticker-card #airAlertStatus {
+        flex:0 0 142px; width:142px; min-width:0; max-width:142px;
+        font-size:11px; padding:5px 6px; margin:0;
+      }
+      .ticker-card .ticker-label { flex:0 0 auto; margin-left:6px; font-size:12px; }
+      .ticker-card .ticker-track {
+        flex:1 1 auto; width:auto; min-width:80px;
+        margin-left:8px; margin-right:6px;
+      }
+      .ticker-card .ticker-track .custom-message {
+        font-size:15px; line-height:1.35; font-weight:600;
+        color:#e2e8f0; opacity:.94;
+        animation-duration:32s;
+        -webkit-animation-duration:32s;
+        will-change:transform;
+      }
+      .ticker-card #syncChip { display:none!important; }
+      .ticker-card #lastUpdateChip,
+      .ticker-card #refreshNowBtn,
+      .ticker-card #globalSettingsBtn {
+        font-size:10px; padding:4px 5px; margin-left:5px;
+      }
     }
   </style>
 <!-- Ukraine air alerts and holiday calendar -->

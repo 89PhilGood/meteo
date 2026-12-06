@@ -674,6 +674,20 @@ html[data-theme="light"][data-palette="ocean"] { --accent:#0f766e; --card-border
 html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:rgba(71,85,105,.18); --chip-bg:rgba(71,85,105,.07); }
 
 /* Ukraine holidays and live air-alert indicator */
+/* Compact two-event holiday panel, compatible with Safari 12 */
+.card-calendar .holiday-next{display:block!important;min-width:0!important;margin-top:auto!important;padding:8px 11px!important;border:1px solid var(--card-border)!important;border-radius:12px!important;background:rgba(4,8,16,.42)!important;}
+.card-calendar .holiday-list-head{margin:0 0 5px;color:var(--text-muted);font-size:10px;font-weight:800;letter-spacing:.08em;line-height:1.2;}
+.card-calendar .holiday-list{display:block;min-width:0;}
+.card-calendar .holiday-item{display:flex;align-items:center;min-width:0;padding:4px 0;}
+.card-calendar .holiday-item+.holiday-item{border-top:1px solid var(--card-border);}
+.card-calendar .holiday-item-icon{flex:0 0 25px;width:25px;font-size:16px;line-height:1.2;text-align:left;}
+.card-calendar .holiday-item-copy{display:block;flex:1 1 auto;min-width:0;}
+.card-calendar .holiday-item-name{display:block;min-width:0;color:var(--text-main);font-size:12px;font-weight:700;line-height:1.2;white-space:normal;overflow-wrap:anywhere;}
+.card-calendar .holiday-item-countdown{display:block;margin-top:2px;color:var(--text-muted);font-size:10px;line-height:1.15;}
+.card-calendar .holiday-item-date{flex:0 0 auto;margin-left:8px;padding:4px 7px;border-radius:8px;background:rgba(251,191,36,.10);color:#fcd88b;font-size:11px;font-weight:800;white-space:nowrap;}
+.card-calendar .holiday-item.is-today .holiday-item-date{background:rgba(52,211,153,.14);color:#6ee7b7;}
+@media (orientation:landscape) and (min-width:768px) and (max-width:1050px){.card-calendar .holiday-next{padding:5px 9px!important}.card-calendar .holiday-list-head{font-size:9px;margin-bottom:2px}.card-calendar .holiday-item{padding:2px 0}.card-calendar .holiday-item-icon{font-size:14px;flex-basis:22px;width:22px}.card-calendar .holiday-item-name{font-size:11px}.card-calendar .holiday-item-countdown{font-size:9px}.card-calendar .holiday-item-date{font-size:10px;padding:3px 6px}}
+
 .holiday-next{margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--chip-bg);color:var(--text-main);font-size:clamp(11px,1.1vw,14px);line-height:1.35;min-height:34px;}
 .day-cell.has-holiday{border-color:rgba(251,191,36,.38);background:rgba(251,191,36,.08);}
 .day-cell.has-holiday .day-num::after{content:"•";display:block;color:#fbbf24;font-size:14px;line-height:8px;}
@@ -1750,12 +1764,10 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
     </div>
     <div class="week-grid" id="weekGrid"></div>
     <div class="holiday-next" id="holidayNext">
-      <div class="holiday-accent"><span></span><span></span></div>
-      <div class="holiday-copy">
-        <div class="holiday-caption" id="holidayCaption">Найближчі свята</div>
-        <div class="holiday-name" id="holidayName">Завантаження свят…</div>
+      <div class="holiday-list-head" id="holidayCaption">Найближчі свята</div>
+      <div class="holiday-list" id="holidayList">
+        <div class="holiday-item"><span class="holiday-item-icon">🎉</span><span class="holiday-item-name">Завантаження свят…</span></div>
       </div>
-      <div class="holiday-date" id="holidayDate"></div>
     </div>
   </section>
 
@@ -2458,25 +2470,43 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           cell.appendChild(num);cell.appendChild(indicators);frag.appendChild(cell);
         }
         weekGrid.appendChild(frag);
-        const next=holidays.filter(h=>h.date>=keyFor(now)).sort((a,b)=>a.date.localeCompare(b.date))[0];
         const holidayCaption=document.getElementById("holidayCaption");
-        const holidayName=document.getElementById("holidayName");
-        const holidayDate=document.getElementById("holidayDate");
-        if(holidayCaption)holidayCaption.textContent=en?"Upcoming holidays":ru?"Ближайшие праздники":"Найближчі свята";
-        if(next){
-          const parts=next.date.split("-");
-          const names=(holidayMap.get(next.date)||[next.name]).join(" • ");
-          const compactNames=parts[1]+"-"+parts[2]==="12-06"
-            ? (en?"Armed Forces Day • St. Nicholas Day":ru?"День ВСУ • Св. Николая":"День ЗСУ • Св. Миколая")
-            : names;
-          holidayName.textContent=compactNames;
-          const nextDate=new Date(Number(parts[0]),Number(parts[1])-1,Number(parts[2]));
-          const todayDate=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-          const daysAway=Math.round((nextDate-todayDate)/86400000);
-          holidayDate.textContent=parts[2]+"."+parts[1];
-        }else{
-          holidayName.textContent=en?"No upcoming holidays":ru?"Праздники не найдены":"Свята не знайдено";
-          holidayDate.textContent="";
+        const holidayList=document.getElementById("holidayList");
+        if(holidayCaption)holidayCaption.textContent=en?"UPCOMING HOLIDAYS":ru?"БЛИЖАЙШИЕ ПРАЗДНИКИ":"НАЙБЛИЖЧІ СВЯТА";
+        if(holidayList){
+          const todayKey=keyFor(now);
+          const upcoming=Array.from(holidayMap.entries())
+            .filter(([date])=>date>=todayKey)
+            .sort((a,b)=>a[0].localeCompare(b[0])).slice(0,2);
+          holidayList.innerHTML="";
+          if(!upcoming.length){
+            const empty=document.createElement("div");
+            empty.className="holiday-item";
+            empty.textContent=en?"No upcoming holidays":ru?"Ближайших праздников нет":"Найближчих свят немає";
+            holidayList.appendChild(empty);
+          }else{
+            const todayDate=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+            upcoming.forEach(([date,names])=>{
+              const parts=date.split("-");
+              const eventDate=new Date(Number(parts[0]),Number(parts[1])-1,Number(parts[2]));
+              const daysAway=Math.round((eventDate-todayDate)/86400000);
+              const records=holidays.filter(h=>h.date===date);
+              const isChurch=records.some(h=>h.church);
+              const allNames=names.join(" • ");
+              const lower=allNames.toLocaleLowerCase();
+              const isMemorial=/пам|голокост|чорноб|черноб|героїв крут|героев крут|heavenly hundred|remembrance|memorial/.test(lower);
+              const icon=isMemorial?"🕯️":isChurch?"✝️":/день матері|день матери|valentine|святого валентина/.test(lower)?"❤️":/незалеж|державн|конституц|прапор|соборност|зброй|захисник|defence|independence|constitution/.test(lower)?"🇺🇦":"🎉";
+              const countdown=daysAway===0?(en?"Today":ru?"Сегодня":"Сьогодні"):daysAway===1?(en?"Tomorrow":ru?"Завтра":"Завтра"):(en?"In "+daysAway+" days":ru?"Через "+daysAway+" дн.":"Через "+daysAway+" дн.");
+              const item=document.createElement("div");item.className="holiday-item"+(daysAway===0?" is-today":"");
+              const badge=document.createElement("span");badge.className="holiday-item-icon";badge.textContent=icon;
+              const copy=document.createElement("span");copy.className="holiday-item-copy";
+              const title=document.createElement("span");title.className="holiday-item-name";title.textContent=allNames;
+              const meta=document.createElement("span");meta.className="holiday-item-countdown";meta.textContent=countdown;
+              copy.appendChild(title);copy.appendChild(meta);
+              const dateLabel=document.createElement("span");dateLabel.className="holiday-item-date";dateLabel.textContent=parts[2]+"."+parts[1];
+              item.appendChild(badge);item.appendChild(copy);item.appendChild(dateLabel);holidayList.appendChild(item);
+            });
+          }
         }
       }
 

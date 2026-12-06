@@ -2736,7 +2736,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       function getPersonalDates() {
         try {
           const saved = JSON.parse(localStorage.getItem(PERSONAL_DATES_KEY) || "[]");
-          return Array.isArray(saved) ? saved.filter(item => item && /^\\d{4}-\\d{2}-\\d{2}$/.test(item.date) && typeof item.title === "string") : [];
+          return Array.isArray(saved) ? saved.filter(item => item && /^\d{4}-\d{2}-\d{2}$/.test(item.date) && typeof item.title === "string") : [];
         } catch (e) { return []; }
       }
       function addPersonalDate() {
@@ -2745,7 +2745,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         const datePrompt = en ? "Date (YYYY-MM-DD):" : ru ? "Дата (ГГГГ-ММ-ДД):" : "Дата (РРРР-ММ-ДД):";
         const date = window.prompt(datePrompt, new Date().getFullYear()+"-"+String(new Date().getMonth()+1).padStart(2,"0")+"-"+String(new Date().getDate()).padStart(2,"0"));
         if (date === null) return;
-        const match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(date.trim());
+        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date.trim());
         if (!match) { window.alert(en ? "Use YYYY-MM-DD format." : ru ? "Используй формат ГГГГ-ММ-ДД." : "Використай формат РРРР-ММ-ДД."); return; }
         const check = new Date(Number(match[1]),Number(match[2])-1,Number(match[3]));
         if (check.getFullYear()!==Number(match[1]) || check.getMonth()!==Number(match[2])-1 || check.getDate()!==Number(match[3])) {

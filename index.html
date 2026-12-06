@@ -1663,10 +1663,15 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       }
       .card-calendar .calendar-separator { display:none!important; }
       .card-calendar .calendar-season {
+        display:inline-block!important;
+        position:relative!important;
+        top:-1px!important;
         font-size:13px!important;
         font-weight:500!important;
+        line-height:1.15!important;
         color:#94a3b8!important;
         white-space:nowrap!important;
+        vertical-align:baseline!important;
       }
       .card-calendar .calendar-week-number {
         -webkit-flex-shrink:0!important;
@@ -2420,7 +2425,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         const seasonNames = en ? ["Winter","Spring","Summer","Autumn"] : ru ? ["Зима","Весна","Лето","Осень"] : ["Зима","Весна","Літо","Осінь"];
         const month = now.getMonth();
         const seasonIndex = (month === 11 || month <= 1) ? 0 : month <= 4 ? 1 : month <= 7 ? 2 : 3;
-        document.getElementById("calendarSeason").textContent = seasonNames[seasonIndex];
+        document.getElementById("calendarSeason").textContent = ["❄️","🌱","☀️","🍂"][seasonIndex] + " " + seasonNames[seasonIndex];
         const isoThursday = new Date(now.getFullYear(),now.getMonth(),now.getDate());
         isoThursday.setDate(isoThursday.getDate() + 3 - ((isoThursday.getDay()+6)%7));
         const isoYearStart = new Date(isoThursday.getFullYear(),0,1);

@@ -1,7 +1,14 @@
-const CACHE_NAME = "meteo-shell-v9";
+const CACHE_NAME = "meteo-shell-v10";
 
 self.addEventListener("install", event => {
-  self.skipWaiting();
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const shellRequest = new Request(self.registration.scope, { cache: "reload" });
+    const response = await fetch(shellRequest);
+    if (!response || !response.ok) throw new Error("App shell could not be cached");
+    await cache.put(shellRequest, response.clone());
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", event => {
@@ -46,8 +53,11 @@ self.addEventListener("fetch", event => {
       }
       return response;
     } catch (error) {
-      const cached = await caches.match(request);
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(request, { ignoreSearch: true });
       if (cached) return cached;
+      const appShell = await cache.match(self.registration.scope);
+      if (appShell) return appShell;
       return new Response("Нет подключения к интернету. Откройте приложение позже.", {
         status: 503,
         headers: { "Content-Type": "text/plain; charset=utf-8" }

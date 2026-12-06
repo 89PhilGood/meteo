@@ -2859,7 +2859,8 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
             if(personalEvent.date>=todayKey&&!seenEvents.has(eventKey)){seenEvents.add(eventKey);uniqueEvents.push(personalEvent);}
           });
           uniqueEvents.sort((a,b)=>a.date.localeCompare(b.date)||String(a.name).localeCompare(String(b.name)));
-          const upcoming=uniqueEvents.slice(0,2);
+          const upcoming=uniqueEvents.filter(event=>event.personal).concat(uniqueEvents.filter(event=>!event.personal).slice(0,2))
+            .sort((a,b)=>a.date.localeCompare(b.date)||String(a.name).localeCompare(String(b.name)));
           holidayList.innerHTML="";
           if(!upcoming.length){
             const empty=document.createElement("div");

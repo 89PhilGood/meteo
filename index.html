@@ -1985,6 +1985,10 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
     }
 
 
+
+/* Keep the holiday area compact: two visible rows, swipe/scroll for more */
+.card-calendar .holiday-list{max-height:72px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+@media (orientation:landscape) and (min-width:768px) and (max-width:1050px){.card-calendar .holiday-list{max-height:56px;}}
 </style>
 <!-- Ukraine air alerts and holiday calendar -->
 </head>

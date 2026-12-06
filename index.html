@@ -1568,6 +1568,57 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       .card-calendar .holiday-date { font-size:13px!important; }
     }
 
+
+    /* Calendar heading: month and season on separate lines, week badge isolated */
+    .card-calendar .calendar-head {
+      display:grid!important;
+      grid-template-columns:minmax(0,1fr) auto!important;
+      align-items:start!important;
+      column-gap:10px!important;
+      row-gap:3px!important;
+      min-width:0!important;
+      margin-bottom:6px!important;
+    }
+    .card-calendar .calendar-heading {
+      display:flex!important;
+      flex-direction:column!important;
+      align-items:flex-start!important;
+      justify-content:center!important;
+      gap:3px!important;
+      min-width:0!important;
+      line-height:1.15!important;
+    }
+    .card-calendar #calendarMonthLabel {
+      display:block!important;
+      max-width:100%!important;
+      font-size:clamp(16px,1.8vw,22px)!important;
+      line-height:1.15!important;
+      white-space:nowrap!important;
+    }
+    .card-calendar .calendar-separator { display:none!important; }
+    .card-calendar .calendar-season {
+      display:inline-block!important;
+      padding:2px 7px!important;
+      border-radius:999px!important;
+      background:var(--chip-bg)!important;
+      border:1px solid var(--card-border)!important;
+      font-size:11px!important;
+      line-height:1.2!important;
+      white-space:nowrap!important;
+    }
+    .card-calendar .calendar-week-number {
+      align-self:start!important;
+      margin:0!important;
+      padding:4px 7px!important;
+      font-size:11px!important;
+      line-height:1.2!important;
+    }
+    @media screen and (max-width:520px) {
+      .card-calendar .calendar-head { column-gap:6px!important; }
+      .card-calendar #calendarMonthLabel { font-size:16px!important; }
+      .card-calendar .calendar-week-number { font-size:10px!important; }
+    }
+
 </style>
 <!-- Ukraine air alerts and holiday calendar -->
 </head>

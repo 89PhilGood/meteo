@@ -1986,6 +1986,15 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 
 
 
+/* Selected calendar date: subtle highlight without changing grid dimensions */
+.card-calendar .day-cell.selected{
+  background:rgba(56,189,248,.19)!important;
+  border-color:rgba(56,189,248,.8)!important;
+  box-shadow:inset 0 0 0 1px rgba(56,189,248,.16),0 0 10px rgba(56,189,248,.12)!important;
+}
+.card-calendar .day-cell{cursor:pointer;}
+.card-calendar .day-cell:focus{outline:2px solid rgba(56,189,248,.75);outline-offset:1px;}
+
 /* Center calendar date numerals precisely inside each day tile on iPad */
 @media screen and (min-width:768px) and (max-width:1050px){
   .card-calendar .day-cell{position:relative!important;}
@@ -2806,6 +2815,8 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       const calendarAddDateButton = document.getElementById("calendarAddDate");
       if (calendarAddDateButton) calendarAddDateButton.addEventListener("click",addPersonalDate);
 
+      let selectedCalendarDate = null;
+
       function renderCalendar(now) {
         const ru = getLang() === "ru";
         const en = getLang() === "en";
@@ -2863,8 +2874,14 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           const dayPersonalDates=personalDateMap[dayKey]||[];
           const holiday=(holidayMap.get(dayKey)||[]).join(" • ");
           const cell=document.createElement("div");
-          cell.className="day-cell"+(isToday?" today":"")+(holiday?" has-holiday":"")+(dayPersonalDates.length?" has-personal-date":"")+(isWeekend&&!isToday?" weekend":"")+(d.getMonth()!==now.getMonth()?" outside-month":"");
+          cell.className="day-cell"+(isToday?" today":"")+(holiday?" has-holiday":"")+(dayPersonalDates.length?" has-personal-date":"")+(isWeekend&&!isToday?" weekend":"")+(d.getMonth()!==now.getMonth()?" outside-month":"")+(selectedCalendarDate===dayKey?" selected":"");
+          cell.setAttribute("role","button");cell.setAttribute("tabindex","0");
+          cell.setAttribute("aria-pressed",selectedCalendarDate===dayKey?"true":"false");
+          cell.setAttribute("aria-label",weekDaysFull[d.getDay()]+" "+d.getDate()+" "+monthGenitive[d.getMonth()]);
           if(holiday || dayPersonalDates.length)cell.title=[holiday].concat(dayPersonalDates.map(item=>item.title)).filter(Boolean).join(" • ");
+          const selectDay=()=>{selectedCalendarDate=selectedCalendarDate===dayKey?null:dayKey;renderCalendar(now);};
+          cell.addEventListener("click",selectDay);
+          cell.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectDay();}});
           const num=document.createElement("span");num.className="day-num";num.textContent=String(d.getDate());
           const indicators=document.createElement("span");indicators.className="calendar-day-indicators";
           dayHolidays.slice(0,3).forEach(event=>{
@@ -2876,7 +2893,9 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         weekGrid.appendChild(frag);
         const holidayCaption=document.getElementById("holidayCaption");
         const holidayList=document.getElementById("holidayList");
-        if(holidayCaption)holidayCaption.textContent=en?"UPCOMING HOLIDAYS":ru?"БЛИЖАЙШИЕ ПРАЗДНИКИ":"НАЙБЛИЖЧІ СВЯТА";
+        if(holidayCaption)holidayCaption.textContent=selectedCalendarDate
+          ?(en?"HOLIDAYS · ":ru?"ПРАЗДНИКИ · ":"СВЯТА · ")+selectedCalendarDate.split("-").reverse().join(".")
+          :(en?"UPCOMING HOLIDAYS":ru?"БЛИЖАЙШИЕ ПРАЗДНИКИ":"НАЙБЛИЖЧІ СВЯТА");
         if(holidayList){
           const todayKey=keyFor(now);
           const uniqueEvents=[];
@@ -2888,33 +2907,46 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           personalDates.forEach(event=>{
             const personalEvent={date:event.date,name:event.title,icon:event.icon||"📌",personal:true};
             const eventKey=personalEvent.date+"|"+personalEvent.name;
-            if(personalEvent.date>=todayKey&&!seenEvents.has(eventKey)){seenEvents.add(eventKey);uniqueEvents.push(personalEvent);}
+            if(event.date>=todayKey&&!seenEvents.has(eventKey)){seenEvents.add(eventKey);uniqueEvents.push(personalEvent);}
           });
           uniqueEvents.sort((a,b)=>a.date.localeCompare(b.date)||String(a.name).localeCompare(String(b.name)));
           const upcoming=uniqueEvents.filter(event=>event.personal&&event.date===todayKey)
             .concat(uniqueEvents.filter(event=>!event.personal).slice(0,2))
             .sort((a,b)=>a.date.localeCompare(b.date)||String(a.name).localeCompare(String(b.name)));
+          let displayEvents=upcoming;
+          if(selectedCalendarDate){
+            const selectedSeen=new Set();
+            displayEvents=holidays.filter(event=>event.date===selectedCalendarDate).concat(
+              personalDates.filter(event=>event.date===selectedCalendarDate).map(event=>({date:event.date,name:event.title,icon:event.icon||"📌",personal:true}))
+            ).filter(event=>{
+              const eventKey=event.date+"|"+event.name;
+              if(selectedSeen.has(eventKey))return false;
+              selectedSeen.add(eventKey);return true;
+            }).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+          }
           holidayList.innerHTML="";
-          if(!upcoming.length){
+          if(!displayEvents.length){
             const empty=document.createElement("div");
             empty.className="holiday-item";
-            empty.textContent=en?"No upcoming holidays":ru?"Ближайших праздников нет":"Найближчих свят немає";
+            empty.textContent=selectedCalendarDate
+              ?(en?"No holidays on this date":ru?"На эту дату праздников нет":"На цю дату свят немає")
+              :(en?"No upcoming holidays":ru?"Ближайших праздников нет":"Найближчих свят немає");
             holidayList.appendChild(empty);
           }else{
             const todayDate=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-            upcoming.forEach(event=>{
+            displayEvents.forEach(event=>{
               const parts=event.date.split("-");
               const eventDate=new Date(Number(parts[0]),Number(parts[1])-1,Number(parts[2]));
               const daysAway=Math.round((eventDate-todayDate)/86400000);
               const countdown=daysAway===0?(en?"Today":ru?"Сегодня":"Сьогодні"):daysAway===1?(en?"Tomorrow":ru?"Завтра":"Завтра"):(en?"In "+daysAway+" days":ru?"Через "+daysAway+" дн.":"Через "+daysAway+" дн.");
-              const item=document.createElement("div");item.className="holiday-item"+(daysAway===0?" is-today":"")+" holiday-type-"+holidayType(event)+(event.personal?" personal-holiday-item":"");
+              const item=document.createElement("div");item.className="holiday-item"+(!selectedCalendarDate&&daysAway===0?" is-today":"")+" holiday-type-"+holidayType(event)+(event.personal?" personal-holiday-item":"");
               const badge=document.createElement("span");badge.className="holiday-item-icon";badge.textContent=(event.personal?(event.icon||"📌"):holidayIcon(event));
               const copy=document.createElement("span");copy.className="holiday-item-copy";
               const title=document.createElement("span");title.className="holiday-item-name";title.textContent=event.name;
-              const meta=document.createElement("span");meta.className="holiday-item-countdown";meta.textContent=countdown;
-              copy.appendChild(title);copy.appendChild(meta);
-              const dateLabel=document.createElement("span");dateLabel.className="holiday-item-date";dateLabel.textContent=parts[2]+"."+parts[1];
-              item.appendChild(badge);item.appendChild(copy);item.appendChild(dateLabel);
+              copy.appendChild(title);
+              if(!selectedCalendarDate){const meta=document.createElement("span");meta.className="holiday-item-countdown";meta.textContent=countdown;copy.appendChild(meta);}
+              const dateLabel=document.createElement("span");dateLabel.className="holiday-item-date";dateLabel.textContent=selectedCalendarDate?"":parts[2]+"."+parts[1];
+              item.appendChild(badge);item.appendChild(copy);if(!selectedCalendarDate)item.appendChild(dateLabel);
               if(event.personal){
                 let startX=0,startY=0;
                 item.addEventListener("touchstart",e=>{if(e.touches&&e.touches.length===1){startX=e.touches[0].clientX;startY=e.touches[0].clientY;}},{passive:true});

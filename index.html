@@ -1465,6 +1465,43 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       }
     }
 
+
+    /* Full month calendar: weekday header plus six complete Monday-first weeks */
+    .card-calendar .week-grid {
+      grid-template-columns:repeat(7,minmax(0,1fr))!important;
+      grid-auto-rows:minmax(0,auto);
+    }
+    .card-calendar .month-weekday {
+      min-width:0;
+      padding:3px 1px 5px;
+      text-align:center;
+      color:var(--text-muted);
+      font-size:11px;
+      line-height:1.2;
+      font-weight:800;
+      letter-spacing:.02em;
+    }
+    .card-calendar .day-cell.outside-month { opacity:.32; }
+    @media screen and (min-width:768px) and (max-width:1050px) {
+      .card-calendar .week-grid {
+        gap:4px!important;
+        margin-top:4px!important;
+        margin-bottom:6px!important;
+      }
+      .card-calendar .month-weekday { font-size:12px!important; padding:2px 1px 4px!important; }
+      .card-calendar .day-cell {
+        min-height:34px!important;
+        height:34px!important;
+        padding:4px 1px!important;
+        gap:0!important;
+        justify-content:center!important;
+        border-radius:8px!important;
+      }
+      .card-calendar .day-num { font-size:18px!important; line-height:1.1!important; }
+      .card-calendar .calendar-day-indicators { min-height:4px!important; margin-top:2px!important; }
+      .card-calendar .calendar-day-dot { flex-basis:4px!important; width:4px!important; height:4px!important; }
+    }
+
 </style>
 <!-- Ukraine air alerts and holiday calendar -->
 </head>
@@ -2215,20 +2252,28 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         const weekGrid=document.getElementById("weekGrid");
         weekGrid.innerHTML="";
         const frag=document.createDocumentFragment();
-        for(let i=0;i<7;i++){
-          const d=new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()+i);
+        weekDaysShort.forEach(label=>{
+          const head=document.createElement("div");
+          head.className="month-weekday";
+          head.textContent=label;
+          frag.appendChild(head);
+        });
+        const firstOfMonth=new Date(now.getFullYear(),now.getMonth(),1);
+        const firstOffset=(firstOfMonth.getDay()+6)%7;
+        const gridStart=new Date(now.getFullYear(),now.getMonth(),1-firstOffset);
+        for(let i=0;i<42;i++){
+          const d=new Date(gridStart.getFullYear(),gridStart.getMonth(),gridStart.getDate()+i);
           const isToday=d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()&&d.getDate()===now.getDate();
-          const isWeekend=i>=5;
+          const isWeekend=(i%7)>=5;
           const holiday=(holidayMap.get(keyFor(d))||[]).join(" • ");
           const cell=document.createElement("div");
           cell.className="day-cell"+(isToday?" today":"")+(holiday?" has-holiday":"")+(isWeekend&&!isToday?" weekend":"")+(d.getMonth()!==now.getMonth()?" outside-month":"");
           if(holiday)cell.title=holiday;
-          const dn=document.createElement("span");dn.className="day-name";dn.textContent=weekDaysShort[i];
           const num=document.createElement("span");num.className="day-num";num.textContent=String(d.getDate());
           const indicators=document.createElement("span");indicators.className="calendar-day-indicators";
           const dot=document.createElement("span");dot.className="calendar-day-dot";
           indicators.appendChild(dot);
-          cell.appendChild(dn);cell.appendChild(num);cell.appendChild(indicators);frag.appendChild(cell);
+          cell.appendChild(num);cell.appendChild(indicators);frag.appendChild(cell);
         }
         weekGrid.appendChild(frag);
         const next=holidays.filter(h=>h.date>=keyFor(now)).sort((a,b)=>a.date.localeCompare(b.date))[0];

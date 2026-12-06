@@ -2850,6 +2850,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       if (calendarAddDateButton) calendarAddDateButton.addEventListener("click",addPersonalDate);
 
       let selectedCalendarDate = null;
+      let calendarViewDate = new Date();
 
       function renderCalendar(now) {
         const ru = getLang() === "ru";
@@ -2863,13 +2864,14 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         const dateLine = en ? new Intl.DateTimeFormat("en-US",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(now) : weekDaysFull[dayOfWeek] + ", " + now.getDate() + " " + monthGenitive[now.getMonth()] + " " + now.getFullYear() + (ru ? " г." : " р.");
         document.getElementById("dateText").textContent = dateLine.charAt(0).toLocaleUpperCase(ru?"ru-RU":"uk-UA") + dateLine.slice(1);
         const monthNames = en ? ["January","February","March","April","May","June","July","August","September","October","November","December"] : ru ? ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"] : ["Січень","Лютий","Березень","Квітень","Травень","Червень","Липень","Серпень","Вересень","Жовтень","Листопад","Грудень"];
-        document.getElementById("calendarMonthLabel").textContent = monthNames[now.getMonth()] + " " + now.getFullYear();
-        const isoThursday = new Date(now.getFullYear(),now.getMonth(),now.getDate());
+        const viewDate = new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth(),1);
+        document.getElementById("calendarMonthLabel").textContent = monthNames[viewDate.getMonth()] + " " + viewDate.getFullYear();
+        const isoThursday = new Date(viewDate.getFullYear(),viewDate.getMonth(),1);
         isoThursday.setDate(isoThursday.getDate() + 3 - ((isoThursday.getDay()+6)%7));
         const isoYearStart = new Date(isoThursday.getFullYear(),0,1);
         const isoWeek = Math.ceil((((isoThursday-isoYearStart)/86400000)+1)/7);
         document.getElementById("calendarWeekNumber").textContent = (en ? "Week " : ru ? "Неделя " : "Тиждень ") + isoWeek;
-        const allHolidays=[...getUkraineHolidays(now.getFullYear()-1),...getUkraineHolidays(now.getFullYear()),...getUkraineHolidays(now.getFullYear()+1)];
+        const allHolidays=[...getUkraineHolidays(viewDate.getFullYear()-1),...getUkraineHolidays(viewDate.getFullYear()),...getUkraineHolidays(viewDate.getFullYear()+1)];
         const showChurch=(()=>{try{return JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}").church!==false}catch(e){return true}})();
         const holidays=allHolidays.filter(h=>showChurch||!h.church);
         const holidayMap=new Map();holidays.forEach(h=>{const names=holidayMap.get(h.date)||[];if(!names.includes(h.name))names.push(h.name);holidayMap.set(h.date,names);});
@@ -2906,7 +2908,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           head.textContent=label;
           frag.appendChild(head);
         });
-        const firstOfMonth=new Date(now.getFullYear(),now.getMonth(),1);
+        const firstOfMonth=new Date(viewDate.getFullYear(),viewDate.getMonth(),1);
         const firstOffset=(firstOfMonth.getDay()+6)%7;
         const gridStart=new Date(now.getFullYear(),now.getMonth(),1-firstOffset);
         for(let i=0;i<42;i++){
@@ -2918,12 +2920,12 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           const dayPersonalDates=personalDateMap[dayKey]||[];
           const holiday=(holidayMap.get(dayKey)||[]).join(" • ");
           const cell=document.createElement("div");
-          cell.className="day-cell"+(isToday?" today":"")+(holiday?" has-holiday":"")+(dayPersonalDates.length?" has-personal-date":"")+(isWeekend&&!isToday?" weekend":"")+(d.getMonth()!==now.getMonth()?" outside-month":"")+(selectedCalendarDate===dayKey?" selected":"");
+          cell.className="day-cell"+(isToday?" today":"")+(holiday?" has-holiday":"")+(dayPersonalDates.length?" has-personal-date":"")+(isWeekend&&!isToday?" weekend":"")+(d.getMonth()!==viewDate.getMonth()||d.getFullYear()!==viewDate.getFullYear()?" outside-month":"")+(selectedCalendarDate===dayKey?" selected":"");
           cell.setAttribute("role","button");cell.setAttribute("tabindex","0");
           cell.setAttribute("aria-pressed",selectedCalendarDate===dayKey?"true":"false");
           cell.setAttribute("aria-label",weekDaysFull[d.getDay()]+" "+d.getDate()+" "+monthGenitive[d.getMonth()]);
           if(holiday || dayPersonalDates.length)cell.title=[holiday].concat(dayPersonalDates.map(item=>item.title)).filter(Boolean).join(" • ");
-          const selectDay=()=>{selectedCalendarDate=selectedCalendarDate===dayKey?null:dayKey;renderCalendar(now);};
+          const selectDay=()=>{calendarViewDate=new Date(d.getFullYear(),d.getMonth(),1);selectedCalendarDate=selectedCalendarDate===dayKey?null:dayKey;renderCalendar(new Date());};
           cell.addEventListener("click",selectDay);
           cell.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectDay();}});
           const num=document.createElement("span");num.className="day-num";num.textContent=String(d.getDate());
@@ -3012,6 +3014,34 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
             });
           }
         }
+      }
+
+      const calendarGrid=document.getElementById("weekGrid");
+      if(calendarGrid){
+        let swipeStartX=0,swipeStartY=0,swipeTracking=false;
+        calendarGrid.addEventListener("touchstart",e=>{
+          if(!e.touches||e.touches.length!==1){swipeTracking=false;return;}
+          swipeStartX=e.touches[0].clientX;swipeStartY=e.touches[0].clientY;swipeTracking=true;
+        },{passive:true});
+        calendarGrid.addEventListener("touchend",e=>{
+          if(!swipeTracking||!e.changedTouches||!e.changedTouches.length)return;
+          swipeTracking=false;
+          const dx=e.changedTouches[0].clientX-swipeStartX,dy=e.changedTouches[0].clientY-swipeStartY;
+          if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.35)return;
+          calendarViewDate=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth()+(dx<0?1:-1),1);
+          selectedCalendarDate=null;
+          renderCalendar(new Date());
+        },{passive:true});
+        calendarGrid.addEventListener("touchcancel",()=>{swipeTracking=false;},{passive:true});
+      }
+      const clockDate=document.getElementById("dateText");
+      if(clockDate){
+        clockDate.setAttribute("role","button");clockDate.setAttribute("tabindex","0");
+        clockDate.setAttribute("aria-label",getLang()==="en"?"Return calendar to current month":getLang()==="ru"?"Вернуть календарь к текущему месяцу":"Повернути календар до поточного місяця");
+        clockDate.title=getLang()==="en"?"Show current month":getLang()==="ru"?"Показать текущий месяц":"Показати поточний місяць";
+        const showCurrentMonth=e=>{if(e){e.preventDefault();e.stopPropagation();}calendarViewDate=new Date();selectedCalendarDate=null;renderCalendar(new Date());};
+        clockDate.addEventListener("click",showCurrentMonth);
+        clockDate.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")showCurrentMonth(e);});
       }
 
       window.addEventListener("meteo-holidays-settings",()=>renderCalendar(new Date()));

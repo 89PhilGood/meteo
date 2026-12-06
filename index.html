@@ -1619,6 +1619,71 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       .card-calendar .calendar-week-number { font-size:10px!important; }
     }
 
+
+    /* iPad mini 2: minimalist calendar heading, month plus muted metadata */
+    @media screen and (min-width:768px) and (max-width:1050px) {
+      .card-calendar .calendar-head {
+        display:-webkit-box!important;
+        display:-webkit-flex!important;
+        display:flex!important;
+        -webkit-box-align:baseline!important;
+        -webkit-align-items:baseline!important;
+        align-items:baseline!important;
+        -webkit-box-pack:justify!important;
+        -webkit-justify-content:space-between!important;
+        justify-content:space-between!important;
+        grid-template-columns:none!important;
+        column-gap:0!important;
+        row-gap:0!important;
+        margin-bottom:6px!important;
+        min-width:0!important;
+      }
+      .card-calendar .calendar-heading {
+        display:-webkit-box!important;
+        display:-webkit-flex!important;
+        display:flex!important;
+        -webkit-box-orient:horizontal!important;
+        -webkit-box-direction:normal!important;
+        -webkit-flex-direction:row!important;
+        flex-direction:row!important;
+        -webkit-box-align:baseline!important;
+        -webkit-align-items:baseline!important;
+        align-items:baseline!important;
+        min-width:0!important;
+        font-size:21px!important;
+        line-height:1.15!important;
+        font-weight:800!important;
+      }
+      .card-calendar #calendarMonthLabel {
+        font-size:21px!important;
+        font-weight:800!important;
+        line-height:1.15!important;
+        margin-right:12px!important;
+        white-space:nowrap!important;
+      }
+      .card-calendar .calendar-separator { display:none!important; }
+      .card-calendar .calendar-season {
+        font-size:13px!important;
+        font-weight:500!important;
+        color:#94a3b8!important;
+        white-space:nowrap!important;
+      }
+      .card-calendar .calendar-week-number {
+        -webkit-flex-shrink:0!important;
+        flex-shrink:0!important;
+        align-self:baseline!important;
+        margin-left:8px!important;
+        padding:0!important;
+        border:0!important;
+        background:transparent!important;
+        color:#94a3b8!important;
+        font-size:13px!important;
+        font-weight:500!important;
+        line-height:1.15!important;
+        white-space:nowrap!important;
+      }
+    }
+
 </style>
 <!-- Ukraine air alerts and holiday calendar -->
 </head>

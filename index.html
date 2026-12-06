@@ -1972,8 +1972,13 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
     }
 
 
-    /* iPad landscape: add clear spacing between sun markers and labels */
+    /* iPad landscape: consistent spacing for sun markers and generated label markers */
     @media screen and (max-width:1050px) and (min-width:768px) {
+      .sun-times-row > * + *,
+      .astro-top-row > * + * {
+        margin-left:26px;
+      }
+
       .sun-item .dot,
       .astro-item .dot,
       .sun-dot,
@@ -1982,6 +1987,13 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         margin-right:9px!important;
         margin-left:4px!important;
         vertical-align:middle!important;
+      }
+
+      .sun-item span::before,
+      .astro-item span::before,
+      .sunrise-label::before,
+      .sunset-label::before {
+        margin-right:9px!important;
       }
     }
 

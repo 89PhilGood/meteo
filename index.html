@@ -2942,6 +2942,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         };
         const holidayIcon=h=>({military:"🛡️",memorial:"🕯️",church:"✝️",heart:"❤️",national:"🇺🇦",general:"🎉"})[holidayType(h)];
         const holidayCategoryLabel=h=>{
+          if(h&&h.personal)return en?"Personal date":ru?"Личная дата":"Особиста дата";
           const name=String(h&&h.name||"").toLocaleLowerCase();
           const category=h&&h.church?"church":
             (/міжнародн|международн|international|valentine/.test(name)?"international":

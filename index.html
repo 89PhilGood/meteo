@@ -2046,6 +2046,11 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 .card-calendar .holiday-list.is-selected-date{max-height:56px!important;overflow-y:auto!important;}
 .card-calendar .holiday-item-category{font-size:8px!important;}
 }
+.card-calendar #weekGrid.calendar-slide-next{animation:calendarSlideNext .24s cubic-bezier(.22,.7,.25,1) both;}
+.card-calendar #weekGrid.calendar-slide-prev{animation:calendarSlidePrev .24s cubic-bezier(.22,.7,.25,1) both;}
+@keyframes calendarSlideNext{from{opacity:.55;transform:translate3d(22px,0,0);}to{opacity:1;transform:translate3d(0,0,0);}}
+@keyframes calendarSlidePrev{from{opacity:.55;transform:translate3d(-22px,0,0);}to{opacity:1;transform:translate3d(0,0,0);}}
+@media(prefers-reduced-motion:reduce){.card-calendar #weekGrid.calendar-slide-next,.card-calendar #weekGrid.calendar-slide-prev{animation:none!important;}}
 </style>
 <!-- Ukraine air alerts and holiday calendar -->
 </head>
@@ -2910,7 +2915,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         });
         const firstOfMonth=new Date(viewDate.getFullYear(),viewDate.getMonth(),1);
         const firstOffset=(firstOfMonth.getDay()+6)%7;
-        const gridStart=new Date(now.getFullYear(),now.getMonth(),1-firstOffset);
+        const gridStart=new Date(viewDate.getFullYear(),viewDate.getMonth(),1-firstOffset);
         for(let i=0;i<42;i++){
           const d=new Date(gridStart.getFullYear(),gridStart.getMonth(),gridStart.getDate()+i);
           const isToday=d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()&&d.getDate()===now.getDate();
@@ -2925,7 +2930,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           cell.setAttribute("aria-pressed",selectedCalendarDate===dayKey?"true":"false");
           cell.setAttribute("aria-label",weekDaysFull[d.getDay()]+" "+d.getDate()+" "+monthGenitive[d.getMonth()]);
           if(holiday || dayPersonalDates.length)cell.title=[holiday].concat(dayPersonalDates.map(item=>item.title)).filter(Boolean).join(" • ");
-          const selectDay=()=>{calendarViewDate=new Date(d.getFullYear(),d.getMonth(),1);selectedCalendarDate=selectedCalendarDate===dayKey?null:dayKey;renderCalendar(new Date());};
+          const selectDay=()=>{calendarViewDate=new Date(d.getFullYear(),d.getMonth(),1);selectedCalendarDate=dayKey;renderCalendar(new Date());};
           cell.addEventListener("click",selectDay);
           cell.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectDay();}});
           const num=document.createElement("span");num.className="day-num";num.textContent=String(d.getDate());
@@ -3030,6 +3035,9 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.35)return;
           calendarViewDate=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth()+(dx<0?1:-1),1);
           selectedCalendarDate=null;
+          calendarGrid.classList.remove("calendar-slide-next","calendar-slide-prev");
+          void calendarGrid.offsetWidth;
+          calendarGrid.classList.add(dx<0?"calendar-slide-next":"calendar-slide-prev");
           renderCalendar(new Date());
         },{passive:true});
         calendarGrid.addEventListener("touchcancel",()=>{swipeTracking=false;},{passive:true});

@@ -3277,8 +3277,9 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
             if(event.date>=todayKey&&!seenEvents.has(eventKey)){seenEvents.add(eventKey);uniqueEvents.push(personalEvent);}
           });
           uniqueEvents.sort((a,b)=>a.date.localeCompare(b.date)||String(a.name).localeCompare(String(b.name)));
-          const upcoming=uniqueEvents.filter(event=>event.personal&&event.date===todayKey)
-            .concat(uniqueEvents.filter(event=>!event.personal).slice(0,2))
+          const sevenDaysLater=new Date(now.getFullYear(),now.getMonth(),now.getDate()+6);
+          const lastUpcomingKey=keyFor(sevenDaysLater);
+          const upcoming=uniqueEvents.filter(event=>event.date>=todayKey&&event.date<=lastUpcomingKey)
             .sort((a,b)=>a.date.localeCompare(b.date)||String(a.name).localeCompare(String(b.name)));
           let displayEvents=upcoming;
           if(selectedCalendarDate){

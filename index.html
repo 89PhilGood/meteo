@@ -1916,6 +1916,61 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       }
     }
 
+
+    /* Holiday rows: reserve real space for the icon and date badge (Safari 12 has no flex gap) */
+    .card-calendar .holiday-item{
+      display:flex!important;
+      flex-direction:row!important;
+      align-items:center!important;
+      gap:0!important;
+      min-width:0!important;
+      overflow:hidden!important;
+    }
+    .card-calendar .holiday-item-icon{
+      display:inline-flex!important;
+      flex:0 0 28px!important;
+      width:28px!important;
+      min-width:28px!important;
+      max-width:28px!important;
+      align-items:center!important;
+      justify-content:center!important;
+      margin:0 8px 0 0!important;
+      padding:0!important;
+      text-align:center!important;
+      white-space:nowrap!important;
+      line-height:1.2!important;
+    }
+    .card-calendar .holiday-item-copy{
+      display:block!important;
+      flex:1 1 0!important;
+      width:0!important;
+      min-width:0!important;
+      margin:0!important;
+      overflow:hidden!important;
+    }
+    .card-calendar .holiday-item-name{
+      display:block!important;
+      min-width:0!important;
+      overflow-wrap:anywhere!important;
+      word-break:normal!important;
+    }
+    .card-calendar .holiday-item-date{
+      display:inline-block!important;
+      flex:0 0 auto!important;
+      margin:0 0 0 8px!important;
+      white-space:nowrap!important;
+    }
+    @media screen and (orientation:landscape) and (min-width:768px) and (max-width:1050px){
+      .card-calendar .holiday-item-icon{
+        flex-basis:26px!important;
+        width:26px!important;
+        min-width:26px!important;
+        max-width:26px!important;
+        margin-right:7px!important;
+      }
+      .card-calendar .holiday-item-date{margin-left:6px!important;}
+    }
+
 </style>
 <!-- Ukraine air alerts and holiday calendar -->
 </head>

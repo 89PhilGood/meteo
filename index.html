@@ -3914,7 +3914,7 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
  $("alarmOff").addEventListener("click",()=>{alarm={time:time.value||"07:00",enabled:false,sound:soundSelect.value||alarm?.sound||"classic"};save();});
  $("alarmClose").addEventListener("click",hide);
  modal.addEventListener("click",e=>{if(e.target===modal)hide()});
- function stopSound(){if(beepTimer){clearInterval(beepTimer);beepTimer=null}try{if(audio){audio.close();audio=null}}catch(e){}try{customAudio.pause();customAudio.currentTime=0}catch(e){}}
+ function stopSound(){if(beepTimer){clearInterval(beepTimer);beepTimer=null}try{if(audio){audio.close();audio=null}}catch(e){}try{customAudio.loop=false;customAudio.pause();customAudio.currentTime=0}catch(e){}}
  function beep(){
   try{
    const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;

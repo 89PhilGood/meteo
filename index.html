@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="2026-12-05T23:13:36.933Z"/>
+  <meta name="meteo-build" content="2026-12-06T08:48:47.110Z"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
   <style>
@@ -230,13 +230,21 @@
       opacity:1;border-color:rgba(248,65,65,.9);
       animation:dashboardAlertPulse 2s ease-in-out infinite;
     }
+    body.air-alert-yellow .dashboard::after{
+      opacity:1;border-color:rgba(245,158,11,.95);
+      animation:dashboardYellowPulse 2s ease-in-out infinite;
+    }
+    @keyframes dashboardYellowPulse{
+      0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.10),inset 0 0 0 0 rgba(245,158,11,0)}
+      50%{box-shadow:0 0 0 7px rgba(245,158,11,.09),inset 0 0 18px rgba(245,158,11,.04)}
+    }
     @keyframes dashboardAlertPulse{
       0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.12),inset 0 0 0 0 rgba(239,68,68,0)}
       50%{box-shadow:0 0 0 7px rgba(239,68,68,.10),inset 0 0 18px rgba(239,68,68,.045)}
     }
     @media(prefers-reduced-motion:reduce){
       .dashboard{transition:none!important}
-      body.air-alert-active .dashboard::after{animation:none!important}
+      body.air-alert-active .dashboard::after,body.air-alert-yellow .dashboard::after{animation:none!important}
     }
 
     @keyframes oledShift {
@@ -668,11 +676,13 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 .alert-status{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:0 0 auto;padding:6px 9px;border-radius:999px;text-decoration:none;font-size:11px;font-weight:800;white-space:nowrap;border:1px solid var(--card-border);color:var(--text-muted);background:var(--chip-bg);}
 .alert-status.safe{color:#34d399;border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.10);}
 .alert-status.active{color:#fff;background:#dc2626;border-color:#ef4444;animation:alertPulse 1.2s ease-in-out infinite;}
+.alert-status.yellow{color:#422006;background:#facc15;border-color:#eab308;animation:yellowAlertPulse 1.5s ease-in-out infinite;}
+@keyframes yellowAlertPulse{0%,100%{box-shadow:0 0 0 0 rgba(234,179,8,.18)}50%{box-shadow:0 0 0 5px rgba(234,179,8,0)}}
 .alert-status.partial{color:#fff;background:#d97706;border-color:#f59e0b;}
 .alert-status.unknown{color:var(--text-muted);}
 @keyframes alertPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.22)}50%{box-shadow:0 0 0 5px rgba(239,68,68,0)}}
 @media(max-width:520px){.alert-status{font-size:10px;padding:5px 7px}.ticker-card{gap:7px}.holiday-next{font-size:12px}}
-@media(prefers-reduced-motion:reduce){.alert-status.active{animation:none}}
+@media(prefers-reduced-motion:reduce){.alert-status.active,.alert-status.yellow{animation:none}}
 /* Detailed weather forecast */
 .weather-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;color:var(--text-muted);font-size:clamp(11px,1vw,14px);line-height:1.3}
 .weather-quick span{background:var(--chip-bg);border:1px solid var(--card-border);border-radius:9px;padding:6px 8px;min-width:0}
@@ -1514,6 +1524,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           if(requestId!==alertRequestId)return;
           el.className="alert-status "+state;
           document.body.classList.toggle("air-alert-active",state==="active");
+           document.body.classList.toggle("air-alert-yellow",state==="yellow");
           el.textContent=label;
           el.title=en?"Data from Tryvoha.online. This is an informational source, not an official alert channel. Follow local sirens and official alerts.":ru?"Данные Tryvoha.online. Это информационный источник, не официальный канал оповещения. Сверяйтесь с сиренами и приложением «Воздушная тревога».":"Дані Tryvoha.online. Це інформаційне джерело, не офіційний канал оповіщення. Звіряйтеся із сиренами та застосунком «Повітряна тривога».";
           el.href="https://tryvoha.online/";
@@ -1524,12 +1535,21 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           if(!response.ok)throw new Error("HTTP "+response.status);
           const data=await response.json();
           const districtActive=Array.isArray(data.districts_active)&&data.districts_active.length>0;
+          const activeRows=[
+            ...(Array.isArray(data.districts_active)?data.districts_active:[]),
+            ...(Array.isArray(data.alerts)?data.alerts:[]),
+            ...(Array.isArray(data.districts)?data.districts.filter(x=>x&&(x.active===true||x.alert===true||x.status==="active")):[])
+          ];
+          const levels=[data.level,...activeRows.map(x=>x&&x.level)].map(x=>String(x||"").toLowerCase());
+          const hasRed=levels.includes("red"),hasYellow=levels.includes("yellow");
           const active=data.active_anywhere===true||data.active===true||data.alert===true||districtActive||
             (Array.isArray(data.alerts)&&data.alerts.length>0)||
             (Array.isArray(data.districts)&&data.districts.some(x=>x&&(x.active===true||x.alert===true||x.status==="active")));
           const knownSafe=data.active_anywhere===false||data.active===false||data.alert===false||
             (Array.isArray(data.alerts)&&data.alerts.length===0);
-          if(active)setState("active",(en?"🔴 AIR RAID ALERT • ":ru?"🔴 ТРЕВОГА • ":"🔴 ТРИВОГА • ")+regionName.toLocaleUpperCase());
+          if(active&&hasRed)setState("active",(en?"🔴 RED AIR RAID ALERT • ":ru?"🔴 КРАСНАЯ ТРЕВОГА • ":"🔴 ЧЕРВОНА ТРИВОГА • ")+regionName.toLocaleUpperCase());
+          else if(active&&hasYellow)setState("yellow",(en?"🟡 YELLOW THREAT • ":ru?"🟡 ЖЁЛТАЯ УГРОЗА • ":"🟡 ЖОВТА ЗАГРОЗА • ")+regionName.toLocaleUpperCase());
+          else if(active)setState("active",(en?"🔴 AIR RAID ALERT • ":ru?"🔴 ТРЕВОГА • ":"🔴 ТРИВОГА • ")+regionName.toLocaleUpperCase());
           else if(knownSafe)setState("safe","🟢 "+regionName.toLocaleUpperCase()+(en?" • NO ALERT":ru?" • БЕЗ ТРЕВОГИ":" • БЕЗ ТРИВОГИ"));
           else setState("unknown","◌ "+regionName.toLocaleUpperCase()+(en?" • NO DATA":ru?" • НЕТ ДАННЫХ":" • НЕМАЄ ДАНИХ"));
         }catch(error){

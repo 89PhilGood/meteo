@@ -853,6 +853,9 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
     .calendar-separator { width:4px;height:4px;border-radius:50%;background:var(--text-muted);opacity:.65;flex:0 0 auto; }
     .calendar-season { color:var(--text-muted);font-size:.82em;font-weight:500; }
     .calendar-week-number { flex:0 0 auto;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.045);border:1px solid var(--card-border);color:var(--text-muted);font-size:clamp(10px,.9vw,12px);font-weight:600;white-space:nowrap; }
+    .calendar-add-date { flex:0 0 auto;padding:5px 9px;border:1px solid var(--card-border);border-radius:9px;background:var(--chip-bg);color:var(--text-main);font:inherit;font-size:11px;font-weight:750;white-space:nowrap;cursor:pointer; }
+    .calendar-add-date:active { opacity:.7; }
+    .calendar-personal-icon { display:inline-block;flex:0 0 auto;font-size:12px;line-height:1;min-width:12px;text-align:center; }
     .card-calendar .week-grid { margin:0 0 clamp(10px,1.2vw,16px)!important;gap:clamp(4px,.55vw,8px)!important; }
     .card-calendar .day-cell { min-width:0;padding:clamp(7px,1.05vh,13px) 2px!important;gap:2px!important;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.045);transition:border-color .2s,background .2s; }
     .card-calendar .day-name { font-size:clamp(9px,.78vw,11px)!important;font-weight:700;letter-spacing:.08em;color:var(--text-muted); }
@@ -2035,8 +2038,8 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
     <div class="calendar-head">
       <div class="calendar-heading">
         <span id="calendarMonthLabel">Грудень 2026</span>
-        
       </div>
+      <button type="button" class="calendar-add-date" id="calendarAddDate">+ Дата</button>
       <span class="calendar-week-number" id="calendarWeekNumber">Тиждень 49</span>
     </div>
     <div class="week-grid" id="weekGrid"></div>
@@ -2729,6 +2732,41 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         return fixed.sort((a,b)=>a.date.localeCompare(b.date));
       }
 
+      const PERSONAL_DATES_KEY = "meteoPersonalDates";
+      function getPersonalDates() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(PERSONAL_DATES_KEY) || "[]");
+          return Array.isArray(saved) ? saved.filter(item => item && /^\\d{4}-\\d{2}-\\d{2}$/.test(item.date) && typeof item.title === "string") : [];
+        } catch (e) { return []; }
+      }
+      function addPersonalDate() {
+        const ru = getLang() === "ru";
+        const en = getLang() === "en";
+        const datePrompt = en ? "Date (YYYY-MM-DD):" : ru ? "Дата (ГГГГ-ММ-ДД):" : "Дата (РРРР-ММ-ДД):";
+        const date = window.prompt(datePrompt, new Date().getFullYear()+"-"+String(new Date().getMonth()+1).padStart(2,"0")+"-"+String(new Date().getDate()).padStart(2,"0"));
+        if (date === null) return;
+        const match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(date.trim());
+        if (!match) { window.alert(en ? "Use YYYY-MM-DD format." : ru ? "Используй формат ГГГГ-ММ-ДД." : "Використай формат РРРР-ММ-ДД."); return; }
+        const check = new Date(Number(match[1]),Number(match[2])-1,Number(match[3]));
+        if (check.getFullYear()!==Number(match[1]) || check.getMonth()!==Number(match[2])-1 || check.getDate()!==Number(match[3])) {
+          window.alert(en ? "Invalid date." : ru ? "Некорректная дата." : "Некоректна дата."); return;
+        }
+        const title = window.prompt(en ? "Event name:" : ru ? "Название события:" : "Назва події:");
+        if (title === null || !title.trim()) return;
+        const icon = window.prompt(en ? "Icon (emoji):" : ru ? "Значок (эмодзи):" : "Значок (емодзі):","📌");
+        if (icon === null) return;
+        const items = getPersonalDates();
+        items.push({date:date.trim(),title:title.trim().slice(0,60),icon:icon.trim().slice(0,4)||"📌"});
+        try {
+          localStorage.setItem(PERSONAL_DATES_KEY,JSON.stringify(items));
+          renderCalendar(new Date());
+        } catch (e) {
+          window.alert(en ? "Could not save the date. Browser storage may be full." : ru ? "Не удалось сохранить дату. Возможно, память браузера заполнена." : "Не вдалося зберегти дату. Можливо, пам’ять браузера заповнена.");
+        }
+      }
+      const calendarAddDateButton = document.getElementById("calendarAddDate");
+      if (calendarAddDateButton) calendarAddDateButton.addEventListener("click",addPersonalDate);
+
       function renderCalendar(now) {
         const ru = getLang() === "ru";
         const en = getLang() === "en";
@@ -2762,6 +2800,9 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           return "general";
         };
         const holidayIcon=h=>({military:"🛡️",memorial:"🕯️",church:"✝️",heart:"❤️",national:"🇺🇦",general:"🎉"})[holidayType(h)];
+        const personalDates = getPersonalDates();
+        const personalDateMap = {};
+        personalDates.forEach(item => { (personalDateMap[item.date] || (personalDateMap[item.date]=[])).push(item); });
         const weekGrid=document.getElementById("weekGrid");
         weekGrid.innerHTML="";
         const frag=document.createDocumentFragment();
@@ -2780,15 +2821,21 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           const isWeekend=(i%7)>=5;
           const dayKey=keyFor(d);
           const dayHolidays=holidays.filter(h=>h.date===dayKey);
+          const dayPersonalDates=personalDateMap[dayKey]||[];
           const holiday=(holidayMap.get(dayKey)||[]).join(" • ");
           const cell=document.createElement("div");
           cell.className="day-cell"+(isToday?" today":"")+(holiday?" has-holiday":"")+(isWeekend&&!isToday?" weekend":"")+(d.getMonth()!==now.getMonth()?" outside-month":"");
-          if(holiday)cell.title=holiday;
+          if(holiday || dayPersonalDates.length)cell.title=[holiday].concat(dayPersonalDates.map(item=>item.title)).filter(Boolean).join(" • ");
           const num=document.createElement("span");num.className="day-num";num.textContent=String(d.getDate());
           const indicators=document.createElement("span");indicators.className="calendar-day-indicators";
           dayHolidays.slice(0,3).forEach(event=>{
             const dot=document.createElement("span");dot.className="calendar-day-dot holiday-dot-"+holidayType(event);
             indicators.appendChild(dot);
+          });
+          dayPersonalDates.slice(0,2).forEach(event=>{
+            const marker=document.createElement("span");marker.className="calendar-personal-icon";marker.textContent=event.icon||"📌";
+            marker.setAttribute("aria-label",event.title);
+            indicators.appendChild(marker);
           });
           cell.appendChild(num);cell.appendChild(indicators);frag.appendChild(cell);
         }

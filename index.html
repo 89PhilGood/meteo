@@ -1971,6 +1971,20 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       .card-calendar .holiday-item-date{margin-left:6px!important;}
     }
 
+
+    /* iPad landscape: add clear spacing between sun markers and labels */
+    @media screen and (max-width:1050px) and (min-width:768px) {
+      .sun-item .dot,
+      .astro-item .dot,
+      .sun-dot,
+      .astro-dot {
+        display:inline-block!important;
+        margin-right:9px!important;
+        margin-left:4px!important;
+        vertical-align:middle!important;
+      }
+    }
+
 </style>
 <!-- Ukraine air alerts and holiday calendar -->
 </head>

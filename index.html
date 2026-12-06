@@ -1820,13 +1820,12 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
       }
     }
 
-    /* Compact moon phase indicator: static, calculated locally, no extra network or timer */
-    .weather-moon-item{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-width:0;box-sizing:border-box;padding:7px 10px;border:1px solid rgba(148,163,184,.13);border-radius:10px;background:rgba(56,189,248,.07);text-align:center}
-    .weather-moon-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 29px;width:29px;height:29px;font-size:25px;line-height:1}
-    .weather-moon-copy{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;gap:3px;text-align:center}
-    .weather-moon-copy strong{font-size:clamp(10px,1vw,13px);font-weight:650;line-height:1.2;white-space:normal;text-align:center}
-    .weather-moon-copy small{font-size:clamp(9px,.8vw,11px);line-height:1.2;color:var(--text-muted);text-align:center}
-    @media (orientation:portrait) and (max-width:700px){.weather-moon-item{grid-column:1/-1}}
+    /* Moon phase uses the same compact row style as sunrise and sunset */
+    .weather-sun-item.weather-moon-item{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:clamp(5px,.65vh,8px) clamp(6px,.7vw,10px);border:0;border-radius:10px;background:rgba(148,163,184,.08);min-width:0}
+    .weather-moon-item .weather-sun-label{display:flex;align-items:center;gap:6px;min-width:0;white-space:normal}
+    .weather-moon-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 20px;width:20px;height:20px;font-size:18px;line-height:1}
+    .weather-moon-item #moonPhaseName{font-size:inherit;font-weight:inherit;line-height:1.2}
+    .weather-moon-item #moonPhaseIllumination{font-size:clamp(10px,1vw,14px);font-weight:700;color:var(--text-main);font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
 <!-- Ukraine air alerts and holiday calendar -->
 </head>
@@ -1874,7 +1873,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         <div class="weather-sun-item"><span class="weather-sun-label"><i class="weather-dot sunrise-dot"></i><span id="sunriseLabel">Схід</span></span><strong id="sunriseText">--:--</strong></div>
         <div class="weather-sun-item"><span class="weather-sun-label"><i class="weather-dot sunset-dot"></i><span id="sunsetLabel">Захід</span></span><strong id="sunsetText">--:--</strong></div>
         <div class="weather-daylight"><span id="daylightLabel">День</span><strong id="daylightDurationBadge">-- год -- хв</strong></div>
-        <div class="weather-moon-item" id="weatherMoonPhase" aria-label="Фаза Місяця"><span class="weather-moon-icon" id="moonPhaseIcon" aria-hidden="true">🌒</span><span class="weather-moon-copy"><strong id="moonPhaseName">Молодий місяць</strong><small id="moonPhaseIllumination">Освітленість 0%</small></span></div>
+        <div class="weather-sun-item weather-moon-item" id="weatherMoonPhase" aria-label="Фаза Місяця"><span class="weather-sun-label"><span class="weather-moon-icon" id="moonPhaseIcon" aria-hidden="true">🌒</span><span id="moonPhaseName">Молодий місяць</span></span><strong id="moonPhaseIllumination">0%</strong></div>
       </div>
     </div>
   </section>

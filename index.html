@@ -3791,6 +3791,9 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
    <option value="classic">Классический звонок</option>
    <option value="digital">Электронный сигнал</option>
    <option value="gentle">Мягкая мелодия</option>
+   <option value="sunrise">Рассвет · фортепиано</option>
+   <option value="raindrop">Капли дождя</option>
+   <option value="cosmos">Космос · эмбиент</option>
    <option value="custom">Моя музыка</option>
   </select>
   <label for="alarmMusicFile" class="alarm-file-label">Добавить свою музыку (MP3, M4A, WAV, до 15 МБ)</label>
@@ -3834,10 +3837,13 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
   status.textContent=alarm?.enabled?t("Будильник встановлено на ","Будильник установлен на ","Alarm is set for ")+alarm.time:t("Будильник вимкнено. Він спрацює, лише якщо сторінка відкрита й пристрій не призупинив її.","Будильник выключен. Он сработает, только если страница открыта и устройство не приостановило её.","Alarm is off. It only rings while this page remains open and the device does not suspend it.");
   time.setAttribute("aria-label",t("Час будильника","Время будильника","Alarm time"));
   $("alarmSound").previousElementSibling.textContent=t("Звук будильника","Звук будильника","Alarm sound");
-  soundSelect.options[0].text=t("Класичний дзвінок","Классический звонок","Classic bell");
-  soundSelect.options[1].text=t("Електронний сигнал","Электронный сигнал","Digital signal");
-  soundSelect.options[2].text=t("М'яка мелодія","Мягкая мелодия","Gentle melody");
-  soundSelect.options[3].text=t("Моя музика","Моя музыка","My music");
+  soundSelect.querySelector('[value="classic"]').text=t("Класичний дзвінок","Классический звонок","Classic bell");
+  soundSelect.querySelector('[value="digital"]').text=t("Електронний сигнал","Электронный сигнал","Digital signal");
+  soundSelect.querySelector('[value="gentle"]').text=t("М'яка мелодія","Мягкая мелодия","Gentle melody");
+  soundSelect.querySelector('[value="sunrise"]').text=t("Світанок · фортепіано","Рассвет · фортепиано","Sunrise · piano");
+  soundSelect.querySelector('[value="raindrop"]').text=t("Краплі дощу","Капли дождя","Raindrops");
+  soundSelect.querySelector('[value="cosmos"]').text=t("Космос · ембієнт","Космос · эмбиент","Cosmos · ambient");
+  soundSelect.querySelector('[value="custom"]').text=t("Моя музика","Моя музыка","My music");
   $("alarmMusicFile").previousElementSibling.textContent=t("Додати власну музику (MP3, M4A, WAV, до 15 МБ)","Добавить свою музыку (MP3, M4A, WAV, до 15 МБ)","Add your music (MP3, M4A, WAV, up to 15 MB)");
   $("alarmPreview").textContent=t("▶ Перевірити звук","▶ Проверить звук","▶ Test sound");
   $("alarmClose").textContent=t("Закрити","Закрыть","Close");
@@ -3877,6 +3883,25 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
    const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
    if(!audio)audio=new Ctx();if(audio.state==="suspended")audio.resume();
    const sound=alarm?.sound||"classic",now=audio.currentTime;
+   const tunes={
+    sunrise:{wave:"sine",step:.34,level:.105,notes:[523.25,659.25,783.99,1046.5,783.99,659.25,587.33,659.25,783.99,880,783.99,659.25,523.25,659.25,783.99,1046.5]},
+    raindrop:{wave:"sine",step:.29,level:.09,notes:[783.99,659.25,587.33,659.25,880,783.99,659.25,523.25,659.25,783.99,987.77,783.99,659.25,587.33,523.25,659.25]},
+    cosmos:{wave:"triangle",step:.48,level:.075,notes:[392,523.25,659.25,783.99,659.25,523.25,440,587.33,698.46,880,698.46,587.33]}
+   };
+   const tune=tunes[sound];
+   if(tune){
+    tune.notes.forEach((freq,i)=>{
+     const start=now+i*tune.step,osc=audio.createOscillator(),gain=audio.createGain();
+     osc.type=tune.wave;osc.frequency.setValueAtTime(freq,start);
+     if(sound==="cosmos")osc.detune.setValueAtTime(i%3===0?-7:7,start);
+     gain.gain.setValueAtTime(.001,start);
+     gain.gain.linearRampToValueAtTime(tune.level,start+.07);
+     gain.gain.setValueAtTime(tune.level*.72,start+tune.step*.55);
+     gain.gain.exponentialRampToValueAtTime(.001,start+tune.step*.94);
+     osc.connect(gain);gain.connect(audio.destination);osc.start(start);osc.stop(start+tune.step);
+    });
+    return;
+   }
    const notes=sound==="digital"?[660,880,660,990]:sound==="gentle"?[523,659,784,659]:[880,1175,880];
    notes.forEach((freq,i)=>{const osc=audio.createOscillator(),gain=audio.createGain(),start=now+i*(sound==="gentle"?.22:.14);osc.type=sound==="digital"?"square":"sine";osc.frequency.value=freq;gain.gain.setValueAtTime(.001,start);gain.gain.exponentialRampToValueAtTime(sound==="digital"?.09:.14,start+.025);gain.gain.exponentialRampToValueAtTime(.001,start+(sound==="gentle"?.2:.11));osc.connect(gain);gain.connect(audio.destination);osc.start(start);osc.stop(start+(sound==="gentle"?.22:.13))});
   }catch(e){}
@@ -3884,7 +3909,7 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
  async function playSelectedSound(){if(alarm?.sound==="custom"){if(!customBlob)await loadMusic();if(customAudio.src){customAudio.currentTime=0;try{await customAudio.play()}catch(e){soundStatus.textContent=msg("Якщо браузер заблокував звук, натисніть «Перевірити звук» ще раз","Если браузер заблокировал звук, нажми «Проверить звук» ещё раз","If the browser blocked audio, press “Test sound” again")} }else soundStatus.textContent=msg("Спочатку завантажте власну музику","Сначала загрузи свою музыку","Upload your audio first")}else beep()}
  previewBtn.addEventListener("click",async()=>{if(alarm?.sound==="custom"){await playSelectedSound();setTimeout(()=>{customAudio.pause();customAudio.currentTime=0},5000)}else{beep();setTimeout(()=>{try{audio?.suspend()}catch(e){}},1500)}});
 
- function ringAlarm(){ring.classList.add("open");ring.setAttribute("aria-hidden","false");if(alarm?.sound==="custom"){playSelectedSound();}else{beep();beepTimer=setInterval(beep,1100)}if(navigator.vibrate)navigator.vibrate([400,200,400,200,800]);}
+ function ringAlarm(){ring.classList.add("open");ring.setAttribute("aria-hidden","false");if(alarm?.sound==="custom"){playSelectedSound();}else{beep();beepTimer=setInterval(beep,6500)}if(navigator.vibrate)navigator.vibrate([400,200,400,200,800]);}
  function stop(){ring.classList.remove("open");ring.setAttribute("aria-hidden","true");stopSound();if(navigator.vibrate)navigator.vibrate(0)}
  $("alarmStop").addEventListener("click",stop);
  setInterval(()=>{if(!alarm?.enabled)return;const now=new Date(),key=now.toDateString()+" "+alarm.time;if(now.getHours().toString().padStart(2,"0")+":"+now.getMinutes().toString().padStart(2,"0")===alarm.time&&lastFired!==key){lastFired=key;ringAlarm()}},1000);

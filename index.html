@@ -2022,8 +2022,19 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 }
 
 /* Keep the holiday area compact: two visible rows, swipe/scroll for more */
-.card-calendar .holiday-list{max-height:72px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
-@media (orientation:landscape) and (min-width:768px) and (max-width:1050px){.card-calendar .holiday-list{max-height:56px;}}
+.card-calendar .holiday-list{
+  max-height:72px!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior:contain;
+  touch-action:pan-y;
+}
+.card-calendar .holiday-list.is-selected-date{max-height:144px!important;}
+@media (orientation:landscape) and (min-width:768px) and (max-width:1050px){
+  .card-calendar .holiday-list{max-height:56px!important;overflow-y:scroll!important;-webkit-overflow-scrolling:touch!important;}
+  .card-calendar .holiday-list.is-selected-date{max-height:112px!important;}
+}
 </style>
 <!-- Ukraine air alerts and holiday calendar -->
 </head>
@@ -2897,6 +2908,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           ?(en?"HOLIDAYS · ":ru?"ПРАЗДНИКИ · ":"СВЯТА · ")+selectedCalendarDate.split("-").reverse().join(".")
           :(en?"UPCOMING HOLIDAYS":ru?"БЛИЖАЙШИЕ ПРАЗДНИКИ":"НАЙБЛИЖЧІ СВЯТА");
         if(holidayList){
+          holidayList.classList.toggle("is-selected-date",!!selectedCalendarDate);
           const todayKey=keyFor(now);
           const uniqueEvents=[];
           const seenEvents=new Set();

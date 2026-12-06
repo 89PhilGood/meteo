@@ -1983,25 +1983,6 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
     }
 
 
-/* Personal calendar markers: keep emoji visible on compact iPad cells */
-.card-calendar .calendar-day-indicators{min-height:15px!important;height:auto!important;overflow:visible!important;}
-.card-calendar .calendar-personal-icon{display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;width:auto!important;min-width:14px!important;height:14px!important;max-width:none!important;overflow:visible!important;font-size:12px!important;line-height:14px!important;visibility:visible!important;opacity:1!important;}
-
-
-/* Personal dates use the same normal indicator row as public holidays. */
-.card-calendar .calendar-day-indicators { min-height:9px!important; }
-.card-calendar .calendar-personal-icon {
-  display:inline-block!important;
-  flex:0 0 auto!important;
-  width:9px!important;
-  min-width:9px!important;
-  height:9px!important;
-  max-width:9px!important;
-  overflow:visible!important;
-  font-size:9px!important;
-  line-height:9px!important;
-  text-align:center!important;
-}
 </style>
 <!-- Ukraine air alerts and holiday calendar -->
 </head>
@@ -2858,11 +2839,6 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
             const dot=document.createElement("span");dot.className="calendar-day-dot holiday-dot-"+holidayType(event);
             indicators.appendChild(dot);
           });
-          dayPersonalDates.slice(0,2).forEach(event=>{
-            const marker=document.createElement("span");marker.className="calendar-personal-icon";marker.textContent=event.icon||"📌";
-            marker.setAttribute("aria-label",event.title);
-            indicators.appendChild(marker);
-          });
           cell.appendChild(num);cell.appendChild(indicators);frag.appendChild(cell);
         }
         weekGrid.appendChild(frag);
@@ -2876,6 +2852,11 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           holidays.forEach(event=>{
             const eventKey=event.date+"|"+event.name;
             if(event.date>=todayKey&&!seenEvents.has(eventKey)){seenEvents.add(eventKey);uniqueEvents.push(event);}
+          });
+          personalDates.forEach(event=>{
+            const personalEvent={date:event.date,name:event.title,icon:event.icon||"📌",personal:true};
+            const eventKey=personalEvent.date+"|"+personalEvent.name;
+            if(personalEvent.date>=todayKey&&!seenEvents.has(eventKey)){seenEvents.add(eventKey);uniqueEvents.push(personalEvent);}
           });
           uniqueEvents.sort((a,b)=>a.date.localeCompare(b.date)||String(a.name).localeCompare(String(b.name)));
           const upcoming=uniqueEvents.slice(0,2);
@@ -2893,7 +2874,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
               const daysAway=Math.round((eventDate-todayDate)/86400000);
               const countdown=daysAway===0?(en?"Today":ru?"Сегодня":"Сьогодні"):daysAway===1?(en?"Tomorrow":ru?"Завтра":"Завтра"):(en?"In "+daysAway+" days":ru?"Через "+daysAway+" дн.":"Через "+daysAway+" дн.");
               const item=document.createElement("div");item.className="holiday-item"+(daysAway===0?" is-today":"")+" holiday-type-"+holidayType(event);
-              const badge=document.createElement("span");badge.className="holiday-item-icon";badge.textContent=holidayIcon(event);
+              const badge=document.createElement("span");badge.className="holiday-item-icon";badge.textContent=(event.personal?(event.icon||"📌"):holidayIcon(event));
               const copy=document.createElement("span");copy.className="holiday-item-copy";
               const title=document.createElement("span");title.className="holiday-item-name";title.textContent=event.name;
               const meta=document.createElement("span");meta.className="holiday-item-countdown";meta.textContent=countdown;

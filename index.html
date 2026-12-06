@@ -2232,6 +2232,29 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
         white-space:nowrap!important;
       }
     }
+
+/* Personal date editor */
+#personalDateModal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(0,0,0,.78);overflow-y:auto;-webkit-overflow-scrolling:touch}
+#personalDateModal.open{display:flex}
+#personalDateModal .personal-date-sheet{width:min(520px,100%);max-height:calc(100vh - 28px);overflow-y:auto;background:var(--bg-color);color:var(--text-main);border:1px solid var(--card-border);border-radius:20px;padding:18px;box-shadow:0 18px 60px rgba(0,0,0,.5)}
+#personalDateModal .personal-date-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;font-size:19px;font-weight:800}
+#personalDateModal .personal-date-head button{width:42px;height:42px;border:1px solid var(--card-border);border-radius:12px;background:var(--chip-bg);color:var(--text-main);font-size:20px}
+#personalDateModal .pd-field{display:block;margin:13px 0 0;font-size:13px;font-weight:700;color:var(--text-muted)}
+#personalDateModal .pd-field input{display:block;width:100%;min-height:48px;margin-top:7px;padding:11px 13px;border:1px solid var(--card-border);border-radius:12px;background:var(--chip-bg);color:var(--text-main);font:inherit;font-size:16px;color-scheme:dark}
+html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
+#personalDateModal .pd-emoji-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:9px}
+#personalDateModal .pd-emoji{min-width:0;min-height:48px;border:1px solid var(--card-border);border-radius:12px;background:var(--chip-bg);font-size:25px;cursor:pointer}
+#personalDateModal .pd-emoji.selected{border:2px solid var(--accent);background:rgba(56,189,248,.14)}
+#personalDateModal .pd-other{display:flex;gap:8px;align-items:center;margin-top:9px}
+#personalDateModal .pd-other input{flex:1;min-width:0;min-height:46px;padding:10px 12px;border:1px solid var(--card-border);border-radius:11px;background:var(--chip-bg);color:var(--text-main);font-size:16px}
+#personalDateModal .pd-other button{min-height:46px;padding:8px 12px;border:1px solid var(--card-border);border-radius:11px;background:var(--chip-bg);color:var(--text-main);font-weight:700}
+#personalDateModal .pd-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;margin-top:8px;padding:9px 0;border-bottom:1px solid var(--card-border);font-size:14px;font-weight:650}
+#personalDateModal .pd-toggle input{width:23px;height:23px;flex:0 0 auto;accent-color:var(--accent)}
+#personalDateModal .pd-actions{display:flex;gap:10px;margin-top:18px}
+#personalDateModal .pd-actions button{flex:1;min-height:48px;border:1px solid var(--card-border);border-radius:12px;font:inherit;font-weight:800}
+#personalDateModal .pd-cancel{background:var(--chip-bg);color:var(--text-main)}
+#personalDateModal .pd-save{background:var(--accent);color:#06111b;border-color:transparent!important}
+@media(max-width:520px){#personalDateModal{align-items:flex-end;padding:8px}#personalDateModal .personal-date-sheet{max-height:calc(100vh - 16px);border-radius:20px;padding:16px}#personalDateModal .pd-emoji-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}#personalDateModal .pd-emoji{min-height:46px}}
 </style>
 <!-- Ukraine air alerts and holiday calendar -->
 </head>
@@ -2332,6 +2355,23 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 
 </main>
 
+<div id="personalDateModal" aria-hidden="true">
+  <form class="personal-date-sheet" id="personalDateForm" role="dialog" aria-modal="true" aria-labelledby="personalDateTitle">
+    <div class="personal-date-head"><span id="personalDateTitle">Новая личная дата</span><button type="button" id="personalDateClose" aria-label="Закрыть">✕</button></div>
+    <label class="pd-field"><span id="pdNameLabel">Название события</span><input id="pdName" type="text" maxlength="60" required autocomplete="off" placeholder="Например: День рождения жены"></label>
+    <label class="pd-field"><span id="pdDateLabel">Дата</span><input id="pdDate" type="date" required></label>
+    <div class="pd-field"><span id="pdEmojiLabel">Выбери значок</span>
+      <div class="pd-emoji-grid" id="pdEmojiGrid">
+        <button type="button" class="pd-emoji selected" data-emoji="🎂" aria-label="🎂">🎂</button><button type="button" class="pd-emoji" data-emoji="❤️" aria-label="❤️">❤️</button><button type="button" class="pd-emoji" data-emoji="🎉" aria-label="🎉">🎉</button><button type="button" class="pd-emoji" data-emoji="🚗" aria-label="🚗">🚗</button><button type="button" class="pd-emoji" data-emoji="🏠" aria-label="🏠">🏠</button><button type="button" class="pd-emoji" data-emoji="✈️" aria-label="✈️">✈️</button>
+        <button type="button" class="pd-emoji" data-emoji="🎓" aria-label="🎓">🎓</button><button type="button" class="pd-emoji" data-emoji="💼" aria-label="💼">💼</button><button type="button" class="pd-emoji" data-emoji="🩺" aria-label="🩺">🩺</button><button type="button" class="pd-emoji" data-emoji="🐾" aria-label="🐾">🐾</button><button type="button" class="pd-emoji" data-emoji="🎁" aria-label="🎁">🎁</button><button type="button" class="pd-emoji" data-emoji="📌" aria-label="📌">📌</button>
+      </div>
+      <div class="pd-other"><input id="pdCustomEmoji" type="text" maxlength="8" autocomplete="off" placeholder="Другой эмодзи: выбери на клавиатуре"><button type="button" id="pdOtherEmoji">Другой эмодзи</button></div>
+    </div>
+    <label class="pd-toggle"><span id="pdRepeatLabel">Повторять ежегодно</span><input id="pdRepeat" type="checkbox" checked></label>
+    <label class="pd-toggle"><span id="pdAgeLabel">Считать возраст</span><input id="pdAge" type="checkbox"></label>
+    <div class="pd-actions"><button type="button" class="pd-cancel" id="pdCancel">Отмена</button><button type="submit" class="pd-save" id="pdSave">Сохранить</button></div>
+  </form>
+</div>
 <div id="weatherDetailsModal" class="weather-modal" aria-hidden="true">
   <div class="weather-modal-sheet" role="dialog" aria-modal="true" aria-labelledby="weatherModalTitle">
     <div class="weather-modal-head"><strong id="weatherModalTitle">Погода и прогноз</strong><button type="button" id="closeWeatherDetails" aria-label="Закрыть">✕</button></div>
@@ -3001,41 +3041,66 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
           return Array.isArray(saved) ? saved.filter(item => item && /^\d{4}-\d{2}-\d{2}$/.test(item.date) && typeof item.title === "string") : [];
         } catch (e) { return []; }
       }
-      function addPersonalDate() {
-        const ru = getLang() === "ru";
-        const en = getLang() === "en";
-        const datePrompt = en ? "Date (YYYY-MM-DD):" : ru ? "Дата (ГГГГ-ММ-ДД):" : "Дата (РРРР-ММ-ДД):";
-        const date = window.prompt(datePrompt, new Date().getFullYear()+"-"+String(new Date().getMonth()+1).padStart(2,"0")+"-"+String(new Date().getDate()).padStart(2,"0"));
-        if (date === null) return;
-        const rawDate = date.trim();
-        let parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(rawDate);
-        if (!parts) {
-          const localized = /^(\d{2})[.\\/](\d{2})[.\\/](\d{4})$/.exec(rawDate);
-          if (localized) parts = [localized[0],localized[3],localized[2],localized[1]];
-        }
-        if (!parts) { window.alert(en ? "Use YYYY-MM-DD or DD.MM.YYYY format." : ru ? "Введи дату как ГГГГ-ММ-ДД или ДД.ММ.ГГГГ." : "Введи дату як РРРР-ММ-ДД або ДД.ММ.РРРР."); return; }
-        const normalizedDate = parts[1]+"-"+parts[2]+"-"+parts[3];
-        const check = new Date(Number(parts[1]),Number(parts[2])-1,Number(parts[3]));
-        if (check.getFullYear()!==Number(parts[1]) || check.getMonth()!==Number(parts[2])-1 || check.getDate()!==Number(parts[3])) {
-          window.alert(en ? "Invalid date." : ru ? "Некорректная дата." : "Некоректна дата."); return;
-        }
-        const title = window.prompt(en ? "Event name:" : ru ? "Название события:" : "Назва події:");
-        if (title === null || !title.trim()) return;
-        const icon = window.prompt(en ? "Icon (emoji):" : ru ? "Значок (эмодзи):" : "Значок (емодзі):","📌");
-        if (icon === null) return;
-        const repeatYearly = window.confirm(en ? "Repeat this date every year?\\n\\nOK = every year, Cancel = one-time event." : ru ? "Повторять эту дату каждый год?\\n\\nОК — ежегодно, Отмена — один раз." : "Повторювати цю дату щороку?\\n\\nОК — щороку, Скасувати — один раз.");
-        const countAge = repeatYearly && window.confirm(en ? "Calculate age on this date?\\n\\nEnable for a birthday. The birth year in the date will be used." : ru ? "Считать возраст для этой даты?\\n\\nВключи для дня рождения. Возраст будет рассчитываться по году в указанной дате." : "Рахувати вік для цієї дати?\\n\\nУвімкни для дня народження. Вік обчислюватиметься за роком у вказаній даті.");
-        const items = getPersonalDates();
-        items.push({date:normalizedDate,title:title.trim().slice(0,60),icon:icon.trim()||"📌",repeatYearly:repeatYearly,countAge:!!countAge});
-        try {
-          localStorage.setItem(PERSONAL_DATES_KEY,JSON.stringify(items));
-          renderCalendar(new Date());
-        } catch (e) {
-          window.alert(en ? "Could not save the date. Browser storage may be full." : ru ? "Не удалось сохранить дату. Возможно, память браузера заполнена." : "Не вдалося зберегти дату. Можливо, пам’ять браузера заповнена.");
-        }
+      const personalDateModal=document.getElementById("personalDateModal");
+      const personalDateForm=document.getElementById("personalDateForm");
+      const pdDate=document.getElementById("pdDate");
+      const pdName=document.getElementById("pdName");
+      const pdRepeat=document.getElementById("pdRepeat");
+      const pdAge=document.getElementById("pdAge");
+      const pdCustomEmoji=document.getElementById("pdCustomEmoji");
+      let pdSelectedEmoji="🎂";
+      function closePersonalDateModal(){personalDateModal.classList.remove("open");personalDateModal.setAttribute("aria-hidden","true");}
+      function selectPersonalEmoji(value){
+        pdSelectedEmoji=value||"📌";
+        pdCustomEmoji.value="";
+        personalDateModal.querySelectorAll(".pd-emoji").forEach(button=>button.classList.toggle("selected",button.getAttribute("data-emoji")===pdSelectedEmoji));
       }
-      const calendarAddDateButton = document.getElementById("calendarAddDate");
-      if (calendarAddDateButton) calendarAddDateButton.addEventListener("click",addPersonalDate);
+      function addPersonalDate(){
+        const now=new Date();
+        pdDate.value=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+        pdName.value="";pdRepeat.checked=true;pdAge.checked=false;pdAge.disabled=false;selectPersonalEmoji("🎂");
+        const ru=getLang()==="ru",en=getLang()==="en";
+        document.getElementById("personalDateTitle").textContent=en?"New personal date":ru?"Новая личная дата":"Нова особиста дата";
+        document.getElementById("pdNameLabel").textContent=en?"Event name":ru?"Название события":"Назва події";
+        pdName.placeholder=en?"For example: Wife's birthday":ru?"Например: День рождения жены":"Наприклад: День народження дружини";
+        document.getElementById("pdDateLabel").textContent=en?"Date":ru?"Дата":"Дата";
+        document.getElementById("pdEmojiLabel").textContent=en?"Choose an icon":ru?"Выбери значок":"Обери значок";
+        pdCustomEmoji.placeholder=en?"Another emoji: choose it on the keyboard":ru?"Другой эмодзи: выбери на клавиатуре":"Інший емодзі: обери на клавіатурі";
+        document.getElementById("pdOtherEmoji").textContent=en?"Other emoji":ru?"Другой эмодзи":"Інший емодзі";
+        document.getElementById("pdRepeatLabel").textContent=en?"Repeat every year":ru?"Повторять ежегодно":"Повторювати щороку";
+        document.getElementById("pdAgeLabel").textContent=en?"Calculate age":ru?"Считать возраст":"Рахувати вік";
+        document.getElementById("pdCancel").textContent=en?"Cancel":ru?"Отмена":"Скасувати";
+        document.getElementById("pdSave").textContent=en?"Save date":ru?"Сохранить":"Зберегти";
+        personalDateModal.classList.add("open");personalDateModal.setAttribute("aria-hidden","false");
+        window.setTimeout(()=>pdName.focus(),100);
+      }
+      document.getElementById("calendarAddDate").addEventListener("click",addPersonalDate);
+      document.getElementById("personalDateClose").addEventListener("click",closePersonalDateModal);
+      document.getElementById("pdCancel").addEventListener("click",closePersonalDateModal);
+      personalDateModal.addEventListener("click",event=>{if(event.target===personalDateModal)closePersonalDateModal();});
+      document.getElementById("pdEmojiGrid").addEventListener("click",event=>{
+        const button=event.target.closest(".pd-emoji");if(button)selectPersonalEmoji(button.getAttribute("data-emoji"));
+      });
+      document.getElementById("pdOtherEmoji").addEventListener("click",()=>{pdCustomEmoji.focus();});
+      pdCustomEmoji.addEventListener("input",()=>{
+        if(pdCustomEmoji.value.trim()){
+          pdSelectedEmoji=pdCustomEmoji.value.trim();
+          personalDateModal.querySelectorAll(".pd-emoji").forEach(button=>button.classList.remove("selected"));
+        }
+      });
+      pdRepeat.addEventListener("change",()=>{if(!pdRepeat.checked)pdAge.checked=false;pdAge.disabled=!pdRepeat.checked;});
+      personalDateForm.addEventListener("submit",event=>{
+        event.preventDefault();
+        const rawDate=pdDate.value,parts=/^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(rawDate);
+        const ru=getLang()==="ru",en=getLang()==="en";
+        if(!parts||!pdName.value.trim()){window.alert(en?"Enter an event name and a valid date.":ru?"Укажи название события и корректную дату.":"Вкажи назву події та коректну дату.");return;}
+        const check=new Date(Number(parts[1]),Number(parts[2])-1,Number(parts[3]));
+        if(check.getFullYear()!==Number(parts[1])||check.getMonth()!==Number(parts[2])-1||check.getDate()!==Number(parts[3])){window.alert(en?"Invalid date.":ru?"Некорректная дата.":"Некоректна дата.");return;}
+        const items=getPersonalDates();
+        items.push({date:rawDate,title:pdName.value.trim().slice(0,60),icon:(pdCustomEmoji.value.trim()||pdSelectedEmoji||"📌").slice(0,8),repeatYearly:pdRepeat.checked,countAge:pdRepeat.checked&&pdAge.checked});
+        try{localStorage.setItem(PERSONAL_DATES_KEY,JSON.stringify(items));closePersonalDateModal();renderCalendar(new Date());}
+        catch(e){window.alert(en?"Could not save the date. Browser storage may be full.":ru?"Не удалось сохранить дату. Возможно, память браузера заполнена.":"Не вдалося зберегти дату. Можливо, пам’ять браузера заповнена.");}
+      });
 
       let selectedCalendarDate = null;
       let calendarViewDate = new Date();

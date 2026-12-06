@@ -1988,12 +1988,19 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 .card-calendar .calendar-personal-icon{display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;width:auto!important;min-width:14px!important;height:14px!important;max-width:none!important;overflow:visible!important;font-size:12px!important;line-height:14px!important;visibility:visible!important;opacity:1!important;}
 
 
-/* Personal date marker placement on compact iPad calendar cells */
-@media screen and (min-width:768px) and (max-width:1050px) and (orientation:landscape) {
-  .card-calendar .day-cell.has-personal-date { position:relative!important; overflow:visible!important; z-index:2!important; }
-  .card-calendar .day-cell.has-personal-date .day-num { position:absolute!important; top:1px!important; font-size:13px!important; line-height:14px!important; }
-  .card-calendar .day-cell.has-personal-date .calendar-day-indicators { position:absolute!important; left:0!important; right:0!important; bottom:0!important; min-height:9px!important; height:9px!important; margin:0!important; overflow:visible!important; }
-  .card-calendar .calendar-personal-icon { min-width:9px!important; height:9px!important; font-size:9px!important; line-height:9px!important; }
+/* Personal dates use the same normal indicator row as public holidays. */
+.card-calendar .calendar-day-indicators { min-height:9px!important; }
+.card-calendar .calendar-personal-icon {
+  display:inline-block!important;
+  flex:0 0 auto!important;
+  width:9px!important;
+  min-width:9px!important;
+  height:9px!important;
+  max-width:9px!important;
+  overflow:visible!important;
+  font-size:9px!important;
+  line-height:9px!important;
+  text-align:center!important;
 }
 </style>
 <!-- Ukraine air alerts and holiday calendar -->

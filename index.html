@@ -185,10 +185,10 @@
     body.weather-partly .sun-glow,
     body.weather-partly .cloud.c1 { display: block; }
     body.weather-night .moon-glow { display: block; }
-    body.weather-clouds .cloud,
-    body.weather-rain .cloud,
-    body.weather-snow .cloud,
-    body.weather-storm .cloud { display: block; }
+    /* Движущиеся облака показываем только при облачном небе.
+       Для переменной облачности оставляем один небольшой облачный слой. */
+    body.weather-clouds .cloud { display: block; }
+    body.weather-partly .cloud.c1 { display: block; }
     body.weather-storm .lightning-flash { display: block; animation: lightningPulse 9s infinite; }
 
     @keyframes sunPulse {

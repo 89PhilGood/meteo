@@ -1858,6 +1858,11 @@ html[data-theme="light"] .alarm-time{color-scheme:light}
       .card-weather::before {
         animation: none !important;
       }
+      /* Static snow-dot texture looks frozen on older iPads; real flakes already run in the global layer. */
+      body.weather-snow .card-weather::before {
+        background-image: none !important;
+        opacity: 0 !important;
+      }
       .card-weather .weather-icon {
         animation-duration: 5s;
         will-change: auto !important;

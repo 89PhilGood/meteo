@@ -163,12 +163,13 @@
     }
 
     .particle.snow {
-      width: 6px;
-      height: 6px;
+      width: 4px;
+      height: 4px;
       border-radius: 50%;
-      background: rgba(240, 248, 255, 0.85);
-      box-shadow: 0 0 6px rgba(255, 255, 255, 0.45);
-      animation: snowFall linear infinite;
+      background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.98), rgba(226,240,255,.72) 58%, rgba(210,230,255,.12));
+      box-shadow: 0 0 4px rgba(235,245,255,.28);
+      animation: snowFallReal linear infinite;
+      transform: translate3d(0,-20px,0);
     }
 
     .lightning-flash {
@@ -208,11 +209,12 @@
       15% { opacity: 0.85; }
       100% { transform: translate3d(-28px, calc(100vh + 32px), 0); opacity: 0; }
     }
-    @keyframes snowFall {
-      0% { transform: translate3d(0, -20px, 0); opacity: 0; }
-      15% { opacity: 0.9; }
-      50% { transform: translate3d(18px, 50vh, 0); }
-      100% { transform: translate3d(-14px, calc(100vh + 24px), 0); opacity: 0; }
+    @keyframes snowFallReal {
+      0% { transform: translate3d(0,-24px,0); opacity: 0; }
+      12% { opacity: var(--snow-opacity,.7); }
+      35% { transform: translate3d(calc(var(--snow-drift,24px) * .25),35vh,0); }
+      68% { transform: translate3d(calc(var(--snow-drift,24px) * .8),68vh,0); }
+      100% { transform: translate3d(var(--snow-drift,24px),calc(100vh + 28px),0); opacity: 0; }
     }
     @keyframes lightningPulse {
       0%, 92%, 96%, 100% { opacity: 0; }
@@ -2618,14 +2620,22 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
           const p = document.createElement("span");
           p.className = "particle " + type;
           p.style.left = (Math.random() * 100).toFixed(2) + "%";
-          p.style.animationDuration = type === "rain"
-            ? (0.75 + Math.random() * 0.65).toFixed(2) + "s"
-            : (5.5 + Math.random() * 5.5).toFixed(2) + "s";
-          p.style.animationDelay = (-Math.random() * 8).toFixed(2) + "s";
-          if (type === "snow") {
-            const sz = (3 + Math.random() * 4).toFixed(1) + "px";
-            p.style.width = sz;
-            p.style.height = sz;
+          if (type === "rain") {
+            p.style.animationDuration = (0.75 + Math.random() * 0.65).toFixed(2) + "s";
+            p.style.animationDelay = (-Math.random() * 2).toFixed(2) + "s";
+          } else {
+            /* Снег с глубиной: мелкие дальние хлопья быстрее и прозрачнее,
+               крупные ближние медленно покачиваются на ветру. */
+            const depth = Math.random();
+            const size = 1.4 + depth * 4.1;
+            p.style.width = size.toFixed(1) + "px";
+            p.style.height = size.toFixed(1) + "px";
+            p.style.opacity = (0.28 + depth * 0.62).toFixed(2);
+            p.style.setProperty("--snow-opacity", (0.32 + depth * 0.62).toFixed(2));
+            p.style.setProperty("--snow-drift", ((Math.random() * 2 - 1) * (12 + depth * 34)).toFixed(1) + "px");
+            p.style.filter = depth < 0.35 ? "blur(.45px)" : "none";
+            p.style.animationDuration = (8 + (1 - depth) * 7 + Math.random() * 3).toFixed(1) + "s";
+            p.style.animationDelay = (-Math.random() * 14).toFixed(1) + "s";
           }
           frag.appendChild(p);
         }
@@ -2660,7 +2670,7 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
           clearParticles();
           const compactEffects = window.matchMedia("(min-width:768px) and (max-width:1050px)").matches;
           if (validMode === "rain") spawnParticles("rain", compactEffects ? 8 : 28);
-          else if (validMode === "snow") spawnParticles("snow", compactEffects ? 6 : 22);
+          else if (validMode === "snow") spawnParticles("snow", compactEffects ? 10 : 30);
           else if (validMode === "storm") spawnParticles("rain", compactEffects ? 10 : 32);
           currentMode = validMode;
         }

@@ -1854,8 +1854,12 @@ html[data-theme="light"] .alarm-time{color-scheme:light}
     @media screen and (min-width:768px) and (max-width:1050px) {
       .weather-layer { opacity: .28; }
       .particle { will-change: auto; }
-      .card-weather::before, .card-weather .weather-icon {
+      /* Keep the single weather symbol animated; disable only the decorative card sheen on older iPads. */
+      .card-weather::before {
         animation: none !important;
+      }
+      .card-weather .weather-icon {
+        animation-duration: 5s;
         will-change: auto !important;
       }
       .particle.snow { box-shadow: none !important; }

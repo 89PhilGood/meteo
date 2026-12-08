@@ -8669,6 +8669,86 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
 }
 </style>
 
+
+<style id="dailyhub-landscape-single-screen-compact">
+/* Compact phone landscape: two-column dashboard, portrait remains vertically scrollable. */
+@media screen and (orientation:landscape) and (min-width:320px) and (max-width:950px) and (max-height:420px) {
+  html.device-mobile, html.device-tablet {
+    width:100%!important;height:100%!important;min-height:100%!important;
+    overflow-x:hidden!important;overflow-y:hidden!important;
+  }
+  html.device-mobile body, html.device-tablet body {
+    box-sizing:border-box!important;width:100%!important;height:100vh!important;height:100dvh!important;
+    min-height:0!important;max-height:100vh!important;max-height:100dvh!important;
+    padding:5px 7px!important;overflow:hidden!important;
+  }
+  html.device-mobile .dashboard, html.device-tablet .dashboard {
+    box-sizing:border-box!important;width:100%!important;height:100%!important;min-height:0!important;
+    max-height:100%!important;margin:0 auto!important;padding:0!important;
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-template-rows:minmax(0,1fr) minmax(0,1fr) 26px!important;
+    grid-auto-flow:row!important;grid-auto-rows:minmax(0,1fr)!important;
+    align-content:stretch!important;align-items:stretch!important;gap:6px!important;overflow:hidden!important;
+  }
+  html.device-mobile .dashboard>.card, html.device-tablet .dashboard>.card {
+    box-sizing:border-box!important;grid-column:auto!important;grid-row:auto!important;
+    width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+    max-height:none!important;margin:0!important;padding:6px!important;border-radius:10px!important;
+    overflow:hidden!important;align-self:stretch!important;justify-content:flex-start!important;
+  }
+  html.device-mobile .dashboard>.ticker-card, html.device-tablet .dashboard>.ticker-card {
+    grid-column:1/-1!important;grid-row:3!important;min-height:26px!important;height:26px!important;
+    max-height:26px!important;padding:2px 6px!important;overflow:hidden!important;gap:4px!important;
+  }
+  html.device-mobile .card-clock, html.device-tablet .card-clock {min-height:0!important;justify-content:center!important;gap:2px!important}
+  html.device-mobile .card-clock .clock-heading, html.device-tablet .card-clock .clock-heading {margin:0 0 2px!important}
+  html.device-mobile .card-clock .time-hm, html.device-tablet .card-clock .time-hm {font-size:clamp(28px,8vh,42px)!important;line-height:1!important}
+  html.device-mobile .card-clock .clock-progress-wrap, html.device-tablet .card-clock .clock-progress-wrap {margin-top:3px!important}
+  html.device-mobile .card-clock .date-line, html.device-tablet .card-clock .date-line {margin-top:3px!important;font-size:10px!important}
+  html.device-mobile .card-weather, html.device-tablet .card-weather {min-height:0!important;gap:3px!important}
+  html.device-mobile .card-weather .weather-header, html.device-tablet .card-weather .weather-header {min-height:18px!important;height:18px!important}
+  html.device-mobile .card-weather .weather-layout, html.device-tablet .card-weather .weather-layout {
+    height:calc(100% - 20px)!important;min-height:0!important;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)!important;gap:4px!important;
+  }
+  html.device-mobile .card-weather .weather-primary, html.device-tablet .card-weather .weather-primary {
+    display:flex!important;min-height:0!important;height:100%!important;gap:2px!important;justify-content:space-between!important;
+  }
+  html.device-mobile .card-weather .weather-temp-main, html.device-tablet .card-weather .weather-temp-main {font-size:clamp(23px,6vh,34px)!important;line-height:1!important}
+  html.device-mobile .card-weather .weather-city, html.device-tablet .card-weather .weather-city,
+  html.device-mobile .card-weather .weather-condition, html.device-tablet .card-weather .weather-condition,
+  html.device-mobile .card-weather .weather-updated, html.device-tablet .card-weather .weather-updated {font-size:9px!important;line-height:1.1!important}
+  html.device-mobile .card-weather .weather-sun-panel, html.device-tablet .card-weather .weather-sun-panel {
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;
+    min-height:0!important;height:100%!important;padding:3px!important;gap:2px!important;overflow:hidden!important;
+  }
+  html.device-mobile .card-weather .weather-sun-item, html.device-tablet .card-weather .weather-sun-item {min-width:0!important;padding:2px!important;gap:1px!important}
+  html.device-mobile .card-weather .weather-sun-label, html.device-tablet .card-weather .weather-sun-label,
+  html.device-mobile .card-weather .weather-sun-value, html.device-tablet .card-weather .weather-sun-value {font-size:8px!important;line-height:1.05!important}
+  html.device-mobile .card-weather .weather-moon-item, html.device-tablet .card-weather .weather-moon-item {grid-column:1/-1!important}
+  html.device-mobile .card-calendar, html.device-tablet .card-calendar {min-height:0!important;gap:3px!important}
+  html.device-mobile .card-calendar .calendar-head, html.device-tablet .card-calendar .calendar-head {margin:0 0 2px!important}
+  html.device-mobile .card-calendar .week-grid, html.device-tablet .card-calendar .week-grid {min-height:0!important;height:auto!important;flex:1 1 auto!important}
+  html.device-mobile .card-calendar .day-cell, html.device-tablet .card-calendar .day-cell {padding:1px!important;min-height:0!important}
+  html.device-mobile .card-calendar .holiday-list, html.device-tablet .card-calendar .holiday-list {max-height:none!important;overflow:hidden!important}
+  html.device-mobile .card-calendar .holiday-item, html.device-tablet .card-calendar .holiday-item {min-height:0!important;padding:1px 2px!important}
+  html.device-mobile .card-calendar .holiday-item-name, html.device-tablet .card-calendar .holiday-item-name {font-size:8px!important;line-height:1.05!important}
+  html.device-mobile .card-finance, html.device-tablet .card-finance,
+  html.device-mobile .card-fuel, html.device-tablet .card-fuel {min-height:0!important;gap:3px!important}
+  html.device-mobile .card-finance .rates-grid, html.device-tablet .card-finance .rates-grid {gap:3px!important}
+  html.device-mobile .card-finance .rate-card, html.device-tablet .card-finance .rate-card {padding:3px!important;min-height:0!important}
+  html.device-mobile .card-finance .rate-value, html.device-tablet .card-finance .rate-value {font-size:clamp(12px,3.5vh,17px)!important}
+  html.device-mobile .card-fuel .fuel-favorite-list, html.device-tablet .card-fuel .fuel-favorite-list,
+  html.device-mobile .card-fuel .fuel-network-list, html.device-tablet .card-fuel .fuel-network-list {max-height:100%!important;overflow-y:auto!important;min-height:0!important}
+  html.device-mobile .card-fuel .fuel-network-row, html.device-tablet .card-fuel .fuel-network-row {padding:2px!important;min-height:0!important}
+  html.device-mobile .card-fuel .fuel-network-name, html.device-tablet .card-fuel .fuel-network-name,
+  html.device-mobile .card-fuel .fuel-network-meta, html.device-tablet .card-fuel .fuel-network-meta {font-size:8px!important;line-height:1.05!important}
+}
+@media screen and (orientation:landscape) and (min-width:320px) and (max-width:650px) and (max-height:260px) {
+  html.device-mobile .dashboard, html.device-tablet .dashboard {grid-template-rows:minmax(0,1fr) minmax(0,1fr)!important}
+  html.device-mobile .dashboard>.ticker-card, html.device-tablet .dashboard>.ticker-card {display:none!important}
+}
+</style>
+
 </body>
 </html>
 

@@ -5611,7 +5611,27 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
  const $=id=>document.getElementById(id);
  const defaults={theme:"dark",palette:"cyan",font:"system",scale:1,news:true,feed:"tsn",speed:100,lang:"uk",church:true,customText:"",textColor:"",bgColor:"",customBg:"",marketView:"rates",clockStyle:"classic"};
  let cfg={...defaults};
- try{cfg={...cfg,...JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}")}}catch(e){}
+ try{
+  const stored=JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}");
+  if(stored&&typeof stored==="object"&&!Array.isArray(stored))cfg={...cfg,...stored};
+ }catch(e){}
+ const oneOf=(value,allowed,fallback)=>allowed.indexOf(value)>=0?value:fallback;
+ cfg.theme=oneOf(cfg.theme,["dark","light"],defaults.theme);
+ cfg.palette=oneOf(cfg.palette,["cyan","violet","emerald","rose","amber","ocean","mono","lavender","mint","coral","sand"],defaults.palette);
+ cfg.lang=oneOf(cfg.lang,["uk","ru","en"],defaults.lang);
+ cfg.feed=oneOf(cfg.feed,["tsn","pravda"],defaults.feed);
+ cfg.marketView=oneOf(cfg.marketView,["rates","fuel"],defaults.marketView);
+ cfg.font=oneOf(cfg.font,["system","Arial, sans-serif","Verdana, sans-serif","Georgia, serif","monospace"],defaults.font);
+ cfg.clockStyle=oneOf(cfg.clockStyle,["classic","flip","analog","roman","split","studio","minimal","neon","orbit","hybrid","dial-digital"],defaults.clockStyle);
+ const boundedNumber=(value,min,max,fallback)=>{const n=Number(value);return Number.isFinite(n)?Math.min(max,Math.max(min,n)):fallback};
+ cfg.scale=boundedNumber(cfg.scale,.85,1.25,defaults.scale);
+ cfg.speed=boundedNumber(cfg.speed,30,180,defaults.speed);
+ cfg.news=typeof cfg.news==="boolean"?cfg.news:defaults.news;
+ cfg.church=typeof cfg.church==="boolean"?cfg.church:defaults.church;
+ cfg.customText=typeof cfg.customText==="string"?cfg.customText:"";
+ cfg.textColor=typeof cfg.textColor==="string"&&/^#[0-9a-f]{6}$/i.test(cfg.textColor)?cfg.textColor:"";
+ cfg.bgColor=typeof cfg.bgColor==="string"&&/^#[0-9a-f]{6}$/i.test(cfg.bgColor)?cfg.bgColor:"";
+ cfg.customBg=typeof cfg.customBg==="string"&&/^data:image\\/(?:jpeg|png|webp);base64,[a-z0-9+/]+=*$/i.test(cfg.customBg)?cfg.customBg:"";
  const save=()=>{try{localStorage.setItem("meteoBentoSettings",JSON.stringify(cfg))}catch(e){}};
  const apply=()=>{
   document.documentElement.dataset.theme=cfg.theme;

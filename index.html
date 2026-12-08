@@ -4822,7 +4822,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
           weatherLocation={name:city.name,latitude:city.latitude,longitude:city.longitude,timezone:city.timezone||"auto",country:city.country||""};
           try{localStorage.setItem("meteoWeatherLocation",JSON.stringify(weatherLocation));}catch(e){}
           input.value=city.name;status(label("Місто вибрано. Оновлюємо прогноз…","Город выбран. Обновляем прогноз…","City selected. Updating forecast…"));
-          refreshAllData(true);
+          window.dispatchEvent(new Event("meteo-weather-location-change"));
         };
         form.addEventListener("submit",async event=>{
           event.preventDefault();
@@ -4931,7 +4931,8 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         set("weatherHumidity",en?"Humidity":ru?"Влажность":"Вологість",typeof current.relative_humidity_2m==="number"?current.relative_humidity_2m+"%":"--");
         set("weatherWind",en?"Wind":ru?"Ветер":"Вітер",typeof current.wind_speed_10m==="number"?Math.round(current.wind_speed_10m)+(en?" km/h":" км/ч"):"--");
         const times=data.hourly?.time||[],rain=data.hourly?.precipitation_probability||[];
-        const currentLocalTime=typeof current.time==="string"?current.time:null;\n        const nextIndex=times.findIndex(t=>typeof t==="string"&&(currentLocalTime?t>=currentLocalTime:new Date(t).getTime()>=Date.now()));
+        const currentLocalTime=typeof current.time==="string"?current.time:null;
+        const nextIndex=times.findIndex(t=>typeof t==="string"&&(currentLocalTime?t>=currentLocalTime:new Date(t).getTime()>=Date.now()));
         set("weatherRain",en?"Precipitation":ru?"Вероятность осадков":"Імовірність опадів",nextIndex>=0&&typeof rain[nextIndex]==="number"?rain[nextIndex]+"%":"--");
         renderForecast(data);
         const daily=data.daily||{},sunriseIso=Array.isArray(daily.sunrise)?daily.sunrise[0]:null,sunsetIso=Array.isArray(daily.sunset)?daily.sunset[0]:null;

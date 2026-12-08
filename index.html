@@ -131,97 +131,109 @@
       color: var(--text-main);
     }
 
-    /* Фоновый слой анимированной погоды */
-    /* Один общий атмосферный слой за всеми карточками */
+    /* Единая атмосферная сцена: цвет и движение охватывают весь экран */
     .weather-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 1;
-      opacity: 0.62;
-      transition: opacity 1.2s ease;
+      position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:1;
+      opacity:.72; transition:opacity 1.4s ease;
     }
     .weather-atmosphere {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(145deg, rgba(35,75,112,.12), transparent 58%);
-      opacity: 0;
-      transition: opacity 1.4s ease;
+      position:absolute; inset:-12%;
+      background:
+        radial-gradient(ellipse at 12% 18%,rgba(65,155,255,.16),transparent 42%),
+        radial-gradient(ellipse at 88% 78%,rgba(85,105,210,.12),transparent 46%),
+        linear-gradient(135deg,rgba(35,75,112,.08),transparent 58%);
+      opacity:0; transform:scale(1);
+      transition:opacity 1.5s ease,background 1.5s ease;
+      animation:weatherAtmosphereDrift 26s ease-in-out infinite alternate;
     }
-    body.weather-rain .weather-atmosphere,
-    body.weather-storm .weather-atmosphere { opacity: .8; }
-    body.weather-snow .weather-atmosphere { opacity: .55; }
-    body.weather-clouds .weather-atmosphere { opacity: .42; }
-    body.weather-night .weather-atmosphere { opacity: .65; background: radial-gradient(ellipse at 78% 12%, rgba(65,91,151,.16), transparent 58%); }
-    body.weather-none .weather-layer { opacity: 0; }
+    body.weather-clear .weather-atmosphere {
+      opacity:.9;
+      background:
+        radial-gradient(ellipse at 88% 8%,rgba(255,190,65,.30),transparent 34%),
+        radial-gradient(ellipse at 18% 82%,rgba(55,190,220,.16),transparent 42%),
+        linear-gradient(135deg,rgba(255,170,65,.07),transparent 62%);
+    }
+    body.weather-partly .weather-atmosphere {
+      opacity:.86;
+      background:
+        radial-gradient(ellipse at 86% 10%,rgba(255,190,90,.24),transparent 34%),
+        radial-gradient(ellipse at 20% 75%,rgba(115,165,220,.18),transparent 46%),
+        linear-gradient(135deg,rgba(120,155,195,.12),transparent 65%);
+    }
+    body.weather-rain .weather-atmosphere {
+      opacity:.95;
+      background:
+        radial-gradient(ellipse at 12% 18%,rgba(65,155,255,.25),transparent 42%),
+        radial-gradient(ellipse at 88% 82%,rgba(35,205,210,.17),transparent 48%),
+        linear-gradient(145deg,rgba(35,85,155,.18),rgba(10,25,55,.08));
+    }
+    body.weather-storm .weather-atmosphere {
+      opacity:1;
+      background:
+        radial-gradient(ellipse at 78% 18%,rgba(150,95,245,.24),transparent 38%),
+        radial-gradient(ellipse at 18% 78%,rgba(40,135,220,.23),transparent 48%),
+        linear-gradient(145deg,rgba(30,35,85,.25),rgba(8,18,42,.16));
+    }
+    body.weather-snow .weather-atmosphere {
+      opacity:.9;
+      background:
+        radial-gradient(ellipse at 14% 18%,rgba(110,195,255,.22),transparent 42%),
+        radial-gradient(ellipse at 88% 78%,rgba(175,155,255,.17),transparent 48%),
+        linear-gradient(145deg,rgba(90,145,210,.12),transparent 65%);
+    }
+    body.weather-clouds .weather-atmosphere {
+      opacity:.76;
+      background:
+        radial-gradient(ellipse at 22% 28%,rgba(160,185,215,.19),transparent 42%),
+        radial-gradient(ellipse at 82% 78%,rgba(105,135,180,.16),transparent 48%),
+        linear-gradient(145deg,rgba(100,130,165,.12),transparent 70%);
+    }
+    body.weather-night .weather-atmosphere {
+      opacity:.9;
+      background:
+        radial-gradient(ellipse at 82% 12%,rgba(105,135,235,.22),transparent 38%),
+        radial-gradient(ellipse at 18% 82%,rgba(125,75,205,.15),transparent 48%),
+        linear-gradient(145deg,rgba(12,25,65,.18),transparent 70%);
+    }
+    body.weather-none .weather-layer { opacity:0; }
     @media(prefers-reduced-motion:reduce) {
-      .weather-layer, .weather-atmosphere { transition: none !important; }
+      .weather-layer,.weather-atmosphere { transition:none!important;animation:none!important; }
     }
 
     .sun-glow {
-      position: absolute;
-      top: -64px;
-      right: -64px;
-      width: 240px;
-      height: 240px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(251, 191, 36, 0.36) 0%, rgba(245, 158, 11, 0.08) 55%, transparent 75%);
-      animation: sunPulse 7s ease-in-out infinite alternate;
-      display: none;
+      position:absolute;top:-112px;right:-88px;width:340px;height:340px;border-radius:50%;
+      background:radial-gradient(circle,rgba(255,244,190,.62) 0%,rgba(255,190,65,.28) 24%,rgba(245,145,35,.10) 52%,transparent 73%);
+      filter:blur(1px);animation:sunPulse 6.5s ease-in-out infinite alternate;display:none;
     }
-
+    .sun-glow:after {
+      content:"";position:absolute;inset:24px;border-radius:50%;
+      border:1px solid rgba(255,220,145,.16);box-shadow:0 0 55px rgba(255,190,75,.12);
+    }
     .moon-glow {
-      position: absolute;
-      top: 24px;
-      right: 28px;
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, rgba(226, 238, 255, 0.6), rgba(148, 175, 224, 0.12) 65%, transparent 80%);
-      box-shadow: 0 0 36px rgba(180, 205, 255, 0.24);
-      animation: moonFloat 8s ease-in-out infinite alternate;
-      display: none;
+      position:absolute;top:7%;right:9%;width:112px;height:112px;border-radius:50%;
+      background:radial-gradient(circle at 38% 34%,rgba(255,255,245,.82),rgba(190,210,255,.34) 38%,rgba(125,150,225,.10) 66%,transparent 78%);
+      box-shadow:0 0 42px rgba(150,185,255,.22),0 0 100px rgba(115,105,220,.12);
+      animation:moonFloat 9s ease-in-out infinite alternate;display:none;
     }
-
+    .moon-glow:after {
+      content:"";position:absolute;inset:-22px;border:1px solid rgba(190,210,255,.13);
+      border-radius:50%;box-shadow:0 0 35px rgba(145,170,255,.10);
+    }
     .cloud {
-      position: absolute;
-      border-radius: 999px;
-      background: rgba(186, 204, 228, 0.14);
-      filter: blur(1px);
-      display: none;
+      position:absolute;border-radius:999px;
+      background:linear-gradient(180deg,rgba(225,238,255,.20),rgba(130,160,195,.08));
+      filter:blur(2px);display:none;
+      box-shadow:0 12px 35px rgba(75,105,150,.08);
     }
-
-    .cloud::before,
-    .cloud::after {
-      content: "";
-      position: absolute;
-      background: inherit;
-      border-radius: 50%;
+    .cloud:before,.cloud:after {
+      content:"";position:absolute;background:inherit;border-radius:50%;
     }
-
-    .cloud.c1 {
-      top: 9%;
-      left: -200px;
-      width: 150px;
-      height: 44px;
-      animation: cloudDrift 40s linear infinite;
-    }
-
-    .cloud.c1::before { width: 66px; height: 66px; top: -28px; left: 22px; }
-    .cloud.c1::after { width: 50px; height: 50px; top: -18px; left: 68px; }
-
-    .cloud.c2 {
-      top: 21%;
-      left: -250px;
-      width: 190px;
-      height: 52px;
-      opacity: 0.72;
-      animation: cloudDrift 54s linear -18s infinite;
-    }
-
-    .cloud.c2::before { width: 82px; height: 82px; top: -34px; left: 30px; }
-    .cloud.c2::after { width: 62px; height: 62px; top: -22px; left: 88px; }
+    .cloud.c1 {top:13%;left:-200px;width:190px;height:52px;animation:cloudDrift 46s linear infinite}
+    .cloud.c1:before {width:78px;height:78px;top:-34px;left:24px}
+    .cloud.c1:after {width:62px;height:62px;top:-22px;left:88px}
+    .cloud.c2 {top:29%;left:-250px;width:230px;height:62px;opacity:.62;animation:cloudDrift 62s linear -21s infinite}
+    .cloud.c2:before {width:92px;height:92px;top:-40px;left:34px}
+    .cloud.c2:after {width:72px;height:72px;top:-26px;left:112px}
 
     .particle {
       position: absolute;
@@ -234,7 +246,8 @@
       width: 2px;
       height: 16px;
       border-radius: 2px;
-      background: linear-gradient(to bottom, transparent, rgba(125, 196, 255, 0.68));
+      background: linear-gradient(to bottom, transparent, rgba(125,196,255,.82) 42%, rgba(190,235,255,.96));
+      box-shadow:0 0 7px rgba(90,175,255,.22);
       animation: rainFall linear infinite;
     }
 
@@ -247,7 +260,7 @@
       font-family: Arial, sans-serif;
       font-weight: 400;
       line-height: 1;
-      text-shadow: 0 0 5px rgba(220,238,255,.5);
+      text-shadow:0 0 7px rgba(175,220,255,.72),0 0 16px rgba(110,175,255,.34);
       animation: snowFallReal linear infinite;
       transform: translate3d(0,-20px,0);
     }
@@ -255,7 +268,7 @@
     .lightning-flash {
       position: fixed;
       inset: 0;
-      background: rgba(210, 230, 255, 0.14);
+      background:radial-gradient(ellipse at 72% 18%,rgba(235,245,255,.30),transparent 42%),linear-gradient(135deg,rgba(155,185,255,.13),rgba(205,225,255,.04));
       opacity: 0;
       pointer-events: none;
       z-index: 2;
@@ -270,16 +283,11 @@
        Для переменной облачности оставляем один небольшой облачный слой. */
     body.weather-clouds .cloud { display: block; }
     body.weather-partly .cloud.c1 { display: block; }
-    body.weather-storm .lightning-flash { display: block; animation: lightningPulse 9s infinite; }
+    body.weather-storm .lightning-flash { display:block;animation:lightningPulse 8s infinite; }
 
-    @keyframes sunPulse {
-      0% { transform: scale(0.95); opacity: 0.75; }
-      100% { transform: scale(1.08); opacity: 1; }
-    }
-    @keyframes moonFloat {
-      0% { transform: translateY(0); opacity: 0.75; }
-      100% { transform: translateY(8px); opacity: 1; }
-    }
+    @keyframes sunPulse {0%{transform:scale(.94);opacity:.72}100%{transform:scale(1.08);opacity:1}}
+    @keyframes weatherAtmosphereDrift {0%{transform:translate3d(-1.5%,-1%,0) scale(1)}100%{transform:translate3d(1.5%,1%,0) scale(1.06)}}
+    @keyframes moonFloat {0%{transform:translate3d(0,0,0) scale(.97);opacity:.78}100%{transform:translate3d(-5px,9px,0) scale(1.04);opacity:1}}
     @keyframes cloudDrift {
       0% { transform: translateX(0); }
       100% { transform: translateX(calc(100vw + 340px)); }
@@ -297,10 +305,11 @@
       100% { transform: translate3d(var(--snow-drift,24px),calc(100vh + 28px),0) rotate(var(--snow-spin,180deg)); opacity: 0; }
     }
     @keyframes lightningPulse {
-      0%, 92%, 96%, 100% { opacity: 0; }
-      93% { opacity: 1; }
-      94% { opacity: 0.1; }
-      95% { opacity: 0.85; }
+      0%,88%,92%,96%,100%{opacity:0}
+      89%{opacity:.72}
+      90%{opacity:.08}
+      91%{opacity:.46}
+      93%{opacity:.12}
     }
 
     .dashboard {
@@ -1924,7 +1933,7 @@ html[data-theme="light"] .alarm-time{color-scheme:light}
 
     /* Low-load rendering profile for older iPads (including iPad mini 2 / Safari 12) */
     @media screen and (min-width:768px) and (max-width:1050px) {
-      .weather-layer { opacity: .28; }
+      .weather-layer { opacity:.48; }
       .particle { will-change: auto; }
       /* Keep the single weather symbol animated; disable only the decorative card sheen on older iPads. */
       .card-weather::before {
@@ -1936,7 +1945,7 @@ html[data-theme="light"] .alarm-time{color-scheme:light}
       }
       .particle.snow { box-shadow: none !important; }
       .cloud { filter: none !important; }
-      .sun-glow, .moon-glow { animation: none !important; }
+      .sun-glow, .moon-glow { animation-duration:10s!important; }
       .pulse-ring-progress { transition: none !important; filter: none !important; }
       .pulse-text.pulse-tick, .time-hm.minute-change { animation: none !important; }
       body.air-alert-active .dashboard::after,
@@ -2988,12 +2997,12 @@ html *::-webkit-scrollbar {
 
 
 /* Low-load profile selected by the detected device class */
-html.device-mobile .weather-layer { opacity:.30; }
+html.device-mobile .weather-layer { opacity:.42; }
 html.device-mobile .particle { will-change:auto; }
 html.device-mobile .card-weather::before { content:none!important; }
 html.device-mobile .card-weather .weather-icon { animation:none!important; will-change:auto!important; }
 html.device-mobile .sun-glow,
-html.device-mobile .moon-glow { animation:none!important; }
+html.device-mobile .moon-glow { animation-duration:10s!important; }
 
 /* Centered hero clock: remove the seconds ring and give the time the visual focus */
 .card-clock {

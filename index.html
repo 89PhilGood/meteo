@@ -6464,10 +6464,15 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   saveFactHistory(next.id);writeFactStore();renderTicker();
  };
  const rotateFactIfDue=()=>{
-  if(!latestFact){if(factQueue.length)showNextFact();return;}
-  if(Date.now()-lastFactShownAt>=FACT_DISPLAY_INTERVAL)showNextFact();
+  if(!latestFact){if(factQueue.length)showNextFact();else if(Date.now()-lastFactFetchAt>60*1000)fetchNewFact(true);return;}
+  if(Date.now()-lastFactShownAt>=FACT_DISPLAY_INTERVAL){
+   if(factQueue.length)showNextFact();
+   else if(Date.now()-lastFactFetchAt>60*1000)fetchNewFact(true);
+  }
  };
  readFactStore();
+ // Migrate the cached current fact into history so it cannot be fetched again.
+ if(latestFact&&latestFact.id)saveFactHistory(latestFact.id);
  if(latestFact&&latestFact.lang!==wikiLanguage())latestFactText="";
  if(latestFactText)renderTicker();
  window.addEventListener("meteo-language-change",()=>{

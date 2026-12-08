@@ -22,6 +22,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DailyHub" />
   <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#05070d" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="favicon.svg?v=3" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3" />
   <link rel="shortcut icon" href="favicon.svg?v=3" />
   <title>DailyHub by PhilGood</title>
@@ -4477,6 +4480,52 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   .card-calendar #holidayNext[hidden] {display:none!important;}
   @media(max-width:700px){#globalSettingsBtn{right:max(12px,env(safe-area-inset-right))!important;bottom:max(12px,env(safe-area-inset-bottom))!important;width:46px!important;min-width:46px!important;height:46px!important;min-height:46px!important;}}
   @media(prefers-reduced-motion:reduce){#globalSettingsBtn .settings-icon{animation:none!important;}#globalSettingsBtn{transition:none!important;}}
+</style>
+<style id="landscape-all-devices-no-clipping">
+/* Landscape on touch phones/tablets: page grows and scrolls, cards never get cropped by a fixed viewport. */
+@media screen and (orientation:landscape){
+ html.device-mobile,html.device-tablet{height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important}
+ html.device-mobile body,html.device-tablet body{width:100%!important;height:auto!important;min-height:100vh!important;min-height:100dvh!important;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))!important;overflow-x:hidden!important;overflow-y:auto!important}
+ html.device-mobile .dashboard,html.device-tablet .dashboard{display:grid!important;width:100%!important;max-width:1200px!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0 auto!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:none!important;grid-auto-rows:auto!important;grid-auto-flow:row!important;align-content:start!important;gap:12px!important;overflow:visible!important}
+ html.device-mobile .dashboard>.card,html.device-tablet .dashboard>.card{grid-column:auto!important;grid-row:auto!important;width:auto!important;height:auto!important;max-height:none!important;min-width:0!important;min-height:220px!important;padding:12px!important;border-radius:16px!important;overflow-x:hidden!important;overflow-y:visible!important;justify-content:flex-start!important;align-self:stretch!important}
+ html.device-mobile .card-clock,html.device-tablet .card-clock{min-height:190px!important;justify-content:center!important}
+ html.device-mobile .card-weather,html.device-tablet .card-weather{min-height:250px!important;justify-content:flex-start!important}
+ html.device-mobile .card-calendar,html.device-tablet .card-calendar{min-height:300px!important}
+ html.device-mobile .card-finance,html.device-tablet .card-finance{min-height:200px!important}
+ html.device-mobile .card-fuel,html.device-tablet .card-fuel{min-height:240px!important}
+ html.device-mobile .ticker-card,html.device-tablet .ticker-card{grid-column:1/-1!important;grid-row:auto!important;width:100%!important;height:auto!important;min-height:52px!important;max-height:none!important;padding:8px 10px!important;flex-wrap:wrap!important;align-items:center!important;overflow:visible!important}
+ html.device-mobile .ticker-card .ticker-track,html.device-tablet .ticker-card .ticker-track{flex:1 1 180px!important;min-width:0!important;max-width:100%!important}
+ html.device-mobile .ticker-card #syncChip,html.device-tablet .ticker-card #syncChip,html.device-mobile .ticker-card #lastUpdateChip,html.device-tablet .ticker-card #lastUpdateChip,html.device-mobile .ticker-card #refreshNowBtn,html.device-tablet .ticker-card #refreshNowBtn{display:inline-flex!important;max-width:none!important;overflow:visible!important}
+ html.device-mobile .card-clock .time-hm,html.device-tablet .card-clock .time-hm{width:100%!important;font-size:calc((clamp(54px,10vw,92px))*var(--ui-scale,1))!important;line-height:1!important;white-space:nowrap!important}
+ html.device-mobile .card-clock .clock-heading,html.device-tablet .card-clock .clock-heading{margin-bottom:8px!important}
+ html.device-mobile .card-clock .clock-progress-wrap,html.device-tablet .card-clock .clock-progress-wrap{margin-top:8px!important}
+ html.device-mobile .card-clock .date-line,html.device-tablet .card-clock .date-line{margin-top:8px!important;font-size:calc((clamp(12px,1.8vw,17px))*var(--ui-scale,1))!important}
+ html.device-mobile .card-weather .weather-layout,html.device-tablet .card-weather .weather-layout{display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)!important;width:100%!important;height:auto!important;min-height:210px!important;align-items:stretch!important;gap:8px!important}
+ html.device-mobile .card-weather .weather-primary,html.device-tablet .card-weather .weather-primary{position:static!important;display:flex!important;height:auto!important;min-height:200px!important;min-width:0!important;justify-content:space-between!important;gap:8px!important;transform:none!important}
+ html.device-mobile .card-weather .weather-primary>div,html.device-tablet .card-weather .weather-primary>div,html.device-mobile .card-weather .weather-main,html.device-tablet .card-weather .weather-main,html.device-mobile .card-weather .weather-condition-row,html.device-tablet .card-weather .weather-condition-row{position:static!important;transform:none!important;min-width:0!important}
+ html.device-mobile .card-weather .weather-sun-panel,html.device-tablet .card-weather .weather-sun-panel{position:static!important;height:auto!important;min-height:0!important;overflow:visible!important;align-self:stretch!important;justify-content:space-around!important}
+ html.device-mobile .card-weather .weather-city,html.device-tablet .card-weather .weather-city{font-size:calc((12px)*var(--ui-scale,1))!important;white-space:normal!important}
+ html.device-mobile .card-weather .weather-temp-main,html.device-tablet .card-weather .weather-temp-main{font-size:calc((clamp(38px,7vw,64px))*var(--ui-scale,1))!important;line-height:1.05!important}
+ html.device-mobile .card-weather .weather-condition,html.device-tablet .card-weather .weather-condition{font-size:calc((12px)*var(--ui-scale,1))!important;line-height:1.25!important;white-space:normal!important;overflow:visible!important}
+ html.device-mobile .card-weather .weather-updated,html.device-tablet .card-weather .weather-updated{font-size:calc((10px)*var(--ui-scale,1))!important;line-height:1.2!important;white-space:normal!important;overflow:visible!important}
+ html.device-mobile .card-calendar .week-grid,html.device-tablet .card-calendar .week-grid{flex:0 0 auto!important;height:auto!important;min-height:150px!important;overflow:visible!important}
+ html.device-mobile .card-calendar .holiday-list,html.device-tablet .card-calendar .holiday-list{max-height:none!important;height:auto!important;overflow:visible!important}
+ html.device-mobile .card-calendar .holiday-item,html.device-tablet .card-calendar .holiday-item{min-height:22px!important}
+ html.device-mobile .card-calendar .holiday-item-name,html.device-tablet .card-calendar .holiday-item-name{font-size:calc((11px)*var(--ui-scale,1))!important;white-space:normal!important;overflow:visible!important}
+ html.device-mobile .card-calendar .holiday-item-countdown,html.device-tablet .card-calendar .holiday-item-countdown{display:inline!important}
+ html.device-mobile .card-fuel .fuel-favorite-list,html.device-tablet .card-fuel .fuel-favorite-list,html.device-mobile .card-fuel .fuel-network-list,html.device-tablet .card-fuel .fuel-network-list{max-height:none!important;height:auto!important;overflow:visible!important}
+ html.device-mobile .card-fuel .fuel-network-name,html.device-tablet .card-fuel .fuel-network-name{font-size:calc((11px)*var(--ui-scale,1))!important}
+ html.device-mobile .card-fuel .fuel-network-price,html.device-tablet .card-fuel .fuel-network-price{font-size:calc((13px)*var(--ui-scale,1))!important}
+ html.device-mobile .card-fuel .fuel-network-meta,html.device-tablet .card-fuel .fuel-network-meta{font-size:calc((9px)*var(--ui-scale,1))!important;white-space:normal!important}
+ html.device-mobile #globalSettings .settings-sheet,html.device-tablet #globalSettings .settings-sheet,html.device-mobile #weatherDetailsModal .weather-modal-sheet,html.device-tablet #weatherDetailsModal .weather-modal-sheet,html.device-mobile #personalDateModal .personal-date-sheet,html.device-tablet #personalDateModal .personal-date-sheet,html.device-mobile #alarmModal .alarm-sheet,html.device-tablet #alarmModal .alarm-sheet{max-height:calc(100vh - 16px)!important;max-height:calc(100dvh - 16px)!important;overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important}
+}
+@media screen and (orientation:landscape) and (max-width:650px){
+ html.device-mobile .dashboard,html.device-tablet .dashboard{grid-template-columns:minmax(0,1fr)!important;max-width:560px!important}
+ html.device-mobile .dashboard>.card,html.device-tablet .dashboard>.card,html.device-mobile .ticker-card,html.device-tablet .ticker-card{grid-column:1!important}
+ html.device-mobile .card-clock,html.device-tablet .card-clock{min-height:190px!important}
+ html.device-mobile .card-weather,html.device-tablet .card-weather{min-height:240px!important}
+ html.device-mobile .card-calendar,html.device-tablet .card-calendar{min-height:300px!important}
+}
 </style>
 </head>
 <body class="weather-snow">

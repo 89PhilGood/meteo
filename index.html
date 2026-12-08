@@ -4959,6 +4959,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
           document.getElementById("daylightDurationBadge").textContent=en?dh+" h "+String(dm).padStart(2,"0")+" min":ru?dh+" ч "+String(dm).padStart(2,"0")+" мин":dh+" год "+String(dm).padStart(2,"0")+" хв";
         }
         const updated=weatherCacheTime||Date.now();try{localStorage.setItem(WEATHER_UPDATED_KEY,String(updated));}catch(e){}renderWeatherUpdated(updated);
+        return weatherCacheTime>0;
       }
 
       let alertRegions = [];
@@ -5118,7 +5119,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
       }
 
       async function fetchNbuRates() {
-        let list=null;
+        let list=null,usedCache=false;
         try{
           const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
           try{
@@ -5131,7 +5132,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
           try{localStorage.setItem("meteoNbuRatesCache",JSON.stringify({savedAt:Date.now(),list}))}catch(e){}
         }catch(error){
           let cached=null;try{cached=JSON.parse(localStorage.getItem("meteoNbuRatesCache")||"null")}catch(e){}
-          if(cached&&Array.isArray(cached.list)&&cached.list.some(item=>item&&item.cc==="USD"&&Number.isFinite(item.rate))&&cached.list.some(item=>item&&item.cc==="EUR"&&Number.isFinite(item.rate))&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<72*60*60*1000)list=cached.list;
+          if(cached&&Array.isArray(cached.list)&&cached.list.some(item=>item&&item.cc==="USD"&&Number.isFinite(item.rate))&&cached.list.some(item=>item&&item.cc==="EUR"&&Number.isFinite(item.rate))&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<72*60*60*1000){list=cached.list;usedCache=true;}
           else throw error;
         }
 
@@ -5171,6 +5172,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
           document.getElementById("eurNote").textContent = rateNote(eur.exchangedate);
           renderTrend("eurTrend",eur.rate,previousRates.EUR);
         }
+        return usedCache;
       }
 
       let refreshQueued = false;
@@ -5183,13 +5185,13 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         syncChip.textContent = getLang() === "en" ? "● Updating..." : getLang() === "ru" ? "● Обновление..." : "● Оновлення...";
         let anyError = false;
         try {
-          try { await fetchWeatherAndSun(); }
+          try { if(await fetchWeatherAndSun())anyError=true; }
           catch (e) {
             anyError = true;
             const el=document.getElementById("weatherUpdated");
             if(el){el.textContent=getLang()==="en"?"Weather service unavailable":getLang()==="ru"?"Нет связи с погодным сервисом":"Немає зв’язку з погодним сервісом";el.title=String(e&&e.message?e.message:e);}
           }
-          try { await fetchNbuRates(); } catch (e) { anyError = true; }
+          try { if(await fetchNbuRates())anyError=true; } catch (e) { anyError = true; }
           try { if(await fetchAirAlert()===false)anyError=true; } catch (e) { anyError = true; }
           const now = new Date();
           const stamp = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");

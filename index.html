@@ -5691,7 +5691,12 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
  cfg.textColor=typeof cfg.textColor==="string"&&/^#[0-9a-f]{6}$/i.test(cfg.textColor)?cfg.textColor:"";
  cfg.bgColor=typeof cfg.bgColor==="string"&&/^#[0-9a-f]{6}$/i.test(cfg.bgColor)?cfg.bgColor:"";
  cfg.customBg=typeof cfg.customBg==="string"&&new RegExp("^data:image/(jpeg|png|webp);base64,[a-z0-9+/]+=*$","i").test(cfg.customBg)?cfg.customBg:"";
- const save=()=>{try{localStorage.setItem("meteoBentoSettings",JSON.stringify(cfg));return true}catch(e){return false}};
+ const save=()=>{try{
+  const latest=JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}");
+  const merged={...latest,...cfg};
+  ["fuelType","fuelNetworks"].forEach(key=>{if(Object.prototype.hasOwnProperty.call(latest,key))merged[key]=latest[key];else delete merged[key]});
+  localStorage.setItem("meteoBentoSettings",JSON.stringify(merged));return true
+ }catch(e){return false}};
  let appliedLang=cfg.lang;
  const apply=()=>{
   const languageChanged=appliedLang!==cfg.lang;
@@ -6238,7 +6243,13 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
  const fuels={a95:{ru:"А-95",uk:"А-95"},a95plus:{ru:"А-95+",uk:"А-95+"},dp:{ru:"Дизель",uk:"Дизель"},dpplus:{ru:"Дизель+",uk:"Дизель+"},gaz:{ru:"Автогаз",uk:"Автогаз"}};
  let settings={},priceRows=[],stations=[],loaded=false,stationLoading=false,stationRequestId=0,stationController=null,loadingPrices=false,fuelDiagnosticMessage="модуль запускается";
  const readSettings=()=>{try{return JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")}catch(e){return {}}};
- const writeSettings=()=>{try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings))}catch(e){}};
+ const writeSettings=()=>{try{
+  const latest=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}");
+  const merged={...latest};
+  if(Object.prototype.hasOwnProperty.call(settings,"fuelType"))merged.fuelType=settings.fuelType;
+  if(Object.prototype.hasOwnProperty.call(settings,"fuelNetworks"))merged.fuelNetworks=settings.fuelNetworks;
+  localStorage.setItem(SETTINGS_KEY,JSON.stringify(merged));
+ }catch(e){}};
  const isRu=()=>readSettings().lang==="ru";
  const isEn=()=>readSettings().lang==="en";
  const fuelCity=()=>{const name=weatherLoc().name;return isEn()&&/^(київ|kyiv)$/i.test(name)?"Kyiv":name};

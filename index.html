@@ -6867,7 +6867,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
  const CACHE_KEY="meteoFuelStationsCache";
  const API="https://20.com.ua/api/v1/stations/bbox";
  const fuels={a95:{ru:"А-95",uk:"А-95"},a95plus:{ru:"А-95+",uk:"А-95+"},dp:{ru:"Дизель",uk:"Дизель"},dpplus:{ru:"Дизель+",uk:"Дизель+"},gaz:{ru:"Автогаз",uk:"Автогаз"}};
- let settings={},priceRows=[],stations=[],loaded=false,stationLoading=false,stationRequestId=0,stationController=null,loadingPrices=false,fuelDiagnosticMessage="модуль запускается";
+ let settings={},priceRows=[],stations=[],loaded=false,priceDataStale=false,stationLoading=false,stationRequestId=0,stationController=null,loadingPrices=false,fuelDiagnosticMessage="модуль запускается";
  const readSettings=()=>{try{const value=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}");return value&&typeof value==="object"&&!Array.isArray(value)?value:{}}catch(e){return {}}};
  const writeSettings=()=>{try{
   const stored=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}");
@@ -7005,7 +7005,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
    const meta=document.createElement("div");meta.className="fuel-network-meta";meta.textContent=(en?"Network average · ":ru?"Средняя цена сети · ":"Середня ціна мережі · ")+(row.date||"");wrap.append(meta);box.append(wrap);
   });
   const date=rows.map(x=>x.date).filter(Boolean).sort().slice(-1)[0]||"";
-  if(updated)updated.textContent=(en?"Fuel UA: stations · AZS24: network prices":ru?"Пальне UA: станции · АЗС24: цены сетей":"Пальне UA: АЗС · АЗС24: ціни мереж")+(date?" · "+date:"");
+  if(updated)updated.textContent=(en?"Fuel UA: stations · AZS24: network prices":ru?"Пальне UA: станции · АЗС24: цены сетей":"Пальне UA: АЗС · АЗС24: ціни мереж")+(date?" · "+date:"")+(priceDataStale?(en?" · cached data":ru?" · кешированные данные":" · кешовані дані"):"");
   renderFavoriteStations();
  }
  function updateLabels(){
@@ -7067,7 +7067,8 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
      const validPrices=data.prices.filter(row=>row&&typeof row.network==="string"&&row.network.trim()&&Object.prototype.hasOwnProperty.call(fuels,row.fuel)&&Number.isFinite(Number(row.avg_uah))&&Number(row.avg_uah)>0);
      if(!validPrices.length)throw new Error(data.error||"Fuel prices feed contains no valid prices");
      priceRows=validPrices;
-     try{localStorage.setItem("meteoFuelPricesCache",JSON.stringify({time:Date.now(),prices:priceRows,updated_utc:data.updated_utc||""}))}catch(e){}
+     priceDataStale=data.stale===true;
+     try{localStorage.setItem("meteoFuelPricesCache",JSON.stringify({time:Date.now(),prices:priceRows,updated_utc:data.updated_utc||"",stale:priceDataStale}))}catch(e){}
      loaded=true;
      setDefaultsIfNeeded();
      $("gsFuelType").value=currentFuel();
@@ -7089,6 +7090,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
     :[];
    if(cachedPrices.length){
     priceRows=cachedPrices;
+    priceDataStale=!!cached.stale||(Date.now()-cached.time>24*60*60*1000);
     loaded=true;
     setDefaultsIfNeeded();
     renderNetworkOptions();
@@ -7132,7 +7134,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
   let requestTimeout=null;
   try{
    const dLat=0.075,dLon=0.11,south=Math.max(-90,loc.latitude-dLat),north=Math.min(90,loc.latitude+dLat),west=Math.max(-180,loc.longitude-dLon),east=Math.min(180,loc.longitude+dLon);
-   const url=API+"?"+new URLSearchParams({south:south.toFixed(5),west:west.toFixed(5),north:north.toFixed(5),east:east.toFixed(5)});
+   const url=API+"?"+new URLSearchParams({south:south.toFixed(5),west:west.toFixed(5),north:north.toFixed(5),east:east.toFixed(5),fuel:currentFuel()});
    requestTimeout=setTimeout(()=>controller.abort(),12000);
    const response=await fetch(url,{headers:{Accept:"application/json"},cache:"no-store",signal:controller.signal});
    if(!response.ok)throw new Error("HTTP "+response.status);

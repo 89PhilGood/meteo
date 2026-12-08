@@ -9,6 +9,7 @@
     "@babel/core": "7.26.10",
     "@babel/preset-env": "7.26.9",
     "postcss": "8.5.3",
-    "playwright": "1.56.1"
+    "playwright": "1.56.1",
+    "@babel/helper-create-class-features-plugin": "7.26.10"
   }
 }

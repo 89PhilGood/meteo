@@ -4628,6 +4628,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
       const compactDeviceMode = window.matchMedia("(max-width:1050px)").matches;
       let oledEnabled = !compactDeviceMode;
       let sunTimesMinutes = { sunrise: 7 * 60 + 41, sunset: 15 * 60 + 55 };
+      let sunTimesValid = false;
       const WEATHER_UPDATED_KEY = "meteoWeatherUpdatedAt";
       function renderWeatherUpdated(timestamp) {
         const el = document.getElementById("weatherUpdated");
@@ -4854,6 +4855,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
           try{localStorage.setItem("meteoWeatherLocation",JSON.stringify(weatherLocation));localStorage.removeItem(WEATHER_UPDATED_KEY);}catch(e){}
           // Never leave the previous city's conditions visible while the new location is loading.
           latestWeatherData=null;
+          sunTimesValid=false;
           const lang=getLang(),en=lang==="en",ru=lang==="ru";
           const displayCity=en&&/^(київ|kyiv)$/i.test(city.name)?"Kyiv":city.name;
           const country=city.country||(en?"Ukraine":ru?"Украина":"Україна");
@@ -4999,8 +5001,10 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         renderForecast(data);
         const daily=data.daily||{},sunriseIso=Array.isArray(daily.sunrise)?daily.sunrise[0]:null,sunsetIso=Array.isArray(daily.sunset)?daily.sunset[0]:null;
         const srMin=parseIsoTimeToMinutes(sunriseIso),ssMin=parseIsoTimeToMinutes(sunsetIso);
+        sunTimesValid=false;
         if(srMin!==null&&ssMin!==null&&ssMin>srMin){
           sunTimesMinutes={sunrise:srMin,sunset:ssMin};
+          sunTimesValid=true;
           document.getElementById("sunriseText").textContent=formatMinutes(srMin);
           document.getElementById("sunsetText").textContent=formatMinutes(ssMin);
           const diff=ssMin-srMin,dh=Math.floor(diff/60),dm=diff%60;
@@ -5767,6 +5771,11 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
             if(hourPart&&minutePart){localHour=Number(hourPart.value)%24;localMinute=Number(minutePart.value);}
           }catch(e){}
         }
+        const marker = document.getElementById("sunMarker");
+        const activePath = document.getElementById("sunArcActive");
+        if(!sunTimesValid){if(marker)marker.style.display="none";if(activePath)activePath.style.display="none";return;}
+        if(marker)marker.style.display="";
+        if(activePath)activePath.style.display="";
         const currentMinutes = localHour * 60 + localMinute + now.getSeconds() / 60;
         const span = Math.max(1, sunTimesMinutes.sunset - sunTimesMinutes.sunrise);
         let progress = (currentMinutes - sunTimesMinutes.sunrise) / span;
@@ -5776,8 +5785,6 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         const cx = 150 + 134 * Math.cos(angle);
         const cy = 52 - 44 * Math.sin(angle);
 
-        const marker = document.getElementById("sunMarker");
-        const activePath = document.getElementById("sunArcActive");
         // The compact dashboard may omit this optional SVG decoration.
         if (marker) {
           marker.setAttribute("cx", cx.toFixed(1));

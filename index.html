@@ -3281,29 +3281,58 @@ html.device-mobile.orientation-portrait .card-weather .weather-moon-item #moonPh
   .card-weather .weather-updated {
     font-size:calc((clamp(8px,1.7vh,10px)) * var(--ui-scale,1))!important;
   }
+  /* Astronomy: keep sunrise/sunset on separate full-width rows.
+     The older iPad-only two-column override made label and time collide. */
   .card-weather .weather-sun-panel {
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    justify-content:center!important;
     min-width:0!important;
     min-height:0!important;
     height:100%!important;
-    justify-content:space-evenly!important;
-    gap:2px!important;
+    gap:3px!important;
     padding:3px!important;
+    overflow:hidden!important;
   }
   .card-weather .weather-sun-item,
   .card-weather .weather-daylight {
+    display:flex!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    width:100%!important;
     min-width:0!important;
-    padding:3px!important;
-    gap:3px!important;
+    margin:0!important;
+    padding:3px 4px!important;
+    gap:4px!important;
+    white-space:nowrap!important;
   }
   .card-weather .weather-sun-label {
+    display:flex!important;
+    flex:1 1 auto!important;
     min-width:0!important;
-    white-space:normal!important;
+    align-items:center!important;
+    white-space:nowrap!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
     font-size:calc((clamp(8px,1.7vh,10px)) * var(--ui-scale,1))!important;
+    letter-spacing:0!important;
   }
   .card-weather .weather-sun-item strong,
   .card-weather .weather-daylight strong {
+    flex:0 0 auto!important;
     font-size:calc((clamp(9px,1.8vh,11px)) * var(--ui-scale,1))!important;
   }
+  .card-weather .weather-moon-item .weather-sun-label {margin:0!important;}
+  .card-weather .weather-moon-item #moonPhaseName {
+    display:block!important;
+    min-width:0!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+    white-space:nowrap!important;
+  }
+  .card-weather .weather-moon-item #moonPhaseIllumination {flex:0 0 auto!important;}
 
   /* Calendar: give the seven day cells the height previously consumed by holidays. */
   .card-calendar {
@@ -3384,7 +3413,7 @@ html.device-mobile.orientation-portrait .card-weather .weather-moon-item #moonPh
   }
   .card-weather .weather-layout {
     display:grid!important;
-    grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)!important;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
     grid-template-rows:minmax(0,1fr)!important;
     align-items:stretch!important;
     height:100%!important;
@@ -3495,11 +3524,11 @@ html.device-mobile.orientation-portrait .card-weather .weather-moon-item #moonPh
     display:grid!important;
     flex:1 1 0!important;
     width:100%!important;
-    height:auto!important;
+    height:0!important;
     min-height:0!important;
     max-height:none!important;
     grid-template-columns:repeat(7,minmax(0,1fr))!important;
-    grid-auto-rows:minmax(22px,1fr)!important;
+    grid-auto-rows:minmax(0,1fr)!important;
     align-content:stretch!important;
     align-items:stretch!important;
     gap:2px!important;
@@ -3510,17 +3539,21 @@ html.device-mobile.orientation-portrait .card-weather .weather-moon-item #moonPh
   .card-calendar .day-cell {
     display:flex!important;
     position:relative!important;
-    height:auto!important;
-    min-height:22px!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
+    width:100%!important;
+    height:100%!important;
+    min-height:0!important;
     max-height:none!important;
-    padding:1px!important;
+    padding:0!important;
     margin:0!important;
     justify-content:center!important;
     gap:1px!important;
     overflow:hidden!important;
   }
   .card-calendar .day-name {font-size:calc((clamp(7px,1.6vh,9px)) * var(--ui-scale,1))!important;line-height:1!important;margin:0!important;}
-  .card-calendar .day-num {font-size:calc((clamp(10px,2.5vh,14px)) * var(--ui-scale,1))!important;line-height:1.05!important;}
+  .card-calendar .day-num {font-size:calc((clamp(10px,2.2vh,13px)) * var(--ui-scale,1))!important;line-height:1.05!important;}
   .card-calendar .calendar-day-indicators {min-height:2px!important;gap:1px!important;margin:0!important;}
   .card-calendar .calendar-day-dot {width:2px!important;height:2px!important;flex-basis:2px!important;}
   .card-calendar .holiday-next {
@@ -3553,8 +3586,11 @@ html.device-mobile.orientation-portrait .card-weather .weather-moon-item #moonPh
   .card-fuel .fuel-favorite-list,
   .card-fuel .fuel-updated {flex:0 0 auto!important;}
   .card-fuel .fuel-network-list {
-    display:grid!important;
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
     flex:1 1 0!important;
+    height:0!important;
     min-height:0!important;
     max-height:none!important;
     overflow-x:hidden!important;

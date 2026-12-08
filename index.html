@@ -4639,6 +4639,156 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
    overflow-y:auto!important;
  }
 }
+
+/* Portrait phone fit and moon-row collision guard.
+   Keep the existing UI scale; only reclaim redundant card spacing on short phone viewports. */
+.weather-sun-item.weather-moon-item {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  align-items:center!important;
+  justify-content:initial!important;
+  gap:8px!important;
+  width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
+.weather-moon-item .weather-sun-label {
+  display:flex!important;
+  flex:1 1 auto!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  min-width:0!important;
+  max-width:100%!important;
+  margin:0!important;
+  white-space:normal!important;
+  overflow:visible!important;
+  gap:6px!important;
+}
+.weather-moon-item #moonPhaseName {
+  display:block!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+  line-height:1.2!important;
+}
+.weather-moon-item #moonPhaseIllumination {
+  display:block!important;
+  flex:0 0 auto!important;
+  justify-self:end!important;
+  min-width:max-content!important;
+  margin:0!important;
+  white-space:nowrap!important;
+  text-align:right!important;
+}
+@media screen and (orientation:portrait) and (max-width:430px) and (min-height:740px) {
+  html.device-mobile, html.device-mobile body {
+    min-height:100%!important;
+  }
+  html.device-mobile body {
+    box-sizing:border-box!important;
+    padding: max(6px,env(safe-area-inset-top)) 8px max(6px,env(safe-area-inset-bottom))!important;
+  }
+  html.device-mobile .dashboard {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:none!important;
+    grid-auto-rows:auto!important;
+    gap:8px!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    align-content:start!important;
+    overflow:visible!important;
+  }
+  html.device-mobile .dashboard>.card {
+    box-sizing:border-box!important;
+    min-width:0!important;
+    min-height:0!important;
+    height:auto!important;
+    max-height:none!important;
+    padding:10px 12px!important;
+    overflow:visible!important;
+  }
+  html.device-mobile .card-clock {
+    min-height:148px!important;
+    justify-content:center!important;
+  }
+  html.device-mobile .card-clock .clock-heading {
+    margin-bottom:7px!important;
+  }
+  html.device-mobile .card-clock .time-block {
+    gap:4px!important;
+  }
+  html.device-mobile .card-clock .time-hm {
+    font-size:calc((clamp(48px,12.8vw,62px)) * var(--ui-scale,1))!important;
+  }
+  html.device-mobile .card-clock .time-sec {
+    font-size:calc((clamp(16px,4.5vw,22px)) * var(--ui-scale,1))!important;
+  }
+  html.device-mobile .card-clock .date-line {
+    margin-top:8px!important;
+    font-size:calc((clamp(13px,3.6vw,16px)) * var(--ui-scale,1))!important;
+  }
+  html.device-mobile .card-weather {
+    min-height:190px!important;
+    gap:6px!important;
+    justify-content:flex-start!important;
+  }
+  html.device-mobile .card-weather .weather-layout {
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:6px!important;
+  }
+  html.device-mobile .card-weather .weather-primary {
+    gap:5px!important;
+    min-height:0!important;
+    height:auto!important;
+  }
+  html.device-mobile .card-weather .weather-sun-panel {
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:5px!important;
+    margin-top:0!important;
+    padding:6px!important;
+  }
+  html.device-mobile .card-weather .weather-sun-item {
+    min-width:0!important;
+    padding:4px 5px!important;
+  }
+  html.device-mobile .card-weather .weather-daylight {
+    grid-column:1/-1!important;
+  }
+  html.device-mobile .card-weather .weather-moon-item {
+    grid-column:1/-1!important;
+    padding:5px 7px!important;
+  }
+  html.device-mobile .card-calendar {
+    min-height:158px!important;
+  }
+  html.device-mobile .card-calendar .calendar-head {
+    margin-bottom:6px!important;
+  }
+  html.device-mobile .card-calendar .day-cell {
+    padding:6px 2px!important;
+  }
+  html.device-mobile .card-calendar .holiday-next {
+    padding:5px 8px!important;
+    gap:4px!important;
+  }
+  html.device-mobile .card-finance,
+  html.device-mobile .card-fuel {
+    min-height:126px!important;
+  }
+  html.device-mobile .ticker-card {
+    box-sizing:border-box!important;
+    height:34px!important;
+    min-height:34px!important;
+    padding:3px 7px!important;
+    gap:5px!important;
+  }
+}
+
 </style>
 </head>
 <body class="weather-snow">

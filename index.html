@@ -6479,6 +6479,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
    if(cachedPrices.length){
     priceRows=cachedPrices;
     loaded=true;
+    setDefaultsIfNeeded();
     renderNetworkOptions();
     renderPrices();
     const stamp=$("fuelUpdated");
@@ -6506,7 +6507,13 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
  }
  async function loadStations(force=false){
   if(stationLoading&&!force)return;const loc=weatherLoc();
-  if(!force){try{const c=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");if(c&&c.name===loc.name&&Number.isFinite(c.time)&&c.time<=Date.now()&&Date.now()-c.time<30*60*1000&&Array.isArray(c.stations)){stations=c.stations;renderStationPicker();renderFavoriteStations();return}}catch(e){}}
+  if(!force){try{
+   const c=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");
+   if(c&&c.name===loc.name&&Number.isFinite(c.time)&&c.time<=Date.now()&&Date.now()-c.time<30*60*1000&&Array.isArray(c.stations)){
+    const valid=c.stations.every(st=>st&&typeof st.id==="string"&&typeof st.name==="string"&&typeof st.network==="string"&&typeof st.address==="string"&&Number.isFinite(st.lat)&&st.lat>=-90&&st.lat<=90&&Number.isFinite(st.lon)&&st.lon>=-180&&st.lon<=180&&(st.price===null||st.price===undefined||(st.price&&Number.isFinite(st.price.price)&&st.price.price>0)));
+    if(valid){stations=c.stations.map(st=>({...st,dist:haversine({lat:loc.latitude,lon:loc.longitude},{lat:st.lat,lon:st.lon})}));renderStationPicker();renderFavoriteStations();return;}
+   }
+  }catch(e){}}
   const requestId=++stationRequestId;
   if(stationController)stationController.abort();
   const controller=new AbortController();stationController=controller;

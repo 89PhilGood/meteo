@@ -160,13 +160,15 @@ function overlap(a, b) {
         }
         const weatherUpdatedBounds = await page.evaluate(() => {
           const label=document.querySelector(".weather-updated");
+          const row=document.querySelector(".weather-condition-row");
           const primary=document.querySelector(".weather-primary");
           const sun=document.querySelector(".weather-sun-panel");
-          if(!label||!primary||!sun)return null;
-          const a=label.getBoundingClientRect(),p=primary.getBoundingClientRect(),b=sun.getBoundingClientRect();
-          return {label:{left:a.left,right:a.right,top:a.top,bottom:a.bottom},primary:{left:p.left,right:p.right},sun:{left:b.left,right:b.right}};
+          if(!label||!row||!primary||!sun)return null;
+          const a=label.getBoundingClientRect(),r=row.getBoundingClientRect(),p=primary.getBoundingClientRect(),b=sun.getBoundingClientRect();
+          return {label:{left:a.left,right:a.right,top:a.top,bottom:a.bottom},row:{left:r.left,right:r.right,width:r.width},primary:{left:p.left,right:p.right,width:p.width},sun:{left:b.left,right:b.right}};
         });
-        if(weatherUpdatedBounds && (weatherUpdatedBounds.label.left < weatherUpdatedBounds.primary.left-1 ||
+        if(weatherUpdatedBounds && (weatherUpdatedBounds.row.width < weatherUpdatedBounds.primary.width*0.85 ||
+          weatherUpdatedBounds.label.left < weatherUpdatedBounds.primary.left-1 ||
           weatherUpdatedBounds.label.right > weatherUpdatedBounds.primary.right+1 ||
           (weatherUpdatedBounds.label.left < weatherUpdatedBounds.sun.right-1 && weatherUpdatedBounds.label.right > weatherUpdatedBounds.sun.left+1))) {
           failures.push(device.name+"/"+marketView+": weather update label escapes primary column "+JSON.stringify(weatherUpdatedBounds));

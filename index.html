@@ -3370,6 +3370,201 @@ html.device-mobile.orientation-portrait .card-weather .weather-moon-item #moonPh
     gap:3px!important;
   }
 }
+
+  
+/* Short landscape viewport: protect weather, calendar and fuel content from clipping.
+   Scoped to phone/tablet landscape only; portrait and desktop layouts stay unchanged. */
+@media screen and (orientation:landscape) and (max-height:500px) and (min-width:320px) and (max-width:1099px) {
+  /* Weather: keep every content row in normal flow and give the temperature room. */
+  .card-weather {
+    min-height:0!important;
+    justify-content:flex-start!important;
+    overflow:hidden!important;
+    padding:7px 9px!important;
+  }
+  .card-weather .weather-layout {
+    display:grid!important;
+    grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)!important;
+    grid-template-rows:minmax(0,1fr)!important;
+    align-items:stretch!important;
+    height:100%!important;
+    min-height:0!important;
+    gap:6px!important;
+  }
+  .card-weather .weather-primary {
+    display:flex!important;
+    position:static!important;
+    flex-direction:column!important;
+    justify-content:space-between!important;
+    align-items:stretch!important;
+    height:100%!important;
+    min-height:0!important;
+    min-width:0!important;
+    gap:3px!important;
+  }
+  .card-weather .weather-primary > div:first-child,
+  .card-weather .weather-main,
+  .card-weather .weather-condition-row {
+    position:static!important;
+    transform:none!important;
+  }
+  .card-weather .weather-primary > div:first-child {margin:0!important;width:100%!important;}
+  .card-weather .weather-city {
+    font-size:calc((clamp(9px,2.1vh,11px)) * var(--ui-scale,1))!important;
+    line-height:1.1!important;
+    margin:0 0 2px!important;
+  }
+  .card-weather .weather-main {
+    display:flex!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    min-width:0!important;
+    margin:0!important;
+    overflow:visible!important;
+  }
+  .card-weather .weather-temp-main {
+    display:inline-block!important;
+    font-size:calc((clamp(36px,12vh,58px)) * var(--ui-scale,1))!important;
+    line-height:1!important;
+    padding:2px 0!important;
+    overflow:visible!important;
+  }
+  .card-weather .weather-icon {
+    width:clamp(22px,5vh,30px)!important;
+    height:clamp(22px,5vh,30px)!important;
+    font-size:calc((clamp(18px,4.5vh,24px)) * var(--ui-scale,1))!important;
+    margin:0 0 0 4px!important;
+  }
+  .card-weather .weather-condition-row {
+    display:flex!important;
+    flex:0 0 auto!important;
+    flex-direction:column!important;
+    align-items:flex-start!important;
+    justify-content:flex-end!important;
+    gap:2px!important;
+    width:100%!important;
+    min-width:0!important;
+    margin:0!important;
+    padding:3px 0 0!important;
+    border-top:1px solid var(--card-border)!important;
+    text-align:left!important;
+  }
+  .card-weather .weather-condition {
+    display:block!important;
+    font-size:calc((clamp(10px,2.2vh,13px)) * var(--ui-scale,1))!important;
+    line-height:1.15!important;
+    white-space:normal!important;
+    overflow:visible!important;
+  }
+  .card-weather .weather-updated {
+    display:block!important;
+    position:static!important;
+    font-size:calc((clamp(7px,1.7vh,9px)) * var(--ui-scale,1))!important;
+    line-height:1.1!important;
+    white-space:normal!important;
+  }
+  .card-weather .weather-sun-panel {
+    min-width:0!important;
+    min-height:0!important;
+    height:100%!important;
+    padding:3px!important;
+    gap:2px!important;
+    justify-content:space-around!important;
+    overflow:hidden!important;
+  }
+  .card-weather .weather-sun-item {padding:2px!important;gap:2px!important;min-width:0!important;}
+  .card-weather .weather-sun-label {font-size:calc((clamp(7px,1.7vh,9px)) * var(--ui-scale,1))!important;line-height:1.1!important;}
+  .card-weather .weather-sun-item strong,
+  .card-weather .weather-daylight strong {font-size:calc((clamp(8px,1.9vh,10px)) * var(--ui-scale,1))!important;}
+  .card-weather .weather-daylight {padding:3px!important;gap:2px!important;font-size:calc((clamp(7px,1.6vh,9px)) * var(--ui-scale,1))!important;}
+  .card-weather .weather-moon-item {gap:2px!important;}
+
+  /* Calendar: let the month grid consume the card's remaining height.
+     Keep the holiday area, but make it compact instead of sacrificing date rows. */
+  .card-calendar {
+    display:flex!important;
+    flex-direction:column!important;
+    justify-content:flex-start!important;
+    min-height:0!important;
+    overflow:hidden!important;
+    padding:5px 7px!important;
+    gap:2px!important;
+  }
+  .card-calendar .calendar-head {flex:0 0 auto!important;min-height:0!important;margin:0 0 2px!important;}
+  .card-calendar .week-grid {
+    display:grid!important;
+    flex:1 1 0!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    grid-template-columns:repeat(7,minmax(0,1fr))!important;
+    grid-auto-rows:minmax(22px,1fr)!important;
+    align-content:stretch!important;
+    align-items:stretch!important;
+    gap:2px!important;
+    margin:0 0 2px!important;
+    overflow:visible!important;
+  }
+  .card-calendar .month-weekday {min-height:0!important;font-size:calc((clamp(8px,1.8vh,10px)) * var(--ui-scale,1))!important;line-height:1!important;}
+  .card-calendar .day-cell {
+    display:flex!important;
+    position:relative!important;
+    height:auto!important;
+    min-height:22px!important;
+    max-height:none!important;
+    padding:1px!important;
+    margin:0!important;
+    justify-content:center!important;
+    gap:1px!important;
+    overflow:hidden!important;
+  }
+  .card-calendar .day-name {font-size:calc((clamp(7px,1.6vh,9px)) * var(--ui-scale,1))!important;line-height:1!important;margin:0!important;}
+  .card-calendar .day-num {font-size:calc((clamp(10px,2.5vh,14px)) * var(--ui-scale,1))!important;line-height:1.05!important;}
+  .card-calendar .calendar-day-indicators {min-height:2px!important;gap:1px!important;margin:0!important;}
+  .card-calendar .calendar-day-dot {width:2px!important;height:2px!important;flex-basis:2px!important;}
+  .card-calendar .holiday-next {
+    display:block!important;
+    flex:0 0 auto!important;
+    min-height:0!important;
+    max-height:29px!important;
+    margin:0!important;
+    padding:2px 4px!important;
+    overflow:hidden!important;
+  }
+  .card-calendar .holiday-list-head {font-size:calc((clamp(7px,1.5vh,8px)) * var(--ui-scale,1))!important;line-height:1!important;margin:0 0 1px!important;}
+  .card-calendar .holiday-list {max-height:14px!important;overflow:hidden!important;}
+  .card-calendar .holiday-item {padding:0!important;gap:3px!important;line-height:1!important;}
+  .card-calendar .holiday-item-icon {font-size:8px!important;line-height:1!important;}
+  .card-calendar .holiday-item-name {font-size:calc((clamp(7px,1.5vh,8px)) * var(--ui-scale,1))!important;line-height:1!important;}
+  .card-calendar .holiday-item-date {font-size:7px!important;line-height:1!important;}
+
+  /* Fuel: scroll the network list internally instead of cutting off later stations. */
+  .card-fuel {
+    display:flex!important;
+    flex-direction:column!important;
+    justify-content:flex-start!important;
+    min-height:0!important;
+    overflow:hidden!important;
+    gap:2px!important;
+  }
+  .card-fuel .fuel-head,
+  .card-fuel .fuel-favorites-heading,
+  .card-fuel .fuel-favorite-list,
+  .card-fuel .fuel-updated {flex:0 0 auto!important;}
+  .card-fuel .fuel-network-list {
+    display:grid!important;
+    flex:1 1 0!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    -webkit-overflow-scrolling:touch!important;
+    overscroll-behavior:contain;
+    padding-right:2px!important;
+  }
+  .card-fuel .fuel-network-card {flex:0 0 auto!important;}
+}
 </style>
 
 </head>

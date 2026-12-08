@@ -86,10 +86,16 @@ jobs:
       - name: Build Safari 12 compatible application
         run: npm run build:legacy
 
+      - name: Prepare clean Pages artifact
+        run: |
+          mkdir -p _site
+          cp index.html service-worker.js fuel-prices.json _site/
+          touch _site/.nojekyll
+
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
           name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Deploy to GitHub Pages

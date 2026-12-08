@@ -5796,22 +5796,6 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
    if(value)el.textContent=value;
   });
   const setNote=(id,values)=>{const el=$(id);if(el)el.textContent=values[cfg.lang]||values.uk;};
-  const fuelFindLabels={uk:"Знайти АЗС біля міста погоди",ru:"Найти АЗС возле города погоды",en:"Find stations near weather location"};
-  const fuelSearchPlaceholders={uk:"Пошук за назвою або адресою",ru:"Поиск по названию или адресу",en:"Search by name or address"};
-  const fuelHintLabels={uk:"Список АЗС ще не завантажено.",ru:"Список АЗС ещё не загружен.",en:"Station list has not loaded yet."};
-  const fuelFindButton=$("gsFuelFindStations"),fuelSearch=$("gsFuelStationSearch"),fuelHint=$("gsFuelStationHint");
-  if(fuelFindButton)fuelFindButton.textContent=fuelFindLabels[cfg.lang]||fuelFindLabels.uk;
-  if(fuelSearch)fuelSearch.placeholder=fuelSearchPlaceholders[cfg.lang]||fuelSearchPlaceholders.uk;
-  if(fuelHint){
-   const knownFuelHints=Object.values(fuelHintLabels);
-   if(!fuelHint.dataset.baseText)fuelHint.dataset.baseText=fuelHint.textContent.trim();
-   if(knownFuelHints.includes(fuelHint.textContent.trim())||fuelHint.textContent.trim()===fuelHint.dataset.baseText)fuelHint.textContent=fuelHintLabels[cfg.lang]||fuelHintLabels.uk;
-  }
-  setNote("gsFuelNote",{
-   uk:"Ціни окремих АЗС показуються лише тоді, коли джерело їх надає. Інакше використовується середня ціна мережі.",
-   ru:"Цены отдельных АЗС показываются только если источник их предоставляет. Иначе используется средняя цена сети.",
-   en:"Individual station prices are shown only when the source provides them. Otherwise, the network average is used."
-  });
   setNote("gsBackgroundNote",{
    uk:"Фото та кольори зберігаються лише в цьому браузері. Зображення автоматично зменшується для економії пам’яті.",
    ru:"Фото и цвета сохраняются только в этом браузере. Изображение автоматически уменьшается для экономии памяти.",

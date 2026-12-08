@@ -682,7 +682,7 @@
     .fuel-favorite-meta {font-size:9px;font-size:calc((9px) * var(--ui-scale, 1));color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .fuel-favorite-price {font-size:15px;font-size:calc((15px) * var(--ui-scale, 1));font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
     .fuel-favorite-list:empty {display:none}
-    .fuel-favorites-heading:has(+ .fuel-favorite-list:empty) {display:none}
+    .fuel-favorites-heading[hidden] {display:none!important}
     .fuel-network-list {min-height:0}
     .fuel-network-list.fuel-network-muted {opacity:.82}
     @media (orientation:portrait) and (max-width:700px){.card-weather .weather-pill{font-size:calc((clamp(20px,5.2vw,27px)) * var(--ui-scale, 1));line-height:1.35;padding:13px 15px}.card-weather .weather-updated{font-size:13px;font-size:calc((13px) * var(--ui-scale, 1));line-height:1.4}.card-weather .weather-meta .chip{font-size:13px;font-size:calc((13px) * var(--ui-scale, 1));padding:7px 10px}}
@@ -4229,6 +4229,37 @@ html[data-theme="light"] .card-calendar .day-cell.today{background:var(--light-s
 html[data-theme="light"] .card-calendar .day-cell.today .day-name,html[data-theme="light"] .card-calendar .day-cell.today .day-num,html[data-theme="light"] .weather-city,html[data-theme="light"] #globalSettings h3,html[data-theme="light"] .fuel-title{color:var(--accent)!important}
 html[data-theme="light"] .card-calendar .day-cell.today .calendar-day-dot{background:var(--accent)!important}
 </style>
+
+<style id="safari12-flex-gap-fallback">
+/* Safari 12 lacks gap support in flex containers. Restore spacing for key dashboard groups. */
+html.no-flex-gap .time-block > * + * {margin-left:6px}
+html.no-flex-gap .weather-main > * + * {margin-left:10px}
+html.no-flex-gap .weather-sun-item > * + * {margin-left:6px}
+html.no-flex-gap .weather-sun-label > * + * {margin-left:6px}
+html.no-flex-gap .weather-sun-panel > * + * {margin-top:6px}
+html.no-flex-gap .weather-head-actions > * + * {margin-left:6px}
+html.no-flex-gap .weather-pill > * + * {margin-left:7px}
+html.no-flex-gap .calendar-head > * + * {margin-left:8px}
+html.no-flex-gap .calendar-heading > * + * {margin-left:9px}
+html.no-flex-gap .fuel-network-row > * + * {margin-left:8px}
+html.no-flex-gap .fuel-network-name > * + * {margin-left:6px}
+html.no-flex-gap .fuel-network-option > * + * {margin-left:7px}
+html.no-flex-gap .fuel-station-option > * + * {margin-left:7px}
+html.no-flex-gap .fuel-favorite-row > * + * {margin-left:6px}
+html.no-flex-gap .fuel-stations-list > * + * {margin-top:5px}
+html.no-flex-gap .fuel-favorite-list > * + * {margin-top:5px}
+html.no-flex-gap .card-fuel .fuel-network-list > * + * {margin-top:5px}
+html.no-flex-gap #globalSettings .settings-top > * + * {margin-left:12px}
+html.no-flex-gap #globalSettings .setting-row > * + * {margin-left:12px}
+html.no-flex-gap .weather-condition-row > * + * {margin-left:8px}
+html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
+@media screen and (orientation:landscape) and (min-width:320px) and (max-width:1099px) {
+  html.no-flex-gap .ticker-card > * + * {margin-left:6px}
+}
+@media screen and (min-width:1100px) {
+  html.no-flex-gap .ticker-card > * + * {margin-left:8px}
+}
+</style>
 </head>
 <body class="weather-snow">
   <div class="weather-layer" id="weatherLayer" aria-hidden="true">
@@ -6192,7 +6223,10 @@ html[data-theme="light"] .card-calendar .day-cell.today .calendar-day-dot{backgr
  function renderFavoriteStations(){
   const box=$("fuelFavoriteList"),heading=$("fuelFavoritesHeading");if(!box)return;
   const ru=isRu(),favorites=getFavorites(),loc=weatherLoc();box.innerHTML="";
-  if(heading)heading.textContent=isEn()?"FAVORITE STATIONS":ru?"ИЗБРАННЫЕ АЗС":"ОБРАНІ АЗС";
+  if(heading){
+   heading.textContent=isEn()?"FAVORITE STATIONS":ru?"ИЗБРАННЫЕ АЗС":"ОБРАНІ АЗС";
+   heading.hidden=!favorites.length;
+  }
   if(!favorites.length)return;
   const rows=favorites.map(saved=>stations.find(x=>x.id===saved.id)||saved).map(st=>{
    const p=stationPrice(st)||st.price||null;

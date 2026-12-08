@@ -3280,6 +3280,25 @@ html.device-mobile.orientation-portrait .card-weather .weather-moon-item #moonPh
       html[data-clock-style="minimal"] .card-clock{padding:10px 12px!important;gap:8px}
       html[data-clock-style="minimal"] .card-clock .date-line{flex-basis:42%;font-size:calc(10px * var(--ui-scale,1))}
     }
+
+/* PhilHub: prominent global settings access */
+#globalSettingsBtn{
+ position:fixed!important;z-index:35!important;top:max(14px,env(safe-area-inset-top))!important;right:max(16px,env(safe-area-inset-right))!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;
+ min-width:148px!important;min-height:48px!important;padding:0 17px!important;box-sizing:border-box!important;
+ border:1px solid color-mix(in srgb,var(--accent) 65%,transparent)!important;border-radius:14px!important;
+ background:var(--accent)!important;color:#fff!important;font-size:14px!important;font-weight:700!important;line-height:1!important;
+ box-shadow:0 5px 18px rgba(0,0,0,.22)!important;cursor:pointer!important;
+}
+#globalSettingsBtn>span:first-child{font-size:21px!important;line-height:1!important;transition:transform .25s ease}
+#globalSettingsBtn:hover>span:first-child{transform:rotate(35deg)}
+#globalSettingsBtn:focus-visible{outline:3px solid var(--text-main)!important;outline-offset:3px!important}
+@media(max-width:700px){
+ #globalSettingsBtn{top:max(10px,env(safe-area-inset-top))!important;right:max(10px,env(safe-area-inset-right))!important;min-width:0!important;min-height:44px!important;padding:0 12px!important;gap:7px!important;border-radius:12px!important;font-size:13px!important}
+ #globalSettingsBtn>span:first-child{font-size:19px!important}
+}
+@media(prefers-reduced-motion:reduce){#globalSettingsBtn>span:first-child{transition:none!important}}
+
 </style>
   <script>
     (function(){
@@ -4376,6 +4395,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
   </div>
   <div class="lightning-flash" aria-hidden="true"></div>
 
+  <button id="globalSettingsBtn" type="button" aria-label="Настройки" title="Настройки"><span aria-hidden="true">⚙</span><span class="settings-btn-label">Настройки</span></button>
   <main class="dashboard">
   <section class="card card-clock">
     <div class="clock-heading"><div class="section-label">ЧАСЫ</div></div>
@@ -4493,7 +4513,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
     <span class="chip muted" id="syncChip">● Автооновлення увімкнено</span>
     <span class="chip muted" id="lastUpdateChip">Оновлено: --:--</span>
     <button type="button" class="chip muted" id="refreshNowBtn">↻</button>
-    <button id="globalSettingsBtn" class="chip muted" type="button" aria-label="Настройки" title="Настройки">⚙</button>
+    
   </section>
 
 </main>

@@ -5005,8 +5005,10 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
           else if(active)setState("active",(en?"🔴 AIR RAID ALERT • ":ru?"🔴 ТРЕВОГА • ":"🔴 ТРИВОГА • ")+regionName.toLocaleUpperCase());
           else if(knownSafe)setState("safe","🟢 "+regionName.toLocaleUpperCase()+(en?" • NO ALERT":ru?" • БЕЗ ТРЕВОГИ":" • БЕЗ ТРИВОГИ"));
           else setState("unknown","◌ "+regionName.toLocaleUpperCase()+(en?" • NO DATA":ru?" • НЕТ ДАННЫХ":" • НЕМАЄ ДАНИХ"));
+          return requestId===alertRequestId&&!el.classList.contains("unknown");
         }catch(error){
           setState("unknown","◌ "+regionName.toLocaleUpperCase()+(en?" • OFFLINE":ru?" • НЕТ СВЯЗИ":" • НЕМАЄ ЗВ’ЯЗКУ"));
+          return requestId===alertRequestId?false:undefined;
         }finally{
           if(requestTimeout)clearTimeout(requestTimeout);
           if(alertController===controller)alertController=null;
@@ -5117,7 +5119,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
             if(el){el.textContent=getLang()==="en"?"Weather service unavailable":getLang()==="ru"?"Нет связи с погодным сервисом":"Немає зв’язку з погодним сервісом";el.title=String(e&&e.message?e.message:e);}
           }
           try { await fetchNbuRates(); } catch (e) { anyError = true; }
-          try { await fetchAirAlert(); } catch (e) { anyError = true; }
+          try { if(await fetchAirAlert()===false)anyError=true; } catch (e) { anyError = true; }
           const now = new Date();
           const stamp = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
           lastUpdateChip.textContent = (getLang()==="en"?"Updated: ":getLang()==="ru"?"Обновлено: ":"Оновлено: ")+stamp;

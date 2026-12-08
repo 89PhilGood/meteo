@@ -6336,7 +6336,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
  const getFavorites=()=>{try{const value=JSON.parse(localStorage.getItem(FAV_KEY)||"[]");return Array.isArray(value)?value.filter(item=>item&&typeof item==="object"&&item.id!==undefined&&item.id!==null):[]}catch(e){return []}};
  const setFavorites=a=>{try{localStorage.setItem(FAV_KEY,JSON.stringify(Array.isArray(a)?a:[]))}catch(e){}};
  const brandCode=name=>String(name||"АЗС").replace(/[^\p{L}\p{N}]+/gu," ").split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase().slice(0,3)||"АЗС";
- const weatherLoc=()=>{try{const x=JSON.parse(localStorage.getItem("meteoWeatherLocation")||"null");if(x&&Number.isFinite(x.latitude)&&Number.isFinite(x.longitude))return x}catch(e){}return {name:"Київ",latitude:50.4501,longitude:30.5234}};
+ const weatherLoc=()=>{try{const x=JSON.parse(localStorage.getItem("meteoWeatherLocation")||"null");if(x&&Number.isFinite(x.latitude)&&x.latitude>=-90&&x.latitude<=90&&Number.isFinite(x.longitude)&&x.longitude>=-180&&x.longitude<=180)return x}catch(e){}return {name:"Київ",latitude:50.4501,longitude:30.5234}};
  const haversine=(a,b)=>{const r=6371,rad=x=>x*Math.PI/180,dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon),v=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return 2*r*Math.asin(Math.sqrt(v))};
  function availableNetworks(){return [...new Set(priceRows.map(x=>x.network).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"uk"))}
  function setDefaultsIfNeeded(){
@@ -6369,7 +6369,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
  }
  function stationPrice(st){
   const candidates=[st.prices,st.fuel_prices,st.current_prices,st.fuels,st.price_by_fuel,st.pricing];
-  for(const obj of candidates){if(Array.isArray(obj)){const item=obj.find(x=>{const code=String(x.fuel??x.code??x.fuel_code??x.slug??"").toLowerCase();return code===currentFuel()||code.includes(currentFuel())});if(item){const n=Number(item.price??item.price_uah??item.value??item.avg_uah??item.uah);if(Number.isFinite(n)&&n>0)return {price:n,level:String(item.level??item.price_level??item.type??"source")}}}else{const p=valueForFuel(obj,currentFuel());if(p)return p}}
+  for(const obj of candidates){if(Array.isArray(obj)){const item=obj.find(x=>{const code=String(x.fuel??x.code??x.fuel_code??x.slug??"").toLowerCase(),fuel=currentFuel();return code===fuel||(code.includes(fuel)&&!((fuel==="a95"||fuel==="dp")&&code.includes("plus")))});if(item){const n=Number(item.price??item.price_uah??item.value??item.avg_uah??item.uah);if(Number.isFinite(n)&&n>0)return {price:n,level:String(item.level??item.price_level??item.type??"source")}}}else{const p=valueForFuel(obj,currentFuel());if(p)return p}}
   for(const key of [currentFuel(),"price_"+currentFuel(),currentFuel()+"_price"]){const n=Number(st[key]);if(Number.isFinite(n)&&n>0)return {price:n,level:String(st.price_level??st.level??"source")}}
   return null;
  }
@@ -6567,7 +6567,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
   if(stationLoading&&!force)return;const loc=weatherLoc();
   if(!force){try{
    const c=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");
-   if(c&&c.name===loc.name&&Number.isFinite(c.time)&&c.time<=Date.now()&&Date.now()-c.time<30*60*1000&&Array.isArray(c.stations)){
+   if(c&&c.name===loc.name&&c.latitude===loc.latitude&&c.longitude===loc.longitude&&Number.isFinite(c.time)&&c.time<=Date.now()&&Date.now()-c.time<30*60*1000&&Array.isArray(c.stations)){
     const valid=c.stations.every(st=>st&&typeof st.id==="string"&&typeof st.name==="string"&&typeof st.network==="string"&&typeof st.address==="string"&&Number.isFinite(st.lat)&&st.lat>=-90&&st.lat<=90&&Number.isFinite(st.lon)&&st.lon>=-180&&st.lon<=180&&(st.price===null||st.price===undefined||(st.price&&Number.isFinite(st.price.price)&&st.price.price>0)));
     if(valid){stations=c.stations.map(st=>({...st,dist:haversine({lat:loc.latitude,lon:loc.longitude},{lat:st.lat,lon:st.lon})}));renderStationPicker();renderFavoriteStations();return;}
    }
@@ -6586,7 +6586,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
    const data=await response.json();
    if(requestId!==stationRequestId)return;
    stations=normalizeStations(unwrapStationData(data));
-   try{localStorage.setItem(CACHE_KEY,JSON.stringify({name:loc.name,time:Date.now(),stations}))}catch(e){}
+   try{localStorage.setItem(CACHE_KEY,JSON.stringify({name:loc.name,latitude:loc.latitude,longitude:loc.longitude,time:Date.now(),stations}))}catch(e){}
    renderStationPicker();renderFavoriteStations();
   }catch(e){
    if(requestId!==stationRequestId)return;

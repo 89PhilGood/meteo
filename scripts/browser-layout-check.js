@@ -194,6 +194,30 @@ function overlap(a, b) {
           }
         }
 
+        if (expectedOrientation === "portrait") {
+          const portraitStack = await page.evaluate(() => {
+            const dashboard = document.querySelector(".dashboard");
+            const bounds = [...dashboard.querySelectorAll(":scope > .card")]
+              .filter(card => getComputedStyle(card).display !== "none" && card.getClientRects().length)
+              .map(card => ({id:card.id || card.className, left:card.getBoundingClientRect().left,
+                right:card.getBoundingClientRect().right, top:card.getBoundingClientRect().top,
+                bottom:card.getBoundingClientRect().bottom}));
+            return {dashboardWidth:dashboard.getBoundingClientRect().width, bounds};
+          });
+          for (let i=0;i<portraitStack.bounds.length;i++) {
+            const card=portraitStack.bounds[i];
+            if (Math.abs(card.left-portraitStack.bounds[0].left)>2 ||
+                Math.abs(card.right-portraitStack.bounds[0].right)>2) {
+              failures.push(device.name+"/"+marketView+": portrait cards are not full-width single-column sections "+JSON.stringify(portraitStack));
+              break;
+            }
+            if (i>0 && card.top < portraitStack.bounds[i-1].bottom-1) {
+              failures.push(device.name+"/"+marketView+": portrait cards are not stacked vertically "+JSON.stringify(portraitStack));
+              break;
+            }
+          }
+        }
+
         if (metrics.overlaps.length) failures.push(device.name+"/"+marketView+": dashboard cards overlap "+JSON.stringify(metrics.overlaps));
         if (metrics.sectionOverlaps.length) failures.push(device.name+"/"+marketView+": card sections overlap "+JSON.stringify(metrics.sectionOverlaps));
         for (const target of metrics.textTargets) {

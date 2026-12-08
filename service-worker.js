@@ -1,4 +1,4 @@
-const CACHE_NAME = "meteo-shell-v11";
+const CACHE_NAME = "meteo-shell-v12";
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
@@ -31,8 +31,12 @@ self.addEventListener("fetch", event => {
       const cache = await caches.open(CACHE_NAME);
       try {
         const response = await fetch(new Request(request, { cache: "no-store" }));
-        if (response && response.ok) await cache.put(request, response.clone());
-        return response;
+        if (response && response.ok) {
+          await cache.put(request, response.clone());
+          return response;
+        }
+        const cached = await cache.match(request, { ignoreSearch: true });
+        return cached || response;
       } catch (error) {
         const cached = await cache.match(request, { ignoreSearch: true });
         if (cached) return cached;
@@ -66,8 +70,12 @@ self.addEventListener("fetch", event => {
       if (response && response.ok) {
         const cache = await caches.open(CACHE_NAME);
         await cache.put(request, response.clone());
+        return response;
       }
-      return response;
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(request, { ignoreSearch: true });
+      if (cached) return cached;
+      if (response) return response;
     } catch (error) {
       const cache = await caches.open(CACHE_NAME);
       const cached = await cache.match(request, { ignoreSearch: true });

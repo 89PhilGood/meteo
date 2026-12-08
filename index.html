@@ -6325,7 +6325,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   try{
    const data=JSON.parse(localStorage.getItem(FACT_HISTORY_KEY)||"[]");
    const cutoff=Date.now()-30*24*60*60*1000;
-   return Array.isArray(data)?data.filter(x=>x&&typeof x.id==="string"&&Number(x.at)>=cutoff):[];
+   return Array.isArray(data)?data.filter(x=>x&&typeof x.id==="string"&&Number(x.at)>=cutoff).slice(-1800):[];
   }catch(e){return []}
  };
  const saveFactHistory=(id)=>{
@@ -6423,7 +6423,9 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
  if(latestFact&&latestFact.lang!==wikiLanguage())latestFactText="";
  if(latestFactText)renderTicker();
  window.addEventListener("meteo-language-change",()=>{
-  if(latestFact&&latestFact.lang!==wikiLanguage())fetchNewFact(true);
+  if(latestFact&&latestFact.lang!==wikiLanguage()){
+   factQueue=[];writeFactStore();fetchNewFact(true);
+  }
  });
  const panel=$("globalSettings");
  let settingsFocusRelease=null;

@@ -4054,6 +4054,18 @@ html[data-theme="light"] ::placeholder { color:#8a8a92 !important; opacity:1; }
 }
 </style>
 
+
+<style id="ios-light-theme-final-details">
+html[data-theme="light"] .ticker-card .ticker-track .custom-message { color:#344054 !important; opacity:1 !important; }
+html[data-theme="light"] .holiday-date { color:#79520c !important; background:#fff4dc !important; border-color:#f0dfb8 !important; }
+html[data-theme="light"] .currency-badge { color:#075985 !important; background:#e8f5fc !important; border-color:#c9e7f6 !important; }
+html[data-theme="light"] .clock-bar-track { background:#e5e7eb !important; }
+html[data-theme="light"] .clock-bar-fill { box-shadow:0 0 5px rgba(0,122,255,.22) !important; }
+html[data-theme="light"] .fuel-favorites-heading,html[data-theme="light"] .fuel-network-list .fuel-sub { color:#667085 !important; }
+html[data-theme="light"] .fuel-network-meta { border-top-color:#e6e8ed !important; }
+html[data-theme="light"] .weather-source-note,html[data-theme="light"] .settings-note { color:#687386 !important; }
+</style>
+
 </head>
 <body class="weather-snow">
   <div class="weather-layer" id="weatherLayer" aria-hidden="true">
@@ -5559,6 +5571,11 @@ html[data-theme="light"] ::placeholder { color:#8a8a92 !important; opacity:1; }
    ru:"Текст сохранится на этом устройстве и будет показываться неподвижно вместо новостей.",
    en:"Your text is saved on this device and shown in place of scrolling news."
   });
+  setNote("gsPersonalBackupNote",{
+   uk:"Експортуй JSON-файл і збережи його окремо. Локальна копія не переживе видалення застосунку або даних Safari.",
+   ru:"Экспортируй JSON-файл и сохрани его отдельно. Локальная копия не переживёт удаление приложения или данных Safari.",
+   en:"Export the JSON file and save it separately. The local copy will not survive app or Safari data removal."
+  });
   setNote("alertRegionNote",{
    uk:"Вибір зберігається лише на цьому пристрої. Дані: Tryvoha.online.",
    ru:"Выбор сохраняется только на этом устройстве. Данные: Tryvoha.online.",
@@ -5995,7 +6012,7 @@ html[data-theme="light"] ::placeholder { color:#8a8a92 !important; opacity:1; }
   if(favorites.length){box.classList.add("fuel-network-muted");box.innerHTML='<div class="fuel-sub">'+(en?"Average prices for selected fuel station networks are shown below.":ru?"Ниже показаны средние цены по выбранным сетям.":"Нижче показані середні ціни за обраними мережами.")+'</div>'}
   else{box.classList.remove("fuel-network-muted");box.innerHTML=""}
   const names=selected(),rows=priceRows.filter(x=>x.fuel===fuel&&names.includes(x.network)&&Number.isFinite(Number(x.avg_uah))).sort((a,b)=>Number(a.avg_uah)-Number(b.avg_uah));
-  if(!loaded){const diagnostic=document.createElement("div");diagnostic.className="fuel-sub";diagnostic.style.whiteSpace="pre-wrap";diagnostic.style.overflowWrap="anywhere";diagnostic.textContent="Диагностика топлива: "+fuelDiagnosticMessage;box.append(diagnostic);return}
+  if(!loaded){const loading=document.createElement("div");loading.className="fuel-sub";loading.textContent=en?"Loading fuel prices…":ru?"Загрузка цен на топливо…":"Завантаження цін на пальне…";box.append(loading);return}
   if(!favorites.length&&!rows.length){box.innerHTML='<div class="fuel-sub">'+(en?"No prices available for this fuel type at the selected networks.":ru?"Для выбранных сетей пока нет цены на этот вид топлива.":"Для вибраних мереж поки немає ціни на цей вид пального.")+'</div>';return}
   rows.slice(0,favorites.length?3:6).forEach(row=>{
    const wrap=document.createElement("div"),line=document.createElement("div");wrap.className="fuel-network-card";line.className="fuel-network-row";
@@ -6026,9 +6043,12 @@ html[data-theme="light"] ::placeholder { color:#8a8a92 !important; opacity:1; }
  }
  function fuelDiagnostic(message){
   fuelDiagnosticMessage=String(message);
-  if(loaded&&priceRows.length){console.debug("Fuel update:",fuelDiagnosticMessage);return;}
-  const box=$("fuelNetworkList");
-  if(box){box.textContent="Диагностика топлива: "+message;box.style.whiteSpace="pre-wrap";box.style.overflowWrap="anywhere"}
+  // Internal diagnostics belong in the console, not in the customer-facing fuel card.
+  console.debug("Fuel update:",fuelDiagnosticMessage);
+  if(!loaded){
+   const box=$("fuelNetworkList");
+   if(box)box.textContent=isEn()?"Loading fuel prices…":isRu()?"Загрузка цен на топливо…":"Завантаження цін на пальне…";
+  }
  }
  async function loadPrices(){
   if(loadingPrices){fuelDiagnostic("загрузка уже выполняется; повторный запуск пропущен");return}
@@ -6123,7 +6143,7 @@ html[data-theme="light"] ::placeholder { color:#8a8a92 !important; opacity:1; }
    try{localStorage.setItem(CACHE_KEY,JSON.stringify({name:loc.name,time:Date.now(),stations}))}catch(e){}
    renderStationPicker();renderFavoriteStations();
   }catch(e){
-   const box=$("gsFuelStationHint");if(box)box.textContent=isRu()?"Не удалось получить список АЗС. Проверьте соединение и повторите попытку.":"Не вдалося отримати список АЗС. Перевірте з'єднання та повторіть спробу.";
+   const box=$("gsFuelStationHint");if(box)box.textContent=isEn()?"Could not load stations. Check your connection and try again.":isRu()?"Не удалось получить список АЗС. Проверьте соединение и повторите попытку.":"Не вдалося отримати список АЗС. Перевірте з'єднання та повторіть спробу.";if(box)box.textContent=isRu()?"Не удалось получить список АЗС. Проверьте соединение и повторите попытку.":"Не вдалося отримати список АЗС. Перевірте з'єднання та повторіть спробу.";
   }finally{if(requestTimeout)clearTimeout(requestTimeout);stationLoading=false;renderStationPicker()}
  }
  settings=readSettings();if(!settings.fuelType)settings.fuelType="a95";$("gsFuelType").value=currentFuel();

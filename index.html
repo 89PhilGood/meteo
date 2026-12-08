@@ -5757,7 +5757,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
           holidayList.innerHTML="";
           const holidayNext=document.getElementById("holidayNext");
           // Keep the panel only when there is something useful to show.
-          if(holidayNext)holidayNext.hidden=!displayEvents.length&&!selectedCalendarDate;
+          if(holidayNext)holidayNext.hidden=!displayEvents.length;
           if(displayEvents.length){
             const todayDate=new Date(now.getFullYear(),now.getMonth(),now.getDate());
             displayEvents.forEach(event=>{

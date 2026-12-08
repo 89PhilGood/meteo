@@ -5221,20 +5221,27 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         try{localStorage.setItem(PERSONAL_DATES_BACKUP_KEY,JSON.stringify({version:1,savedAt:new Date().toISOString(),dates:clean}));}catch(e){}
         return clean;
       }
+      function restorePersonalDatesBackup() {
+        try {
+          const backup=JSON.parse(localStorage.getItem(PERSONAL_DATES_BACKUP_KEY)||"null");
+          if(!backup||backup.version!==1||!Array.isArray(backup.dates))return [];
+          const restored=normalizePersonalDates(backup.dates);
+          try{localStorage.setItem(PERSONAL_DATES_KEY,JSON.stringify(restored));}catch(e){}
+          return restored;
+        } catch(e) { return []; }
+      }
       function getPersonalDates() {
         try {
           const raw=localStorage.getItem(PERSONAL_DATES_KEY);
-          if(raw!==null)return normalizePersonalDates(JSON.parse(raw));
-          const backup=JSON.parse(localStorage.getItem(PERSONAL_DATES_BACKUP_KEY)||"null");
-          const restored=normalizePersonalDates(backup&&backup.dates);
-          if(restored.length)localStorage.setItem(PERSONAL_DATES_KEY,JSON.stringify(restored));
-          return restored;
-        } catch (e) {
-          try {
-            const backup=JSON.parse(localStorage.getItem(PERSONAL_DATES_BACKUP_KEY)||"null");
-            return normalizePersonalDates(backup&&backup.dates);
-          } catch (ignored) { return []; }
-        }
+          if(raw!==null){
+            const parsed=JSON.parse(raw);
+            if(Array.isArray(parsed)){
+              const normalized=normalizePersonalDates(parsed);
+              if(parsed.length===0||normalized.length>0)return normalized;
+            }
+          }
+        } catch(e) {}
+        return restorePersonalDatesBackup();
       }
       const personalDateModal=document.getElementById("personalDateModal");
       const personalDateForm=document.getElementById("personalDateForm");

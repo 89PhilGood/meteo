@@ -138,7 +138,7 @@ function overlap(a, b) {
             htmlWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,
             htmlClasses:document.documentElement.className,
             cards:cardRects,overlaps,sectionOverlaps,
-            textTargets:[".weather-city",".weather-condition","#weatherUpdated",".holiday-item-name",".fuel-network-name",".fuel-network-meta"]
+            textTargets:[".weather-city",".weather-condition","#weatherUpdated",".weather-updated",".holiday-item-name",".fuel-network-name",".fuel-network-meta"]
               .map(selector=>({selector,element:document.querySelector(selector)}))
               .filter(item=>item.element&&item.element.getBoundingClientRect().width>0)
               .map(item=>({selector:item.selector,scrollWidth:item.element.scrollWidth,clientWidth:item.element.clientWidth,overflowX:getComputedStyle(item.element).overflowX})),
@@ -157,6 +157,19 @@ function overlap(a, b) {
           if (target.scrollWidth > target.clientWidth + 1 && target.overflowX !== "auto" && target.overflowX !== "scroll") {
             failures.push(device.name+"/"+marketView+": clipped long text in "+target.selector+" "+JSON.stringify(target));
           }
+        }
+        const weatherUpdatedBounds = await page.evaluate(() => {
+          const label=document.querySelector(".weather-updated");
+          const primary=document.querySelector(".weather-primary");
+          const sun=document.querySelector(".weather-sun-panel");
+          if(!label||!primary||!sun)return null;
+          const a=label.getBoundingClientRect(),p=primary.getBoundingClientRect(),b=sun.getBoundingClientRect();
+          return {label:{left:a.left,right:a.right,top:a.top,bottom:a.bottom},primary:{left:p.left,right:p.right},sun:{left:b.left,right:b.right}};
+        });
+        if(weatherUpdatedBounds && (weatherUpdatedBounds.label.left < weatherUpdatedBounds.primary.left-1 ||
+          weatherUpdatedBounds.label.right > weatherUpdatedBounds.primary.right+1 ||
+          (weatherUpdatedBounds.label.left < weatherUpdatedBounds.sun.right-1 && weatherUpdatedBounds.label.right > weatherUpdatedBounds.sun.left+1))) {
+          failures.push(device.name+"/"+marketView+": weather update label escapes primary column "+JSON.stringify(weatherUpdatedBounds));
         }
         for (const card of metrics.cards) {
           if (card.rect.left < -1 || card.rect.right > device.width + 1) failures.push(device.name+"/"+marketView+": card outside horizontal viewport "+card.id);

@@ -5382,6 +5382,55 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
  }
 }
 
+
+/* Use the moon row itself as the layout grid on narrow portrait phones. */
+@media screen and (orientation:portrait) and (max-width:430px) {
+ html.device-mobile .card-weather .weather-moon-item {
+   display:grid!important;
+   grid-template-columns:20px minmax(0,1fr)!important;
+   grid-template-rows:auto auto!important;
+   align-items:center!important;
+   justify-items:stretch!important;
+   column-gap:6px!important;
+   row-gap:2px!important;
+   width:100%!important;
+   min-width:0!important;
+   box-sizing:border-box!important;
+ }
+ html.device-mobile .card-weather .weather-moon-item .weather-sun-label {
+   display:contents!important;
+ }
+ html.device-mobile .card-weather .weather-moon-item #moonPhaseIcon {
+   grid-column:1!important;
+   grid-row:1!important;
+   width:20px!important;
+   min-width:20px!important;
+   flex:none!important;
+ }
+ html.device-mobile .card-weather .weather-moon-item #moonPhaseName {
+   grid-column:2!important;
+   grid-row:1!important;
+   display:block!important;
+   width:100%!important;
+   min-width:0!important;
+   max-width:100%!important;
+   font-size:calc((8px)*var(--ui-scale,1))!important;
+   line-height:1.15!important;
+   white-space:nowrap!important;
+   overflow:hidden!important;
+   text-overflow:ellipsis!important;
+ }
+ html.device-mobile .card-weather .weather-moon-item #moonPhaseIllumination {
+   grid-column:2!important;
+   grid-row:2!important;
+   justify-self:start!important;
+   margin:0!important;
+   font-size:calc((8px)*var(--ui-scale,1))!important;
+   line-height:1.1!important;
+   white-space:nowrap!important;
+ }
+}
+
 </style>
 </head>
 <body class="weather-snow">

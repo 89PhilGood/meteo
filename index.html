@@ -4066,6 +4066,125 @@ html[data-theme="light"] .fuel-network-meta { border-top-color:#e6e8ed !importan
 html[data-theme="light"] .weather-source-note,html[data-theme="light"] .settings-note { color:#687386 !important; }
 </style>
 
+
+<style id="ios-fuel-finish-v3">
+/* Fuel panel: native iOS grouped-list treatment in the light appearance */
+html[data-theme="light"] .card-fuel {
+  background:#ffffff !important;
+  border:1px solid rgba(60,60,67,.12) !important;
+  color:#1c1c1e !important;
+}
+html[data-theme="light"] .card-fuel .fuel-head {
+  padding-bottom:10px;
+  border-bottom:1px solid rgba(60,60,67,.10);
+  align-items:baseline;
+}
+html[data-theme="light"] .card-fuel #fuelTitle {
+  color:#1c1c1e !important;
+  letter-spacing:.075em;
+  font-weight:750;
+}
+html[data-theme="light"] .card-fuel #fuelTypeCaption {
+  color:#6d6d72 !important;
+  font-weight:600;
+}
+html[data-theme="light"] .card-fuel .fuel-favorites-heading {
+  color:#6d6d72 !important;
+  letter-spacing:.055em;
+  font-size:10px !important;
+  margin:12px 2px 6px !important;
+}
+html[data-theme="light"] .card-fuel .fuel-favorite-list {
+  gap:6px !important;
+  max-height:118px;
+}
+html[data-theme="light"] .card-fuel .fuel-favorite-card {
+  display:flex;
+  align-items:center;
+  gap:10px !important;
+  min-height:44px !important;
+  padding:8px 10px !important;
+  border:1px solid #e5e5eb !important;
+  border-radius:12px !important;
+  background:#f7f7fa !important;
+  box-shadow:none !important;
+}
+html[data-theme="light"] .card-fuel .fuel-network-list {
+  display:grid;
+  gap:6px !important;
+  margin-top:10px;
+}
+html[data-theme="light"] .card-fuel .fuel-network-card {
+  padding:8px 10px 7px !important;
+  border:1px solid #e5e5eb !important;
+  border-radius:12px !important;
+  background:#f7f7fa !important;
+  box-shadow:none !important;
+  min-width:0;
+}
+html[data-theme="light"] .card-fuel .fuel-network-card:hover {
+  background:#f2f2f7 !important;
+  border-color:#d6d6de !important;
+}
+html[data-theme="light"] .card-fuel .fuel-network-row {
+  min-height:24px !important;
+  gap:8px;
+}
+html[data-theme="light"] .card-fuel .fuel-network-name {
+  color:#1c1c1e !important;
+  font-size:13px !important;
+  font-weight:650 !important;
+  min-width:0;
+}
+html[data-theme="light"] .card-fuel .fuel-network-brand {
+  width:24px;
+  height:24px;
+  flex-basis:24px;
+  margin-right:7px;
+  border-radius:8px;
+  background:#e9f2ff !important;
+  border:1px solid #d8e7fb !important;
+  color:#2463a6 !important;
+}
+html[data-theme="light"] .card-fuel .fuel-network-price,
+html[data-theme="light"] .card-fuel .fuel-favorite-price {
+  color:#1c1c1e !important;
+  font-size:15px !important;
+  font-weight:750 !important;
+  letter-spacing:-.02em;
+}
+html[data-theme="light"] .card-fuel .fuel-network-meta {
+  margin:3px 0 0 31px !important;
+  padding-top:4px !important;
+  border-top:1px solid #e9e9ee !important;
+  color:#777780 !important;
+  font-size:10px !important;
+}
+html[data-theme="light"] .card-fuel .fuel-favorite-name {
+  color:#1c1c1e !important;
+  font-size:12px !important;
+  font-weight:650 !important;
+}
+html[data-theme="light"] .card-fuel .fuel-favorite-meta,
+html[data-theme="light"] .card-fuel .fuel-sub,
+html[data-theme="light"] .card-fuel .fuel-updated {
+  color:#777780 !important;
+}
+html[data-theme="light"] .card-fuel .fuel-favorite-meta { font-size:10px !important; }
+html[data-theme="light"] .card-fuel .fuel-updated {
+  border-top:1px solid rgba(60,60,67,.09);
+  padding-top:7px;
+  margin-top:9px;
+  font-size:10px !important;
+}
+html[data-theme="light"] .card-fuel .fuel-network-list.fuel-network-muted { opacity:1 !important; }
+@media(max-width:600px) {
+  html[data-theme="light"] .card-fuel .fuel-network-price,
+  html[data-theme="light"] .card-fuel .fuel-favorite-price { font-size:14px !important; }
+  html[data-theme="light"] .card-fuel .fuel-network-name { font-size:12px !important; }
+}
+</style>
+
 </head>
 <body class="weather-snow">
   <div class="weather-layer" id="weatherLayer" aria-hidden="true">
@@ -5581,6 +5700,12 @@ html[data-theme="light"] .weather-source-note,html[data-theme="light"] .settings
    ru:"Выбор сохраняется только на этом устройстве. Данные: Tryvoha.online.",
    en:"Your selection is saved on this device only. Data: Tryvoha.online."
   });
+  const settingsFooterNote=$("globalSettings").querySelector(".settings-sheet > .settings-note:last-child");
+  if(settingsFooterNote)settingsFooterNote.textContent=cfg.lang==="en"
+   ?"Settings are saved in this browser. News is loaded from the selected RSS source; availability depends on the RSS proxy and the source website."
+   :cfg.lang==="ru"
+    ?"Настройки сохраняются в этом браузере. Новости загружаются из RSS выбранного источника; доступность зависит от RSS-прокси и самого сайта."
+    :"Налаштування зберігаються в цьому браузері. Новини завантажуються з RSS вибраного джерела; доступність залежить від RSS-проксі та самого сайту.";
   const clockStyles={
    uk:["Classic · Класичний","Flip · Перекидний","Analog · Арабські цифри","Roman · Римські цифри","Split · Розділені цифри","Studio · Сучасна панель","Minimal · Мінімалізм"],
    ru:["Classic · Классические","Flip · Перекидные","Analog · Арабские цифры","Roman · Римские цифры","Split · Раздельные цифры","Studio · Современная панель","Minimal · Минимализм"],

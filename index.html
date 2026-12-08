@@ -5700,7 +5700,8 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
  cfg.bgColor=typeof cfg.bgColor==="string"&&/^#[0-9a-f]{6}$/i.test(cfg.bgColor)?cfg.bgColor:"";
  cfg.customBg=typeof cfg.customBg==="string"&&new RegExp("^data:image/(jpeg|png|webp);base64,[a-z0-9+/]+=*$","i").test(cfg.customBg)?cfg.customBg:"";
  const save=()=>{try{
-  const latest=JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}");
+  const stored=JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}");
+  const latest=stored&&typeof stored==="object"&&!Array.isArray(stored)?stored:{};
   const merged={...latest,...cfg};
   ["fuelType","fuelNetworks"].forEach(key=>{if(Object.prototype.hasOwnProperty.call(latest,key))merged[key]=latest[key];else delete merged[key]});
   localStorage.setItem("meteoBentoSettings",JSON.stringify(merged));return true
@@ -6250,9 +6251,10 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
  const API="https://20.com.ua/api/v1/stations/bbox";
  const fuels={a95:{ru:"А-95",uk:"А-95"},a95plus:{ru:"А-95+",uk:"А-95+"},dp:{ru:"Дизель",uk:"Дизель"},dpplus:{ru:"Дизель+",uk:"Дизель+"},gaz:{ru:"Автогаз",uk:"Автогаз"}};
  let settings={},priceRows=[],stations=[],loaded=false,stationLoading=false,stationRequestId=0,stationController=null,loadingPrices=false,fuelDiagnosticMessage="модуль запускается";
- const readSettings=()=>{try{return JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")}catch(e){return {}}};
+ const readSettings=()=>{try{const value=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}");return value&&typeof value==="object"&&!Array.isArray(value)?value:{}}catch(e){return {}}};
  const writeSettings=()=>{try{
-  const latest=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}");
+  const stored=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}");
+  const latest=stored&&typeof stored==="object"&&!Array.isArray(stored)?stored:{};
   const merged={...latest};
   if(Object.prototype.hasOwnProperty.call(settings,"fuelType"))merged.fuelType=settings.fuelType;
   if(Object.prototype.hasOwnProperty.call(settings,"fuelNetworks"))merged.fuelNetworks=settings.fuelNetworks;
@@ -6270,7 +6272,16 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
  const weatherLoc=()=>{try{const x=JSON.parse(localStorage.getItem("meteoWeatherLocation")||"null");if(x&&Number.isFinite(x.latitude)&&Number.isFinite(x.longitude))return x}catch(e){}return {name:"Київ",latitude:50.4501,longitude:30.5234}};
  const haversine=(a,b)=>{const r=6371,rad=x=>x*Math.PI/180,dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon),v=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return 2*r*Math.asin(Math.sqrt(v))};
  function availableNetworks(){return [...new Set(priceRows.map(x=>x.network).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"uk"))}
- function setDefaultsIfNeeded(){if(Array.isArray(settings.fuelNetworks)&&settings.fuelNetworks.length)return;const names=availableNetworks(),preferred=["OKKO","WOG","UPG","SOCAR","Укрнафта","БРСМ","KLO","Motto"],chosen=names.filter(n=>preferred.some(p=>n.toLocaleLowerCase("uk").includes(p.toLocaleLowerCase("uk"))));settings.fuelNetworks=chosen.length?chosen:names.slice(0,7);writeSettings()}
+ function setDefaultsIfNeeded(){
+  const names=availableNetworks(),saved=Array.isArray(settings.fuelNetworks)?settings.fuelNetworks:null;
+  if(saved&&saved.length===0)return;
+  if(saved&&saved.length){
+   const valid=saved.filter(name=>typeof name==="string"&&names.includes(name));
+   if(valid.length){if(valid.length!==saved.length){settings.fuelNetworks=valid;writeSettings()}return;}
+  }
+  const preferred=["OKKO","WOG","UPG","SOCAR","Укрнафта","БРСМ","KLO","Motto"],chosen=names.filter(n=>preferred.some(p=>n.toLocaleLowerCase("uk").includes(p.toLocaleLowerCase("uk"))));
+  settings.fuelNetworks=chosen.length?chosen:names.slice(0,7);writeSettings();
+ }
  function renderNetworkOptions(){
   const box=$("gsFuelNetworks");if(!box)return;const ru=isRu(),en=isEn(),names=availableNetworks(),chosen=selected();
   if(!names.length){box.textContent=en?"Network list is currently unavailable.":ru?"Список сетей пока недоступен.":"Список мереж поки недоступний.";return}

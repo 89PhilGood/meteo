@@ -132,7 +132,7 @@ jobs:
         run: npm run build:legacy
 
       - name: Install Chromium for responsive layout tests
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
 
       - name: Verify landscape layouts on touch devices
         run: npm run test:layout

@@ -5020,7 +5020,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
           const knownRegion=alertRegions.find(region=>region&&region.slug===savedRegion);
           const fallbackOption=document.createElement("option");
           fallbackOption.value=savedRegion;
-          fallbackOption.textContent=knownRegion?(knownRegion.name_uk||knownRegion.name||savedRegion):(savedRegion==="kyiv"?"Київ":savedRegion);
+          fallbackOption.textContent=knownRegion?(getLang()==="en"?(knownRegion.name_en||knownRegion.name_uk||knownRegion.name):getLang()==="ru"?(knownRegion.name_ru||knownRegion.name_uk||knownRegion.name):(knownRegion.name_uk||knownRegion.name)):(savedRegion==="kyiv"?(getLang()==="en"?"Kyiv":getLang()==="ru"?"Киев":"Київ"):savedRegion);
           select.innerHTML="";
           select.appendChild(fallbackOption);
           select.value=savedRegion;
@@ -5039,7 +5039,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         const ru=getLang()==="ru", en=getLang()==="en";
         const slug=selectedAlertRegion();
         const region=alertRegions.find(x=>x.slug===slug);
-        const regionName=region?((ru||en)?(region.name_en||region.name_uk||region.name):(region.name_uk||region.name)): (slug==="kyiv"?(en?"Kyiv":ru?"Киев":"Київ"):slug);
+        const regionName=region?(en?(region.name_en||region.name_uk||region.name):ru?(region.name_ru||region.name_uk||region.name):(region.name_uk||region.name)): (slug==="kyiv"?(en?"Kyiv":ru?"Киев":"Київ"):slug);
         const requestId=++alertRequestId;
         if(alertController)alertController.abort();
         const controller=new AbortController();

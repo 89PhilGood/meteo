@@ -83,6 +83,20 @@ function overlap(a, b) {
         await page.goto(base, { waitUntil: "domcontentloaded", timeout: 20000 });
         await page.waitForTimeout(900);
 
+        await page.evaluate(() => {
+          const long = "Очень длинное название города и подробное описание погодных условий для проверки переноса текста на узком экране";
+          const set = (selector, value) => {
+            const element = document.querySelector(selector);
+            if (element) element.textContent = value;
+          };
+          set(".weather-city", "Камʼянець-Подільський та прилеглі населені пункти");
+          set(".weather-condition", long);
+          set("#weatherUpdated", "Оновлено щойно, тест довгого тексту для горизонтального режиму");
+          set(".holiday-item-name", "День памʼяті та перемоги над нацизмом, довга назва календарної події для перевірки");
+          set(".fuel-network-name>span:last-child", "Мережа автозаправних комплексів із дуже довгою назвою");
+          set(".fuel-network-meta", "Актуальність даних та додаткова інформація про ціну й джерело оновлення");
+        });
+
         const metrics = await page.evaluate(() => {
           const rect = element => {
             const r = element.getBoundingClientRect();
@@ -124,6 +138,10 @@ function overlap(a, b) {
             htmlWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,
             htmlClasses:document.documentElement.className,
             cards:cardRects,overlaps,sectionOverlaps,
+            textTargets:[".weather-city",".weather-condition","#weatherUpdated",".holiday-item-name",".fuel-network-name",".fuel-network-meta"]
+              .map(selector=>({selector,element:document.querySelector(selector)}))
+              .filter(item=>item.element&&item.element.getBoundingClientRect().width>0)
+              .map(item=>({selector:item.selector,scrollWidth:item.element.scrollWidth,clientWidth:item.element.clientWidth,overflowX:getComputedStyle(item.element).overflowX})),
             dashboard:rect(dashboard),
             pageHeight:document.documentElement.scrollHeight
           };
@@ -135,6 +153,11 @@ function overlap(a, b) {
         if (metrics.htmlWidth > device.width + 1 || metrics.bodyWidth > device.width + 1) failures.push(device.name+"/"+marketView+": horizontal overflow "+metrics.htmlWidth+"/"+metrics.bodyWidth+" > "+device.width);
         if (metrics.overlaps.length) failures.push(device.name+"/"+marketView+": dashboard cards overlap "+JSON.stringify(metrics.overlaps));
         if (metrics.sectionOverlaps.length) failures.push(device.name+"/"+marketView+": card sections overlap "+JSON.stringify(metrics.sectionOverlaps));
+        for (const target of metrics.textTargets) {
+          if (target.scrollWidth > target.clientWidth + 1 && target.overflowX !== "auto" && target.overflowX !== "scroll") {
+            failures.push(device.name+"/"+marketView+": clipped long text in "+target.selector+" "+JSON.stringify(target));
+          }
+        }
         for (const card of metrics.cards) {
           if (card.rect.left < -1 || card.rect.right > device.width + 1) failures.push(device.name+"/"+marketView+": card outside horizontal viewport "+card.id);
           if (card.overflowY === "hidden" || card.overflowY === "clip") failures.push(device.name+"/"+marketView+": vertical clipping on "+card.id);

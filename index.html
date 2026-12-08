@@ -2943,6 +2943,67 @@ html *::-webkit-scrollbar {
   .card-weather .weather-icon { animation-duration:5s!important; will-change:auto!important; }
   .sun-glow,.moon-glow { animation:none!important; }
 }
+
+/* Centered hero clock: remove the seconds ring and give the time the visual focus */
+.card-clock {
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+}
+.card-clock .clock-heading {
+  width:100%!important;
+  text-align:center!important;
+  margin:0 0 clamp(10px,1.8vh,20px)!important;
+}
+.card-clock .clock-heading .section-label { text-align:center!important; }
+.card-clock .time-block {
+  width:100%!important;
+  max-width:100%!important;
+  justify-content:center!important;
+  align-items:center!important;
+  gap:0!important;
+}
+.card-clock .time-hm {
+  display:block!important;
+  width:100%!important;
+  text-align:center!important;
+  font-size:calc((clamp(88px,13vw,184px)) * var(--ui-scale,1))!important;
+  line-height:.96!important;
+  letter-spacing:-.065em!important;
+  white-space:nowrap!important;
+}
+.card-clock .clock-progress-wrap {
+  width:78%!important;
+  max-width:320px!important;
+  margin:clamp(12px,2vh,22px) auto 0!important;
+}
+.card-clock .date-line {
+  width:100%!important;
+  text-align:center!important;
+  margin-top:clamp(14px,2.2vh,24px)!important;
+}
+@media (min-width:768px) and (max-width:1099px) {
+  .card-clock .time-hm {
+    font-size:calc((clamp(82px,12vw,148px)) * var(--ui-scale,1))!important;
+  }
+  .card-clock .clock-progress-wrap {max-width:290px!important;}
+}
+@media (max-width:767px) {
+  .card-clock .clock-heading {margin-bottom:8px!important;}
+  .card-clock .time-hm {
+    font-size:calc((clamp(76px,19vw,116px)) * var(--ui-scale,1))!important;
+  }
+  .card-clock .clock-progress-wrap {width:76%!important;max-width:260px!important;margin-top:12px!important;}
+  .card-clock .date-line {margin-top:12px!important;}
+}
+@media (max-width:767px) and (orientation:landscape) {
+  .card-clock .time-hm {
+    font-size:calc((clamp(58px,13vh,88px)) * var(--ui-scale,1))!important;
+  }
+  .card-clock .clock-heading {margin-bottom:4px!important;}
+  .card-clock .clock-progress-wrap {margin-top:7px!important;}
+  .card-clock .date-line {margin-top:7px!important;}
+}
 </style>
   <script>
     (function(){
@@ -2974,11 +3035,7 @@ html *::-webkit-scrollbar {
   <main class="dashboard">
   <section class="card card-clock">
     <div class="clock-heading"><div class="section-label">ЧАСЫ</div></div>
-    <div class="time-block"><span id="clockHM" class="time-hm">--:--</span><span class="pulse-ring-wrap" role="img" aria-label="Секунды">
-<svg class="pulse-ring-svg" viewBox="0 0 68 68" aria-hidden="true">
-<circle cx="34" cy="34" r="29" fill="rgba(15,23,42,.6)" stroke="rgba(148,163,184,.16)" stroke-width="3.5"></circle>
-<circle id="sec-arc" class="pulse-ring-progress" cx="34" cy="34" r="29" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="182.21" stroke-dashoffset="182.21"></circle>
-</svg><span id="clockSec" class="pulse-text">00</span></span><span id="alarmIndicator" class="alarm-indicator" aria-label="Будильник включён" title="Будильник включён" hidden>🔔</span></div>
+    <div class="time-block"><span id="clockHM" class="time-hm">--:--</span><span id="alarmIndicator" class="alarm-indicator" aria-label="Будильник включён" title="Будильник включён" hidden>🔔</span></div>
     <div class="clock-progress-wrap" aria-label="Прогресс текущей минуты">
       <div class="clock-bar-track" role="progressbar" aria-label="Прошедшие секунды текущей минуты" aria-valuemin="0" aria-valuemax="59" aria-valuenow="0">
         <div id="clockSecBar" class="clock-bar-fill"></div>
@@ -4896,8 +4953,6 @@ html *::-webkit-scrollbar {
   function updateDashboardClock(){
     const now=new Date();
     const hm=document.getElementById("clockHM");
-    const sec=document.getElementById("clockSec");
-    const arc=document.getElementById("sec-arc");
     const secBar=document.getElementById("clockSecBar");
     if(hm){
       const nextTime=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
@@ -4911,34 +4966,6 @@ html *::-webkit-scrollbar {
             {opacity:1,transform:"perspective(500px) translateY(0) rotateX(0) scale(1)",filter:"blur(0)",textShadow:"0 0 0 rgba(56,189,248,0)"}
           ],{duration:760,easing:"cubic-bezier(.2,.8,.2,1)",fill:"none"});
         }
-      }
-    }
-    if(sec){
-      const seconds=now.getSeconds();
-      const nextSeconds=String(seconds).padStart(2,"0");
-      if(secBar){
-        secBar.style.width=((seconds/60)*100).toFixed(2)+"%";
-        const track=secBar.parentNode;
-        if(track)track.setAttribute("aria-valuenow",String(seconds));
-      }
-      if(sec.textContent!==nextSeconds){
-        const rollover=sec.dataset.second==="59"&&seconds===0;
-        if(arc){
-          const circumference=2*Math.PI*29;
-          if(rollover){
-            arc.classList.add("no-transition");
-            arc.style.strokeDashoffset=circumference.toFixed(2);
-            void arc.getBoundingClientRect();
-            requestAnimationFrame(()=>arc.classList.remove("no-transition"));
-          }else{
-            arc.style.strokeDashoffset=(circumference*(1-seconds/60)).toFixed(2);
-          }
-        }
-        sec.textContent=nextSeconds;
-        sec.classList.remove("pulse-tick");
-        void sec.offsetWidth;
-        sec.classList.add("pulse-tick");
-        sec.dataset.second=nextSeconds;
       }
     }
     const calendarDate=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");

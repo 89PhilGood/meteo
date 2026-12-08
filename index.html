@@ -4789,6 +4789,348 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   }
 }
 
+
+/* Final compact portrait dashboard: clock full-width, weather/calendar side by side. */
+@media screen and (orientation:portrait) and (max-width:430px) and (min-height:740px) {
+ html.device-mobile .dashboard {
+   display:grid!important;
+   grid-template-columns:repeat(2,minmax(0,1fr))!important;
+   grid-template-rows:auto auto auto auto!important;
+   grid-auto-flow:row!important;
+   align-content:start!important;
+   gap:8px!important;
+   height:auto!important;
+   min-height:0!important;
+   max-height:none!important;
+ }
+ html.device-mobile .dashboard>.card {
+   box-sizing:border-box!important;
+   min-width:0!important;
+   min-height:0!important;
+   height:auto!important;
+   max-height:none!important;
+   padding:8px!important;
+   overflow:visible!important;
+ }
+ html.device-mobile .card-clock,
+ html.device-mobile .ticker-card,
+ html.device-mobile .card-finance,
+ html.device-mobile .card-fuel {
+   grid-column:1/-1!important;
+ }
+ html.device-mobile .card-clock {
+   min-height:124px!important;
+   justify-content:center!important;
+ }
+ html.device-mobile .card-clock .clock-heading {margin:0 0 5px!important;}
+ html.device-mobile .card-clock .time-block {gap:4px!important;}
+ html.device-mobile .card-clock .time-hm {
+   font-size:calc((clamp(48px,12.5vw,60px))*var(--ui-scale,1))!important;
+ }
+ html.device-mobile .card-clock .time-sec {
+   font-size:calc((clamp(15px,4vw,20px))*var(--ui-scale,1))!important;
+ }
+ html.device-mobile .card-clock .date-line {
+   margin-top:6px!important;
+   font-size:calc((clamp(12px,3.2vw,15px))*var(--ui-scale,1))!important;
+ }
+ html.device-mobile .card-weather {
+   grid-column:1!important;
+   min-height:242px!important;
+   justify-content:flex-start!important;
+   gap:5px!important;
+   padding:8px!important;
+   overflow:visible!important;
+ }
+ html.device-mobile .card-weather .weather-layout {
+   display:grid!important;
+   grid-template-columns:minmax(0,1fr)!important;
+   grid-template-rows:auto auto!important;
+   gap:5px!important;
+   height:auto!important;
+   min-height:0!important;
+ }
+ html.device-mobile .card-weather .weather-primary {
+   display:flex!important;
+   flex-direction:column!important;
+   align-items:stretch!important;
+   justify-content:flex-start!important;
+   gap:4px!important;
+   width:100%!important;
+   min-width:0!important;
+   min-height:0!important;
+   height:auto!important;
+ }
+ html.device-mobile .card-weather .weather-primary>div:first-child {
+   width:100%!important;
+   min-width:0!important;
+   flex:0 0 auto!important;
+ }
+ html.device-mobile .card-weather .weather-city {
+   width:100%!important;
+   font-size:calc((10px)*var(--ui-scale,1))!important;
+   line-height:1.15!important;
+   white-space:normal!important;
+   overflow-wrap:anywhere!important;
+   margin:0 0 3px!important;
+ }
+ html.device-mobile .card-weather .weather-main {
+   display:flex!important;
+   align-items:center!important;
+   gap:5px!important;
+   min-width:0!important;
+ }
+ html.device-mobile .card-weather .weather-temp-main {
+   font-size:calc((clamp(38px,10vw,48px))*var(--ui-scale,1))!important;
+   line-height:1!important;
+ }
+ html.device-mobile .card-weather .weather-icon {
+   width:28px!important;height:28px!important;
+   font-size:calc((22px)*var(--ui-scale,1))!important;
+   margin:0!important;
+ }
+ html.device-mobile .card-weather .weather-condition-row {
+   display:flex!important;
+   flex-direction:column!important;
+   align-items:flex-start!important;
+   justify-content:flex-start!important;
+   gap:3px!important;
+   width:100%!important;
+   min-width:0!important;
+   padding:4px 0 0!important;
+   margin:0!important;
+   border-top:1px solid var(--card-border)!important;
+ }
+ html.device-mobile .card-weather .weather-condition,
+ html.device-mobile .card-weather .weather-updated {
+   display:block!important;
+   width:100%!important;
+   min-width:0!important;
+   max-width:100%!important;
+   flex:0 1 auto!important;
+   white-space:normal!important;
+   overflow:visible!important;
+   overflow-wrap:anywhere!important;
+   line-height:1.15!important;
+ }
+ html.device-mobile .card-weather .weather-condition {
+   font-size:calc((10px)*var(--ui-scale,1))!important;
+ }
+ html.device-mobile .card-weather .weather-updated {
+   font-size:calc((8px)*var(--ui-scale,1))!important;
+   margin:0!important;
+ }
+ html.device-mobile .card-weather .weather-sun-panel {
+   display:grid!important;
+   grid-template-columns:repeat(2,minmax(0,1fr))!important;
+   grid-template-rows:auto auto auto!important;
+   gap:3px!important;
+   width:100%!important;
+   min-width:0!important;
+   min-height:0!important;
+   margin:0!important;
+   padding:5px!important;
+   border-radius:9px!important;
+ }
+ html.device-mobile .card-weather .weather-sun-item {
+   min-width:0!important;
+   padding:3px!important;
+   gap:2px!important;
+ }
+ html.device-mobile .card-weather .weather-sun-label {
+   font-size:calc((8px)*var(--ui-scale,1))!important;
+   gap:3px!important;
+ }
+ html.device-mobile .card-weather .weather-sun-item strong,
+ html.device-mobile .card-weather .weather-daylight strong {
+   font-size:calc((9px)*var(--ui-scale,1))!important;
+ }
+ html.device-mobile .card-weather .weather-daylight {
+   grid-column:1/-1!important;
+   padding:3px!important;
+   font-size:calc((8px)*var(--ui-scale,1))!important;
+ }
+ html.device-mobile .card-weather .weather-moon-item {
+   grid-column:1/-1!important;
+   display:grid!important;
+   grid-template-columns:minmax(0,1fr)!important;
+   gap:2px!important;
+   padding:4px 5px!important;
+ }
+ html.device-mobile .card-weather .weather-moon-item .weather-sun-label {
+   display:flex!important;
+   min-width:0!important;
+   white-space:normal!important;
+ }
+ html.device-mobile .card-weather .weather-moon-item #moonPhaseIllumination {
+   justify-self:start!important;
+   margin-left:26px!important;
+   font-size:calc((8px)*var(--ui-scale,1))!important;
+ }
+ html.device-mobile .card-calendar {
+   grid-column:2!important;
+   min-height:242px!important;
+   padding:8px!important;
+   justify-content:flex-start!important;
+   gap:4px!important;
+ }
+ html.device-mobile .card-calendar .calendar-head {
+   display:flex!important;
+   align-items:center!important;
+   justify-content:space-between!important;
+   gap:3px!important;
+   margin:0 0 4px!important;
+   min-width:0!important;
+ }
+ html.device-mobile .card-calendar .calendar-week-number {display:none!important;}
+ html.device-mobile .card-calendar .calendar-heading {
+   min-width:0!important;
+   flex:1 1 auto!important;
+   font-size:calc((10px)*var(--ui-scale,1))!important;
+ }
+ html.device-mobile .card-calendar .calendar-add-date {
+   flex:0 0 auto!important;
+   padding:3px 5px!important;
+   font-size:calc((8px)*var(--ui-scale,1))!important;
+ }
+ html.device-mobile .card-calendar .week-grid {
+   grid-template-columns:repeat(7,minmax(0,1fr))!important;
+   gap:2px!important;
+   margin:0 0 4px!important;
+ }
+ html.device-mobile .card-calendar .day-cell {
+   min-width:0!important;
+   min-height:26px!important;
+   padding:3px 1px!important;
+   gap:1px!important;
+   border-radius:6px!important;
+ }
+ html.device-mobile .card-calendar .day-name {
+   font-size:calc((7px)*var(--ui-scale,1))!important;
+   line-height:1!important;
+   letter-spacing:0!important;
+ }
+ html.device-mobile .card-calendar .day-num {
+   font-size:calc((11px)*var(--ui-scale,1))!important;
+   line-height:1.05!important;
+ }
+ html.device-mobile .card-calendar .calendar-day-indicators {
+   min-height:3px!important;
+   gap:1px!important;
+   margin-top:0!important;
+ }
+ html.device-mobile .card-calendar .calendar-day-dot {
+   flex:0 0 3px!important;
+   width:3px!important;
+   height:3px!important;
+ }
+ html.device-mobile .card-calendar .holiday-next {
+   margin:0!important;
+   padding:4px 5px!important;
+   min-height:0!important;
+   gap:3px!important;
+   line-height:1.15!important;
+ }
+ html.device-mobile .card-calendar .holiday-item {
+   padding:1px 0!important;
+   gap:3px!important;
+ }
+ html.device-mobile .card-calendar .holiday-item-icon {
+   flex:0 0 14px!important;
+   width:14px!important;
+   min-width:14px!important;
+   margin-right:2px!important;
+   font-size:10px!important;
+ }
+ html.device-mobile .card-calendar .holiday-item-name {
+   font-size:calc((8px)*var(--ui-scale,1))!important;
+   line-height:1.1!important;
+ }
+ html.device-mobile .card-calendar .holiday-item-date {
+   font-size:calc((7px)*var(--ui-scale,1))!important;
+   padding:2px 3px!important;
+ }
+ html.device-mobile .card-finance {
+   min-height:96px!important;
+   padding:8px 10px!important;
+ }
+ html.device-mobile .card-finance .rates-grid {gap:8px!important;}
+ html.device-mobile .card-finance .rate-caption {
+   gap:4px!important;
+   margin-bottom:3px!important;
+   font-size:calc((10px)*var(--ui-scale,1))!important;
+ }
+ html.device-mobile .card-finance .rate-main {
+   font-size:calc((18px)*var(--ui-scale,1))!important;
+ }
+ html.device-mobile .card-finance .sub-line {
+   margin-top:3px!important;
+   font-size:calc((8px)*var(--ui-scale,1))!important;
+ }
+ html.device-mobile .card-fuel {
+   min-height:0!important;
+   padding:7px 9px!important;
+   gap:2px!important;
+ }
+ html.device-mobile .card-fuel .fuel-head {gap:4px!important;}
+ html.device-mobile .card-fuel .fuel-network-list {
+   gap:3px!important;
+   margin-top:4px!important;
+ }
+ html.device-mobile .card-fuel .fuel-network-card {
+   padding:4px 6px!important;
+   border-radius:7px!important;
+ }
+ html.device-mobile .card-fuel .fuel-network-card .fuel-network-row {
+   min-height:18px!important;
+   gap:4px!important;
+ }
+ html.device-mobile .card-fuel .fuel-network-brand {
+   width:18px!important;height:18px!important;flex-basis:18px!important;
+   margin-right:3px!important;font-size:7px!important;
+ }
+ html.device-mobile .card-fuel .fuel-network-name {
+   font-size:calc((10px)*var(--ui-scale,1))!important;
+   min-width:0!important;
+ }
+ html.device-mobile .card-fuel .fuel-network-price {
+   font-size:calc((12px)*var(--ui-scale,1))!important;
+ }
+ html.device-mobile .card-fuel .fuel-network-meta {
+   margin:0 0 0 21px!important;
+   padding:1px 0 0!important;
+   font-size:calc((7px)*var(--ui-scale,1))!important;
+   line-height:1.1!important;
+ }
+ html.device-mobile .card-fuel .fuel-updated {
+   margin-top:3px!important;
+   font-size:calc((7px)*var(--ui-scale,1))!important;
+ }
+ html.device-mobile .ticker-card {
+   grid-column:1/-1!important;
+   height:30px!important;
+   min-height:30px!important;
+   padding:2px 6px!important;
+   gap:4px!important;
+   overflow:hidden!important;
+ }
+}
+@media screen and (max-width:1050px) {
+ .weather-sun-item.weather-moon-item {
+   display:grid!important;
+   grid-template-columns:minmax(0,1fr)!important;
+   gap:2px!important;
+ }
+ .weather-moon-item .weather-sun-label {
+   min-width:0!important;
+   white-space:normal!important;
+ }
+ .weather-moon-item #moonPhaseIllumination {
+   justify-self:start!important;
+   margin-left:26px!important;
+ }
+}
+
 </style>
 </head>
 <body class="weather-snow">

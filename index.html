@@ -2768,6 +2768,19 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
   .fuel-network-card {transition:none!important;}
 }
 
+  
+/* Hide the visible scrollbar in the fuel favorites list while keeping touch scrolling */
+.fuel-favorite-list {
+  scrollbar-width:none!important;
+  -ms-overflow-style:none!important;
+  overscroll-behavior:contain;
+}
+.fuel-favorite-list::-webkit-scrollbar {
+  display:none!important;
+  width:0!important;
+  height:0!important;
+}
+
   </style>
   <script>
     (function(){

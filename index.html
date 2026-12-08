@@ -2479,7 +2479,20 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
         if(test.getBoundingClientRect().height<3)document.documentElement.classList.add("no-flex-gap");
         document.documentElement.removeChild(test);
       }catch(e){document.documentElement.classList.add("no-flex-gap");}
-    })();
+    }
+
+    /* Compact phone landscape: override tablet rules on iPhone-sized viewports. */
+    @media (min-width: 600px) and (max-width: 950px) and (orientation: landscape) and (max-height: 500px) {
+      body { padding: 6px; overflow-x: hidden; overflow-y: auto; }
+      .dashboard { width:100%; max-width:none; height:auto; min-height:0; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:auto; gap:8px; align-content:start; }
+      .dashboard > .card { grid-column:auto; grid-row:auto; min-width:0; min-height:150px; height:auto; padding:10px 12px; border-radius:15px; }
+      .card-clock .time-hm { font-size:clamp(48px,12vw,76px); }
+      .card-clock .date-line { margin-top:7px; font-size:14px; }
+      .card-weather { min-height:170px!important; }
+      .card-calendar { min-height:160px!important; }
+      .ticker-card { grid-column:1 / -1; grid-row:auto; }
+    }
+)();
   </script>
 <!-- Ukraine air alerts and holiday calendar -->
 </head>

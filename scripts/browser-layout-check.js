@@ -32,6 +32,12 @@ const server = http.createServer((req, res) => {
 });
 
 const devices = [
+  { name: "iphone-14-portrait", width: 390, height: 844, kind: "phone", orientation: "portrait", fitViewport: true, ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" },
+  { name: "iphone-14-pro-portrait", width: 393, height: 852, kind: "phone", orientation: "portrait", ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" },
+  { name: "iphone-se-portrait", width: 375, height: 667, kind: "phone", orientation: "portrait", ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" },
+  { name: "android-compact-portrait", width: 360, height: 800, kind: "phone", orientation: "portrait", ua: "Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36" },
+  { name: "android-large-portrait", width: 412, height: 915, kind: "phone", orientation: "portrait", ua: "Mozilla/5.0 (Linux; Android 15; Pixel 9 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36" },
+  { name: "ipad-portrait", width: 820, height: 1180, kind: "tablet", orientation: "portrait", ua: "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" },
   { name: "iphone-compact", width: 568, height: 320, kind: "phone", ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" },
   { name: "iphone-se", width: 667, height: 375, kind: "phone", ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" },
   { name: "android-compact", width: 640, height: 360, kind: "phone", ua: "Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36" },
@@ -151,6 +157,7 @@ function overlap(a, b) {
         if (!metrics.htmlClasses.includes(expectedClass)) failures.push(device.name+"/"+marketView+": wrong device class "+metrics.htmlClasses);
         if (!metrics.htmlClasses.includes("orientation-landscape")) failures.push(device.name+"/"+marketView+": landscape class missing");
         if (metrics.htmlWidth > device.width + 1 || metrics.bodyWidth > device.width + 1) failures.push(device.name+"/"+marketView+": horizontal overflow "+metrics.htmlWidth+"/"+metrics.bodyWidth+" > "+device.width);
+        if (device.fitViewport && metrics.pageHeight > device.height + 2) failures.push(device.name+"/"+marketView+": dashboard exceeds one-screen height "+metrics.pageHeight+" > "+device.height);
         if (metrics.overlaps.length) failures.push(device.name+"/"+marketView+": dashboard cards overlap "+JSON.stringify(metrics.overlaps));
         if (metrics.sectionOverlaps.length) failures.push(device.name+"/"+marketView+": card sections overlap "+JSON.stringify(metrics.sectionOverlaps));
         for (const target of metrics.textTargets) {
@@ -172,6 +179,20 @@ function overlap(a, b) {
           weatherUpdatedBounds.label.right > weatherUpdatedBounds.primary.right+1 ||
           (weatherUpdatedBounds.label.left < weatherUpdatedBounds.sun.right-1 && weatherUpdatedBounds.label.right > weatherUpdatedBounds.sun.left+1))) {
           failures.push(device.name+"/"+marketView+": weather update label escapes primary column "+JSON.stringify(weatherUpdatedBounds));
+        }
+        const moonBounds = await page.evaluate(() => {
+          const row=document.querySelector("#weatherMoonPhase");
+          const name=document.querySelector("#moonPhaseName");
+          const illumination=document.querySelector("#moonPhaseIllumination");
+          if(!row||!name||!illumination)return null;
+          const r=row.getBoundingClientRect(),n=name.getBoundingClientRect(),i=illumination.getBoundingClientRect();
+          return {row:{left:r.left,right:r.right,top:r.top,bottom:r.bottom},name:{left:n.left,right:n.right,top:n.top,bottom:n.bottom},illumination:{left:i.left,right:i.right,top:i.top,bottom:i.bottom},nameText:name.textContent,illuminationText:illumination.textContent};
+        });
+        if(moonBounds) {
+          const horizontalOverlap=Math.min(moonBounds.name.right,moonBounds.illumination.right)-Math.max(moonBounds.name.left,moonBounds.illumination.left);
+          const verticalOverlap=Math.min(moonBounds.name.bottom,moonBounds.illumination.bottom)-Math.max(moonBounds.name.top,moonBounds.illumination.top);
+          if(horizontalOverlap>1 && verticalOverlap>1) failures.push(device.name+"/"+marketView+": moon phase label overlaps illumination "+JSON.stringify(moonBounds));
+          if(moonBounds.name.left<moonBounds.row.left-1 || moonBounds.illumination.right>moonBounds.row.right+1) failures.push(device.name+"/"+marketView+": moon phase content escapes row "+JSON.stringify(moonBounds));
         }
         for (const card of metrics.cards) {
           if (card.rect.left < -1 || card.rect.right > device.width + 1) failures.push(device.name+"/"+marketView+": card outside horizontal viewport "+card.id);

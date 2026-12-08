@@ -5520,10 +5520,14 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
               const dateLabel=document.createElement("span");dateLabel.className="holiday-item-date";dateLabel.textContent=selectedCalendarDate?"":parts[2]+"."+parts[1];
               item.appendChild(badge);item.appendChild(copy);if(!selectedCalendarDate)item.appendChild(dateLabel);
               if(event.personal){
-                let startX=0,startY=0;
-                item.addEventListener("touchstart",e=>{if(e.touches&&e.touches.length===1){startX=e.touches[0].clientX;startY=e.touches[0].clientY;}},{passive:true});
+                let startX=0,startY=0,swipeTracking=false;
+                item.addEventListener("touchstart",e=>{
+                  if(e.touches&&e.touches.length===1){startX=e.touches[0].clientX;startY=e.touches[0].clientY;swipeTracking=true;}
+                  else swipeTracking=false;
+                },{passive:true});
                 item.addEventListener("touchend",e=>{
-                  if(!e.changedTouches||!e.changedTouches.length)return;
+                  if(!swipeTracking||!e.changedTouches||!e.changedTouches.length){swipeTracking=false;return;}
+                  swipeTracking=false;
                   const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;
                   if(dx>-55||Math.abs(dx)<Math.abs(dy)*1.4)return;
                   const saved=getPersonalDates();

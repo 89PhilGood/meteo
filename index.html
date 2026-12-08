@@ -5861,7 +5861,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         if (!document.hidden) refreshAllData(true);
       });
 
-      window.addEventListener("meteo-weather-location-change",()=>{weatherRequestId++;if(weatherController)weatherController.abort();weatherLocation=loadWeatherLocation();refreshAllData(true);});
+      window.addEventListener("meteo-weather-location-change",()=>{weatherRequestId++;if(weatherController)weatherController.abort();weatherLocation=loadWeatherLocation();updateSunArc(new Date());refreshAllData(true);});
       window.addEventListener("meteo-calendar-date-change",()=>{const now=new Date();renderCalendar(now);updateSunArc(now);});
       applyWeatherMode("clear");
       if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)oledEnabled=false;

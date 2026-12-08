@@ -2781,6 +2781,25 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
   height:0!important;
 }
 
+  
+/* Fuel panel: hide scrollbars on both the network list and favorites list */
+#fuelNetworkList,
+#fuelFavoriteList,
+.fuel-network-list,
+.fuel-favorite-list {
+  scrollbar-width:none!important;
+  -ms-overflow-style:none!important;
+}
+#fuelNetworkList::-webkit-scrollbar,
+#fuelFavoriteList::-webkit-scrollbar,
+.fuel-network-list::-webkit-scrollbar,
+.fuel-favorite-list::-webkit-scrollbar {
+  display:none!important;
+  width:0!important;
+  height:0!important;
+  background:transparent!important;
+}
+
   </style>
   <script>
     (function(){

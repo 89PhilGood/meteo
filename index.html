@@ -8495,6 +8495,180 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
 }
 </style>
 
+
+<style id="dailyhub-landscape-weather-compact-fix">
+@media screen and (orientation: landscape) and (min-width: 320px) and (max-width: 1099px) {
+  html.device-mobile #weatherCard,
+  html.device-tablet #weatherCard {
+    padding: 5px !important;
+    gap: 3px !important;
+    min-height: 0 !important;
+  }
+  html.device-mobile #weatherCard .weather-head,
+  html.device-tablet #weatherCard .weather-head {
+    min-height: 26px !important;
+    height: 26px !important;
+    flex: 0 0 26px !important;
+    gap: 4px !important;
+  }
+  html.device-mobile #weatherCard #globalSettingsBtn,
+  html.device-tablet #weatherCard #globalSettingsBtn {
+    width: 32px !important;
+    min-width: 32px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 !important;
+  }
+  html.device-mobile #weatherCard #globalSettingsBtn .settings-label,
+  html.device-tablet #weatherCard #globalSettingsBtn .settings-label {
+    display: none !important;
+  }
+  html.device-mobile #weatherCard .weather-layout,
+  html.device-tablet #weatherCard .weather-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr) !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+    height: auto !important;
+    min-height: 0 !important;
+    flex: 1 1 auto !important;
+    gap: 4px !important;
+    align-items: stretch !important;
+    overflow: hidden !important;
+  }
+  html.device-mobile #weatherCard .weather-primary,
+  html.device-tablet #weatherCard .weather-primary {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    align-items: stretch !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    gap: 3px !important;
+    overflow: visible !important;
+  }
+  html.device-mobile #weatherCard .weather-primary > div:first-child,
+  html.device-tablet #weatherCard .weather-primary > div:first-child {
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
+  }
+  html.device-mobile #weatherCard .weather-city,
+  html.device-tablet #weatherCard .weather-city {
+    font-size: 9px !important;
+    line-height: 1.1 !important;
+    margin: 0 0 2px !important;
+  }
+  html.device-mobile #weatherCard .weather-temp-main,
+  html.device-tablet #weatherCard .weather-temp-main {
+    font-size: clamp(27px, 6vh, 40px) !important;
+    line-height: .95 !important;
+  }
+  html.device-mobile #weatherCard .weather-icon,
+  html.device-tablet #weatherCard .weather-icon {
+    width: 25px !important;
+    height: 25px !important;
+    font-size: 22px !important;
+  }
+  html.device-mobile #weatherCard .weather-condition-row,
+  html.device-tablet #weatherCard .weather-condition-row {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+  html.device-mobile #weatherCard .weather-condition,
+  html.device-tablet #weatherCard .weather-condition {
+    font-size: 9px !important;
+    line-height: 1.1 !important;
+  }
+  html.device-mobile #weatherCard .weather-updated,
+  html.device-tablet #weatherCard .weather-updated {
+    font-size: 7px !important;
+    line-height: 1.1 !important;
+  }
+  html.device-mobile #weatherCard .weather-sun-panel,
+  html.device-tablet #weatherCard .weather-sun-panel {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+    align-content: stretch !important;
+    justify-content: stretch !important;
+    align-items: center !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    gap: 3px !important;
+    padding: 2px !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+  }
+  html.device-mobile #weatherCard .weather-sun-item,
+  html.device-tablet #weatherCard .weather-sun-item,
+  html.device-mobile #weatherCard .weather-daylight,
+  html.device-tablet #weatherCard .weather-daylight {
+    min-width: 0 !important;
+    min-height: 0 !important;
+    padding: 3px !important;
+    gap: 2px !important;
+    font-size: 8px !important;
+    line-height: 1.1 !important;
+    overflow: visible !important;
+  }
+  html.device-mobile #weatherCard .weather-sun-label,
+  html.device-tablet #weatherCard .weather-sun-label {
+    font-size: 7px !important;
+    line-height: 1.1 !important;
+  }
+  html.device-mobile #weatherCard .weather-sun-item strong,
+  html.device-tablet #weatherCard .weather-sun-item strong,
+  html.device-mobile #weatherCard .weather-daylight strong,
+  html.device-tablet #weatherCard .weather-daylight strong {
+    font-size: 9px !important;
+    line-height: 1.1 !important;
+  }
+  html.device-mobile #weatherCard .weather-daylight,
+  html.device-tablet #weatherCard .weather-daylight {
+    grid-column: 1 !important;
+  }
+  html.device-mobile #weatherCard .weather-moon-item,
+  html.device-tablet #weatherCard .weather-moon-item {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    display: grid !important;
+    grid-template-columns: 18px minmax(0, 1fr) !important;
+    grid-template-rows: auto auto !important;
+    gap: 1px 3px !important;
+    padding: 3px !important;
+  }
+  html.device-mobile #weatherCard #moonPhaseIcon,
+  html.device-tablet #weatherCard #moonPhaseIcon {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 18px !important;
+    min-width: 18px !important;
+    font-size: 15px !important;
+  }
+  html.device-mobile #weatherCard #moonPhaseName,
+  html.device-tablet #weatherCard #moonPhaseName {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    font-size: 8px !important;
+    line-height: 1.1 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+  html.device-mobile #weatherCard #moonPhaseIllumination,
+  html.device-tablet #weatherCard #moonPhaseIllumination {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    justify-self: start !important;
+    margin: 0 !important;
+    font-size: 8px !important;
+    line-height: 1.1 !important;
+  }
+}
+</style>
+
 </body>
 </html>
 

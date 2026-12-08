@@ -3857,6 +3857,203 @@ html[data-theme="light"] .rate-trend.up { color:#16845b; }
 html[data-theme="light"] .rate-trend.down { color:#c2414b; }
 </style>
 
+
+<style id="ios-light-theme-audit-v2">
+/* iOS-inspired light appearance: grouped surfaces, calm separators, legible contrast */
+html[data-theme="light"] {
+  color-scheme:light;
+  --bg-color:#f2f2f7;
+  --card-bg:#ffffff;
+  --card-border:rgba(60,60,67,.13);
+  --chip-bg:#f2f2f7;
+  --text-main:#1c1c1e;
+  --text-muted:#6d6d72;
+  --text:var(--text-main);
+  --input-bg:#ffffff;
+  --line:var(--card-border);
+  --ok:#248a52;
+  --warn:#9a6700;
+}
+html[data-theme="light"] body {
+  background:#f2f2f7 !important;
+  color:#1c1c1e;
+}
+html[data-theme="light"] .card {
+  background:#ffffff !important;
+  border:1px solid rgba(60,60,67,.12) !important;
+  box-shadow:0 2px 10px rgba(30,40,60,.045),0 1px 2px rgba(30,40,60,.035) !important;
+}
+html[data-theme="light"] .section-label,
+html[data-theme="light"] .fuel-title { color:var(--text-main); }
+html[data-theme="light"] .chip,
+html[data-theme="light"] .weather-pill {
+  background:#f2f2f7 !important;
+  color:#1c1c1e !important;
+  border:1px solid rgba(60,60,67,.12) !important;
+}
+html[data-theme="light"] .weather-settings,
+html[data-theme="light"] #globalSettings .settings-sheet,
+html[data-theme="light"] #globalSettings .settings-top,
+html[data-theme="light"] .weather-modal-sheet,
+html[data-theme="light"] .personal-date-sheet,
+html[data-theme="light"] .alarm-sheet {
+  background:#ffffff !important;
+  color:#1c1c1e !important;
+  border-color:rgba(60,60,67,.14) !important;
+}
+html[data-theme="light"] #globalSettings .settings-top {
+  border-bottom:1px solid rgba(60,60,67,.10);
+}
+html[data-theme="light"] #globalSettings .setting-row {
+  border-bottom-color:rgba(60,60,67,.12);
+  color:#1c1c1e;
+}
+html[data-theme="light"] #globalSettings select,
+html[data-theme="light"] #globalSettings input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]),
+html[data-theme="light"] #globalSettings textarea,
+html[data-theme="light"] .weather-city-search input,
+html[data-theme="light"] .alarm-sound-select,
+html[data-theme="light"] #alarmMusicFile,
+html[data-theme="light"] .fuel-station-search {
+  background:#f7f7fa !important;
+  color:#1c1c1e !important;
+  border:1px solid #d9d9e0 !important;
+}
+html[data-theme="light"] #globalSettings input[type="color"] {
+  background:#ffffff !important;
+  border:1px solid #d9d9e0 !important;
+}
+html[data-theme="light"] #globalSettings button,
+html[data-theme="light"] .weather-modal-head button,
+html[data-theme="light"] .weather-city-search button,
+html[data-theme="light"] .fuel-find-btn {
+  background:#f2f2f7 !important;
+  color:#1c1c1e !important;
+  border:1px solid #dedee5 !important;
+  box-shadow:none !important;
+}
+html[data-theme="light"] .weather-sun-panel { background:#f7f7fa !important; }
+html[data-theme="light"] .weather-sun-item { background:#eeeeF3 !important; }
+html[data-theme="light"] .weather-daylight {
+  color:#075985 !important;
+  background:#e8f5fc !important;
+  border-color:#c8e8f7 !important;
+}
+html[data-theme="light"] .weather-icon {
+  background:#fff7e8 !important;
+  border-color:#f2dfb8 !important;
+}
+html[data-theme="light"] .ticker-card {
+  background:#ffffff !important;
+  border-color:rgba(60,60,67,.13) !important;
+  box-shadow:0 2px 10px rgba(30,40,60,.045) !important;
+}
+html[data-theme="light"] .card-calendar .day-cell {
+  background:#f7f7fa !important;
+  border:1px solid #e5e5eb !important;
+}
+html[data-theme="light"] .card-calendar .day-cell.outside-month {
+  background:#f0f0f5 !important;
+  border-color:transparent !important;
+}
+html[data-theme="light"] .card-calendar .day-cell.weekend:not(.today) {
+  background:#fff8eb !important;
+  border-color:#f1e4c9 !important;
+}
+html[data-theme="light"] .card-calendar .day-cell.weekend:not(.today) .day-name { color:#946b24 !important; }
+html[data-theme="light"] .card-calendar .day-cell.weekend:not(.today) .day-num { color:#604715 !important; }
+html[data-theme="light"] .card-calendar .day-cell.today {
+  background:#e6f3fc !important;
+  border:1px solid #8bc8e9 !important;
+  box-shadow:0 0 0 2px rgba(0,122,255,.08) !important;
+}
+html[data-theme="light"] .card-calendar .day-cell.today .day-name { color:#075985 !important; }
+html[data-theme="light"] .card-calendar .day-cell.today .day-num { color:#123f5b !important; }
+html[data-theme="light"] .card-calendar .holiday-next,
+html[data-theme="light"] .holiday-next {
+  background:#f7f7fa !important;
+  border:1px solid #e3e3e9 !important;
+  color:#1c1c1e !important;
+}
+html[data-theme="light"] .card-calendar .holiday-item-name { color:#1c1c1e !important; }
+html[data-theme="light"] .card-calendar .holiday-item-countdown { color:#6d6d72 !important; }
+html[data-theme="light"] .card-calendar .holiday-item-date {
+  background:#fff1d6 !important;
+  color:#79520c !important;
+}
+html[data-theme="light"] .card-calendar .holiday-item.is-today .holiday-item-date {
+  background:#dcf5e8 !important;
+  color:#176b45 !important;
+}
+html[data-theme="light"] .day-cell.has-holiday {
+  background:#fff8eb !important;
+  border-color:#ead8ad !important;
+}
+html[data-theme="light"] .card-calendar .day-cell.today .calendar-day-dot { background:#007aff !important; }
+html[data-theme="light"] .card-calendar .day-cell.has-holiday .calendar-day-dot { background:#d99a20 !important; }
+html[data-theme="light"] .card-calendar .day-cell.today.has-holiday .calendar-day-dot {
+  background:linear-gradient(90deg,#007aff 50%,#d99a20 50%) !important;
+}
+/* Fuel cards previously retained a dark teal gradient because their base rules used !important. */
+html[data-theme="light"] .fuel-network-card {
+  background:#f7f8fa !important;
+  border:1px solid #e2e5eb !important;
+  box-shadow:inset 0 1px 0 #ffffff,0 1px 2px rgba(25,35,50,.035) !important;
+}
+html[data-theme="light"] .fuel-network-card:hover {
+  background:#f1f5f9 !important;
+  border-color:#cbd5e1 !important;
+}
+html[data-theme="light"] .fuel-network-card .fuel-network-meta {
+  border-top:1px solid #e7e9ee !important;
+  color:#737b88 !important;
+}
+html[data-theme="light"] .fuel-favorite-card,
+html[data-theme="light"] .fuel-station-option {
+  background:#f7f8fa !important;
+  border:1px solid #e2e5eb !important;
+}
+html[data-theme="light"] .fuel-network-brand {
+  background:#eaf2fb !important;
+  border:1px solid #d5e4f5 !important;
+  color:var(--accent) !important;
+}
+html[data-theme="light"] .fuel-network-name,
+html[data-theme="light"] .fuel-network-name > span:last-child,
+html[data-theme="light"] .fuel-favorite-name,
+html[data-theme="light"] .fuel-station-option-name { color:#202938 !important; }
+html[data-theme="light"] .fuel-network-price,
+html[data-theme="light"] .fuel-favorite-price { color:#172334 !important; }
+html[data-theme="light"] .fuel-network-meta,
+html[data-theme="light"] .fuel-favorite-meta,
+html[data-theme="light"] .fuel-station-option-meta,
+html[data-theme="light"] .fuel-sub,
+html[data-theme="light"] .fuel-updated,
+html[data-theme="light"] .fuel-station-hint { color:#687386 !important; }
+html[data-theme="light"] .fuel-network-list.fuel-network-muted { opacity:1 !important; }
+html[data-theme="light"] .fuel-network-list { gap:7px !important; }
+html[data-theme="light"] .fuel-network-card { border-radius:12px !important; padding:8px 10px 7px !important; }
+html[data-theme="light"] .fuel-network-name { font-size:14px !important; font-weight:650 !important; }
+html[data-theme="light"] .fuel-network-price { font-size:18px !important; font-weight:750 !important; }
+html[data-theme="light"] .fuel-favorite-card { border-radius:11px !important; }
+html[data-theme="light"] .fuel-favorite-name { font-size:13px !important; }
+html[data-theme="light"] .fuel-favorite-price { font-size:17px !important; }
+html[data-theme="light"] .fuel-station-option { border-radius:10px !important; padding:8px 9px !important; }
+html[data-theme="light"] .fuel-station-star { color:#8b95a5 !important; }
+html[data-theme="light"] .fuel-station-star.active { color:#d69b20 !important; }
+html[data-theme="light"] .alarm-time-wrap { background:#f7f7fa !important; }
+html[data-theme="light"] .alert-status.safe { color:#18734b !important; background:#e6f5ec !important; border-color:#bfe5ce !important; }
+html[data-theme="light"] .alert-status.unknown { color:#667085 !important; background:#f2f2f7 !important; border-color:#dedee5 !important; }
+html[data-theme="light"] .alert-status.active,
+html[data-theme="light"] .alert-status.partial { color:#ffffff !important; }
+html[data-theme="light"] .rate-trend.up { color:#16845b !important; }
+html[data-theme="light"] .rate-trend.down { color:#c2414b !important; }
+html[data-theme="light"] ::placeholder { color:#8a8a92 !important; opacity:1; }
+@media(prefers-reduced-motion:reduce) {
+ html[data-theme="light"] .card,html[data-theme="light"] .fuel-network-card { transition:none !important; }
+}
+</style>
+
 </head>
 <body class="weather-snow">
   <div class="weather-layer" id="weatherLayer" aria-hidden="true">
@@ -5073,6 +5270,12 @@ html[data-theme="light"] .rate-trend.down { color:#c2414b; }
       }
 
       window.addEventListener("meteo-holidays-settings",()=>renderCalendar(new Date()));
+      // Re-render every date-dependent label immediately when the interface language changes.
+      window.addEventListener("meteo-language-change",()=>{
+        renderCalendar(new Date());
+        renderMoonPhase();
+        renderWeatherUpdated(localStorage.getItem(WEATHER_UPDATED_KEY));
+      });
 
       function updateSunArc(now) {
         const currentMinutes = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
@@ -5296,8 +5499,86 @@ html[data-theme="light"] .rate-trend.down { color:#c2414b; }
    const key=el.dataset.baseText||(el.dataset.baseText=el.textContent.trim());
    if(generalLabels[key])el.textContent=generalLabels[key];
   });
+
+  // Stable, complete translations for settings labels and option lists.
+  // The source key is captured once, so switching languages never translates a translation.
+  const settingsCopy={
+   "Основные настройки":{uk:"Основні налаштування",ru:"Основные настройки",en:"General"},
+   "Информационный блок":{uk:"Інформаційний блок",ru:"Информационный блок",en:"Information panel"},
+   "Показывать в нижнем блоке":{uk:"Показувати в нижньому блоці",ru:"Показывать в нижнем блоке",en:"Show in bottom panel"},
+   "Настройки топлива":{uk:"Налаштування пального",ru:"Настройки топлива",en:"Fuel settings"},
+   "Стиль часов":{uk:"Стиль годинника",ru:"Стиль часов",en:"Clock"},
+   "Внешний вид":{uk:"Зовнішній вигляд",ru:"Внешний вид",en:"Appearance"},
+   "Повітряна тривога":{uk:"Повітряна тривога",ru:"Воздушная тревога",en:"Air raid alert"},
+   "Календарь":{uk:"Календар",ru:"Календарь",en:"Calendar"},
+   "Резервная копия личных праздников":{uk:"Резервна копія особистих дат",ru:"Резервная копия личных дат",en:"Personal dates backup"},
+   "Новости и бегущая строка":{uk:"Новини та біжучий рядок",ru:"Новости и бегущая строка",en:"News and ticker"},
+   "Анимация погоды":{uk:"Анімація погоди",ru:"Анимация погоды",en:"Weather animation"},
+   "Язык интерфейса":{uk:"Мова інтерфейсу",ru:"Язык интерфейса",en:"Interface language"},
+   "Показывать сети АЗС":{uk:"Показувати мережі АЗС",ru:"Показывать сети АЗС",en:"Show fuel station networks"},
+   "Избранные заправки":{uk:"Обрані АЗС",ru:"Избранные АЗС",en:"Favorite stations"},
+   "Отображение часов":{uk:"Відображення годинника",ru:"Отображение часов",en:"Clock display"},
+   "Тема":{uk:"Тема",ru:"Тема",en:"Theme"},
+   "Цветовая схема":{uk:"Колірна схема",ru:"Цветовая схема",en:"Color scheme"},
+   "Цвет текста":{uk:"Колір тексту",ru:"Цвет текста",en:"Text color"},
+   "Цвет фона":{uk:"Колір фону",ru:"Цвет фона",en:"Background color"},
+   "Свой фон (фото)":{uk:"Власний фон (фото)",ru:"Свой фон (фото)",en:"Custom background (photo)"},
+   "Убрать фото и свои цвета":{uk:"Прибрати фото та власні кольори",ru:"Убрать фото и свои цвета",en:"Remove photo and custom colors"},
+   "Шрифт":{uk:"Шрифт",ru:"Шрифт",en:"Font"},
+   "Размер текста":{uk:"Розмір тексту",ru:"Размер текста",en:"Text size"},
+   "Город / область":{uk:"Місто / область",ru:"Город / область",en:"City / region"},
+   "Показывать церковные праздники":{uk:"Показувати церковні свята",ru:"Показывать церковные праздники",en:"Show church holidays"},
+   "Создать резервную копию":{uk:"Створити резервну копію",ru:"Создать резервную копию",en:"Create backup"},
+   "Экспорт JSON":{uk:"Експорт JSON",ru:"Экспорт JSON",en:"Export JSON"},
+   "Восстановить из JSON-файла":{uk:"Відновити з JSON-файлу",ru:"Восстановить из JSON-файла",en:"Restore from JSON file"},
+   "Скопировать резервную копию":{uk:"Скопіювати резервну копію",ru:"Скопировать резервную копию",en:"Copy backup"},
+   "Копировать JSON":{uk:"Копіювати JSON",ru:"Копировать JSON",en:"Copy JSON"},
+   "Показывать новости":{uk:"Показувати новини",ru:"Показывать новости",en:"Show news"},
+   "Источник новостей":{uk:"Джерело новин",ru:"Источник новостей",en:"News source"},
+   "Скорость строки":{uk:"Швидкість рядка",ru:"Скорость строки",en:"Ticker speed"},
+   "Свой текст в строке":{uk:"Власний текст у рядку",ru:"Свой текст в строке",en:"Custom ticker text"},
+   "Обновить новости и данные":{uk:"Оновити новини та дані",ru:"Обновить новости и данные",en:"Refresh news and data"},
+   "Обновить":{uk:"Оновити",ru:"Обновить",en:"Refresh"},
+   "Сбросить":{uk:"Скинути",ru:"Сбросить",en:"Reset"},
+   "Готово ✕":{uk:"Готово ✕",ru:"Готово ✕",en:"Done ✕"},
+   "Настройки панели":{uk:"Налаштування панелі",ru:"Настройки панели",en:"Dashboard settings"}
+  };
+  document.querySelectorAll("#globalSettings h3,#globalSettings .setting-row span,#globalSettings .settings-top strong,#globalSettings .settings-top button,#globalSettings .fuel-settings-heading,#globalSettings #gsRefresh,#globalSettings #personalDatesExport,#globalSettings #personalDatesCopy,#globalSettings #gsResetAppearance").forEach(el=>{
+   const key=el.dataset.baseText||(el.dataset.baseText=el.textContent.trim());
+   const value=settingsCopy[key]&&settingsCopy[key][cfg.lang];
+   if(value)el.textContent=value;
+  });
+  const setNote=(id,values)=>{const el=$(id);if(el)el.textContent=values[cfg.lang]||values.uk;};
+  setNote("gsBackgroundNote",{
+   uk:"Фото та кольори зберігаються лише в цьому браузері. Зображення автоматично зменшується для економії пам’яті.",
+   ru:"Фото и цвета сохраняются только в этом браузере. Изображение автоматически уменьшается для экономии памяти.",
+   en:"Photos and colors are saved in this browser only. Images are resized automatically to save storage."
+  });
+  setNote("gsCustomTextNote",{
+   uk:"Текст збережеться на цьому пристрої та показуватиметься нерухомо замість новин.",
+   ru:"Текст сохранится на этом устройстве и будет показываться неподвижно вместо новостей.",
+   en:"Your text is saved on this device and shown in place of scrolling news."
+  });
+  setNote("alertRegionNote",{
+   uk:"Вибір зберігається лише на цьому пристрої. Дані: Tryvoha.online.",
+   ru:"Выбор сохраняется только на этом устройстве. Данные: Tryvoha.online.",
+   en:"Your selection is saved on this device only. Data: Tryvoha.online."
+  });
+  const clockStyles={
+   uk:["Classic · Класичний","Flip · Перекидний","Analog · Арабські цифри","Roman · Римські цифри","Split · Розділені цифри","Studio · Сучасна панель","Minimal · Мінімалізм"],
+   ru:["Classic · Классические","Flip · Перекидные","Analog · Арабские цифры","Roman · Римские цифры","Split · Раздельные цифры","Studio · Современная панель","Minimal · Минимализм"],
+   en:["Classic · Classic","Flip · Flip clock","Analog · Arabic numerals","Roman · Roman numerals","Split · Split digits","Studio · Modern panel","Minimal · Minimal"]
+  }[cfg.lang];
+  $("gsClockStyle").querySelectorAll("option").forEach((opt,i)=>{if(clockStyles[i])opt.textContent=clockStyles[i];});
+  const feeds={
+   uk:["ТСН","Українська правда"],
+   ru:["ТСН","Украинская правда"],
+   en:["TSN","Ukrainska Pravda"]
+  }[cfg.lang];
+  $("gsFeed").querySelectorAll("option").forEach((opt,i)=>{if(feeds[i])opt.textContent=feeds[i];});
   if(window.fetchAirAlert)window.fetchAirAlert();
    if(window.loadAlertRegions)window.loadAlertRegions();
+   renderTicker();
    window.dispatchEvent(new Event("meteo-language-change"));
    window.dispatchEvent(new Event("meteo-holidays-settings"));
   const out=$("output");if(out)out.style.animationDuration=tickerDuration()+"s";

@@ -5843,9 +5843,45 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
         icon.textContent = icons[phase];
         name.textContent = text[phase];
         illumination.textContent = lang === "ru" ? "Освещённость " + percent + "%" : lang === "en" ? "Illumination " + percent + "%" : "Освітленість " + percent + "%";
+
+        /* Reserve stable cells for the phase name and illumination on narrow screens. */
+        const moonRow = document.getElementById("weatherMoonPhase");
+        if (moonRow) {
+          const compact = window.matchMedia && window.matchMedia("(max-width:1050px)").matches;
+          const setImportant = (element, styles) => {
+            Object.keys(styles).forEach(property => element.style.setProperty(property, styles[property], "important"));
+          };
+          setImportant(moonRow, {
+            display:"grid",
+            gridTemplateColumns:compact ? "20px minmax(0,1fr)" : "20px minmax(0,1fr) auto",
+            gridTemplateRows:compact ? "auto auto" : "auto",
+            alignItems:"center",
+            justifyContent:"stretch",
+            gap:compact ? "2px 6px" : "6px",
+            width:"100%",
+            minWidth:"0",
+            boxSizing:"border-box"
+          });
+          setImportant(icon, {gridColumn:"1",gridRow:"1",width:"20px",minWidth:"20px"});
+          setImportant(name, {
+            gridColumn:"2",gridRow:"1",display:"block",width:"100%",minWidth:"0",maxWidth:"100%",
+            fontSize:"calc(10px * var(--ui-scale,1))",lineHeight:"1.15",
+            whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"
+          });
+          setImportant(illumination, {
+            gridColumn:compact ? "2" : "3",
+            gridRow:compact ? "2" : "1",
+            justifySelf:compact ? "start" : "end",
+            margin:"0",
+            fontSize:"calc(9px * var(--ui-scale,1))",
+            lineHeight:"1.1",
+            whiteSpace:"nowrap"
+          });
+        }
       }
       renderMoonPhase();
       window.addEventListener("meteo-calendar-date-change", renderMoonPhase);
+      window.addEventListener("resize", renderMoonPhase);
 
 
       function clearParticles() {

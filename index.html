@@ -376,7 +376,7 @@
 
     .clock-progress-wrap{width:82%;max-width:268px;margin:9px auto 0;}
     .clock-bar-track{width:100%;height:5px;border-radius:9999px;background-color:#16283d;overflow:hidden;}
-    .clock-bar-fill{height:100%;width:0%;border-radius:9999px;background:linear-gradient(90deg,#0ea5e9 0%,#38bdf8 70%,#7dd3fc 100%);box-shadow:0 0 9px rgba(56,189,248,.62);transition:width .32s ease;}
+    .clock-bar-fill{height:100%;width:0%;border-radius:9999px;background:linear-gradient(90deg,#0ea5e9 0%,#38bdf8 70%,#7dd3fc 100%);box-shadow:0 0 9px rgba(56,189,248,.62);transition:width .2s linear;}
     .clock-bar-ticks{display:flex;justify-content:space-between;margin-top:5px;}
     .clock-bar-ticks .tick{display:block;width:1px;height:4px;background-color:rgba(148,163,184,.32);}
     .clock-bar-ticks .tick.is-mid{height:6px;background-color:rgba(56,189,248,.55);}
@@ -4954,6 +4954,10 @@ html *::-webkit-scrollbar {
     const now=new Date();
     const hm=document.getElementById("clockHM");
     const secBar=document.getElementById("clockSecBar");
+    if(secBar){
+      var minuteProgress=((now.getSeconds()+now.getMilliseconds()/1000)/60)*100;
+      secBar.style.width=minuteProgress.toFixed(3)+"%";
+    }
     if(hm){
       const nextTime=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
       if(hm.textContent!==nextTime){
@@ -4975,7 +4979,7 @@ html *::-webkit-scrollbar {
     }
   }
   updateDashboardClock();
-  window.setInterval(updateDashboardClock,1000);
+  window.setInterval(updateDashboardClock,250);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)updateDashboardClock()});
 })();
 </script>

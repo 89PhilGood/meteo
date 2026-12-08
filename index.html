@@ -5525,8 +5525,9 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
                   if(e.touches&&e.touches.length===1){startX=e.touches[0].clientX;startY=e.touches[0].clientY;swipeTracking=true;}
                   else swipeTracking=false;
                 },{passive:true});
+                item.addEventListener("touchmove",e=>{if(!e.touches||e.touches.length!==1)swipeTracking=false;},{passive:true});
                 item.addEventListener("touchend",e=>{
-                  if(!swipeTracking||!e.changedTouches||!e.changedTouches.length){swipeTracking=false;return;}
+                  if(!swipeTracking||!e.changedTouches||e.changedTouches.length!==1||!e.touches||e.touches.length!==0){swipeTracking=false;return;}
                   swipeTracking=false;
                   const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;
                   if(dx>-55||Math.abs(dx)<Math.abs(dy)*1.4)return;
@@ -5551,8 +5552,9 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
           if(!e.touches||e.touches.length!==1){swipeTracking=false;return;}
           swipeStartX=e.touches[0].clientX;swipeStartY=e.touches[0].clientY;swipeTracking=true;
         },{passive:true});
+        calendarGrid.addEventListener("touchmove",e=>{if(!e.touches||e.touches.length!==1)swipeTracking=false;},{passive:true});
         calendarGrid.addEventListener("touchend",e=>{
-          if(!swipeTracking||!e.changedTouches||!e.changedTouches.length)return;
+          if(!swipeTracking||!e.changedTouches||e.changedTouches.length!==1||!e.touches||e.touches.length!==0){swipeTracking=false;return;}
           swipeTracking=false;
           const dx=e.changedTouches[0].clientX-swipeStartX,dy=e.changedTouches[0].clientY-swipeStartY;
           if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.35)return;

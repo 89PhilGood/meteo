@@ -4384,44 +4384,69 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
       }
     }
 </style>
-<style id="desktop-settings-pill">
-/* Desktop settings control: subtle glass capsule, independent of the mobile layout. */
-@media (min-width:1024px) and (hover:hover) and (pointer:fine) {
-  #globalSettingsBtn.settings-pill {
-    position:fixed!important; top:20px!important; right:24px!important; z-index:1000!important;
-    display:inline-flex!important; align-items:center!important; justify-content:center!important;
-    gap:8px!important; width:auto!important; min-width:0!important; height:36px!important; min-height:36px!important;
-    padding:0 14px!important; box-sizing:border-box!important;
-    background:rgba(18,26,40,.72)!important;
-    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
-    border:1px solid rgba(255,255,255,.1)!important; border-radius:999px!important;
-    color:#94a3b8!important; font-family:inherit!important; font-size:13px!important;
-    font-weight:500!important; letter-spacing:.01em!important; line-height:1!important;
-    box-shadow:0 3px 14px rgba(0,0,0,.12)!important; cursor:pointer!important;
-    opacity:.85; transition:opacity .4s ease,background-color .25s ease,border-color .25s ease,
-      color .25s ease,box-shadow .25s ease,transform .15s ease!important;
-  }
-  #globalSettingsBtn.settings-pill.is-idle {opacity:.25!important}
-  #globalSettingsBtn.settings-pill:hover,
-  #globalSettingsBtn.settings-pill:focus-visible {
-    opacity:1!important; color:#f8fafc!important; background:rgba(26,38,58,.9)!important;
-    border-color:rgba(56,189,248,.5)!important; box-shadow:0 0 16px rgba(56,189,248,.18)!important;
-    outline:none!important;
-  }
-  #globalSettingsBtn .settings-icon {
-    display:block!important; flex:0 0 16px!important; width:16px!important; height:16px!important;
-    color:#38bdf8!important; transition:transform .35s cubic-bezier(.34,1.56,.64,1)!important;
-  }
-  #globalSettingsBtn:hover .settings-icon {transform:rotate(45deg)}
-  #globalSettingsBtn .settings-label {display:inline!important; font-size:13px!important; font-weight:500!important}
-  #globalSettingsBtn:active {transform:scale(.96)!important}
+<style id="weather-card-settings-pill">
+/* Settings button lives inside the weather card header on every device. */
+#weatherCard .weather-head {
+  display:flex!important; align-items:center!important; justify-content:space-between!important;
+  flex-wrap:nowrap!important; gap:12px!important; width:100%; min-width:0;
 }
-@media (min-width:701px) and (max-width:1023px) {
-  #globalSettingsBtn.settings-pill {border-radius:999px!important; min-height:42px!important; padding:0 13px!important}
+#weatherCard .weather-head > .section-label {flex:1 1 auto; min-width:0;}
+#weatherCard #globalSettingsBtn.settings-pill {
+  position:static!important; inset:auto!important; z-index:2!important;
+  display:inline-flex!important; flex:0 0 auto!important; align-items:center!important; justify-content:center!important;
+  gap:8px!important; width:auto!important; min-width:0!important; height:38px!important; min-height:38px!important;
+  margin:0 2px 0 8px!important; padding:0 13px!important; box-sizing:border-box!important;
+  border:1px solid rgba(255,255,255,.13)!important; border-radius:999px!important;
+  background:rgba(18,26,40,.68)!important; color:#cbd5e1!important;
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  box-shadow:0 3px 12px rgba(0,0,0,.13)!important;
+  font:500 12px/1 inherit!important; letter-spacing:.01em!important; cursor:pointer!important;
+  opacity:.94; transition:opacity .35s ease,background-color .25s ease,border-color .25s ease,
+    color .25s ease,box-shadow .25s ease,transform .15s ease!important;
+}
+#weatherCard #globalSettingsBtn .settings-icon {
+  display:block!important; flex:0 0 16px!important; width:16px!important; height:16px!important;
+  color:#38bdf8!important; transition:transform .35s cubic-bezier(.34,1.56,.64,1)!important;
+}
+#weatherCard #globalSettingsBtn .settings-label {display:inline!important; white-space:nowrap!important; font-size:12px!important; font-weight:600!important;}
+#weatherCard #globalSettingsBtn:hover,
+#weatherCard #globalSettingsBtn:focus-visible {
+  opacity:1!important; color:#f8fafc!important; background:rgba(26,38,58,.92)!important;
+  border-color:rgba(56,189,248,.5)!important; box-shadow:0 0 14px rgba(56,189,248,.16)!important;
+  outline:2px solid rgba(56,189,248,.55)!important; outline-offset:2px!important;
+}
+#weatherCard #globalSettingsBtn:hover .settings-icon {transform:rotate(45deg)}
+#weatherCard #globalSettingsBtn:active {transform:scale(.97)!important}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine) {
+  #weatherCard #globalSettingsBtn.settings-pill {height:36px!important; min-height:36px!important; padding:0 14px!important;}
+  #weatherCard #globalSettingsBtn.is-idle {opacity:.25!important;}
+  #weatherCard #globalSettingsBtn:hover,
+  #weatherCard #globalSettingsBtn:focus-visible {opacity:1!important;}
+}
+@media (max-width:1023px) {
+  #weatherCard #globalSettingsBtn.settings-pill {height:44px!important; min-height:44px!important; padding:0 12px!important;}
+}
+@media (max-width:420px) {
+  #weatherCard .weather-head {gap:7px!important;}
+  #weatherCard #globalSettingsBtn.settings-pill {gap:6px!important; margin-left:4px!important; padding:0 10px!important;}
+  #weatherCard #globalSettingsBtn .settings-label {font-size:11px!important;}
+}
+@media (max-width:350px) {
+  #weatherCard #globalSettingsBtn .settings-label {display:none!important;}
+  #weatherCard #globalSettingsBtn.settings-pill {width:44px!important; padding:0!important;}
+}
+html[data-theme="light"] #weatherCard #globalSettingsBtn.settings-pill {
+  background:rgba(255,255,255,.82)!important; color:#475569!important;
+  border-color:rgba(25,45,70,.16)!important; box-shadow:0 3px 12px rgba(31,50,76,.10)!important;
+}
+html[data-theme="light"] #weatherCard #globalSettingsBtn:hover,
+html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
+  background:rgba(255,255,255,.98)!important; color:#172334!important;
+  border-color:rgba(14,165,233,.48)!important;
 }
 @media (prefers-reduced-motion:reduce) {
-  #globalSettingsBtn.settings-pill,
-  #globalSettingsBtn .settings-icon {transition:none!important}
+  #weatherCard #globalSettingsBtn.settings-pill,
+  #weatherCard #globalSettingsBtn .settings-icon {transition:none!important;}
 }
 </style>
 </head>
@@ -4435,13 +4460,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
   </div>
   <div class="lightning-flash" aria-hidden="true"></div>
 
-  <button id="globalSettingsBtn" class="settings-pill" type="button" aria-label="Открыть настройки" title="Настройки">
-  <svg class="settings-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <circle cx="12" cy="12" r="3"></circle>
-    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-  </svg>
-  <span class="settings-label">Настройки</span>
-</button>
+
   <main class="dashboard">
   <section class="card card-clock">
     <div class="clock-heading"><div class="section-label">ЧАСЫ</div></div>
@@ -4491,6 +4510,13 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
     <button type="button" id="openWeatherDetails" class="visually-hidden" tabindex="-1" aria-hidden="true">Открыть прогноз</button>
     <div class="weather-head">
       <div class="section-label">ПОГОДА • КИЇВ</div>
+      <button id="globalSettingsBtn" class="settings-pill" type="button" aria-label="Открыть настройки" title="Настройки">
+        <svg class="settings-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span class="settings-label">Настройки</span>
+      </button>
     </div>
     <div class="weather-layout">
       <div class="weather-primary">

@@ -4585,6 +4585,60 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
    min-width:0!important;
    flex:1 1 auto!important;
  }
+
+/* Final landscape constraints: use the full weather column and keep settings inside the viewport. */
+@media screen and (orientation:landscape) {
+ html.device-mobile .card-weather .weather-primary,
+ html.device-tablet .card-weather .weather-primary {
+   display:grid!important;
+   grid-template-columns:minmax(0,1fr)!important;
+   align-content:space-between!important;
+   justify-items:stretch!important;
+   align-items:stretch!important;
+   width:100%!important;
+   min-width:0!important;
+   box-sizing:border-box!important;
+ }
+ html.device-mobile .card-weather .weather-primary > div:first-child,
+ html.device-tablet .card-weather .weather-primary > div:first-child {
+   grid-column:1!important;
+   width:100%!important;
+   min-width:0!important;
+   flex:none!important;
+   box-sizing:border-box!important;
+ }
+ html.device-mobile .card-weather .weather-condition-row,
+ html.device-tablet .card-weather .weather-condition-row {
+   grid-column:1!important;
+   justify-self:stretch!important;
+   align-self:stretch!important;
+   display:flex!important;
+   flex-direction:column!important;
+   align-items:stretch!important;
+   width:100%!important;
+   min-width:0!important;
+   max-width:100%!important;
+   flex:none!important;
+   margin:0!important;
+   box-sizing:border-box!important;
+ }
+ html.device-mobile #globalSettings,
+ html.device-tablet #globalSettings {
+   box-sizing:border-box!important;
+   padding:12px!important;
+   align-items:flex-start!important;
+ }
+ html.device-mobile #globalSettings .settings-sheet,
+ html.device-tablet #globalSettings .settings-sheet {
+   box-sizing:border-box!important;
+   max-height:calc(100vh - 24px)!important;
+   max-height:calc(100dvh - 24px)!important;
+   margin:0 auto!important;
+   min-height:0!important;
+   overflow-x:hidden!important;
+   overflow-y:auto!important;
+ }
+}
 </style>
 </head>
 <body class="weather-snow">

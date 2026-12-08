@@ -4776,6 +4776,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         return "🌡️";
       }
       let latestWeatherData=null;
+      let weatherRequestId=0,weatherController=null;
       function renderForecast(data){
         const ru=getLang()==="ru", en=getLang()==="en", hourly=data.hourly||{}, daily=data.daily||{};
         const names=en?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]:ru?["Вс","Пн","Вт","Ср","Чт","Пт","Сб"]:["Нд","Пн","Вт","Ср","Чт","Пт","Сб"];
@@ -4786,6 +4787,8 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         }).join("")||'<span class="weather-city-hint">'+(en?"No forecast available":ru?"Нет прогноза":"Немає прогнозу")+'</span>';
       }
       async function fetchWeatherAndSun() {
+        const requestId=++weatherRequestId;
+        if(weatherController)weatherController.abort();
         const loc=weatherLocation;
         const params=new URLSearchParams({
           latitude:String(loc.latitude),longitude:String(loc.longitude),timezone:loc.timezone||"auto",forecast_days:"5",
@@ -4796,20 +4799,28 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         const weatherUrl="https://api.open-meteo.com/v1/forecast?"+params.toString();
         let data=null,lastWeatherError=null,weatherCacheTime=0;
         for(let attempt=0;attempt<2;attempt++){
+          if(requestId!==weatherRequestId)return;
           const controller=new AbortController();
+          weatherController=controller;
           const timeout=window.setTimeout(()=>controller.abort(),15000);
           try{
             const resp=await fetch(weatherUrl,{cache:"no-store",signal:controller.signal});
+            if(requestId!==weatherRequestId)return;
             if(!resp.ok)throw new Error("Weather HTTP "+resp.status);
             data=await resp.json();
+            if(requestId!==weatherRequestId)return;
             if(!data||!data.current)throw new Error("Weather response has no current data");
             lastWeatherError=null;
             break;
           }catch(error){
             lastWeatherError=error;
             if(attempt===0)await new Promise(resolve=>window.setTimeout(resolve,900));
-          }finally{window.clearTimeout(timeout);}
+          }finally{
+            window.clearTimeout(timeout);
+            if(weatherController===controller)weatherController=null;
+          }
         }
+        if(requestId!==weatherRequestId)return;
         if(lastWeatherError){
           try{
             const cached=JSON.parse(localStorage.getItem("meteoWeatherCache")||"null");
@@ -5631,7 +5642,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         if (!document.hidden) refreshAllData(true);
       });
 
-      window.addEventListener("meteo-weather-location-change",()=>{try{weatherLocation=JSON.parse(localStorage.getItem("meteoWeatherLocation")||"null")||DEFAULT_WEATHER_LOCATION;}catch(e){weatherLocation=DEFAULT_WEATHER_LOCATION;}refreshAllData(true);});
+      window.addEventListener("meteo-weather-location-change",()=>{weatherRequestId++;if(weatherController)weatherController.abort();try{weatherLocation=JSON.parse(localStorage.getItem("meteoWeatherLocation")||"null")||DEFAULT_WEATHER_LOCATION;}catch(e){weatherLocation=DEFAULT_WEATHER_LOCATION;}refreshAllData(true);});
       window.addEventListener("meteo-calendar-date-change",()=>{const now=new Date();renderCalendar(now);updateSunArc(now);});
       applyWeatherMode("clear");
       if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)oledEnabled=false;
@@ -6103,8 +6114,9 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
  const $=id=>document.getElementById(id);
  const card=document.querySelector(".card-clock"),modal=$("alarmModal"),ring=$("alarmRinging"),time=$("alarmTime"),status=$("alarmStatus");
  const soundSelect=$("alarmSound"),musicFile=$("alarmMusicFile"),soundStatus=$("alarmSoundStatus"),previewBtn=$("alarmPreview"),customAudio=$("alarmCustomAudio");
- let alarm=null,lastFired="",audio=null,beepTimer=null,customAudioUrl=null,customBlob=null;
+ let alarm=null,lastSavedAlarm=null,lastFired="",audio=null,beepTimer=null,customAudioUrl=null,customBlob=null;
  try{alarm=JSON.parse(localStorage.getItem("meteoAlarm")||"null")}catch(e){}
+ lastSavedAlarm=alarm?{...alarm}:null;
  const lang=()=>{try{return JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}").lang||"uk"}catch(e){return "uk"}};
  const ru=()=>lang()==="ru",en=()=>lang()==="en",msg=(uk,ruText,enText)=>en()?enText:ru()?ruText:uk;
  function render(){
@@ -6137,7 +6149,10 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
  window.addEventListener("meteo-language-change",render);
  function show(){render();modal.classList.add("open");modal.setAttribute("aria-hidden","false")}
  function hide(){modal.classList.remove("open");modal.setAttribute("aria-hidden","true")}
- function save(){localStorage.setItem("meteoAlarm",JSON.stringify(alarm));render()}
+ function save(){
+  try{localStorage.setItem("meteoAlarm",JSON.stringify(alarm));lastSavedAlarm=alarm?{...alarm}:null;render();return true}
+  catch(e){alarm=lastSavedAlarm?{...lastSavedAlarm}:null;render();status.textContent=msg("Не вдалося зберегти будильник. Перевірте вільне місце в пам’яті браузера.","Не удалось сохранить будильник. Проверьте свободное место в памяти браузера.","Could not save the alarm. Check available browser storage.");return false}
+ }
  const dbPromise=new Promise((resolve,reject)=>{if(!window.indexedDB){reject(new Error("IndexedDB unavailable"));return}const req=indexedDB.open("meteoAlarmMedia",1);req.onupgradeneeded=()=>req.result.createObjectStore("audio");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
  async function storeMusic(blob){const db=await dbPromise;return new Promise((resolve,reject)=>{const tx=db.transaction("audio","readwrite");tx.objectStore("audio").put(blob,"custom");tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
  async function loadMusic(){try{const db=await dbPromise;customBlob=await new Promise((resolve,reject)=>{const q=db.transaction("audio").objectStore("audio").get("custom");q.onsuccess=()=>resolve(q.result||null);q.onerror=()=>reject(q.error)});if(customBlob){if(customAudioUrl)URL.revokeObjectURL(customAudioUrl);customAudioUrl=URL.createObjectURL(customBlob);customAudio.src=customAudioUrl;customAudio.load()}}catch(e){customBlob=null;soundStatus.textContent=msg("Не вдалося відкрити аудіофайл","Не удалось открыть аудиофайл","Could not open audio file")}}

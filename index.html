@@ -5499,18 +5499,37 @@ html[data-theme="light"] .card-calendar .day-cell.today .calendar-day-dot{backgr
         }
       });
 
+      const motionPreference=window.matchMedia("(prefers-reduced-motion: reduce)");
+      const motionIsReduced=()=>!!motionPreference.matches;
       const updateOledButton=()=>{
         const ru=getLang()==="ru",en=getLang()==="en";
+        if(motionIsReduced())oledEnabled=false;
+        toggleOledBtn.disabled=motionIsReduced();
+        toggleOledBtn.setAttribute("aria-disabled",motionIsReduced()?"true":"false");
+        toggleOledBtn.title=motionIsReduced()
+          ?(en?"Disabled by Reduce Motion":ru?"Отключено настройкой уменьшения движения":"Вимкнено налаштуванням зменшення руху"):"";
         toggleOledBtn.textContent="OLED Shift: "+(en?(oledEnabled?"on":"off"):ru?(oledEnabled?"активен":"выключен"):(oledEnabled?"активний":"вимкнено"));
       };
       window.addEventListener("meteo-language-change",updateOledButton);
       toggleOledBtn.addEventListener("click", function () {
+        if(motionIsReduced()){oledEnabled=false;updateOledButton();return;}
         oledEnabled = !oledEnabled;
-        document.querySelector(".dashboard").style.animation = oledEnabled
+        const dashboard=document.querySelector(".dashboard");
+        if(dashboard)dashboard.style.animation = oledEnabled
           ? "oledShift 28s ease-in-out infinite alternate"
           : "none";
         updateOledButton();
       });
+      const onMotionPreferenceChange=()=>{
+        if(motionIsReduced()){
+          oledEnabled=false;
+          const dashboard=document.querySelector(".dashboard");
+          if(dashboard)dashboard.style.animation="none";
+        }
+        updateOledButton();
+      };
+      if(typeof motionPreference.addEventListener==="function")motionPreference.addEventListener("change",onMotionPreferenceChange);
+      else if(typeof motionPreference.addListener==="function")motionPreference.addListener(onMotionPreferenceChange);
 
       refreshNowBtn.addEventListener("click", function () {
         refreshAllData(true);

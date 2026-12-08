@@ -123,6 +123,7 @@
         max(14px, env(safe-area-inset-right))
         max(36px, env(safe-area-inset-bottom))
         max(14px, env(safe-area-inset-left));
+      min-height: 100vh;
       min-height: 100dvh;
       width: 100%;
       overflow-x: hidden;
@@ -605,7 +606,8 @@
     /* Bento dashboard layout */
     body { padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
     .dashboard {
-      max-width: none; min-height: calc(100dvh - 16px); height: calc(100dvh - 16px);
+      max-width: none; min-height: calc(100vh - 16px); height: calc(100vh - 16px);
+      min-height: calc(100dvh - 16px); height: calc(100dvh - 16px);
       display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
       grid-template-rows: repeat(2,minmax(0,1fr)) auto; gap: 10px;
       animation: none; align-content: stretch;
@@ -697,7 +699,7 @@
     .weather-settings select,.weather-settings button { max-width:100%; }
     @media (orientation:portrait) and (max-width:700px) {
       body { overflow-y:auto; }
-      .dashboard { height:auto; min-height:calc(100dvh - 16px); grid-template-columns:minmax(0,1fr); grid-template-rows:auto; }
+      .dashboard { height:auto; min-height:calc(100vh - 16px); min-height:calc(100dvh - 16px); grid-template-columns:minmax(0,1fr); grid-template-rows:auto; }
       .card-clock,.card-weather,.card-calendar,.card-finance,.card-fuel,.ticker-card { grid-column:1; grid-row:auto; }
       .dashboard > .card { min-height:190px; }
       .card-clock { min-height:230px!important; }
@@ -824,7 +826,7 @@ html[data-theme="light"][data-palette="mono"] { --accent:#475569; --card-border:
 .weather-details-btn{align-self:flex-start;margin-top:2px;font-size:12px !important;font-size:calc((12px) * var(--ui-scale, 1)) !important;}
 .weather-modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:12px}
 .weather-modal.open{display:flex}
-.weather-modal-sheet{width:min(900px,100%);max-height:min(92dvh,900px);overflow:auto;background:var(--bg-color);color:var(--text-main);border:1px solid var(--card-border);border-radius:20px;padding:18px;box-shadow:0 18px 60px rgba(0,0,0,.5)}
+.weather-modal-sheet{width:min(900px,100%);max-height:92vh;max-height:min(92dvh,900px);overflow:auto;background:var(--bg-color);color:var(--text-main);border:1px solid var(--card-border);border-radius:20px;padding:18px;box-shadow:0 18px 60px rgba(0,0,0,.5)}
 .weather-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:20px;font-size:calc((20px) * var(--ui-scale, 1));}
 .weather-modal-head button,.weather-city-search button{border:1px solid var(--card-border);background:var(--chip-bg);color:var(--text-main);border-radius:10px;padding:9px 12px}
 .weather-city-search{display:flex;gap:8px;margin-top:16px}
@@ -2394,6 +2396,7 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
 @media (min-width: 1100px) {
   html, body { height: 100%; min-height: 0; }
   body {
+    height: 100vh;
     height: 100dvh;
     min-height: 0;
     padding: 12px clamp(14px, 1.6vw, 26px);
@@ -2402,6 +2405,7 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
   .dashboard {
     width: 100%;
     max-width: 1680px;
+    height: calc(100vh - 24px);
     height: calc(100dvh - 24px);
     min-height: 0;
     margin-inline: auto;
@@ -2433,7 +2437,7 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
 }
 @media (min-width: 1100px) and (max-height: 760px) {
   body { padding-top: 8px; padding-bottom: 8px; }
-  .dashboard { height: calc(100dvh - 16px); gap: 8px; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) 38px; }
+  .dashboard { height: calc(100vh - 16px); height: calc(100dvh - 16px); gap: 8px; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) 38px; }
   .dashboard > .card { padding: 10px 14px; border-radius: 16px; }
   .card-clock .time-hm { font-size:calc((clamp(58px, 6vw, 92px)) * var(--ui-scale, 1)); }
   .card-calendar .day-cell { padding: 5px 3px; }
@@ -2444,6 +2448,7 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
   .dashboard {
     width: 100%;
     max-width: 100%;
+    height: calc(100vh - 16px);
     height: calc(100dvh - 16px);
     min-height: 560px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2898,7 +2903,7 @@ html *::-webkit-scrollbar {
 @media screen and (orientation:landscape) and (min-width:320px) and (max-width:1099px) {
   html, body {width:100%;height:100%;min-height:0!important;overflow:hidden!important;}
   body {
-    box-sizing:border-box;height:100dvh!important;
+    box-sizing:border-box;height:100vh!important;height:100dvh!important;
     padding:max(5px,env(safe-area-inset-top)) max(7px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-left))!important;
     overflow:hidden!important;
   }

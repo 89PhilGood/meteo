@@ -4704,7 +4704,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
 
       function mapWeatherCodeToText(code) {
         const ru = getLang() === "ru", en = getLang() === "en";
-        const labels = {0:["Ясно","Ясно","Clear"],1:["Переважно ясно","Преимущественно ясно","Mainly clear"],2:["Мінлива хмарність","Переменная облачность","Partly cloudy"],3:["Хмарно","Облачно","Overcast"],45:["Туман","Туман","Fog"],48:["Туман","Туман","Depositing rime fog"],51:["Мряка","Морось","Light drizzle"],53:["Мряка","Морось","Drizzle"],55:["Мряка","Морось","Dense drizzle"],61:["Дощ","Дождь","Light rain"],63:["Дощ","Дождь","Rain"],65:["Дощ","Сильный дождь","Heavy rain"],71:["Сніг","Снег","Light snow"],73:["Сніг","Снег","Snow"],75:["Сніг","Сильный снег","Heavy snow"],77:["Сніг","Снежные зёрна","Snow grains"],80:["Злива","Ливень","Rain showers"],81:["Злива","Ливень","Rain showers"],82:["Злива","Сильный ливень","Violent rain showers"],85:["Снігопад","Снегопад","Snow showers"],86:["Снігопад","Сильный снегопад","Heavy snow showers"],95:["Гроза","Гроза","Thunderstorm"],96:["Гроза","Гроза","Thunderstorm with hail"],99:["Гроза","Сильная гроза","Severe thunderstorm"]};
+        const labels = {0:["Ясно","Ясно","Clear"],1:["Переважно ясно","Преимущественно ясно","Mainly clear"],2:["Мінлива хмарність","Переменная облачность","Partly cloudy"],3:["Хмарно","Облачно","Overcast"],45:["Туман","Туман","Fog"],48:["Туман","Туман","Depositing rime fog"],51:["Мряка","Морось","Light drizzle"],53:["Мряка","Морось","Drizzle"],55:["Мряка","Морось","Dense drizzle"],56:["Крижана мряка","Ледяная морось","Freezing drizzle"],57:["Крижана мряка","Ледяная морось","Dense freezing drizzle"],61:["Дощ","Дождь","Light rain"],63:["Дощ","Дождь","Rain"],65:["Дощ","Сильный дождь","Heavy rain"],66:["Крижаний дощ","Ледяной дождь","Light freezing rain"],67:["Крижаний дощ","Сильный ледяной дождь","Heavy freezing rain"],71:["Сніг","Снег","Light snow"],73:["Сніг","Снег","Snow"],75:["Сніг","Сильный снег","Heavy snow"],77:["Сніг","Снежные зёрна","Snow grains"],80:["Злива","Ливень","Rain showers"],81:["Злива","Ливень","Rain showers"],82:["Злива","Сильный ливень","Violent rain showers"],85:["Снігопад","Снегопад","Snow showers"],86:["Снігопад","Сильный снегопад","Heavy snow showers"],95:["Гроза","Гроза","Thunderstorm"],96:["Гроза","Гроза","Thunderstorm with hail"],99:["Гроза","Сильная гроза","Severe thunderstorm"]};
         return (labels[code] || ["Погода","Погода","Weather"])[en ? 2 : ru ? 1 : 0];
       }
 
@@ -4933,7 +4933,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         const times=data.hourly?.time||[],rain=data.hourly?.precipitation_probability||[];
         const currentLocalTime=typeof current.time==="string"?current.time:null;
         const nextIndex=times.findIndex(t=>typeof t==="string"&&(currentLocalTime?t>=currentLocalTime:new Date(t).getTime()>=Date.now()));
-        set("weatherRain",en?"Precipitation":ru?"Вероятность осадков":"Імовірність опадів",nextIndex>=0&&typeof rain[nextIndex]==="number"?rain[nextIndex]+"%":"--");
+        set("weatherRain",en?"Precipitation probability":ru?"Вероятность осадков":"Імовірність опадів",nextIndex>=0&&typeof rain[nextIndex]==="number"?rain[nextIndex]+"%":"--");
         renderForecast(data);
         const daily=data.daily||{},sunriseIso=Array.isArray(daily.sunrise)?daily.sunrise[0]:null,sunsetIso=Array.isArray(daily.sunset)?daily.sunset[0]:null;
         const srMin=parseIsoTimeToMinutes(sunriseIso),ssMin=parseIsoTimeToMinutes(sunsetIso);
@@ -5690,7 +5690,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
           try{
             const parts=new Intl.DateTimeFormat("en-GB",{timeZone:zone,hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(now);
             const hourPart=parts.find(p=>p.type==="hour"),minutePart=parts.find(p=>p.type==="minute");
-            if(hourPart&&minutePart){localHour=Number(hourPart.value);localMinute=Number(minutePart.value);}
+            if(hourPart&&minutePart){localHour=Number(hourPart.value)%24;localMinute=Number(minutePart.value);}
           }catch(e){}
         }
         const currentMinutes = localHour * 60 + localMinute + now.getSeconds() / 60;

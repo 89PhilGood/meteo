@@ -34,4 +34,7 @@ const serviceWorker = fs.readFileSync("service-worker.js", "utf8");
 assert(/meteo-shell-v12/.test(serviceWorker), "Service worker cache version was not updated");
 assert(/return cached \|\| response/.test(serviceWorker), "App assets do not fall back to cache on HTTP errors");
 assert(/const appShell = await cache.match\(self.registration.scope\)/.test(serviceWorker), "Offline navigation shell fallback is missing");
+assert(/stationDataStale=true/.test(html), "Nearby stations do not preserve a stale cache on network failure");
+assert(/Cached station list \(may be outdated\)/.test(html), "Nearby station stale-cache state is not disclosed");
+assert(/Date\.now\(\)-cached\.time<7\*24\*60\*60\*1000/.test(html), "Nearby station fallback cache has no seven-day expiry");
 console.log("DailyHub checks passed:", scriptCount, "scripts;", styleCount, "styles;", ids.length, "unique IDs.");

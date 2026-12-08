@@ -4930,7 +4930,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
       async function fetchNbuPreviousRates(rateDateText) {
         if(!rateDateText)return {};
         const cacheKey="meteoNbuPrevious:v2:"+rateDateText;
-        try{const cached=JSON.parse(localStorage.getItem(cacheKey)||"null");if(cached&&Date.now()-cached.savedAt<24*60*60*1000)return cached.rates||{};}catch(e){}
+        try{const cached=JSON.parse(localStorage.getItem(cacheKey)||"null");if(cached&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<24*60*60*1000&&cached.rates&&Number.isFinite(cached.rates.USD)&&Number.isFinite(cached.rates.EUR))return cached.rates;}catch(e){}
         const parts=rateDateText.split(".");
         if(parts.length!==3)return {};
         const base=new Date(Number(parts[2]),Number(parts[1])-1,Number(parts[0]));
@@ -4940,17 +4940,16 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         for(let offset=1;offset<=5;offset++){
           const day=new Date(base);day.setDate(day.getDate()-offset);
           const dateParam=day.getFullYear()+String(day.getMonth()+1).padStart(2,"0")+String(day.getDate()).padStart(2,"0");
+          const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),5000);
           try{
-            const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),5000);
-            let response;
-            try{response=await fetch("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?date="+dateParam+"&json",{cache:"no-store",signal:controller.signal});}
-            finally{clearTimeout(timeout);}
+            const response=await fetch("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?date="+dateParam+"&json",{cache:"no-store",signal:controller.signal});
             if(!response.ok)continue;
             const rows=await response.json();
             if(!Array.isArray(rows))continue;
             const usd=rows.find(x=>x&&x.cc==="USD"),eur=rows.find(x=>x&&x.cc==="EUR");
-            if(usd&&eur&&typeof usd.rate==="number"&&typeof eur.rate==="number"){previous={USD:usd.rate,EUR:eur.rate,date:dateParam};break;}
+            if(usd&&eur&&Number.isFinite(usd.rate)&&Number.isFinite(eur.rate)){previous={USD:usd.rate,EUR:eur.rate,date:dateParam};break;}
           }catch(e){break;}
+          finally{clearTimeout(timeout);}
         }
         if(Object.keys(previous).length)try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),rates:previous}));}catch(e){}
         return previous;
@@ -4969,7 +4968,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
           try{localStorage.setItem("meteoNbuRatesCache",JSON.stringify({savedAt:Date.now(),list}))}catch(e){}
         }catch(error){
           let cached=null;try{cached=JSON.parse(localStorage.getItem("meteoNbuRatesCache")||"null")}catch(e){}
-          if(cached&&Array.isArray(cached.list)&&Date.now()-cached.savedAt<72*60*60*1000)list=cached.list;
+          if(cached&&Array.isArray(cached.list)&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<72*60*60*1000)list=cached.list;
           else throw error;
         }
 

@@ -5322,6 +5322,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
       document.getElementById("personalDateClose").addEventListener("click",closePersonalDateModal);
       document.getElementById("pdCancel").addEventListener("click",closePersonalDateModal);
       personalDateModal.addEventListener("click",event=>{if(event.target===personalDateModal)closePersonalDateModal();});
+      document.addEventListener("keydown",event=>{if(event.key==="Escape"&&personalDateModal.classList.contains("open"))closePersonalDateModal();});
       document.getElementById("pdEmojiGrid").addEventListener("click",event=>{
         const button=event.target.closest(".pd-emoji");if(button)selectPersonalEmoji(button.getAttribute("data-emoji"));
       });

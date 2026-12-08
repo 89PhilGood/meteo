@@ -4450,7 +4450,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         <button type="button" class="pd-emoji selected" data-emoji="🎂" aria-label="🎂">🎂</button><button type="button" class="pd-emoji" data-emoji="❤️" aria-label="❤️">❤️</button><button type="button" class="pd-emoji" data-emoji="🎉" aria-label="🎉">🎉</button><button type="button" class="pd-emoji" data-emoji="🚗" aria-label="🚗">🚗</button><button type="button" class="pd-emoji" data-emoji="🏠" aria-label="🏠">🏠</button><button type="button" class="pd-emoji" data-emoji="✈️" aria-label="✈️">✈️</button>
         <button type="button" class="pd-emoji" data-emoji="🎓" aria-label="🎓">🎓</button><button type="button" class="pd-emoji" data-emoji="💼" aria-label="💼">💼</button><button type="button" class="pd-emoji" data-emoji="🩺" aria-label="🩺">🩺</button><button type="button" class="pd-emoji" data-emoji="🐾" aria-label="🐾">🐾</button><button type="button" class="pd-emoji" data-emoji="🎁" aria-label="🎁">🎁</button><button type="button" class="pd-emoji" data-emoji="📌" aria-label="📌">📌</button>
       </div>
-      <div class="pd-other"><input id="pdCustomEmoji" type="text" maxlength="8" autocomplete="off" placeholder="Другой эмодзи: выбери на клавиатуре"><button type="button" id="pdOtherEmoji">Другой эмодзи</button></div>
+      <div class="pd-other"><input id="pdCustomEmoji" type="text" maxlength="8" autocomplete="off" aria-label="Другой эмодзи" placeholder="Другой эмодзи: выбери на клавиатуре"><button type="button" id="pdOtherEmoji">Другой эмодзи</button></div>
     </div>
     <label class="pd-toggle"><span id="pdRepeatLabel">Повторять ежегодно</span><input id="pdRepeat" type="checkbox" checked></label>
     <label class="pd-toggle"><span id="pdAgeLabel">Считать возраст</span><input id="pdAge" type="checkbox"></label>
@@ -4479,7 +4479,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
    <div id="gsFuelNetworks" class="fuel-settings-list">Загрузка списка сетей…</div>
    <div class="fuel-settings-heading" id="gsFuelStationsTitle">Избранные заправки</div>
    <button type="button" class="fuel-find-btn" id="gsFuelFindStations">Найти АЗС возле города погоды</button>
-   <input id="gsFuelStationSearch" class="fuel-station-search" type="search" placeholder="Поиск по названию или адресу">
+   <input id="gsFuelStationSearch" class="fuel-station-search" type="search" aria-label="Поиск АЗС по названию или адресу" placeholder="Поиск по названию или адресу">
    <div id="gsFuelStationHint" class="fuel-station-hint">Список АЗС ещё не загружен.</div>
    <div id="gsFuelStations" class="fuel-stations-list"></div>
    <p class="settings-note" id="gsFuelNote">Цены отдельных станций показываются только если источник их предоставляет. Иначе используется средняя цена сети.</p>
@@ -4514,7 +4514,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
   <h3 id="gsPersonalBackupTitle">Резервная копия личных праздников</h3>
   <p class="settings-note" id="gsPersonalBackupNote">Экспортируй JSON-файл и сохрани его отдельно. Локальная копия не переживёт удаление приложения или данных Safari.</p>
   <div class="setting-row"><span id="gsPersonalExportLabel">Создать резервную копию</span><button type="button" id="personalDatesExport">Экспорт JSON</button></div>
-  <div class="setting-row"><span id="gsPersonalImportLabel">Восстановить из JSON-файла</span><input type="file" id="personalDatesImport" accept=".json,application/json"></div>
+  <div class="setting-row"><span id="gsPersonalImportLabel">Восстановить из JSON-файла</span><input type="file" id="personalDatesImport" aria-label="Восстановить личные даты из JSON-файла" accept=".json,application/json"></div>
   <textarea id="personalDatesBackupText" rows="5" readonly style="display:none;width:100%;box-sizing:border-box;margin:8px 0;padding:10px;border:1px solid var(--card-border);border-radius:10px;background:var(--chip-bg);color:var(--text-main);font:12px monospace;"></textarea>
   <div class="setting-row"><span id="gsPersonalCopyLabel">Скопировать резервную копию</span><button type="button" id="personalDatesCopy" disabled>Копировать JSON</button></div>
   <p class="settings-note" id="personalDatesBackupStatus" role="status" aria-live="polite"></p>
@@ -5259,6 +5259,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         document.getElementById("pdDateLabel").textContent=en?"Date":ru?"Дата":"Дата";
         document.getElementById("pdEmojiLabel").textContent=en?"Choose an icon":ru?"Выбери значок":"Обери значок";
         pdCustomEmoji.placeholder=en?"Another emoji: choose it on the keyboard":ru?"Другой эмодзи: выбери на клавиатуре":"Інший емодзі: обери на клавіатурі";
+        pdCustomEmoji.setAttribute("aria-label",en?"Custom emoji":ru?"Другой эмодзи":"Інший емодзі");
         document.getElementById("pdOtherEmoji").textContent=en?"Other emoji":ru?"Другой эмодзи":"Інший емодзі";
         document.getElementById("pdRepeatLabel").textContent=en?"Repeat every year":ru?"Повторять ежегодно":"Повторювати щороку";
         document.getElementById("pdAgeLabel").textContent=en?"Calculate age":ru?"Считать возраст":"Рахувати вік";
@@ -5907,6 +5908,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
    const value=settingsCopy[key]&&settingsCopy[key][cfg.lang];
    if(value)el.textContent=value;
   });
+  $("personalDatesImport").setAttribute("aria-label",$("gsPersonalImportLabel").textContent.trim());
   const setNote=(id,values)=>{const el=$(id);if(el)el.textContent=values[cfg.lang]||values.uk;};
   setNote("gsBackgroundNote",{
    uk:"Фото та кольори зберігаються лише в цьому браузері. Зображення автоматично зменшується для економії пам’яті.",
@@ -6422,6 +6424,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
   $("gsFuelStationsTitle").textContent=en?"Choose individual stations":ru?"Выбрать отдельные АЗС":"Обрати окремі АЗС";
   $("gsFuelFindStations").textContent=en?"Find stations near weather location":ru?"Найти АЗС возле города погоды":"Знайти АЗС біля міста погоди";
   $("gsFuelStationSearch").placeholder=en?"Search by name or address":ru?"Поиск по названию или адресу":"Пошук за назвою або адресою";
+  $("gsFuelStationSearch").setAttribute("aria-label",en?"Search fuel stations by name or address":ru?"Поиск АЗС по названию или адресу":"Пошук АЗС за назвою або адресою");
   $("gsFuelNote").textContent=en?"Individual station prices are shown only when available. Otherwise, the network average is displayed.":ru?"Точная цена станции отображается только при наличии таких данных. В остальных случаях показывается средняя цена сети.":"Точна ціна станції відображається лише за наявності таких даних. В інших випадках показується середня ціна мережі.";
   $("gsFuelType").options[2].text=en?"Diesel":"Дизель";
   $("gsFuelType").options[3].text=en?"Diesel+":"Дизель+";

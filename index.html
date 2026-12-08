@@ -4844,13 +4844,13 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         if(lastWeatherError){
           try{
             const cached=JSON.parse(localStorage.getItem("meteoWeatherCache")||"null");
-            if(cached&&cached.location===loc.name&&isValidWeatherPayload(cached.data)&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<36*60*60*1000){data=cached.data;weatherCacheTime=cached.savedAt;lastWeatherError=null;}
+            if(cached&&cached.location===loc.name&&cached.latitude===loc.latitude&&cached.longitude===loc.longitude&&isValidWeatherPayload(cached.data)&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<36*60*60*1000){data=cached.data;weatherCacheTime=cached.savedAt;lastWeatherError=null;}
           }catch(e){}
         }
         if(lastWeatherError)throw lastWeatherError;
         if(!weatherCacheTime){
           weatherCacheTime=Date.now();
-          try{localStorage.setItem("meteoWeatherCache",JSON.stringify({savedAt:weatherCacheTime,location:loc.name,data}));}catch(e){}
+          try{localStorage.setItem("meteoWeatherCache",JSON.stringify({savedAt:weatherCacheTime,location:loc.name,latitude:loc.latitude,longitude:loc.longitude,data}));}catch(e){}
         }
         latestWeatherData=data;
         const current=data.current||{},ru=getLang()==="ru",en=getLang()==="en";

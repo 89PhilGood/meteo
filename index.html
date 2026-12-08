@@ -742,7 +742,7 @@ html[data-theme="light"] {
 html[data-theme="light"] body { background:var(--bg-color); }
 html[data-theme="light"] .weather-settings { background:rgba(255,255,255,.97)!important; }
 html { --ui-scale:1; }
-body { font-size:calc(16px * var(--ui-scale));font-size:calc((calc(16px * var(--ui-scale))) * var(--ui-scale, 1)); }
+body { font-size:calc(16px * var(--ui-scale, 1)); }
 #globalSettingsBtn { position:fixed; z-index:30; top:max(10px,env(safe-area-inset-top)); right:max(12px,env(safe-area-inset-right)); width:42px; height:42px; border-radius:50%; border:1px solid var(--card-border); background:var(--card-bg); color:var(--text-main); font-size:21px;font-size:calc((21px) * var(--ui-scale, 1)); box-shadow:0 4px 18px rgba(0,0,0,.22); }
 #globalSettings { position:fixed; z-index:40; inset:0; background:rgba(0,0,0,.68); display:none; align-items:flex-start; justify-content:center; padding: max(18px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom)); overflow:auto; }
 #globalSettings.open { display:flex; }

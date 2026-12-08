@@ -993,6 +993,9 @@ html[data-theme="light"] .alarm-time{color-scheme:light}
     .card-calendar { gap:0!important; justify-content:flex-start!important; padding:clamp(12px,1.6vw,20px)!important; }
     .calendar-head { display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:clamp(10px,1.2vw,16px);min-width:0; }
     .calendar-heading { display:flex;align-items:center;gap:9px;min-width:0;font-size:calc((clamp(13px,1.35vw,18px)) * var(--ui-scale, 1));font-weight:700;letter-spacing:-.02em; }
+    .calendar-month-nav { display:grid;place-items:center;flex:0 0 24px;width:24px;height:24px;padding:0;border:1px solid var(--card-border);border-radius:8px;background:var(--chip-bg);color:var(--text-main);font:inherit;font-size:19px;line-height:1;cursor:pointer; }
+    .calendar-month-nav:active { opacity:.65; }
+    .calendar-month-nav:focus-visible { outline:2px solid var(--accent);outline-offset:2px; }
     .calendar-separator { width:4px;height:4px;border-radius:50%;background:var(--text-muted);opacity:.65;flex:0 0 auto; }
     .calendar-season { color:var(--text-muted);font-size:.82em;font-weight:500; }
     .calendar-week-number { flex:0 0 auto;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.045);border:1px solid var(--card-border);color:var(--text-muted);font-size:calc((clamp(10px,.9vw,12px)) * var(--ui-scale, 1));font-weight:600;white-space:nowrap; }
@@ -4395,7 +4398,9 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
   <section class="card card-calendar">
     <div class="calendar-head">
       <div class="calendar-heading">
+        <button type="button" class="calendar-month-nav" id="calendarPrevMonth" aria-label="Попередній місяць" title="Попередній місяць">‹</button>
         <span id="calendarMonthLabel">Грудень 2026</span>
+        <button type="button" class="calendar-month-nav" id="calendarNextMonth" aria-label="Наступний місяць" title="Наступний місяць">›</button>
       </div>
       <button type="button" class="calendar-add-date" id="calendarAddDate">+ Дата</button>
       <span class="calendar-week-number" id="calendarWeekNumber">Тиждень 49</span>
@@ -5553,6 +5558,13 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         }
       }
 
+      const shiftCalendarMonth=offset=>{
+        calendarViewDate=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth()+offset,1);
+        selectedCalendarDate=null;
+        renderCalendar(new Date());
+      };
+      document.getElementById("calendarPrevMonth").addEventListener("click",()=>shiftCalendarMonth(-1));
+      document.getElementById("calendarNextMonth").addEventListener("click",()=>shiftCalendarMonth(1));
       const calendarGrid=document.getElementById("weekGrid");
       if(calendarGrid){
         let swipeStartX=0,swipeStartY=0,swipeTracking=false;
@@ -5588,6 +5600,12 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
       window.addEventListener("meteo-holidays-settings",()=>renderCalendar(new Date()));
       // Re-render every date-dependent label immediately when the interface language changes.
       window.addEventListener("meteo-language-change",()=>{
+        const en=getLang()==="en",ru=getLang()==="ru";
+        const prevLabel=en?"Previous month":ru?"Предыдущий месяц":"Попередній місяць";
+        const nextLabel=en?"Next month":ru?"Следующий месяц":"Наступний місяць";
+        const prevButton=document.getElementById("calendarPrevMonth"),nextButton=document.getElementById("calendarNextMonth");
+        if(prevButton){prevButton.setAttribute("aria-label",prevLabel);prevButton.title=prevLabel;}
+        if(nextButton){nextButton.setAttribute("aria-label",nextLabel);nextButton.title=nextLabel;}
         renderCalendar(new Date());
         renderMoonPhase();
         renderWeatherUpdated(localStorage.getItem(WEATHER_UPDATED_KEY));

@@ -6157,7 +6157,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
  const isRu=()=>readSettings().lang==="ru";
  const isEn=()=>readSettings().lang==="en";
  const fuelCity=()=>{const name=weatherLoc().name;return isEn()&&/^(київ|kyiv)$/i.test(name)?"Kyiv":name};
- const fmt=n=>Number(n).toLocaleString("uk-UA",{minimumFractionDigits:2,maximumFractionDigits:2});
+ const fmt=n=>Number(n).toLocaleString(isEn()?"en-GB":"uk-UA",{minimumFractionDigits:2,maximumFractionDigits:2});
  const currentFuel=()=>fuels[settings.fuelType]?settings.fuelType:"a95";
  const selected=()=>Array.isArray(settings.fuelNetworks)?settings.fuelNetworks:[];
  const getFavorites=()=>{try{return JSON.parse(localStorage.getItem(FAV_KEY)||"[]")}catch(e){return []}};

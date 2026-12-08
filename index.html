@@ -6254,8 +6254,31 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   updateTickerMotion();
  };
  const feeds={tsn:"https://tsn.ua/rss/full.rss",pravda:"https://www.pravda.com.ua/rss/"};
- let latestNewsText="",newsRequestId=0,newsController=null;
- try{const cached=JSON.parse(localStorage.getItem("meteoNewsCache")||"null");if(cached&&cached.feed===cfg.feed&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<12*60*60*1000&&typeof cached.text==="string")latestNewsText=cached.text}catch(e){}
+ let latestNewsText="",newsTitles=[],newsTitleIndex=0,newsRequestId=0,newsController=null;
+ const cleanNewsTitles=(items)=>{
+  const seen=new Set(),result=[];
+  for(const item of items||[]){
+   const title=String(typeof item==="string"?item:item&&item.title||"").replace(/\s+/g," ").trim();
+   const key=title.toLocaleLowerCase().replace(/[«»„“”"\u0027.,!?…:;()\[\]{}]/g,"").replace(/\s+/g," ");
+   if(title.length<18||!key||seen.has(key))continue;
+   seen.add(key);result.push(title);
+   if(result.length>=18)break;
+  }
+  return result;
+ };
+ const showNextNewsTitle=()=>{
+  if(!newsTitles.length)return;
+  newsTitleIndex=(newsTitleIndex+1)%newsTitles.length;
+  latestNewsText=newsTitles[newsTitleIndex];
+  renderTicker();
+ };
+ try{
+  const cached=JSON.parse(localStorage.getItem("meteoNewsCache")||"null");
+  if(cached&&cached.feed===cfg.feed&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<12*60*60*1000){
+   newsTitles=cleanNewsTitles(Array.isArray(cached.titles)?cached.titles:(typeof cached.text==="string"?cached.text.split(" • "):[]));
+   if(newsTitles.length)latestNewsText=newsTitles[0];
+  }
+ }catch(e){}
  const tickerPixelsPerSecond=()=>Math.max(30,Math.min(180,Number(cfg.speed)||100));
  const updateTickerMotion=()=>{
   const out=$("output");
@@ -6298,15 +6321,18 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
    const r=await fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(url),{cache:"no-store",signal:controller.signal});
    if(!r.ok)throw new Error("RSS proxy "+r.status);
    const data=await r.json();
-   const titles=(data.items||[]).map(x=>(x.title||"").trim()).filter(Boolean).slice(0,18);
+   const titles=cleanNewsTitles(data.items||[]);
    if(!titles.length)throw new Error("RSS пустой");
    if(requestId!==newsRequestId)return;
-   latestNewsText=titles.join("   •   ");
-   try{localStorage.setItem("meteoNewsCache",JSON.stringify({savedAt:Date.now(),feed,text:latestNewsText}))}catch(e){}
+   newsTitles=titles;newsTitleIndex=0;latestNewsText=newsTitles[0];
+   try{localStorage.setItem("meteoNewsCache",JSON.stringify({savedAt:Date.now(),feed,titles:newsTitles}))}catch(e){}
   }catch(e){
    if(requestId!==newsRequestId)return;
    let cached=null;try{cached=JSON.parse(localStorage.getItem("meteoNewsCache")||"null")}catch(err){}
-   if(cached&&cached.feed===feed&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<12*60*60*1000&&typeof cached.text==="string")latestNewsText=cached.text;
+   if(cached&&cached.feed===feed&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<12*60*60*1000){
+    newsTitles=cleanNewsTitles(Array.isArray(cached.titles)?cached.titles:(typeof cached.text==="string"?cached.text.split(" • "):[]));
+    if(newsTitles.length){newsTitleIndex=0;latestNewsText=newsTitles[0];}
+   }
    else latestNewsText=(lang==="en"?"News temporarily unavailable • ":lang==="ru"?"Новости временно недоступны • ":"Новини тимчасово недоступні • ")+(feed==="tsn"?"TSN":lang==="en"?"Ukrainska Pravda":"Українська правда");
    console.warn("News ticker:",e);
   }finally{
@@ -6486,7 +6512,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
  $("gsSpeed").addEventListener("input",e=>{cfg.speed=+e.target.value;save();renderTicker()});
  $("gsCustomText").addEventListener("input",e=>{cfg.customText=e.target.value;save();renderTicker()});
  $("gsRefresh").addEventListener("click",()=>{loadNews();fetchNewFact(true);const refresh=$("refreshNowBtn");if(refresh)refresh.click()});
- apply();loadNews();fetchNewFact(true);window.loadAlertRegions();setInterval(loadNews,10*60*1000);setInterval(()=>{if(!document.hidden&&Date.now()-lastFactFetchAt>=FACT_FETCH_INTERVAL)fetchNewFact(false)},60*1000);setInterval(rotateFactIfDue,60*1000);window.addEventListener("online",()=>{loadNews();fetchNewFact(false)});document.addEventListener("visibilitychange",()=>{if(!document.hidden){loadNews();rotateFactIfDue();if(Date.now()-lastFactFetchAt>=FACT_FETCH_INTERVAL)fetchNewFact(false)}});
+ apply();loadNews();fetchNewFact(true);window.loadAlertRegions();setInterval(showNextNewsTitle,25*1000);setInterval(loadNews,10*60*1000);setInterval(()=>{if(!document.hidden&&Date.now()-lastFactFetchAt>=FACT_FETCH_INTERVAL)fetchNewFact(false)},60*1000);setInterval(rotateFactIfDue,60*1000);window.addEventListener("online",()=>{loadNews();fetchNewFact(false)});document.addEventListener("visibilitychange",()=>{if(!document.hidden){loadNews();rotateFactIfDue();if(Date.now()-lastFactFetchAt>=FACT_FETCH_INTERVAL)fetchNewFact(false)}});
 })();
 </script>
 

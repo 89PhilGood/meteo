@@ -6347,8 +6347,9 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
       timer=setTimeout(()=>{controller.abort();reject(new Error("Fuel data request timed out"));},12000);
      })]);
      if(!data||!Array.isArray(data.prices))throw new Error("Invalid fuel prices data");
-     if(!data.prices.length)throw new Error(data.error||"Fuel prices feed is empty");
-     priceRows=data.prices;
+     const validPrices=data.prices.filter(row=>row&&typeof row.network==="string"&&row.network.trim()&&Object.prototype.hasOwnProperty.call(fuels,row.fuel)&&Number.isFinite(Number(row.avg_uah))&&Number(row.avg_uah)>0);
+     if(!validPrices.length)throw new Error(data.error||"Fuel prices feed contains no valid prices");
+     priceRows=validPrices;
      try{localStorage.setItem("meteoFuelPricesCache",JSON.stringify({time:Date.now(),prices:priceRows,updated_utc:data.updated_utc||""}))}catch(e){}
      loaded=true;
      setDefaultsIfNeeded();
@@ -6366,8 +6367,8 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
    }
    let cached=null;
    try{cached=JSON.parse(localStorage.getItem("meteoFuelPricesCache")||"null")}catch(e){}
-   if(cached&&Array.isArray(cached.prices)&&cached.prices.length){
-    priceRows=cached.prices;
+   if(cached&&Array.isArray(cached.prices)&&cached.prices.length&&Number.isFinite(cached.time)&&cached.time<=Date.now()&&Date.now()-cached.time<7*24*60*60*1000){
+    priceRows=cached.prices.filter(row=>row&&typeof row.network==="string"&&row.network.trim()&&Object.prototype.hasOwnProperty.call(fuels,row.fuel)&&Number.isFinite(Number(row.avg_uah))&&Number(row.avg_uah)>0);
     loaded=true;
     renderNetworkOptions();
     renderPrices();
@@ -6396,7 +6397,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
  }
  async function loadStations(force=false){
   if(stationLoading&&!force)return;const loc=weatherLoc();
-  if(!force){try{const c=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");if(c&&c.name===loc.name&&Date.now()-c.time<30*60*1000&&Array.isArray(c.stations)){stations=c.stations;renderStationPicker();renderFavoriteStations();return}}catch(e){}}
+  if(!force){try{const c=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");if(c&&c.name===loc.name&&Number.isFinite(c.time)&&c.time<=Date.now()&&Date.now()-c.time<30*60*1000&&Array.isArray(c.stations)){stations=c.stations;renderStationPicker();renderFavoriteStations();return}}catch(e){}}
   const requestId=++stationRequestId;
   if(stationController)stationController.abort();
   const controller=new AbortController();stationController=controller;

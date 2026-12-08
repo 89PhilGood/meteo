@@ -4532,6 +4532,44 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
  html.device-mobile .card-weather,html.device-tablet .card-weather{min-height:240px!important}
  html.device-mobile .card-calendar,html.device-tablet .card-calendar{min-height:300px!important}
 }
+
+/* Keep weather labels inside the primary column on landscape tablets.
+   The update label used to retain nowrap and could run underneath the moon panel. */
+@media screen and (orientation:landscape) {
+ html.device-mobile .card-weather .weather-condition-row,
+ html.device-tablet .card-weather .weather-condition-row {
+   display:flex!important;
+   flex:0 1 auto!important;
+   flex-direction:column!important;
+   align-items:stretch!important;
+   justify-content:flex-end!important;
+   align-self:stretch!important;
+   width:100%!important;
+   min-width:0!important;
+   max-width:100%!important;
+   gap:4px!important;
+ }
+ html.device-mobile .card-weather .weather-condition,
+ html.device-tablet .card-weather .weather-condition,
+ html.device-mobile .card-weather .weather-updated,
+ html.device-tablet .card-weather .weather-updated {
+   display:block!important;
+   flex:0 1 auto!important;
+   width:100%!important;
+   min-width:0!important;
+   max-width:100%!important;
+   white-space:normal!important;
+   overflow:visible!important;
+   text-overflow:clip!important;
+   overflow-wrap:anywhere!important;
+   word-break:normal!important;
+   line-height:1.2!important;
+ }
+ html.device-mobile .card-weather .weather-updated,
+ html.device-tablet .card-weather .weather-updated {
+   margin:0!important;
+ }
+}
 </style>
 </head>
 <body class="weather-snow">

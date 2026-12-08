@@ -7876,7 +7876,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
  const CACHE_KEY="meteoFuelStationsCache";
  const API="https://20.com.ua/api/v1/stations/bbox";
  const fuels={a95:{ru:"А-95",uk:"А-95"},a95plus:{ru:"А-95+",uk:"А-95+"},dp:{ru:"Дизель",uk:"Дизель"},dpplus:{ru:"Дизель+",uk:"Дизель+"},gaz:{ru:"Автогаз",uk:"Автогаз"}};
- let settings={},priceRows=[],stations=[],loaded=false,priceDataStale=false,stationLoading=false,stationRequestId=0,stationController=null,loadingPrices=false,fuelDiagnosticMessage="модуль запускается";
+ let settings={},priceRows=[],stations=[],loaded=false,priceDataStale=false,stationDataStale=false,stationLoading=false,stationRequestId=0,stationController=null,loadingPrices=false,fuelDiagnosticMessage="модуль запускается";
  const readSettings=()=>{try{const value=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}");return value&&typeof value==="object"&&!Array.isArray(value)?value:{}}catch(e){return {}}};
  const writeSettings=()=>{try{
   const stored=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}");
@@ -7956,7 +7956,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
  function renderStationPicker(){
   const box=$("gsFuelStations"),hint=$("gsFuelStationHint");if(!box||!hint)return;
   const ru=isRu(),en=isEn(),query=($("gsFuelStationSearch")?.value||"").trim().toLocaleLowerCase("uk"),fav=new Set(getFavorites().map(x=>x.id));
-  const loc=weatherLoc(),city=fuelCity();hint.textContent=stationLoading?(en?"Searching for stations near ":ru?"Ищем АЗС возле ":"Шукаємо АЗС біля ")+city+"…":stations.length?(en?"Found stations near ":ru?"Найдено АЗС рядом с ":"Знайдено АЗС поблизу ")+city+": "+stations.length:(en?"Tap to load fuel stations near ":ru?"Нажмите кнопку, чтобы загрузить заправки возле ":"Натисніть кнопку, щоб завантажити АЗС поблизу ")+city+".";
+  const loc=weatherLoc(),city=fuelCity();hint.textContent=stationLoading?(en?"Searching for stations near ":ru?"Ищем АЗС возле ":"Шукаємо АЗС біля ")+city+"…":stations.length?(stationDataStale?(en?"Cached station list (may be outdated) near ":ru?"Кешированный список АЗС (может быть устаревшим) возле ":"Кешований список АЗС (може бути застарілим) біля "):(en?"Found stations near ":ru?"Найдено АЗС рядом с ":"Знайдено АЗС поблизу ")+city+": "+stations.length:(en?"Tap to load fuel stations near ":ru?"Нажмите кнопку, чтобы загрузить заправки возле ":"Натисніть кнопку, щоб завантажити АЗС поблизу ")+city+".";
   box.innerHTML="";
   const shown=stations.filter(x=>(x.name+" "+x.network+" "+x.address).toLocaleLowerCase("uk").includes(query)).slice(0,120);
   if(!shown.length){if(!stationLoading){const empty=document.createElement("div");empty.className="fuel-station-hint";empty.textContent=en?"No stations found. Refresh the list or change the weather location in settings.":ru?"Заправки не найдены. Попробуйте обновить список или изменить город в настройках погоды.":"АЗС не знайдено. Спробуйте оновити список або змінити місто в налаштуваннях погоди.";box.append(empty)}return}
@@ -8133,7 +8133,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
    const c=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");
    if(c&&c.name===loc.name&&c.latitude===loc.latitude&&c.longitude===loc.longitude&&Number.isFinite(c.time)&&c.time<=Date.now()&&Date.now()-c.time<30*60*1000&&Array.isArray(c.stations)){
     const valid=c.stations.every(st=>st&&typeof st.id==="string"&&typeof st.name==="string"&&typeof st.network==="string"&&typeof st.address==="string"&&Number.isFinite(st.lat)&&st.lat>=-90&&st.lat<=90&&Number.isFinite(st.lon)&&st.lon>=-180&&st.lon<=180&&(st.price===null||st.price===undefined||(st.price&&Number.isFinite(st.price.price)&&st.price.price>0)));
-    if(valid){stations=c.stations.map(st=>({...st,dist:haversine({lat:loc.latitude,lon:loc.longitude},{lat:st.lat,lon:st.lon})}));renderStationPicker();renderFavoriteStations();return;}
+    if(valid){stations=c.stations.map(st=>({...st,dist:haversine({lat:loc.latitude,lon:loc.longitude},{lat:st.lat,lon:st.lon}),price:stationPrice(st),priceFuel:currentFuel()}));stationDataStale=false;renderStationPicker();renderFavoriteStations();return;}
    }
   }catch(e){}}
   const requestId=++stationRequestId;
@@ -8150,12 +8150,25 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
    const data=await response.json();
    if(requestId!==stationRequestId)return;
    stations=normalizeStations(unwrapStationData(data));
+   stationDataStale=false;
    try{localStorage.setItem(CACHE_KEY,JSON.stringify({name:loc.name,latitude:loc.latitude,longitude:loc.longitude,time:Date.now(),stations}))}catch(e){}
    renderStationPicker();renderFavoriteStations();
   }catch(e){
    if(requestId!==stationRequestId)return;
+   let cached=null;
+   try{cached=JSON.parse(localStorage.getItem(CACHE_KEY)||"null")}catch(error){}
+   const cacheMatches=cached&&cached.name===loc.name&&cached.latitude===loc.latitude&&cached.longitude===loc.longitude&&Number.isFinite(cached.time)&&cached.time<=Date.now()&&Date.now()-cached.time<7*24*60*60*1000&&Array.isArray(cached.stations);
+   const validCached=cacheMatches&&cached.stations.every(st=>st&&typeof st.id==="string"&&typeof st.name==="string"&&typeof st.network==="string"&&typeof st.address==="string"&&Number.isFinite(st.lat)&&st.lat>=-90&&st.lat<=90&&Number.isFinite(st.lon)&&st.lon>=-180&&st.lon<=180&&(st.price===null||st.price===undefined||(st.price&&Number.isFinite(st.price.price)&&st.price.price>0)));
+   if(validCached&&cached.stations.length){
+    stations=cached.stations.map(st=>({...st,dist:haversine({lat:loc.latitude,lon:loc.longitude},{lat:st.lat,lon:st.lon}),price:stationPrice(st),priceFuel:currentFuel()}));
+    stationDataStale=true;
+    renderFavoriteStations();
+   }else{
+    stations=[];
+    stationDataStale=false;
+   }
    const box=$("gsFuelStationHint");
-   if(box)box.textContent=isEn()
+   if(box&&!validCached)box.textContent=isEn()
     ?"Could not load stations. Check your connection and try again."
     :isRu()
      ?"Не удалось получить список АЗС. Проверьте соединение и повторите попытку."
@@ -8172,7 +8185,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
  $("gsMarketView").addEventListener("change",()=>setTimeout(()=>{$("fuelSettingsGroup").classList.toggle("market-hidden",readSettings().marketView!=="fuel")},0));
  $("gsFuelFindStations").addEventListener("click",()=>loadStations(true));
  $("gsFuelStationSearch").addEventListener("input",renderStationPicker);
- window.addEventListener("meteo-weather-location-change",()=>{stations=[];loadStations(true)});
+ window.addEventListener("meteo-weather-location-change",()=>{stations=[];stationDataStale=false;loadStations(true)});
  // Start prices before optional UI localization/rendering.
  loadPrices();
  try{updateLabels()}catch(error){

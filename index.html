@@ -5439,7 +5439,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
           });
           personalDates.forEach(event=>{
             const ageLabel=event.countAge&&event.age!==null?(en?" · "+event.age+" years":ru?" · "+event.age+" лет":" · "+event.age+" років"):"";
-            const personalEvent={date:event.date,name:event.title+ageLabel,icon:event.icon||"📌",personal:true,sourceDate:event.sourceDate};
+            const personalEvent={date:event.date,name:event.title+ageLabel,sourceTitle:event.title,icon:event.icon||"📌",personal:true,sourceDate:event.sourceDate};
             const eventKey=personalEvent.date+"|"+personalEvent.name;
             if(event.date>=todayKey&&!seenEvents.has(eventKey)){seenEvents.add(eventKey);uniqueEvents.push(personalEvent);}
           });
@@ -5452,7 +5452,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
           if(selectedCalendarDate){
             const selectedSeen=new Set();
             displayEvents=holidays.filter(event=>event.date===selectedCalendarDate).concat(
-              personalDates.filter(event=>event.date===selectedCalendarDate).map(event=>({date:event.date,name:event.title+(event.countAge&&event.age!==null?(en?" · "+event.age+" years":ru?" · "+event.age+" лет":" · "+event.age+" років"):""),icon:event.icon||"📌",personal:true,sourceDate:event.sourceDate}))
+              personalDates.filter(event=>event.date===selectedCalendarDate).map(event=>({date:event.date,name:event.title+(event.countAge&&event.age!==null?(en?" · "+event.age+" years":ru?" · "+event.age+" лет":" · "+event.age+" років"):""),sourceTitle:event.title,icon:event.icon||"📌",personal:true,sourceDate:event.sourceDate}))
             ).filter(event=>{
               const eventKey=event.date+"|"+event.name;
               if(selectedSeen.has(eventKey))return false;
@@ -5491,7 +5491,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
                   const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;
                   if(dx>-55||Math.abs(dx)<Math.abs(dy)*1.4)return;
                   const saved=getPersonalDates();
-                  const index=saved.findIndex(entry=>(entry.date===(event.sourceDate||event.date)|| (entry.repeatYearly&&entry.date.slice(5)===event.date.slice(5)))&&entry.title===event.name);
+                  const index=saved.findIndex(entry=>(entry.date===(event.sourceDate||event.date)|| (entry.repeatYearly&&entry.date.slice(5)===event.date.slice(5)))&&entry.title===(event.sourceTitle||event.name));
                   if(index<0)return;
                   saved.splice(index,1);
                   try{savePersonalDates(saved);renderCalendar(new Date());}

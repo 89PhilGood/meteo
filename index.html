@@ -8766,6 +8766,42 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
 }
 </style>
 
+
+<style id="dailyhub-portrait-touch-scroll-fix">
+@media screen and (orientation:portrait) and (max-width:1100px) {
+  html.device-mobile, html.device-tablet {
+    height:auto!important;
+    min-height:100%!important;
+    max-height:none!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    touch-action:pan-y pinch-zoom!important;
+  }
+  html.device-mobile body, html.device-tablet body {
+    height:auto!important;
+    min-height:100vh!important;
+    min-height:100dvh!important;
+    max-height:none!important;
+    overflow-x:hidden!important;
+    overflow-y:visible!important;
+    -webkit-overflow-scrolling:touch;
+    touch-action:pan-y pinch-zoom!important;
+  }
+  html.device-mobile .dashboard, html.device-tablet .dashboard {
+    height:auto!important;
+    min-height:calc(100vh - 24px)!important;
+    min-height:calc(100dvh - 24px)!important;
+    max-height:none!important;
+    overflow:visible!important;
+  }
+  html.device-mobile .dashboard>.card, html.device-tablet .dashboard>.card {
+    max-height:none!important;
+    overflow-y:visible!important;
+    touch-action:pan-y pinch-zoom!important;
+  }
+}
+</style>
+
 </body>
 </html>
 

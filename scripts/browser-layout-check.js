@@ -189,13 +189,14 @@ function overlap(a, b) {
           const illumination=document.querySelector("#moonPhaseIllumination");
           if(!row||!name||!illumination)return null;
           const r=row.getBoundingClientRect(),n=name.getBoundingClientRect(),i=illumination.getBoundingClientRect();
-          return {row:{left:r.left,right:r.right,top:r.top,bottom:r.bottom},name:{left:n.left,right:n.right,top:n.top,bottom:n.bottom},illumination:{left:i.left,right:i.right,top:i.top,bottom:i.bottom},nameText:name.textContent,illuminationText:illumination.textContent};
+          return {row:{left:r.left,right:r.right,top:r.top,bottom:r.bottom},name:{left:n.left,right:n.right,top:n.top,bottom:n.bottom,height:n.height,lineHeight:parseFloat(getComputedStyle(name).lineHeight)||0},illumination:{left:i.left,right:i.right,top:i.top,bottom:i.bottom},nameText:name.textContent,illuminationText:illumination.textContent};
         });
         if(moonBounds) {
           const horizontalOverlap=Math.min(moonBounds.name.right,moonBounds.illumination.right)-Math.max(moonBounds.name.left,moonBounds.illumination.left);
           const verticalOverlap=Math.min(moonBounds.name.bottom,moonBounds.illumination.bottom)-Math.max(moonBounds.name.top,moonBounds.illumination.top);
           if(horizontalOverlap>1 && verticalOverlap>1) failures.push(device.name+"/"+marketView+": moon phase label overlaps illumination "+JSON.stringify(moonBounds));
           if(moonBounds.name.left<moonBounds.row.left-1 || moonBounds.illumination.right>moonBounds.row.right+1) failures.push(device.name+"/"+marketView+": moon phase content escapes row "+JSON.stringify(moonBounds));
+          if(device.kind==="phone" && moonBounds.name.height > Math.max(14,moonBounds.name.lineHeight*1.8)) failures.push(device.name+"/"+marketView+": moon phase name wraps into too many lines "+JSON.stringify(moonBounds));
         }
         for (const card of metrics.cards) {
           if (card.rect.left < -1 || card.rect.right > device.width + 1) failures.push(device.name+"/"+marketView+": card outside horizontal viewport "+card.id);

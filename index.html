@@ -5527,7 +5527,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
                   const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;
                   if(dx>-55||Math.abs(dx)<Math.abs(dy)*1.4)return;
                   const saved=getPersonalDates();
-                  const index=saved.findIndex(entry=>(entry.date===(event.sourceDate||event.date)|| (entry.repeatYearly&&entry.date.slice(5)===event.date.slice(5)))&&entry.title===(event.sourceTitle||event.name));
+                  const index=saved.findIndex(entry=>entry.date===(event.sourceDate||event.date)&&entry.title===(event.sourceTitle||event.name));
                   if(index<0)return;
                   saved.splice(index,1);
                   try{savePersonalDates(saved);renderCalendar(new Date());}

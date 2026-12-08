@@ -6258,7 +6258,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
   if(favorites.length){box.classList.add("fuel-network-muted");box.innerHTML='<div class="fuel-sub">'+(en?"Average prices for selected fuel station networks are shown below.":ru?"Ниже показаны средние цены по выбранным сетям.":"Нижче показані середні ціни за обраними мережами.")+'</div>'}
   else{box.classList.remove("fuel-network-muted");box.innerHTML=""}
   const names=selected(),rows=priceRows.filter(x=>x.fuel===fuel&&names.includes(x.network)&&Number.isFinite(Number(x.avg_uah))).sort((a,b)=>Number(a.avg_uah)-Number(b.avg_uah));
-  if(!loaded){const loading=document.createElement("div");loading.className="fuel-sub";loading.textContent=en?"Loading fuel prices…":ru?"Загрузка цен на топливо…":"Завантаження цін на пальне…";box.append(loading);return}
+  if(!loaded){const loading=document.createElement("div");loading.className="fuel-sub";loading.textContent=en?"Loading fuel prices…":ru?"Загрузка цен на топливо…":"Завантаження цін на пальне…";box.append(loading);renderFavoriteStations();return}
   if(!favorites.length&&!rows.length){box.innerHTML='<div class="fuel-sub">'+(en?"No prices available for this fuel type at the selected networks.":ru?"Для выбранных сетей пока нет цены на этот вид топлива.":"Для вибраних мереж поки немає ціни на цей вид пального.")+'</div>';return}
   rows.slice(0,favorites.length?3:6).forEach(row=>{
    const wrap=document.createElement("div"),line=document.createElement("div");wrap.className="fuel-network-card";line.className="fuel-network-row";

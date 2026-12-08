@@ -6352,7 +6352,13 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
    const data=JSON.parse(localStorage.getItem(FACT_CACHE_KEY)||"null");
    if(data&&typeof data==="object"){
     latestFact=data.current&&typeof data.current.text==="string"?data.current:null;
-    factQueue=Array.isArray(data.queue)?data.queue.filter(x=>x&&typeof x.text==="string").slice(0,30):[];
+    const historyIds=new Set(readFactHistory().map(x=>x.id));
+    const currentId=data.current&&data.current.id?data.current.id:"";
+    const seenIds=new Set(currentId?[currentId]:[]);
+    factQueue=Array.isArray(data.queue)?data.queue.filter(x=>{
+     if(!x||typeof x.text!=="string"||!x.id||seenIds.has(x.id)||historyIds.has(x.id))return false;
+     seenIds.add(x.id);return true;
+    }).slice(0,30):[];
     lastFactFetchAt=Number(data.lastFetchAt)||0;
     lastFactShownAt=Number(data.lastShownAt)||0;
    }
@@ -6431,11 +6437,12 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
     const id=String(item.wikibase_item||item.title||"").toLowerCase();
     if(!id||history.some(x=>x.id===id)||factQueue.some(x=>x.id===id)||(latestFact&&latestFact.id===id))continue;
     const fact={id,qid:item.wikibase_item||"",title:item.title||"",text,lang,updatedAt:Date.now(),url:item.content_urls&&item.content_urls.desktop&&item.content_urls.desktop.page||""};
-    factQueue.push(fact);
-    if(factQueue.length>30)factQueue=factQueue.slice(-30);
     lastFactFetchAt=Date.now();
     if(!latestFact||!latestFactText){
      latestFact=fact;latestFactText=fact.text;lastFactShownAt=Date.now();saveFactHistory(id);
+    }else{
+     factQueue.push(fact);
+     if(factQueue.length>30)factQueue=factQueue.slice(-30);
     }
     writeFactStore();
     renderTicker();

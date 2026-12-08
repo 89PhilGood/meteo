@@ -5202,7 +5202,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
             if(refreshRetryTimer){clearTimeout(refreshRetryTimer);refreshRetryTimer=null;}
           } else {
             syncChip.className="chip warn";
-            syncChip.textContent=getLang()==="ru"?"● Повторная попытка через 20 сек.":"● Повторна спроба через 20 с";
+            syncChip.textContent=getLang()==="en"?"● Retrying in 20 sec.":getLang()==="ru"?"● Повторная попытка через 20 сек.":"● Повторна спроба через 20 с";
             if(refreshRetryTimer)clearTimeout(refreshRetryTimer);
             refreshRetryTimer=setTimeout(()=>{refreshRetryTimer=null;if(!document.hidden)refreshAllData(true);},20000);
           }

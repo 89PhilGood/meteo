@@ -104,7 +104,7 @@ function overlap(a, b) {
           set(".fuel-network-meta", "Актуальність даних та додаткова інформація про ціну й джерело оновлення");
         });
 
-        const metrics = await page.evaluate(() => {
+        const metrics = await page.evaluate((baselinePageHeight) => {
           const rect = element => {
             const r = element.getBoundingClientRect();
             return { left:r.left, right:r.right, top:r.top, bottom:r.bottom, width:r.width, height:r.height };
@@ -152,7 +152,7 @@ function overlap(a, b) {
             dashboard:rect(dashboard),
             pageHeight:document.documentElement.scrollHeight
           };
-        });
+        }, baselinePageHeight);
 
         const expectedClass = device.kind === "phone" ? "device-mobile" : "device-tablet";
         if (!metrics.htmlClasses.includes(expectedClass)) failures.push(device.name+"/"+marketView+": wrong device class "+metrics.htmlClasses);

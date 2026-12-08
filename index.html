@@ -6295,6 +6295,18 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   void out.offsetWidth;
   out.style.animation="";
  };
+ const scheduleFactRotation=()=>{
+  if(factRotationTimer){clearTimeout(factRotationTimer);factRotationTimer=null;}
+  const out=$("output");
+  if(!out||document.hidden||!cfg.facts||(cfg.customText||"").trim()||out.hidden||!latestFactText)return;
+  const duration=parseFloat(out.style.getPropertyValue("--ticker-duration"))||18;
+  factRotationTimer=setTimeout(()=>{
+   factRotationTimer=null;
+   if(document.hidden)return;
+   rotateFactIfDue();
+   scheduleFactRotation();
+  },Math.max(3,duration)*1000+350);
+ };
  const renderTicker=()=>{
   const out=$("output");if(!out)return;
   const custom=(cfg.customText||"").trim();
@@ -6308,6 +6320,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   out.hidden=!content;
   if(track)track.hidden=!content;
   updateTickerMotion();
+  scheduleFactRotation();
  };
  async function loadNews(){
   const out=$("output"); if(!out)return;
@@ -6345,7 +6358,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
  const FACT_HISTORY_KEY="dailyHubFactsHistoryV1";
  const FACT_FETCH_INTERVAL=15*60*1000;
  const FACT_DISPLAY_INTERVAL=30*60*1000;
- let latestFact=null,latestFactText="",factQueue=[],factController=null,factRequestId=0,lastFactFetchAt=0,lastFactShownAt=0;
+ let latestFact=null,latestFactText="",factQueue=[],factController=null,factRequestId=0,lastFactFetchAt=0,lastFactShownAt=0,factRotationTimer=null;
  const wikiLanguage=()=>cfg.lang==="en"?"en":cfg.lang==="ru"?"ru":"uk";
  const readFactStore=()=>{
   try{
@@ -6473,7 +6486,9 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
  const tickerFactOutput=$("output");
  if(tickerFactOutput)tickerFactOutput.addEventListener("animationiteration",()=>{
   if(!cfg.facts||(cfg.customText||"").trim()||tickerFactOutput.hidden)return;
+  if(factRotationTimer){clearTimeout(factRotationTimer);factRotationTimer=null;}
   rotateFactIfDue();
+  scheduleFactRotation();
  });
  readFactStore();
  // Migrate the cached current fact into history so it cannot be fetched again.

@@ -6544,7 +6544,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
  $("gsSpeed").addEventListener("input",e=>{cfg.speed=+e.target.value;save();renderTicker()});
  $("gsCustomText").addEventListener("input",e=>{cfg.customText=e.target.value;save();renderTicker()});
  $("gsRefresh").addEventListener("click",()=>{loadNews();fetchNewFact(true);const refresh=$("refreshNowBtn");if(refresh)refresh.click()});
- apply();loadNews();fetchNewFact(true);window.loadAlertRegions();setInterval(showNextNewsTitle,25*1000);setInterval(loadNews,10*60*1000);setInterval(()=>{if(!document.hidden&&factQueue.length<3&&!factController)fetchNewFact(false)},60*1000);window.addEventListener("online",()=>{loadNews();fetchNewFact(false)});document.addEventListener("visibilitychange",()=>{if(!document.hidden){loadNews();rotateFactIfDue();if(Date.now()-lastFactFetchAt>=FACT_FETCH_INTERVAL)fetchNewFact(false)}});
+ apply();loadNews();fetchNewFact(true);window.loadAlertRegions();setInterval(showNextNewsTitle,25*1000);setInterval(loadNews,10*60*1000);setInterval(()=>{if(!document.hidden&&factQueue.length<3&&!factController)fetchNewFact(false)},60*1000);window.addEventListener("online",()=>{loadNews();fetchNewFact(false)});document.addEventListener("visibilitychange",()=>{if(!document.hidden){loadNews();rotateFactIfDue();scheduleFactRotation();if(Date.now()-lastFactFetchAt>=FACT_FETCH_INTERVAL)fetchNewFact(false)}});
 })();
 </script>
 

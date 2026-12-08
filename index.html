@@ -2318,39 +2318,53 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
 
 /* Responsive layout pass: phone, tablet and desktop */
 @media (min-width: 1100px) {
+  html, body { height: 100%; min-height: 0; }
   body {
-    padding: clamp(18px, 2.2vw, 36px);
-    overflow-y: auto;
+    height: 100dvh;
+    min-height: 0;
+    padding: 12px clamp(14px, 1.6vw, 26px);
+    overflow: hidden;
   }
   .dashboard {
     width: 100%;
     max-width: 1680px;
-    height: auto;
-    min-height: calc(100dvh - clamp(36px, 4.4vw, 72px));
+    height: calc(100dvh - 24px);
+    min-height: 0;
     margin-inline: auto;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-template-rows: minmax(250px, auto) minmax(220px, auto) auto;
-    gap: clamp(14px, 1.25vw, 22px);
-    align-content: center;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) 44px;
+    gap: clamp(10px, 1vw, 16px);
+    align-content: stretch;
   }
   .dashboard > .card {
     min-width: 0;
     min-height: 0;
-    padding: clamp(20px, 1.7vw, 30px);
-    border-radius: 22px;
+    height: 100%;
+    padding: clamp(12px, 1.35vw, 22px);
+    border-radius: 20px;
+    overflow: hidden;
   }
   .card-clock { grid-column: 1 / span 5; grid-row: 1; }
   .card-weather { grid-column: 6 / span 7; grid-row: 1; }
   .card-calendar { grid-column: 1 / span 7; grid-row: 2; }
   .card-finance, .card-fuel { grid-column: 8 / span 5; grid-row: 2; }
-  .ticker-card { grid-column: 1 / -1; grid-row: 3; }
-  .card-clock .time-hm { font-size: clamp(76px, 7.2vw, 132px); }
-  .date-line { font-size: clamp(19px, 1.55vw, 26px); }
-  .card-calendar .day-cell { padding: clamp(10px, 1vw, 16px) 5px; }
-  .card-calendar .day-num { font-size: clamp(22px, 1.8vw, 30px); }
-  .card-calendar .holiday-next { margin-top: 12px; }
-  .card-finance .rate-main { font-size: clamp(28px, 2.25vw, 40px); }
-  .card-weather .weather-temp-main { font-size: clamp(72px, 6vw, 112px); }
+  .ticker-card { grid-column: 1 / -1; grid-row: 3; min-height: 44px; height: 44px; }
+  .card-clock .time-hm { font-size: clamp(68px, 6.5vw, 118px); }
+  .date-line { font-size: clamp(17px, 1.35vw, 23px); }
+  .card-calendar .day-cell { padding: clamp(6px, .75vw, 12px) 4px; }
+  .card-calendar .day-num { font-size: clamp(19px, 1.55vw, 27px); }
+  .card-calendar .holiday-next { margin-top: 8px; }
+  .card-finance .rate-main { font-size: clamp(24px, 2vw, 36px); }
+  .card-weather .weather-temp-main { font-size: clamp(64px, 5.4vw, 100px); }
+}
+@media (min-width: 1100px) and (max-height: 760px) {
+  body { padding-top: 8px; padding-bottom: 8px; }
+  .dashboard { height: calc(100dvh - 16px); gap: 8px; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) 38px; }
+  .dashboard > .card { padding: 10px 14px; border-radius: 16px; }
+  .card-clock .time-hm { font-size: clamp(58px, 6vw, 92px); }
+  .card-calendar .day-cell { padding: 5px 3px; }
+  .card-calendar .holiday-next { padding: 5px 8px !important; }
+  .ticker-card { height: 38px; min-height: 38px; }
 }
 @media (min-width: 768px) and (max-width: 1099px) {
   .dashboard {

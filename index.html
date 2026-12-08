@@ -4450,6 +4450,34 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   #weatherCard #globalSettingsBtn .settings-icon {transition:none!important;}
 }
 </style>
+
+<style id="dailyhub-settings-layout-fix">
+  /* Restore the settings control as a floating animated gear at the bottom. */
+  #globalSettingsBtn {
+    position:fixed!important; z-index:35!important;
+    top:auto!important; right:max(16px,env(safe-area-inset-right))!important;
+    bottom:max(16px,env(safe-area-inset-bottom))!important; left:auto!important; inset-block-start:auto!important;
+    display:flex!important; align-items:center!important; justify-content:center!important;
+    width:48px!important; min-width:48px!important; height:48px!important; min-height:48px!important;
+    margin:0!important; padding:0!important; box-sizing:border-box!important;
+    border:1px solid rgba(56,189,248,.48)!important; border-radius:50%!important;
+    background:rgba(12,24,40,.88)!important; color:#38bdf8!important;
+    box-shadow:0 5px 20px rgba(0,0,0,.28),0 0 18px rgba(56,189,248,.14)!important;
+    cursor:pointer!important; opacity:.94; transition:background .25s ease,box-shadow .25s ease,transform .2s ease!important;
+  }
+  #globalSettingsBtn .settings-icon {display:block!important;width:23px!important;height:23px!important;flex:0 0 23px!important;animation:dailyHubGearSpin 18s linear infinite;}
+  #globalSettingsBtn:hover,#globalSettingsBtn:focus-visible {opacity:1;background:rgba(18,42,65,.98)!important;box-shadow:0 6px 24px rgba(0,0,0,.32),0 0 22px rgba(56,189,248,.28)!important;outline:2px solid rgba(56,189,248,.5);outline-offset:3px;}
+  #globalSettingsBtn:hover .settings-icon,#globalSettingsBtn:focus-visible .settings-icon {animation-duration:1.2s;}
+  #globalSettingsBtn:active {transform:scale(.94)!important;}
+  @keyframes dailyHubGearSpin {to {transform:rotate(360deg)}}
+  html[data-theme="light"] #globalSettingsBtn {background:rgba(255,255,255,.94)!important;color:#0284c7!important;border-color:rgba(2,132,199,.34)!important;box-shadow:0 5px 18px rgba(31,50,76,.18)!important;}
+  .ticker-card {justify-content:flex-start;}
+  .ticker-card #syncChip,.ticker-card #lastUpdateChip,.ticker-card #refreshNowBtn {flex:0 0 auto;white-space:nowrap;}
+  .card-calendar .holiday-list-head {font-weight:900!important;text-transform:uppercase!important;letter-spacing:.1em!important;}
+  .card-calendar #holidayNext[hidden] {display:none!important;}
+  @media(max-width:700px){#globalSettingsBtn{right:max(12px,env(safe-area-inset-right))!important;bottom:max(12px,env(safe-area-inset-bottom))!important;width:46px!important;min-width:46px!important;height:46px!important;min-height:46px!important;}}
+  @media(prefers-reduced-motion:reduce){#globalSettingsBtn .settings-icon{animation:none!important;}#globalSettingsBtn{transition:none!important;}}
+</style>
 </head>
 <body class="weather-snow">
   <div class="weather-layer" id="weatherLayer" aria-hidden="true">
@@ -4511,13 +4539,6 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
     <button type="button" id="openWeatherDetails" class="visually-hidden" tabindex="-1" aria-hidden="true">Открыть прогноз</button>
     <div class="weather-head">
       <div class="section-label">ПОГОДА • КИЇВ</div>
-      <button id="globalSettingsBtn" class="settings-pill" type="button" aria-label="Открыть настройки" title="Настройки">
-        <svg class="settings-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-        </svg>
-        <span class="settings-label">Настройки</span>
-      </button>
     </div>
     <div class="weather-layout">
       <div class="weather-primary">
@@ -4590,6 +4611,13 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   </section>
 
 </main>
+  <button id="globalSettingsBtn" type="button" aria-label="Открыть настройки" title="Настройки">
+    <svg class="settings-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="3"></circle>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+    </svg>
+  </button>
+
 
 <div id="personalDateModal" aria-hidden="true">
   <form class="personal-date-sheet" id="personalDateForm" role="dialog" aria-modal="true" aria-labelledby="personalDateTitle">

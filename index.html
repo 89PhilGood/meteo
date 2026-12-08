@@ -4772,7 +4772,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         if(lastWeatherError){
           try{
             const cached=JSON.parse(localStorage.getItem("meteoWeatherCache")||"null");
-            if(cached&&cached.location===loc.name&&cached.data&&cached.data.current&&Date.now()-cached.savedAt<36*60*60*1000){data=cached.data;weatherCacheTime=cached.savedAt;lastWeatherError=null;}
+            if(cached&&cached.location===loc.name&&cached.data&&cached.data.current&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<36*60*60*1000){data=cached.data;weatherCacheTime=cached.savedAt;lastWeatherError=null;}
           }catch(e){}
         }
         if(lastWeatherError)throw lastWeatherError;
@@ -4959,12 +4959,13 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         let list=null;
         try{
           const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
-          let resp;
-          try{resp=await fetch("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json",{cache:"no-store",signal:controller.signal})}
-          finally{clearTimeout(timeout)}
-          if(!resp.ok)throw new Error("NBU HTTP "+resp.status);
-          list=await resp.json();
-          if(!Array.isArray(list))throw new Error("NBU bad format");
+          try{
+            const resp=await fetch("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json",{cache:"no-store",signal:controller.signal});
+            if(!resp.ok)throw new Error("NBU HTTP "+resp.status);
+            list=await resp.json();
+            if(!Array.isArray(list))throw new Error("NBU bad format");
+            if(!list.some(item=>item&&item.cc==="USD"&&Number.isFinite(item.rate))||!list.some(item=>item&&item.cc==="EUR"&&Number.isFinite(item.rate)))throw new Error("NBU response is missing valid USD/EUR rates");
+          }finally{clearTimeout(timeout)}
           try{localStorage.setItem("meteoNbuRatesCache",JSON.stringify({savedAt:Date.now(),list}))}catch(e){}
         }catch(error){
           let cached=null;try{cached=JSON.parse(localStorage.getItem("meteoNbuRatesCache")||"null")}catch(e){}
@@ -5862,7 +5863,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
  };
  const feeds={tsn:"https://tsn.ua/rss/full.rss",pravda:"https://www.pravda.com.ua/rss/"};
  let latestNewsText="",newsRequestId=0,newsController=null;
- try{const cached=JSON.parse(localStorage.getItem("meteoNewsCache")||"null");if(cached&&cached.feed===cfg.feed&&Date.now()-cached.savedAt<12*60*60*1000)latestNewsText=cached.text||""}catch(e){}
+ try{const cached=JSON.parse(localStorage.getItem("meteoNewsCache")||"null");if(cached&&cached.feed===cfg.feed&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<12*60*60*1000&&typeof cached.text==="string")latestNewsText=cached.text}catch(e){}
  const tickerDuration=()=>Math.max(60,240-(Number(cfg.speed)||100));
  const renderTicker=()=>{const out=$("output");if(!out)return;const custom=(cfg.customText||"").trim();const ticker=document.querySelector(".ticker-card");if(ticker)ticker.classList.toggle("custom-static-mode",!!custom);out.textContent=custom||((cfg.news?latestNewsText:"")|| (cfg.lang==="en"?"Add your text in settings":cfg.lang==="ru"?"Добавьте свой текст в настройках":"Додайте власний текст у налаштуваннях"));out.style.animationDuration=tickerDuration()+"s";};
  async function loadNews(){
@@ -5885,7 +5886,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
   }catch(e){
    if(requestId!==newsRequestId)return;
    let cached=null;try{cached=JSON.parse(localStorage.getItem("meteoNewsCache")||"null")}catch(err){}
-   if(cached&&cached.feed===feed&&Date.now()-cached.savedAt<12*60*60*1000)latestNewsText=cached.text||"";
+   if(cached&&cached.feed===feed&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<12*60*60*1000&&typeof cached.text==="string")latestNewsText=cached.text;
    else latestNewsText=(lang==="en"?"News temporarily unavailable • ":lang==="ru"?"Новости временно недоступны • ":"Новини тимчасово недоступні • ")+(feed==="tsn"?"TSN":lang==="en"?"Ukrainska Pravda":"Українська правда");
    console.warn("News ticker:",e);
   }finally{

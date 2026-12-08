@@ -6367,8 +6367,11 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
    }
    let cached=null;
    try{cached=JSON.parse(localStorage.getItem("meteoFuelPricesCache")||"null")}catch(e){}
-   if(cached&&Array.isArray(cached.prices)&&cached.prices.length&&Number.isFinite(cached.time)&&cached.time<=Date.now()&&Date.now()-cached.time<7*24*60*60*1000){
-    priceRows=cached.prices.filter(row=>row&&typeof row.network==="string"&&row.network.trim()&&Object.prototype.hasOwnProperty.call(fuels,row.fuel)&&Number.isFinite(Number(row.avg_uah))&&Number(row.avg_uah)>0);
+   const cachedPrices=cached&&Array.isArray(cached.prices)&&Number.isFinite(cached.time)&&cached.time<=Date.now()&&Date.now()-cached.time<7*24*60*60*1000
+    ?cached.prices.filter(row=>row&&typeof row.network==="string"&&row.network.trim()&&Object.prototype.hasOwnProperty.call(fuels,row.fuel)&&Number.isFinite(Number(row.avg_uah))&&Number(row.avg_uah)>0)
+    :[];
+   if(cachedPrices.length){
+    priceRows=cachedPrices;
     loaded=true;
     renderNetworkOptions();
     renderPrices();

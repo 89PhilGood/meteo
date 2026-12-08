@@ -9,6 +9,82 @@
   <meta name="apple-mobile-web-app-title" content="Meteo" />
   <meta name="mobile-web-app-capable" content="yes" />
   <title>Дисплей — Часи, Календар, Погода, Курси</title>
+  <script id="meteo-environment-markers">
+  (function () {
+    var root = document.documentElement;
+    var body = null;
+
+    function detectEnvironment() {
+      var width = window.innerWidth || root.clientWidth || 1024;
+      var height = window.innerHeight || root.clientHeight || 768;
+      var minSide = Math.min(width, height);
+      var ua = navigator.userAgent || "";
+      var platform = navigator.platform || "";
+      var touchPoints = navigator.maxTouchPoints || 0;
+      var coarsePointer = !!(window.matchMedia &&
+        window.matchMedia("(pointer: coarse)").matches);
+      var hasTouch = ("ontouchstart" in window) || touchPoints > 0 || coarsePointer;
+
+      var ipadLike = /iPad/i.test(ua) ||
+        (platform === "MacIntel" && touchPoints > 1);
+      var phoneLike = /iPhone|iPod|Android.*Mobile|Windows Phone/i.test(ua);
+      var deviceType = "desktop";
+
+      if (phoneLike || (hasTouch && minSide <= 600)) {
+        deviceType = "mobile";
+      } else if (ipadLike || (/Android/i.test(ua) && !phoneLike) ||
+                 (hasTouch && width <= 1200)) {
+        deviceType = "tablet";
+      }
+
+      var isLandscape = width > height;
+      var isPwa = !!(window.matchMedia &&
+        window.matchMedia("(display-mode: standalone)").matches) ||
+        window.navigator.standalone === true;
+
+      root.classList.toggle("device-mobile", deviceType === "mobile");
+      root.classList.toggle("device-tablet", deviceType === "tablet");
+      root.classList.toggle("device-desktop", deviceType === "desktop");
+      root.classList.toggle("orientation-landscape", isLandscape);
+      root.classList.toggle("orientation-portrait", !isLandscape);
+      root.classList.toggle("is-pwa", isPwa);
+
+      if (body) {
+        body.classList.toggle("device-mobile", deviceType === "mobile");
+        body.classList.toggle("device-tablet", deviceType === "tablet");
+        body.classList.toggle("device-desktop", deviceType === "desktop");
+        body.classList.toggle("orientation-landscape", isLandscape);
+        body.classList.toggle("orientation-portrait", !isLandscape);
+        body.classList.toggle("is-pwa", isPwa);
+      }
+    }
+
+    function attachBody() {
+      body = document.body;
+      detectEnvironment();
+    }
+
+    detectEnvironment();
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", attachBody);
+    } else {
+      attachBody();
+    }
+
+    var resizeTimer = null;
+    function scheduleDetection() {
+      if (resizeTimer !== null) window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(function () {
+        resizeTimer = null;
+        detectEnvironment();
+      }, 80);
+    }
+
+    window.addEventListener("resize", scheduleDetection);
+    window.addEventListener("orientationchange", scheduleDetection);
+    window.addEventListener("pageshow", detectEnvironment);
+  })();
+  </script>
   <style>
     :root {
       --bg-color: #05070d;

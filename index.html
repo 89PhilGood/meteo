@@ -8325,6 +8325,176 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
   else initSettingsIdle();
 })();
 </script>
+
+<style id="dailyhub-landscape-viewport-and-market-visibility-fix">
+/* Market selector is global: never show exchange rates and fuel together. */
+.market-hidden,
+#financeCard.market-hidden,
+#fuelCard.market-hidden,
+#fuelSettingsGroup.market-hidden {
+  display: none !important;
+}
+
+/* Compact, single-viewport landscape layout for phones and tablets. */
+@media screen and (orientation: landscape) and (min-width: 320px) and (max-width: 1099px) {
+  html,
+  body {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body {
+    height: 100vh !important;
+    height: 100dvh !important;
+    box-sizing: border-box !important;
+    padding:
+      max(5px, env(safe-area-inset-top))
+      max(7px, env(safe-area-inset-right))
+      max(5px, env(safe-area-inset-bottom))
+      max(7px, env(safe-area-inset-left)) !important;
+  }
+
+  html.device-mobile .dashboard,
+  html.device-tablet .dashboard {
+    display: grid !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    margin: 0 !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) 32px !important;
+    grid-auto-rows: minmax(0, 1fr) !important;
+    grid-auto-flow: row !important;
+    align-content: stretch !important;
+    gap: 7px !important;
+    overflow: hidden !important;
+  }
+
+  html.device-mobile .dashboard > .card,
+  html.device-tablet .dashboard > .card {
+    box-sizing: border-box !important;
+    width: auto !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    padding: 8px !important;
+    overflow: hidden !important;
+    align-self: stretch !important;
+  }
+
+  html.device-mobile .card-clock,
+  html.device-tablet .card-clock {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    justify-content: center !important;
+    gap: 4px !important;
+  }
+
+  html.device-mobile .card-weather,
+  html.device-tablet .card-weather {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    min-height: 0 !important;
+    justify-content: center !important;
+  }
+
+  html.device-mobile .card-calendar,
+  html.device-tablet .card-calendar {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    min-height: 0 !important;
+  }
+
+  html.device-mobile .card-finance,
+  html.device-tablet .card-finance,
+  html.device-mobile .card-fuel,
+  html.device-tablet .card-fuel {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    min-height: 0 !important;
+  }
+
+  html.device-mobile .ticker-card,
+  html.device-tablet .ticker-card {
+    grid-column: 1 / -1 !important;
+    grid-row: 3 !important;
+    width: 100% !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    max-height: 32px !important;
+    box-sizing: border-box !important;
+    padding: 2px 7px !important;
+    gap: 5px !important;
+    overflow: hidden !important;
+    flex-wrap: nowrap !important;
+  }
+
+  html.device-mobile .card-clock .time-hm,
+  html.device-tablet .card-clock .time-hm {
+    font-size: calc(clamp(40px, 8vh, 64px) * var(--ui-scale, 1)) !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+  }
+
+  html.device-mobile .card-clock .date-line,
+  html.device-tablet .card-clock .date-line {
+    margin-top: 4px !important;
+    font-size: calc(clamp(11px, 2vh, 14px) * var(--ui-scale, 1)) !important;
+  }
+
+  html.device-mobile .card-weather .weather-layout,
+  html.device-tablet .card-weather .weather-layout {
+    height: 100% !important;
+    min-height: 0 !important;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr) !important;
+    gap: 5px !important;
+  }
+
+  html.device-mobile .card-weather .weather-primary,
+  html.device-tablet .card-weather .weather-primary,
+  html.device-mobile .card-weather .weather-sun-panel,
+  html.device-tablet .card-weather .weather-sun-panel {
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    overflow: hidden !important;
+  }
+
+  html.device-mobile .card-weather .weather-temp-main,
+  html.device-tablet .card-weather .weather-temp-main {
+    font-size: calc(clamp(32px, 7vh, 52px) * var(--ui-scale, 1)) !important;
+    line-height: 1 !important;
+  }
+
+  html.device-mobile .card-calendar .week-grid,
+  html.device-tablet .card-calendar .week-grid {
+    min-height: 0 !important;
+    height: auto !important;
+    flex: 1 1 auto !important;
+    overflow: hidden !important;
+  }
+
+  html.device-mobile .card-calendar .holiday-list,
+  html.device-tablet .card-calendar .holiday-list {
+    max-height: 24px !important;
+    overflow: hidden !important;
+  }
+
+  html.device-mobile .card-fuel .fuel-network-list,
+  html.device-tablet .card-fuel .fuel-network-list {
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+}
+</style>
+
 </body>
 </html>
 

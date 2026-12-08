@@ -4873,6 +4873,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
       let alertRegions = [];
       let alertRequestId = 0;
       let alertController = null;
+      let alertRegionsLoadId=0,alertRegionsController=null;
       const alertRegionStorageKey = "meteoAlertRegion";
       function selectedAlertRegion() {
         try { return localStorage.getItem(alertRegionStorageKey) || "kyiv"; } catch(e) { return "kyiv"; }
@@ -4880,13 +4881,17 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
       async function loadAlertRegions() {
         const select=document.getElementById("gsAlertRegion");
         if(!select)return;
+        const requestId=++alertRegionsLoadId;
+        if(alertRegionsController)alertRegionsController.abort();
+        const controller=new AbortController();
+        alertRegionsController=controller;
         let requestTimeout=null;
         try {
-          const controller=new AbortController();
           requestTimeout=setTimeout(()=>controller.abort(),10000);
           const response=await fetch("https://tryvoha.online/api/v1/regions",{cache:"no-store",signal:controller.signal});
           if(!response.ok)throw new Error("HTTP "+response.status);
           const payload=await response.json();
+          if(requestId!==alertRegionsLoadId)return;
           alertRegions=Array.isArray(payload)?payload:(payload.regions||payload.data||[]);
           if(!Array.isArray(alertRegions)||!alertRegions.length)throw new Error("Empty region directory");
           const ru=getLang()==="ru",en=getLang()==="en";
@@ -4916,11 +4921,13 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
           document.getElementById("alertRegionNote").textContent=en?"This region is saved on this device. Source: Tryvoha.online.":ru?"Регион выбирается отдельно на каждом устройстве. Источник: Tryvoha.online.":"Регіон обирається окремо на кожному пристрої. Джерело: Tryvoha.online.";
           fetchAirAlert();
         } catch(error) {
+          if(requestId!==alertRegionsLoadId)return;
           select.innerHTML='<option value="kyiv">Київ</option>';
           select.disabled=false;
           console.warn("Alert region directory:",error);
         } finally {
           if(requestTimeout)clearTimeout(requestTimeout);
+          if(alertRegionsController===controller)alertRegionsController=null;
         }
       }
 
@@ -5685,7 +5692,10 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
  cfg.bgColor=typeof cfg.bgColor==="string"&&/^#[0-9a-f]{6}$/i.test(cfg.bgColor)?cfg.bgColor:"";
  cfg.customBg=typeof cfg.customBg==="string"&&new RegExp("^data:image/(jpeg|png|webp);base64,[a-z0-9+/]+=*$","i").test(cfg.customBg)?cfg.customBg:"";
  const save=()=>{try{localStorage.setItem("meteoBentoSettings",JSON.stringify(cfg));return true}catch(e){return false}};
+ let appliedLang=cfg.lang;
  const apply=()=>{
+  const languageChanged=appliedLang!==cfg.lang;
+  appliedLang=cfg.lang;
   document.documentElement.dataset.theme=cfg.theme;
   if(cfg.clockStyle==="neon")cfg.clockStyle="classic";
   if(cfg.clockStyle==="orbit")cfg.clockStyle="analog";
@@ -5906,8 +5916,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
    en:["TSN","Ukrainska Pravda"]
   }[cfg.lang];
   $("gsFeed").querySelectorAll("option").forEach((opt,i)=>{if(feeds[i])opt.textContent=feeds[i];});
-  if(window.fetchAirAlert)window.fetchAirAlert();
-   if(window.loadAlertRegions)window.loadAlertRegions();
+  if(languageChanged){if(window.loadAlertRegions)window.loadAlertRegions();else if(window.fetchAirAlert)window.fetchAirAlert();}
    renderTicker();
    window.dispatchEvent(new Event("meteo-language-change"));
    window.dispatchEvent(new Event("meteo-holidays-settings"));

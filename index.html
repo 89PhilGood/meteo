@@ -6364,13 +6364,13 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
  function valueForFuel(obj,fuel){
   if(!obj||typeof obj!=="object")return null;
   const aliases={a95:["a95","95","А-95","А95"],a95plus:["a95plus","95plus","a95_plus","А-95+"],dp:["dp","diesel","ДП","Дизель"],dpplus:["dpplus","dieselplus","dp_plus","ДП+"],gaz:["gaz","lpg","autogas","Автогаз","Газ"]}[fuel]||[fuel];
-  for(const key of aliases){const v=obj[key];if(typeof v==="number"&&v>0)return {price:v,level:"source"};if(typeof v==="string"&&Number(v)>0)return {price:Number(v),level:"source"};if(v&&typeof v==="object"){const n=Number(v.price??v.price_uah??v.value??v.avg_uah??v.uah);if(n>0)return {price:n,level:String(v.level??v.price_level??v.type??"source")}}}
+  for(const key of aliases){const v=obj[key];if(typeof v==="number"&&Number.isFinite(v)&&v>0)return {price:v,level:"source"};if(typeof v==="string"&&Number.isFinite(Number(v))&&Number(v)>0)return {price:Number(v),level:"source"};if(v&&typeof v==="object"){const n=Number(v.price??v.price_uah??v.value??v.avg_uah??v.uah);if(Number.isFinite(n)&&n>0)return {price:n,level:String(v.level??v.price_level??v.type??"source")}}}
   return null;
  }
  function stationPrice(st){
   const candidates=[st.prices,st.fuel_prices,st.current_prices,st.fuels,st.price_by_fuel,st.pricing];
-  for(const obj of candidates){if(Array.isArray(obj)){const item=obj.find(x=>{const code=String(x.fuel??x.code??x.fuel_code??x.slug??"").toLowerCase();return code===currentFuel()||code.includes(currentFuel())});if(item){const n=Number(item.price??item.price_uah??item.value??item.avg_uah??item.uah);if(n>0)return {price:n,level:String(item.level??item.price_level??item.type??"source")}}}else{const p=valueForFuel(obj,currentFuel());if(p)return p}}
-  for(const key of [currentFuel(),"price_"+currentFuel(),currentFuel()+"_price"]){const n=Number(st[key]);if(n>0)return {price:n,level:String(st.price_level??st.level??"source")}}
+  for(const obj of candidates){if(Array.isArray(obj)){const item=obj.find(x=>{const code=String(x.fuel??x.code??x.fuel_code??x.slug??"").toLowerCase();return code===currentFuel()||code.includes(currentFuel())});if(item){const n=Number(item.price??item.price_uah??item.value??item.avg_uah??item.uah);if(Number.isFinite(n)&&n>0)return {price:n,level:String(item.level??item.price_level??item.type??"source")}}}else{const p=valueForFuel(obj,currentFuel());if(p)return p}}
+  for(const key of [currentFuel(),"price_"+currentFuel(),currentFuel()+"_price"]){const n=Number(st[key]);if(Number.isFinite(n)&&n>0)return {price:n,level:String(st.price_level??st.level??"source")}}
   return null;
  }
  function normalizeStations(data){
@@ -6378,7 +6378,8 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
   if(!Array.isArray(arr))return [];
   const loc=weatherLoc();
   return arr.map(raw=>{
-   const st=raw.properties?{...raw.properties,geometry:raw.geometry}:raw;
+   if(!raw||typeof raw!=="object")return null;
+   const st=raw.properties&&typeof raw.properties==="object"?{...raw.properties,geometry:raw.geometry}:raw;
    const coords=st.geometry?.coordinates||st.coordinates;
    const lat=Number(st.lat??st.latitude??st.y??(Array.isArray(coords)?coords[1]:NaN));
    const lon=Number(st.lon??st.lng??st.longitude??st.x??(Array.isArray(coords)?coords[0]:NaN));

@@ -1001,7 +1001,7 @@ html[data-theme="light"] .alarm-time{color-scheme:light}
     .calendar-month-nav:focus-visible { outline:2px solid var(--accent);outline-offset:2px; }
     .calendar-separator { width:4px;height:4px;border-radius:50%;background:var(--text-muted);opacity:.65;flex:0 0 auto; }
     .calendar-season { color:var(--text-muted);font-size:.82em;font-weight:500; }
-    .calendar-week-number { flex:0 0 auto;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.045);border:1px solid var(--card-border);color:var(--text-muted);font-size:calc((clamp(10px,.9vw,12px)) * var(--ui-scale, 1));font-weight:600;white-space:nowrap; }
+    .calendar-week-number { flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:58px;padding:5px 9px;border-radius:8px;background:var(--chip-bg);border:1px solid var(--card-border);color:var(--text-muted);font-size:calc((clamp(10px,.9vw,12px)) * var(--ui-scale, 1));font-weight:700;letter-spacing:.045em;font-variant-numeric:tabular-nums;white-space:nowrap; }
     .calendar-add-date { flex:0 0 auto;padding:5px 9px;border:1px solid var(--card-border);border-radius:9px;background:var(--chip-bg);color:var(--text-main);font:inherit;font-size:11px;font-size:calc((11px) * var(--ui-scale, 1));font-weight:750;white-space:nowrap;cursor:pointer; }
     .calendar-add-date:active { opacity:.7; }
     .calendar-personal-icon { display:inline-block;flex:0 0 auto;font-size:12px;font-size:calc((12px) * var(--ui-scale, 1));line-height:1;min-width:12px;text-align:center; }
@@ -5452,11 +5452,18 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         const monthNames = en ? ["January","February","March","April","May","June","July","August","September","October","November","December"] : ru ? ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"] : ["Січень","Лютий","Березень","Квітень","Травень","Червень","Липень","Серпень","Вересень","Жовтень","Листопад","Грудень"];
         const viewDate = new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth(),1);
         document.getElementById("calendarMonthLabel").textContent = monthNames[viewDate.getMonth()] + " " + viewDate.getFullYear();
-        const isoThursday = new Date(viewDate.getFullYear(),viewDate.getMonth(),1);
-        isoThursday.setDate(isoThursday.getDate() + 3 - ((isoThursday.getDay()+6)%7));
-        const isoYearStart = new Date(isoThursday.getFullYear(),0,1);
-        const isoWeek = Math.ceil((((isoThursday-isoYearStart)/86400000)+1)/7);
-        document.getElementById("calendarWeekNumber").textContent = (en ? "Week " : ru ? "Неделя " : "Тиждень ") + isoWeek;
+        // ISO 8601 week number for today's local calendar date (UTC arithmetic avoids DST drift).
+        const isoDate = new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()));
+        const isoDay = (isoDate.getUTCDay()+6)%7;
+        isoDate.setUTCDate(isoDate.getUTCDate()-isoDay+3);
+        const isoYear = isoDate.getUTCFullYear();
+        const isoFirstThursday = new Date(Date.UTC(isoYear,0,4));
+        isoFirstThursday.setUTCDate(isoFirstThursday.getUTCDate()-((isoFirstThursday.getUTCDay()+6)%7)+3);
+        const isoWeek = 1+Math.round((isoDate-isoFirstThursday)/604800000);
+        const weekLabel = document.getElementById("calendarWeekNumber");
+        weekLabel.textContent = "ISO · "+String(isoWeek).padStart(2,"0");
+        weekLabel.title = en ? "Current ISO 8601 week "+isoWeek : ru ? "Текущая неделя по ISO 8601: "+isoWeek : "Поточний тиждень за ISO 8601: "+isoWeek;
+        weekLabel.setAttribute("aria-label",weekLabel.title);
         const holidayYears=new Set([now.getFullYear()-1,now.getFullYear(),now.getFullYear()+1,viewDate.getFullYear()-1,viewDate.getFullYear(),viewDate.getFullYear()+1]);
         const allHolidays=[];
         holidayYears.forEach(year=>allHolidays.push(...getUkraineHolidays(year)));

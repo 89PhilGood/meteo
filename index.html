@@ -4384,6 +4384,46 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
       }
     }
 </style>
+<style id="desktop-settings-pill">
+/* Desktop settings control: subtle glass capsule, independent of the mobile layout. */
+@media (min-width:1024px) and (hover:hover) and (pointer:fine) {
+  #globalSettingsBtn.settings-pill {
+    position:fixed!important; top:20px!important; right:24px!important; z-index:1000!important;
+    display:inline-flex!important; align-items:center!important; justify-content:center!important;
+    gap:8px!important; width:auto!important; min-width:0!important; height:36px!important; min-height:36px!important;
+    padding:0 14px!important; box-sizing:border-box!important;
+    background:rgba(18,26,40,.72)!important;
+    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.1)!important; border-radius:999px!important;
+    color:#94a3b8!important; font-family:inherit!important; font-size:13px!important;
+    font-weight:500!important; letter-spacing:.01em!important; line-height:1!important;
+    box-shadow:0 3px 14px rgba(0,0,0,.12)!important; cursor:pointer!important;
+    opacity:.85; transition:opacity .4s ease,background-color .25s ease,border-color .25s ease,
+      color .25s ease,box-shadow .25s ease,transform .15s ease!important;
+  }
+  #globalSettingsBtn.settings-pill.is-idle {opacity:.25!important}
+  #globalSettingsBtn.settings-pill:hover,
+  #globalSettingsBtn.settings-pill:focus-visible {
+    opacity:1!important; color:#f8fafc!important; background:rgba(26,38,58,.9)!important;
+    border-color:rgba(56,189,248,.5)!important; box-shadow:0 0 16px rgba(56,189,248,.18)!important;
+    outline:none!important;
+  }
+  #globalSettingsBtn .settings-icon {
+    display:block!important; flex:0 0 16px!important; width:16px!important; height:16px!important;
+    color:#38bdf8!important; transition:transform .35s cubic-bezier(.34,1.56,.64,1)!important;
+  }
+  #globalSettingsBtn:hover .settings-icon {transform:rotate(45deg)}
+  #globalSettingsBtn .settings-label {display:inline!important; font-size:13px!important; font-weight:500!important}
+  #globalSettingsBtn:active {transform:scale(.96)!important}
+}
+@media (min-width:701px) and (max-width:1023px) {
+  #globalSettingsBtn.settings-pill {border-radius:999px!important; min-height:42px!important; padding:0 13px!important}
+}
+@media (prefers-reduced-motion:reduce) {
+  #globalSettingsBtn.settings-pill,
+  #globalSettingsBtn .settings-icon {transition:none!important}
+}
+</style>
 </head>
 <body class="weather-snow">
   <div class="weather-layer" id="weatherLayer" aria-hidden="true">
@@ -4395,7 +4435,13 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
   </div>
   <div class="lightning-flash" aria-hidden="true"></div>
 
-  <button id="globalSettingsBtn" type="button" aria-label="Настройки" title="Настройки"><span aria-hidden="true">⚙</span><span class="settings-btn-label">Настройки</span></button>
+  <button id="globalSettingsBtn" class="settings-pill" type="button" aria-label="Открыть настройки" title="Настройки">
+  <svg class="settings-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="3"></circle>
+    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+  </svg>
+  <span class="settings-label">Настройки</span>
+</button>
   <main class="dashboard">
   <section class="card card-clock">
     <div class="clock-heading"><div class="section-label">ЧАСЫ</div></div>
@@ -6894,6 +6940,34 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
 </script>
 <div id="nightDimOverlay" aria-hidden="true"></div>
 <!-- ticker-gear-size-v3 -->
+<script id="settings-button-idle">
+(function(){
+  function initSettingsIdle(){
+    var button=document.getElementById("globalSettingsBtn");
+    if(!button || !window.matchMedia || !window.matchMedia("(min-width:1024px) and (hover:hover) and (pointer:fine)").matches)return;
+    var idleTimer=null;
+    var IDLE_DELAY=3000;
+    function wakeButton(){
+      button.classList.remove("is-idle");
+      if(idleTimer!==null)window.clearTimeout(idleTimer);
+      if(button.matches(":hover") || button===document.activeElement)return;
+      idleTimer=window.setTimeout(function(){
+        if(!button.matches(":hover") && button!==document.activeElement)button.classList.add("is-idle");
+      },IDLE_DELAY);
+    }
+    window.addEventListener("pointermove",wakeButton,{passive:true});
+    window.addEventListener("pointerdown",wakeButton,{passive:true});
+    window.addEventListener("keydown",wakeButton);
+    button.addEventListener("focus",wakeButton);
+    button.addEventListener("blur",wakeButton);
+    button.addEventListener("mouseenter",wakeButton);
+    button.addEventListener("mouseleave",wakeButton);
+    wakeButton();
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initSettingsIdle,{once:true});
+  else initSettingsIdle();
+})();
+</script>
 </body>
 </html>
 

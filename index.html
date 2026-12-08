@@ -3110,6 +3110,81 @@ html.device-mobile.orientation-landscape .card-clock .date-line {margin-top:7px!
   }
 }
 
+
+/* Device-class calendar and weather refinements.
+   Keep the existing responsive geometry intact while moving device-specific details
+   to the environment classes (including iPadOS Safari desktop-UA detection). */
+html.device-tablet .card-calendar .day-cell { position:relative!important; }
+html.device-tablet .card-calendar .day-num {
+  position:absolute!important;left:50%!important;top:50%!important;
+  transform:translate(-50%,-50%)!important;display:block!important;
+  margin:0!important;line-height:1!important;text-align:center!important;
+}
+html.device-tablet .card-calendar .calendar-day-indicators {
+  position:absolute!important;left:0!important;right:0!important;bottom:2px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  min-height:3px!important;margin:0!important;
+}
+html.device-tablet .card-calendar .holiday-list {
+  min-height:0!important;max-height:72px!important;overflow-y:auto!important;
+  overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important;
+  overscroll-behavior:contain;
+}
+html.device-tablet.orientation-landscape .card-calendar .holiday-list {
+  max-height:56px!important;overflow-y:auto!important;
+}
+html.device-tablet .card-calendar .holiday-item {
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:flex-start!important;gap:0!important;width:100%!important;
+  min-width:0!important;box-sizing:border-box!important;overflow:visible!important;
+}
+html.device-tablet .card-calendar .holiday-item-icon {
+  position:static!important;display:block!important;box-sizing:border-box!important;
+  flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:none!important;
+  height:auto!important;margin:0 10px 0 0!important;padding:0!important;
+  overflow:visible!important;white-space:nowrap!important;text-align:left!important;
+  font-size:calc((18px) * var(--ui-scale,1))!important;line-height:1.1!important;
+  letter-spacing:0!important;transform:none!important;
+}
+html.device-tablet .card-calendar .holiday-item-copy {
+  position:static!important;display:block!important;flex:1 1 0!important;
+  width:0!important;min-width:0!important;margin:0!important;padding:0!important;
+  overflow:visible!important;text-align:left!important;
+}
+html.device-tablet .card-calendar .holiday-item-name {
+  display:block!important;min-width:0!important;max-height:none!important;
+  overflow:visible!important;white-space:normal!important;word-wrap:break-word!important;
+  overflow-wrap:break-word!important;word-break:normal!important;
+  line-height:1.25!important;text-align:left!important;
+}
+html.device-tablet .card-calendar .holiday-item-category,
+html.device-tablet .card-calendar .holiday-item-countdown {
+  display:block!important;white-space:normal!important;line-height:1.2!important;
+}
+html.device-tablet .card-calendar .holiday-item-date {
+  display:inline-block!important;flex:0 0 auto!important;
+  margin:0 0 0 8px!important;white-space:nowrap!important;
+}
+html.device-tablet.orientation-landscape .card-calendar .holiday-item-category {
+  font-size:calc((8px) * var(--ui-scale,1))!important;
+}
+html.device-mobile.orientation-portrait .card-weather .weather-sun-panel .weather-moon-item {
+  grid-column:1 / -1!important;display:flex!important;align-items:center!important;
+  justify-content:space-between!important;gap:8px!important;width:100%!important;
+  min-width:0!important;box-sizing:border-box!important;
+}
+html.device-mobile.orientation-portrait .card-weather .weather-moon-item .weather-sun-label {
+  flex:1 1 auto!important;min-width:0!important;white-space:normal!important;
+}
+html.device-mobile.orientation-portrait .card-weather .weather-moon-item #moonPhaseName {
+  min-width:0!important;white-space:normal!important;overflow-wrap:break-word!important;
+}
+html.device-mobile.orientation-portrait .card-weather .weather-moon-item #moonPhaseIllumination {
+  flex:0 0 auto!important;max-width:46%!important;white-space:normal!important;
+  text-align:right!important;line-height:1.2!important;
+  font-size:calc((10px) * var(--ui-scale,1))!important;
+}
+
 </style>
   <script>
     (function(){

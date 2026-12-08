@@ -5240,14 +5240,15 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
       const pdRepeat=document.getElementById("pdRepeat");
       const pdAge=document.getElementById("pdAge");
       const pdCustomEmoji=document.getElementById("pdCustomEmoji");
-      let pdSelectedEmoji="🎂";
-      function closePersonalDateModal(){personalDateModal.classList.remove("open");personalDateModal.setAttribute("aria-hidden","true");}
+      let pdSelectedEmoji="🎂",personalDateFocusRelease=null,personalDateReturnTarget=null;
+      function closePersonalDateModal(){personalDateModal.classList.remove("open");personalDateModal.setAttribute("aria-hidden","true");if(personalDateFocusRelease){const release=personalDateFocusRelease;personalDateFocusRelease=null;release();}}
       function selectPersonalEmoji(value){
         pdSelectedEmoji=value||"📌";
         pdCustomEmoji.value="";
         personalDateModal.querySelectorAll(".pd-emoji").forEach(button=>button.classList.toggle("selected",button.getAttribute("data-emoji")===pdSelectedEmoji));
       }
       function addPersonalDate(){
+        personalDateReturnTarget=document.activeElement;
         const now=new Date();
         pdDate.value=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
         pdName.value="";pdRepeat.checked=true;pdAge.checked=false;pdAge.disabled=false;selectPersonalEmoji("🎂");
@@ -5264,7 +5265,8 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         document.getElementById("pdCancel").textContent=en?"Cancel":ru?"Отмена":"Скасувати";
         document.getElementById("pdSave").textContent=en?"Save date":ru?"Сохранить":"Зберегти";
         personalDateModal.classList.add("open");personalDateModal.setAttribute("aria-hidden","false");
-        window.setTimeout(()=>pdName.focus(),100);
+        if(personalDateFocusRelease)personalDateFocusRelease();
+        personalDateFocusRelease=window.meteoTrapFocus(personalDateModal,pdName,personalDateReturnTarget);
       }
       const personalBackupText=document.getElementById("personalDatesBackupText");
       const personalBackupStatus=document.getElementById("personalDatesBackupStatus");
@@ -5985,8 +5987,9 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
   if(requestId===newsRequestId)renderTicker();
  }
  const panel=$("globalSettings");
- $("globalSettingsBtn").addEventListener("click",()=>{panel.classList.add("open");panel.setAttribute("aria-hidden","false")});
- const close=()=>{panel.classList.remove("open");panel.setAttribute("aria-hidden","true")};
+ let settingsFocusRelease=null;
+ $("globalSettingsBtn").addEventListener("click",()=>{panel.classList.add("open");panel.setAttribute("aria-hidden","false");settingsFocusRelease=window.meteoTrapFocus(panel,$("closeGlobalSettings"),$("globalSettingsBtn"))});
+ const close=()=>{panel.classList.remove("open");panel.setAttribute("aria-hidden","true");if(settingsFocusRelease){const release=settingsFocusRelease;settingsFocusRelease=null;release();}};
  $("closeGlobalSettings").addEventListener("click",close);
  panel.addEventListener("click",e=>{if(e.target===panel)close()});
  document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
@@ -6074,9 +6077,19 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
 </script>
 
 <script>
+window.meteoTrapFocus=function(modal,preferred,returnTarget){
+ const panel=modal.querySelector('[role="dialog"]')||modal,selector='a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+ if(!panel.hasAttribute("tabindex"))panel.setAttribute("tabindex","-1");
+ const previous=returnTarget||document.activeElement;
+ const items=()=>Array.prototype.slice.call(panel.querySelectorAll(selector)).filter(el=>!el.hidden&&el.getAttribute("aria-hidden")!=="true"&&el.getClientRects().length);
+ const onKeydown=e=>{if(e.key!=="Tab")return;const list=items();if(!list.length){e.preventDefault();panel.focus();return;}const first=list[0],last=list[list.length-1],active=document.activeElement;if(e.shiftKey&&(active===first||!panel.contains(active))){e.preventDefault();last.focus();}else if(!e.shiftKey&&(active===last||!panel.contains(active))){e.preventDefault();first.focus();}};
+ document.addEventListener("keydown",onKeydown,true);const target=preferred&&preferred.getClientRects().length?preferred:(items()[0]||panel);target.focus();
+ return ()=>{document.removeEventListener("keydown",onKeydown,true);if(previous&&typeof previous.focus==="function"&&previous.isConnected)previous.focus();};
+};
 (function(){
  const modal=document.getElementById("weatherDetailsModal"),open=document.getElementById("openWeatherDetails"),close=document.getElementById("closeWeatherDetails");
  const weatherCard=document.getElementById("weatherCard");
+ let releaseFocus=null;
  weatherCard.addEventListener("click",e=>{if(e.target.closest("button,a,input,select"))return;open.click()});
  weatherCard.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open.click()}});
  const language=()=>{try{return JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}").lang||"uk"}catch(e){return "uk"}};
@@ -6087,8 +6100,8 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
   document.getElementById("dailyTitle").textContent=en()?"5-day forecast":r?"Прогноз на 5 дней":"Прогноз на 5 днів";
   open.textContent=en()?"5-day forecast":r?"Прогноз на 5 дней":"Прогноз на 5 днів";
  };
- const show=()=>{updateLabels();modal.classList.add("open");modal.setAttribute("aria-hidden","false")};
- const hide=()=>{modal.classList.remove("open");modal.setAttribute("aria-hidden","true")};
+ const show=()=>{updateLabels();modal.classList.add("open");modal.setAttribute("aria-hidden","false");releaseFocus=window.meteoTrapFocus(modal,close,open)};
+ const hide=()=>{modal.classList.remove("open");modal.setAttribute("aria-hidden","true");if(releaseFocus){const release=releaseFocus;releaseFocus=null;release();}};
  updateLabels();
  window.addEventListener("meteo-language-change",updateLabels);
  document.getElementById("gsLang")?.addEventListener("change",updateLabels);
@@ -6138,7 +6151,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
   </div>
  </div>
 </div>
-<div id="alarmRinging" aria-hidden="true">
+<div id="alarmRinging" role="dialog" aria-modal="true" aria-label="Будильник" aria-hidden="true">
  <div class="alarm-sheet">
   <h2>⏰ Пора вставать!</h2>
   <p>Сработал будильник</p>
@@ -6151,7 +6164,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
  const $=id=>document.getElementById(id);
  const card=document.querySelector(".card-clock"),modal=$("alarmModal"),ring=$("alarmRinging"),time=$("alarmTime"),status=$("alarmStatus");
  const soundSelect=$("alarmSound"),musicFile=$("alarmMusicFile"),soundStatus=$("alarmSoundStatus"),previewBtn=$("alarmPreview"),customAudio=$("alarmCustomAudio");
- let alarm=null,lastSavedAlarm=null,lastFired="",audio=null,beepTimer=null,customAudioUrl=null,customBlob=null;
+ let alarm=null,lastSavedAlarm=null,lastFired="",audio=null,beepTimer=null,customAudioUrl=null,customBlob=null,alarmFocusRelease=null,ringFocusRelease=null;
  try{alarm=JSON.parse(localStorage.getItem("meteoAlarm")||"null")}catch(e){}
  lastSavedAlarm=alarm?{...alarm}:null;
  const lang=()=>{try{return JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}").lang||"uk"}catch(e){return "uk"}};
@@ -6184,8 +6197,8 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
   time.value=alarm?.time||"07:00";soundSelect.value=alarm?.sound||"classic";
  }
  window.addEventListener("meteo-language-change",render);
- function show(){render();modal.classList.add("open");modal.setAttribute("aria-hidden","false")}
- function hide(){modal.classList.remove("open");modal.setAttribute("aria-hidden","true")}
+ function show(){render();modal.classList.add("open");modal.setAttribute("aria-hidden","false");alarmFocusRelease=window.meteoTrapFocus(modal,time,card)}
+ function hide(){modal.classList.remove("open");modal.setAttribute("aria-hidden","true");if(alarmFocusRelease){const release=alarmFocusRelease;alarmFocusRelease=null;release();}}
  function save(){
   try{localStorage.setItem("meteoAlarm",JSON.stringify(alarm));lastSavedAlarm=alarm?{...alarm}:null;render();return true}
   catch(e){alarm=lastSavedAlarm?{...lastSavedAlarm}:null;render();status.textContent=msg("Не вдалося зберегти будильник. Перевірте вільне місце в пам’яті браузера.","Не удалось сохранить будильник. Проверьте свободное место в памяти браузера.","Could not save the alarm. Check available browser storage.");return false}
@@ -6242,8 +6255,8 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
  function playSelectedSound(){if(alarm?.sound==="custom"){if(!customAudio.src){soundStatus.textContent=msg("Спочатку завантажте власну музику","Сначала загрузи свою музыку","Upload your audio first");return}try{customAudio.loop=true;customAudio.currentTime=0;const p=customAudio.play();if(p&&p.catch)p.catch(e=>{soundStatus.textContent=msg("Не вдалося відтворити файл. Перевір формат MP3, M4A або WAV.","Не удалось воспроизвести файл. Проверь формат MP3, M4A или WAV.","Could not play this file. Check that it is MP3, M4A or WAV.")})}catch(e){soundStatus.textContent=msg("Не вдалося відтворити файл. Перевір формат аудіо.","Не удалось воспроизвести файл. Проверь формат аудио.","Could not play audio file.")}}else beep()}
  previewBtn.addEventListener("click",()=>{if(alarm?.sound==="custom"){playSelectedSound();setTimeout(()=>{customAudio.pause();customAudio.currentTime=0},5000)}else{beep();setTimeout(()=>{try{audio?.suspend()}catch(e){}},1500)}});
 
- function ringAlarm(){ring.classList.add("open");ring.setAttribute("aria-hidden","false");if(alarm?.sound==="custom"){playSelectedSound();}else{beep();beepTimer=setInterval(beep,6500)}if(navigator.vibrate)navigator.vibrate([400,200,400,200,800]);}
- function stop(){ring.classList.remove("open");ring.setAttribute("aria-hidden","true");stopSound();if(navigator.vibrate)navigator.vibrate(0)}
+ function ringAlarm(){if(modal.classList.contains("open"))hide();ring.classList.add("open");ring.setAttribute("aria-hidden","false");ringFocusRelease=window.meteoTrapFocus(ring,$("alarmStop"),card);if(alarm?.sound==="custom"){playSelectedSound();}else{beep();beepTimer=setInterval(beep,6500)}if(navigator.vibrate)navigator.vibrate([400,200,400,200,800]);}
+ function stop(){ring.classList.remove("open");ring.setAttribute("aria-hidden","true");stopSound();if(ringFocusRelease){const release=ringFocusRelease;ringFocusRelease=null;release();}if(navigator.vibrate)navigator.vibrate(0)}
  $("alarmStop").addEventListener("click",stop);
  setInterval(()=>{if(!alarm?.enabled)return;const now=new Date(),key=now.toDateString()+" "+alarm.time;if(now.getHours().toString().padStart(2,"0")+":"+now.getMinutes().toString().padStart(2,"0")===alarm.time&&lastFired!==key){lastFired=key;ringAlarm()}},1000);
  document.addEventListener("keydown",e=>{

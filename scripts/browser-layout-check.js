@@ -184,10 +184,11 @@ function overlap(a, b) {
               scrollMoved: after > before
             };
           });
-          if (scrollCheck.pageHeight <= scrollCheck.viewportHeight + 2 || scrollCheck.maxScroll <= 0) {
-            failures.push(device.name+"/"+marketView+": portrait page has no vertical scroll range "+JSON.stringify(scrollCheck));
+          // A portrait dashboard may legitimately fit on one screen. Require scrolling
+          // only when content extends below the viewport; otherwise verify scroll is not blocked.
+          if (scrollCheck.maxScroll > 2 && !scrollCheck.scrollMoved) {
+            failures.push(device.name+"/"+marketView+": portrait page cannot scroll despite overflow "+JSON.stringify(scrollCheck));
           }
-          if (!scrollCheck.scrollMoved) failures.push(device.name+"/"+marketView+": portrait programmatic scroll did not move "+JSON.stringify(scrollCheck));
           if (scrollCheck.htmlOverflowY === "hidden" || scrollCheck.htmlOverflowY === "clip") {
             failures.push(device.name+"/"+marketView+": portrait root blocks vertical scrolling "+JSON.stringify(scrollCheck));
           }

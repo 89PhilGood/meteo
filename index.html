@@ -4236,6 +4236,47 @@ html[data-theme="light"] .card-fuel .fuel-network-brand {background:var(--light-
 html[data-theme="light"] .card-fuel #fuelTitle {color:var(--accent)!important}
 </style>
 
+<style id="fuel-dark-palette-fix-v1">
+/* Dark fuel cards must follow the active palette instead of keeping the old teal skin. */
+html[data-theme="dark"] .card-fuel .fuel-network-card,
+html[data-theme="dark"] .card-fuel .fuel-favorite-card,
+html[data-theme="dark"] .card-fuel .fuel-station-option {
+  background:var(--chip-bg) !important;
+  border-color:var(--card-border) !important;
+  box-shadow:none !important;
+}
+html[data-theme="dark"] .card-fuel .fuel-network-card:hover {
+  background:var(--card-bg) !important;
+  border-color:var(--accent) !important;
+}
+html[data-theme="dark"] .card-fuel .fuel-network-brand {
+  background:var(--card-bg) !important;
+  border-color:var(--card-border) !important;
+  color:var(--accent) !important;
+}
+html[data-theme="dark"] .card-fuel .fuel-network-meta {
+  border-top-color:var(--card-border) !important;
+}
+html[data-theme="dark"] .card-fuel .fuel-network-name,
+html[data-theme="dark"] .card-fuel .fuel-network-name > span:last-child,
+html[data-theme="dark"] .card-fuel .fuel-favorite-name,
+html[data-theme="dark"] .card-fuel .fuel-station-option-name,
+html[data-theme="dark"] .card-fuel .fuel-network-price,
+html[data-theme="dark"] .card-fuel .fuel-favorite-price {
+  color:var(--text-main) !important;
+}
+html[data-theme="dark"] .card-fuel .fuel-network-meta,
+html[data-theme="dark"] .card-fuel .fuel-favorite-meta,
+html[data-theme="dark"] .card-fuel .fuel-sub,
+html[data-theme="dark"] .card-fuel .fuel-updated,
+html[data-theme="dark"] .card-fuel .fuel-station-option-meta {
+  color:var(--text-muted) !important;
+}
+html[data-theme="dark"] .card-fuel #fuelTitle {
+  color:var(--accent) !important;
+}
+</style>
+
 <style id="safari12-flex-gap-fallback">
 /* Safari 12 lacks gap support in flex containers. Restore spacing for key dashboard groups. */
 html.no-flex-gap .time-block > * + * {margin-left:6px}

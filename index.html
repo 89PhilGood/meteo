@@ -5379,7 +5379,8 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         const isoYearStart = new Date(isoThursday.getFullYear(),0,1);
         const isoWeek = Math.ceil((((isoThursday-isoYearStart)/86400000)+1)/7);
         document.getElementById("calendarWeekNumber").textContent = (en ? "Week " : ru ? "Неделя " : "Тиждень ") + isoWeek;
-        const allHolidays=[...getUkraineHolidays(viewDate.getFullYear()-1),...getUkraineHolidays(viewDate.getFullYear()),...getUkraineHolidays(viewDate.getFullYear()+1)];
+        const holidayYears=new Set([now.getFullYear()-1,now.getFullYear(),now.getFullYear()+1,viewDate.getFullYear()-1,viewDate.getFullYear(),viewDate.getFullYear()+1]);
+        const allHolidays=Array.from(holidayYears).flatMap(year=>getUkraineHolidays(year)).sort((a,b)=>a.date.localeCompare(b.date));
         const showChurch=(()=>{try{return JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}").church!==false}catch(e){return true}})();
         const holidays=allHolidays.filter(h=>showChurch||!h.church);
         const holidayMap=new Map();holidays.forEach(h=>{const names=holidayMap.get(h.date)||[];if(!names.includes(h.name))names.push(h.name);holidayMap.set(h.date,names);});

@@ -479,11 +479,12 @@
 
     .clock-progress-wrap{width:82%;max-width:268px;margin:9px auto 0;}
     .clock-bar-track{width:100%;height:5px;border-radius:9999px;background-color:#16283d;overflow:hidden;}
-    .clock-bar-fill{height:100%;width:0%;border-radius:9999px;background:linear-gradient(90deg,#0ea5e9 0%,#38bdf8 70%,#7dd3fc 100%);box-shadow:0 0 9px rgba(56,189,248,.62);transition:width .05s linear;will-change:width;}
+    .clock-bar-fill{height:100%;width:100%;border-radius:9999px;background:linear-gradient(90deg,#0ea5e9 0%,#38bdf8 70%,#7dd3fc 100%);box-shadow:0 0 9px rgba(56,189,248,.62);transform:scaleX(0);transform-origin:left center;animation:clockMinuteFlow 60s linear infinite;will-change:transform;}
+    @keyframes clockMinuteFlow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
     .clock-bar-ticks{display:flex;justify-content:space-between;margin-top:5px;}
     .clock-bar-ticks .tick{display:block;width:1px;height:4px;background-color:rgba(148,163,184,.32);}
     .clock-bar-ticks .tick.is-mid{height:6px;background-color:rgba(56,189,248,.55);}
-    @media(prefers-reduced-motion:reduce){.clock-bar-fill{transition:none!important;}}
+    @media(prefers-reduced-motion:reduce){.clock-bar-fill{animation:none!important;transform:scaleX(1)!important;}}
 
     .date-line {
       margin-top: 10px;
@@ -6822,13 +6823,18 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
     const secBar=document.getElementById("clockSecBar");
     if(!secBar)return;
     const now=new Date();
-    const minuteProgress=((now.getSeconds()+now.getMilliseconds()/1000)/60)*100;
-    secBar.style.width=minuteProgress.toFixed(3)+"%";
+    const elapsedSeconds=now.getSeconds()+now.getMilliseconds()/1000;
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+      secBar.style.animation="none";
+      secBar.style.transform="scaleX("+(elapsedSeconds/60)+")";
+      return;
+    }
+    secBar.style.transform="";
+    secBar.style.animationDelay="-"+elapsedSeconds+"s";
   }
   updateDashboardClock();
   updateClockSecondBar();
   window.setInterval(updateDashboardClock,250);
-  window.setInterval(updateClockSecondBar,50);
   document.addEventListener("visibilitychange",()=>{
     if(!document.hidden){updateDashboardClock();updateClockSecondBar()}
   });

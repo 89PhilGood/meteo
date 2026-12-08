@@ -30,4 +30,8 @@ assert(/fuel:currentFuel\(\)/.test(html), "Fuel station query does not include s
 assert(/rel="manifest"/.test(html), "PWA manifest link is missing");
 assert(manifest.name === "DailyHub by PhilGood", "PWA manifest name is incorrect");
 assert(manifest.start_url === "./" && manifest.scope === "./", "PWA scope/start URL is incorrect");
+const serviceWorker = fs.readFileSync("service-worker.js", "utf8");
+assert(/meteo-shell-v12/.test(serviceWorker), "Service worker cache version was not updated");
+assert(/return cached \|\| response/.test(serviceWorker), "App assets do not fall back to cache on HTTP errors");
+assert(/const appShell = await cache.match\(self.registration.scope\)/.test(serviceWorker), "Offline navigation shell fallback is missing");
 console.log("DailyHub checks passed:", scriptCount, "scripts;", styleCount, "styles;", ids.length, "unique IDs.");

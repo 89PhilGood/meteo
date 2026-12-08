@@ -5,7 +5,7 @@ on:
     branches: ["main"]
   workflow_dispatch:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "17 */6 * * *"
 
 permissions:
   contents: read
@@ -48,7 +48,7 @@ jobs:
       - name: Prepare fuel network prices
         run: |
           python - <<'PY'
-          import csv, json, urllib.request, datetime
+          import csv, json, urllib.request, datetime, math
           url = "https://azs24.com.ua/vidkryti-dani/tsiny-merezhi.csv"
           out = {"source": "АЗС24", "updated_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(), "prices": []}
           try:
@@ -69,7 +69,7 @@ jobs:
                       avg = float(row.get("avg_uah") or 0)
                   except ValueError:
                       continue
-                  if avg <= 0:
+                  if not math.isfinite(avg) or avg <= 0:
                       continue
                   item = {k: row.get(k, "") for k in ("date", "network", "network_slug", "fuel", "fuel_name", "min_uah", "avg_uah", "max_uah", "prices_count")}
                   out["prices"].append(item)

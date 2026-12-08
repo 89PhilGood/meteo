@@ -4400,7 +4400,8 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
   background:rgba(18,26,40,.68)!important; color:#cbd5e1!important;
   -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
   box-shadow:0 3px 12px rgba(0,0,0,.13)!important;
-  font:500 12px/1 inherit!important; letter-spacing:.01em!important; cursor:pointer!important;
+  font-family:inherit!important; font-size:12px!important; font-weight:500!important;
+  line-height:1!important; letter-spacing:.01em!important; cursor:pointer!important;
   opacity:.94; transition:opacity .35s ease,background-color .25s ease,border-color .25s ease,
     color .25s ease,box-shadow .25s ease,transform .15s ease!important;
 }
@@ -6361,7 +6362,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
  const weatherCard=document.getElementById("weatherCard");
  let releaseFocus=null;
  weatherCard.addEventListener("click",e=>{if(e.target.closest("button,a,input,select"))return;open.click()});
- weatherCard.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open.click()}});
+ weatherCard.addEventListener("keydown",e=>{if(e.target.closest("button,a,input,select"))return;if(e.key==="Enter"||e.key===" "){e.preventDefault();open.click()}});
  const language=()=>{try{return JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}").lang||"uk"}catch(e){return "uk"}};
  const ru=()=>language()==="ru", en=()=>language()==="en";
  const updateLabels=()=>{

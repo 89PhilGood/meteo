@@ -4818,7 +4818,11 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         if(!form||!input||!button||!results)return;
         const language=()=>getLang(),label=(uk,ru,en)=>language()==="en"?en:language()==="ru"?ru:uk;
         const status=message=>{results.textContent=message;};
+        let geocodeRequestId=0,geocodeController=null;
         const selectCity=city=>{
+          geocodeRequestId++;
+          if(geocodeController){geocodeController.abort();geocodeController=null;}
+          button.disabled=false;
           weatherLocation={name:city.name,latitude:city.latitude,longitude:city.longitude,timezone:city.timezone||"auto",country:city.country||""};
           try{localStorage.setItem("meteoWeatherLocation",JSON.stringify(weatherLocation));}catch(e){}
           input.value=city.name;status(label("Місто вибрано. Оновлюємо прогноз…","Город выбран. Обновляем прогноз…","City selected. Updating forecast…"));
@@ -4828,13 +4832,19 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
           event.preventDefault();
           const query=input.value.trim();
           if(query.length<2){status(label("Введіть щонайменше 2 символи.","Введите минимум 2 символа.","Enter at least 2 characters."));return;}
+          const requestId=++geocodeRequestId;
+          if(geocodeController)geocodeController.abort();
+          const controller=new AbortController();geocodeController=controller;
           button.disabled=true;status(label("Шукаємо міста…","Ищем города…","Searching cities…"));
-          const controller=new AbortController(),timeout=window.setTimeout(()=>controller.abort(),10000);
+          const timeout=window.setTimeout(()=>controller.abort(),10000);
           try{
             const params=new URLSearchParams({name:query,count:"8",language:language()==="en"?"en":language()==="ru"?"ru":"uk",format:"json"});
             const response=await fetch("https://geocoding-api.open-meteo.com/v1/search?"+params.toString(),{cache:"no-store",signal:controller.signal});
+            if(requestId!==geocodeRequestId)return;
             if(!response.ok)throw new Error("Geocoding HTTP "+response.status);
-            const payload=await response.json(),places=Array.isArray(payload.results)?payload.results:[];
+            const payload=await response.json();
+            if(requestId!==geocodeRequestId)return;
+            const places=Array.isArray(payload.results)?payload.results:[];
             const valid=places.filter(p=>p&&typeof p.name==="string"&&Number.isFinite(p.latitude)&&p.latitude>=-90&&p.latitude<=90&&Number.isFinite(p.longitude)&&p.longitude>=-180&&p.longitude<=180).slice(0,8);
             if(!valid.length){status(label("Місто не знайдено. Уточніть назву.","Город не найден. Уточните название.","No city found. Try a more specific name."));return;}
             results.textContent="";
@@ -4845,8 +4855,12 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
               option.addEventListener("click",()=>selectCity(city));results.appendChild(option);
             });
           }catch(error){
+            if(requestId!==geocodeRequestId)return;
             status(label("Не вдалося знайти місто. Перевірте підключення та повторіть.","Не удалось найти город. Проверьте подключение и повторите.","City search failed. Check your connection and try again."));
-          }finally{window.clearTimeout(timeout);button.disabled=false;}
+          }finally{
+            window.clearTimeout(timeout);
+            if(requestId===geocodeRequestId){button.disabled=false;if(geocodeController===controller)geocodeController=null;}
+          }
         });
         input.value=weatherLocation.name;
         window.addEventListener("meteo-language-change",()=>{button.textContent=label("Знайти","Найти","Search");input.placeholder=label("Знайти місто…","Найти город…","Search for a city…");});

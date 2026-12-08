@@ -5718,15 +5718,22 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
       if(calendarGrid){
         let swipeStartX=0,swipeStartY=0,swipeTracking=false;
         let lastCalendarWheelAt=0;
-        calendarGrid.addEventListener("wheel",e=>{
-          if(!document.documentElement.classList.contains("device-desktop"))return;
-          if(Math.abs(e.deltaY)<24||Math.abs(e.deltaY)<Math.abs(e.deltaX)*1.15)return;
-          const now=Date.now();
-          if(now-lastCalendarWheelAt<450){e.preventDefault();return;}
-          lastCalendarWheelAt=now;
-          e.preventDefault();
-          shiftCalendarMonth(e.deltaY<0?1:-1);
-        },{passive:false});
+        const calendarCard=calendarGrid.closest(".card-calendar");
+        if(calendarCard){
+          calendarCard.addEventListener("wheel",e=>{
+            if(!document.documentElement.classList.contains("device-desktop")||e.ctrlKey||e.metaKey)return;
+            const target=e.target;
+            if(target&&target.closest&&target.closest("button,input,select,textarea,[contenteditable='true'],.holiday-next"))return;
+            const scale=e.deltaMode===1?16:e.deltaMode===2?(window.innerHeight||800):1;
+            const deltaY=e.deltaY*scale,deltaX=e.deltaX*scale;
+            if(Math.abs(deltaY)<24||Math.abs(deltaY)<Math.abs(deltaX)*1.15)return;
+            const now=Date.now();
+            e.preventDefault();
+            if(now-lastCalendarWheelAt<450)return;
+            lastCalendarWheelAt=now;
+            shiftCalendarMonth(deltaY<0?1:-1);
+          },{passive:false});
+        }
         calendarGrid.addEventListener("touchstart",e=>{
           if(!e.touches||e.touches.length!==1){swipeTracking=false;return;}
           swipeStartX=e.touches[0].clientX;swipeStartY=e.touches[0].clientY;swipeTracking=true;

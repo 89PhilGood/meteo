@@ -4078,26 +4078,26 @@ html[data-theme="light"] .weather-source-note,html[data-theme="light"] .settings
 <style id="ios-fuel-finish-v3">
 /* Fuel panel: native iOS grouped-list treatment in the light appearance */
 html[data-theme="light"] .card-fuel {
-  background:#ffffff !important;
-  border:1px solid rgba(60,60,67,.12) !important;
-  color:#1c1c1e !important;
+  background:var(--card-bg) !important;
+  border:1px solid var(--card-border) !important;
+  color:var(--text-main) !important;
 }
 html[data-theme="light"] .card-fuel .fuel-head {
   padding-bottom:10px;
-  border-bottom:1px solid rgba(60,60,67,.10);
+  border-bottom:1px solid var(--card-border);
   align-items:baseline;
 }
 html[data-theme="light"] .card-fuel #fuelTitle {
-  color:#1c1c1e !important;
+  color:var(--text-main) !important;
   letter-spacing:.075em;
   font-weight:750;
 }
 html[data-theme="light"] .card-fuel #fuelTypeCaption {
-  color:#6d6d72 !important;
+  color:var(--text-muted) !important;
   font-weight:600;
 }
 html[data-theme="light"] .card-fuel .fuel-favorites-heading {
-  color:#6d6d72 !important;
+  color:var(--text-muted) !important;
   letter-spacing:.055em;
   font-size:10px !important;
   margin:12px 2px 6px !important;
@@ -4112,9 +4112,9 @@ html[data-theme="light"] .card-fuel .fuel-favorite-card {
   gap:10px !important;
   min-height:44px !important;
   padding:8px 10px !important;
-  border:1px solid #e5e5eb !important;
+  border:1px solid var(--light-fuel-border) !important;
   border-radius:12px !important;
-  background:#f7f7fa !important;
+  background:var(--light-fuel) !important;
   box-shadow:none !important;
 }
 html[data-theme="light"] .card-fuel .fuel-network-list {
@@ -4124,22 +4124,22 @@ html[data-theme="light"] .card-fuel .fuel-network-list {
 }
 html[data-theme="light"] .card-fuel .fuel-network-card {
   padding:8px 10px 7px !important;
-  border:1px solid #e5e5eb !important;
+  border:1px solid var(--light-fuel-border) !important;
   border-radius:12px !important;
-  background:#f7f7fa !important;
+  background:var(--light-fuel) !important;
   box-shadow:none !important;
   min-width:0;
 }
 html[data-theme="light"] .card-fuel .fuel-network-card:hover {
-  background:#f2f2f7 !important;
-  border-color:#d6d6de !important;
+  background:var(--light-soft) !important;
+  border-color:var(--card-border) !important;
 }
 html[data-theme="light"] .card-fuel .fuel-network-row {
   min-height:24px !important;
   gap:8px;
 }
 html[data-theme="light"] .card-fuel .fuel-network-name {
-  color:#1c1c1e !important;
+  color:var(--text-main) !important;
   font-size:13px !important;
   font-weight:650 !important;
   min-width:0;
@@ -4150,13 +4150,13 @@ html[data-theme="light"] .card-fuel .fuel-network-brand {
   flex-basis:24px;
   margin-right:7px;
   border-radius:8px;
-  background:#e9f2ff !important;
-  border:1px solid #d8e7fb !important;
-  color:#2463a6 !important;
+  background:var(--light-fuel-brand) !important;
+  border:1px solid var(--light-fuel-border) !important;
+  color:var(--accent) !important;
 }
 html[data-theme="light"] .card-fuel .fuel-network-price,
 html[data-theme="light"] .card-fuel .fuel-favorite-price {
-  color:#1c1c1e !important;
+  color:var(--text-main) !important;
   font-size:15px !important;
   font-weight:750 !important;
   letter-spacing:-.02em;
@@ -4164,23 +4164,23 @@ html[data-theme="light"] .card-fuel .fuel-favorite-price {
 html[data-theme="light"] .card-fuel .fuel-network-meta {
   margin:3px 0 0 31px !important;
   padding-top:4px !important;
-  border-top:1px solid #e9e9ee !important;
-  color:#777780 !important;
+  border-top:1px solid var(--light-fuel-border) !important;
+  color:var(--text-muted) !important;
   font-size:10px !important;
 }
 html[data-theme="light"] .card-fuel .fuel-favorite-name {
-  color:#1c1c1e !important;
+  color:var(--text-main) !important;
   font-size:12px !important;
   font-weight:650 !important;
 }
 html[data-theme="light"] .card-fuel .fuel-favorite-meta,
 html[data-theme="light"] .card-fuel .fuel-sub,
 html[data-theme="light"] .card-fuel .fuel-updated {
-  color:#777780 !important;
+  color:var(--text-muted) !important;
 }
 html[data-theme="light"] .card-fuel .fuel-favorite-meta { font-size:10px !important; }
 html[data-theme="light"] .card-fuel .fuel-updated {
-  border-top:1px solid rgba(60,60,67,.09);
+  border-top:1px solid var(--card-border);
   padding-top:7px;
   margin-top:9px;
   font-size:10px !important;

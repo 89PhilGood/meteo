@@ -4857,7 +4857,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         const names=en?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]:ru?["Вс","Пн","Вт","Ср","Чт","Пт","Сб"]:["Нд","Пн","Вт","Ср","Чт","Пт","Сб"];
         const dates=daily.time||[],max=daily.temperature_2m_max||[],min=daily.temperature_2m_min||[],codes=daily.weather_code||[];
         document.getElementById("dailyForecast").innerHTML=dates.slice(0,5).map((date,i)=>{
-          const d=new Date(date+"T12:00:00"),day=i===0?(en?"Today":ru?"Сегодня":"Сьогодні"):names[d.getDay()];
+          const weekday=new Date(date+"T00:00:00Z").getUTCDay(),day=i===0?(en?"Today":ru?"Сегодня":"Сьогодні"):names[weekday];
           return '<div class="daily-item"><strong>'+day+'</strong><span>'+weatherIcon(codes[i])+'</span><strong>'+weatherTemp(max[i])+' / '+weatherTemp(min[i])+'</strong><span class="muted">'+mapWeatherCodeToText(codes[i])+'</span></div>';
         }).join("")||'<span class="weather-city-hint">'+(en?"No forecast available":ru?"Нет прогноза":"Немає прогнозу")+'</span>';
       }
@@ -4931,7 +4931,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         set("weatherHumidity",en?"Humidity":ru?"Влажность":"Вологість",typeof current.relative_humidity_2m==="number"?current.relative_humidity_2m+"%":"--");
         set("weatherWind",en?"Wind":ru?"Ветер":"Вітер",typeof current.wind_speed_10m==="number"?Math.round(current.wind_speed_10m)+(en?" km/h":" км/ч"):"--");
         const times=data.hourly?.time||[],rain=data.hourly?.precipitation_probability||[];
-        const nextIndex=times.findIndex(t=>new Date(t).getTime()>=Date.now());
+        const currentLocalTime=typeof current.time==="string"?current.time:null;\n        const nextIndex=times.findIndex(t=>typeof t==="string"&&(currentLocalTime?t>=currentLocalTime:new Date(t).getTime()>=Date.now()));
         set("weatherRain",en?"Precipitation":ru?"Вероятность осадков":"Імовірність опадів",nextIndex>=0&&typeof rain[nextIndex]==="number"?rain[nextIndex]+"%":"--");
         renderForecast(data);
         const daily=data.daily||{},sunriseIso=Array.isArray(daily.sunrise)?daily.sunrise[0]:null,sunsetIso=Array.isArray(daily.sunset)?daily.sunset[0]:null;
@@ -5683,7 +5683,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
       });
 
       function updateSunArc(now) {
-        const currentMinutes = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+        let localHour=now.getHours(),localMinute=now.getMinutes();\n        const zone=weatherLocation&&weatherLocation.timezone;\n        if(zone&&zone!=="auto"&&window.Intl&&Intl.DateTimeFormat){\n          try{\n            const parts=new Intl.DateTimeFormat("en-GB",{timeZone:zone,hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(now);\n            const hourPart=parts.find(p=>p.type==="hour"),minutePart=parts.find(p=>p.type==="minute");\n            if(hourPart&&minutePart){localHour=Number(hourPart.value);localMinute=Number(minutePart.value);}\n          }catch(e){}\n        }\n        const currentMinutes = localHour * 60 + localMinute + now.getSeconds() / 60;
         const span = Math.max(1, sunTimesMinutes.sunset - sunTimesMinutes.sunrise);
         let progress = (currentMinutes - sunTimesMinutes.sunrise) / span;
         progress = Math.max(0, Math.min(1, progress));
@@ -5770,7 +5770,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         if (!document.hidden) refreshAllData(true);
       });
 
-      window.addEventListener("meteo-weather-location-change",()=>{weatherRequestId++;if(weatherController)weatherController.abort();try{weatherLocation=JSON.parse(localStorage.getItem("meteoWeatherLocation")||"null")||DEFAULT_WEATHER_LOCATION;}catch(e){weatherLocation=DEFAULT_WEATHER_LOCATION;}refreshAllData(true);});
+      window.addEventListener("meteo-weather-location-change",()=>{weatherRequestId++;if(weatherController)weatherController.abort();weatherLocation=loadWeatherLocation();refreshAllData(true);});
       window.addEventListener("meteo-calendar-date-change",()=>{const now=new Date();renderCalendar(now);updateSunArc(now);});
       applyWeatherMode("clear");
       if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)oledEnabled=false;

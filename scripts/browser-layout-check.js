@@ -165,6 +165,34 @@ function overlap(a, b) {
         if (!metrics.htmlClasses.includes("orientation-"+expectedOrientation)) failures.push(device.name+"/"+marketView+": "+expectedOrientation+" class missing");
         if (metrics.htmlWidth > device.width + 1 || metrics.bodyWidth > device.width + 1) failures.push(device.name+"/"+marketView+": horizontal overflow "+metrics.htmlWidth+"/"+metrics.bodyWidth+" > "+device.width);
         if (device.fitViewport && metrics.baselinePageHeight > device.height + 2) failures.push(device.name+"/"+marketView+": default dashboard exceeds one-screen height "+metrics.baselinePageHeight+" > "+device.height);
+        if (expectedOrientation === "portrait" && device.kind !== "desktop") {
+          const scrollCheck = await page.evaluate(() => {
+            const root = document.documentElement;
+            const body = document.body;
+            const before = window.scrollY;
+            const maxScroll = Math.max(0, root.scrollHeight - window.innerHeight);
+            window.scrollTo(0, maxScroll);
+            const after = window.scrollY;
+            return {
+              pageHeight: root.scrollHeight,
+              viewportHeight: window.innerHeight,
+              htmlOverflowY: getComputedStyle(root).overflowY,
+              bodyOverflowY: getComputedStyle(body).overflowY,
+              htmlTouchAction: getComputedStyle(root).touchAction,
+              bodyTouchAction: getComputedStyle(body).touchAction,
+              maxScroll,
+              scrollMoved: after > before
+            };
+          });
+          if (scrollCheck.pageHeight <= scrollCheck.viewportHeight + 2 || scrollCheck.maxScroll <= 0) {
+            failures.push(device.name+"/"+marketView+": portrait page has no vertical scroll range "+JSON.stringify(scrollCheck));
+          }
+          if (!scrollCheck.scrollMoved) failures.push(device.name+"/"+marketView+": portrait programmatic scroll did not move "+JSON.stringify(scrollCheck));
+          if (scrollCheck.htmlOverflowY === "hidden" || scrollCheck.htmlOverflowY === "clip") {
+            failures.push(device.name+"/"+marketView+": portrait root blocks vertical scrolling "+JSON.stringify(scrollCheck));
+          }
+        }
+
         if (metrics.overlaps.length) failures.push(device.name+"/"+marketView+": dashboard cards overlap "+JSON.stringify(metrics.overlaps));
         if (metrics.sectionOverlaps.length) failures.push(device.name+"/"+marketView+": card sections overlap "+JSON.stringify(metrics.sectionOverlaps));
         for (const target of metrics.textTargets) {

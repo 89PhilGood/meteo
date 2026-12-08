@@ -5632,7 +5632,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
  cfg.textColor=typeof cfg.textColor==="string"&&/^#[0-9a-f]{6}$/i.test(cfg.textColor)?cfg.textColor:"";
  cfg.bgColor=typeof cfg.bgColor==="string"&&/^#[0-9a-f]{6}$/i.test(cfg.bgColor)?cfg.bgColor:"";
  cfg.customBg=typeof cfg.customBg==="string"&&new RegExp("^data:image/(jpeg|png|webp);base64,[a-z0-9+/]+=*$","i").test(cfg.customBg)?cfg.customBg:"";
- const save=()=>{try{localStorage.setItem("meteoBentoSettings",JSON.stringify(cfg))}catch(e){}};
+ const save=()=>{try{localStorage.setItem("meteoBentoSettings",JSON.stringify(cfg));return true}catch(e){return false}};
  const apply=()=>{
   document.documentElement.dataset.theme=cfg.theme;
   if(cfg.clockStyle==="neon")cfg.clockStyle="classic";
@@ -5918,8 +5918,8 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
     const scale=Math.min(1,1600/Math.max(img.width,img.height));
     const canvas=document.createElement("canvas");canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
     const ctx=canvas.getContext("2d");ctx.drawImage(img,0,0,canvas.width,canvas.height);
-    try{cfg.customBg=canvas.toDataURL("image/jpeg",.78);save();apply();}
-    catch(err){alert(cfg.lang==="en"?"Could not save the background. Try another image.":cfg.lang==="ru"?"Не удалось сохранить фон. Попробуйте другое изображение.":"Не вдалося зберегти фон. Спробуйте інше зображення.");}
+    try{const previousBg=cfg.customBg;cfg.customBg=canvas.toDataURL("image/jpeg",.78);if(!save()){cfg.customBg=previousBg;throw new Error("Browser storage is full")}apply();}
+    catch(err){alert(cfg.lang==="en"?"Could not save the background. Browser storage may be full. Try a smaller image or remove the current background.":cfg.lang==="ru"?"Не удалось сохранить фон. Возможно, память браузера заполнена. Выберите изображение поменьше или удалите текущий фон.":"Не вдалося зберегти фон. Можливо, пам’ять браузера заповнена. Виберіть менше зображення або приберіть поточний фон.");}
    };
    img.onerror=()=>alert(cfg.lang==="en"?"Could not open this image. Use JPG, PNG, or WebP.":cfg.lang==="ru"?"Не удалось открыть это изображение. Используйте JPG, PNG или WebP.":"Не вдалося відкрити це зображення. Використайте JPG, PNG або WebP.");
    img.src=reader.result;

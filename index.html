@@ -6456,7 +6456,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   const title=String(item&&item.title||"").trim();
   const description=String(item&&item.description||"").toLowerCase();
   const extract=String(item&&item.extract||"").slice(0,420).toLowerCase();
-  const lowValue=/\b(website|web site|dating site|online dating|social networking service|social media platform|mobile application|mobile app|software|company|brand|commercial product|advertising campaign|television series|tv series|film series|album|single by|fictional character|fictional universe|video game|pornographic|disambiguation|list of)\b/i;
+  const lowValue=/\b(website|web site|dating site|online dating|social networking service|social media platform|mobile application|mobile app|software|company|brand|commercial product|advertising campaign|television series|tv series|film series|album|single by|fictional character|fictional universe|video game|pornographic|disambiguation|list of)\b|вебсайт|веб-сайт|сайт знакомств|сайт знайомств|сайтов знакомств|сайтів знайомств|мережа сайтів знайомств|сеть сайтов знакомств|социальная сеть|соціальна мережа|мобильное приложение|мобільний застосунок|компания|компанія|программное обеспечение|програмне забезпечення|торговая марка|торгова марка|телесериал|телесеріал|видеоигра|відеогра|фильм|фільм/i;
   if(!title||lowValue.test(description)||lowValue.test(title)||lowValue.test(extract))return false;
   if(/^(list of|timeline of|index of|outline of)\b/i.test(title))return false;
   return true;

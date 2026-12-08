@@ -25,6 +25,7 @@ assert(/data\.stale===true/.test(html), "Air alert stale-data protection is miss
 assert(/FACT_DISPLAY_INTERVAL=30\*60\*1000/.test(html), "Fact display interval is not 30 minutes");
 assert(/Date\.now\(\)-lastFactShownAt<FACT_DISPLAY_INTERVAL/.test(html), "Fact rotation due check is missing");
 assert(/isInterestingSummary\(item\)/.test(html), "Wikipedia fact quality filter is missing");
+assert(/сайтів знайомств/.test(html), "Localized Wikipedia fact quality filter is missing");
 assert(/fuel:currentFuel\(\)/.test(html), "Fuel station query does not include selected fuel");
 assert(/rel="manifest"/.test(html), "PWA manifest link is missing");
 assert(manifest.name === "DailyHub by PhilGood", "PWA manifest name is incorrect");

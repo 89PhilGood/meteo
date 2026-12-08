@@ -3670,30 +3670,11 @@ html.device-mobile.orientation-portrait .card-weather .weather-moon-item #moonPh
   .card-fuel .fuel-network-card {flex:0 0 auto!important;}
 }
 
-/* Additional themed clock faces: larger dials, Orbit and Studio */
+/* Additional themed clock faces: larger dials and Studio */
 html[data-clock-style="analog"] .analog-clock,
-html[data-clock-style="roman"] .analog-clock,
-html[data-clock-style="orbit"] .analog-clock{
+html[data-clock-style="roman"] .analog-clock{
   width:clamp(148px,20vw,216px);height:clamp(148px,20vw,216px);
 }
-html[data-clock-style="orbit"] .card-clock{align-items:center;text-align:center}
-html[data-clock-style="orbit"] .card-clock .time-block,
-html[data-clock-style="orbit"] .card-clock .clock-progress-wrap{display:none}
-html[data-clock-style="orbit"] .card-clock .analog-clock{display:block;filter:drop-shadow(0 5px 12px rgba(0,0,0,.10))}
-html[data-clock-style="orbit"] .analog-clock:before{
-  content:"";position:absolute;inset:-7px;border:1px solid var(--card-border);
-  border-radius:50%;pointer-events:none;opacity:.9
-}
-html[data-clock-style="orbit"] .analog-clock:after{
-  content:"";position:absolute;left:50%;top:-10px;width:7px;height:7px;
-  margin-left:-3.5px;border-radius:50%;background:var(--accent);
-  box-shadow:0 0 0 4px var(--chip-bg);pointer-events:none
-}
-html[data-clock-style="orbit"] .analog-face{stroke:var(--accent);stroke-width:1.8}
-html[data-clock-style="orbit"] .analog-hour{stroke-width:4.8}
-html[data-clock-style="orbit"] .analog-minute{stroke-width:3.2}
-html[data-clock-style="orbit"] .card-clock .date-line{margin-top:10px;color:var(--text-muted)}
-
 html[data-clock-style="studio"] .card-clock{
   align-items:stretch;justify-content:center;text-align:left;
   background:var(--card-bg);border:1px solid var(--card-border);

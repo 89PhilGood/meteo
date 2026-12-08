@@ -5292,14 +5292,18 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
           document.body.classList.toggle("air-alert-active",state==="active");
            document.body.classList.toggle("air-alert-yellow",state==="yellow");
           el.textContent=label;
-          el.title=en?"Data from Tryvoha.online. This is an informational source, not an official alert channel. Follow local sirens and official alerts.":ru?"Данные Tryvoha.online. Это информационный источник, не официальный канал оповещения. Сверяйтесь с сиренами и приложением «Воздушная тревога».":"Дані Tryvoha.online. Це інформаційне джерело, не офіційний канал оповіщення. Звіряйтеся із сиренами та застосунком «Повітряна тривога».";
+          el.title=en?"Informational source, not an official alert channel. Follow official alerts and local sirens.":ru?"Информационный источник, не официальный канал оповещения. Следите за официальными уведомлениями и сиренами.":"Інформаційне джерело, не офіційний канал оповіщення. Стежте за офіційними повідомленнями та сиренами.";
+          el.setAttribute("aria-label",label+". "+el.title);
           el.href="https://tryvoha.online/";
+          const note=document.getElementById("alertRegionNote");
+          if(note)note.textContent=en?"Informational source only, not an official alert channel. If data is outdated or unavailable, check official alerts and local sirens.":ru?"Только информационный источник, не официальный канал оповещения. Если данные устарели или недоступны, проверяйте официальные уведомления и сирены.":"Лише інформаційне джерело, не офіційний канал оповіщення. Якщо дані застарілі або недоступні, перевіряйте офіційні сповіщення та сирени.";
         };
         try{
           requestTimeout=setTimeout(()=>controller.abort(),10000);
           const response=await fetch("https://tryvoha.online/api/v1/alerts/"+encodeURIComponent(slug),{cache:"no-store",signal:controller.signal});
           if(!response.ok)throw new Error("HTTP "+response.status);
           const data=await response.json();
+          const sourceStale=data.stale===true;
           const districtActive=Array.isArray(data.districts_active)&&data.districts_active.length>0;
           const activeRows=[
             ...(Array.isArray(data.districts_active)?data.districts_active:[]),
@@ -5313,10 +5317,15 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
             (Array.isArray(data.districts)&&data.districts.some(x=>x&&(x.active===true||x.alert===true||x.status==="active")));
           const knownSafe=data.active_anywhere===false||data.active===false||data.alert===false||
             (Array.isArray(data.alerts)&&data.alerts.length===0);
-          if(active&&hasRed)setState("active",(en?"🔴 RED AIR RAID ALERT • ":ru?"🔴 КРАСНАЯ ТРЕВОГА • ":"🔴 ЧЕРВОНА ТРИВОГА • ")+regionName.toLocaleUpperCase());
+          if(active&&sourceStale){
+            const staleLabel=en?"⚠ LAST KNOWN ALERT • DATA OUTDATED • ":ru?"⚠ ПОСЛЕДНЯЯ ТРЕВОГА • ДАННЫЕ УСТАРЕЛИ • ":"⚠ ОСТАННЯ ТРИВОГА • ДАНІ ЗАСТАРІЛІ • ";
+            setState(hasYellow&&!hasRed?"yellow":"active",staleLabel+regionName.toLocaleUpperCase());
+          }
+          else if(active&&hasRed)setState("active",(en?"🔴 RED AIR RAID ALERT • ":ru?"🔴 КРАСНАЯ ТРЕВОГА • ":"🔴 ЧЕРВОНА ТРИВОГА • ")+regionName.toLocaleUpperCase());
           else if(active&&hasYellow)setState("yellow",(en?"🟡 YELLOW THREAT • ":ru?"🟡 ЖЁЛТАЯ УГРОЗА • ":"🟡 ЖОВТА ЗАГРОЗА • ")+regionName.toLocaleUpperCase());
           else if(active)setState("active",(en?"🔴 AIR RAID ALERT • ":ru?"🔴 ТРЕВОГА • ":"🔴 ТРИВОГА • ")+regionName.toLocaleUpperCase());
-          else if(knownSafe)setState("safe","🟢 "+regionName.toLocaleUpperCase()+(en?" • NO ALERT":ru?" • БЕЗ ТРЕВОГИ":" • БЕЗ ТРИВОГИ"));
+          else if(sourceStale)setState("unknown",(en?"⚠ DATA OUTDATED • ":ru?"⚠ ДАННЫЕ УСТАРЕЛИ • ":"⚠ ДАНІ ЗАСТАРІЛІ • ")+regionName.toLocaleUpperCase());
+          else if(knownSafe)setState("safe","🟢 "+regionName.toLocaleUpperCase()+(en?" • NO ALERT":ru?" • БЕЗ ТРЕВОГИ":" • БЕЗ ТРЕВОГИ"));
           else setState("unknown","◌ "+regionName.toLocaleUpperCase()+(en?" • NO DATA":ru?" • НЕТ ДАННЫХ":" • НЕМАЄ ДАНИХ"));
           return requestId===alertRequestId&&!el.classList.contains("unknown");
         }catch(error){

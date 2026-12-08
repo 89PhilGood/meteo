@@ -5727,9 +5727,10 @@ html[data-clock-style="studio"] .card-clock .date-line{
       const seconds=now.getSeconds()+now.getMilliseconds()/1000;
       const minutes=now.getMinutes()+seconds/60;
       const hours=(now.getHours()%12)+minutes/60;
-      analogHour.style.transform="rotate("+(hours*30)+"deg)";
-      analogMinute.style.transform="rotate("+(minutes*6)+"deg)";
-      analogSecond.style.transform="rotate("+(seconds*6)+"deg)";
+      /* SVG rotate() uses the dial's exact center and is reliable in Safari/iOS. */
+      analogHour.setAttribute("transform","rotate("+(hours*30)+" 60 60)");
+      analogMinute.setAttribute("transform","rotate("+(minutes*6)+" 60 60)");
+      analogSecond.setAttribute("transform","rotate("+(seconds*6)+" 60 60)");
     }
     const hm=document.getElementById("clockHM");
     const hourText=String(now.getHours()).padStart(2,"0");

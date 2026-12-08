@@ -8800,6 +8800,64 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
     touch-action:pan-y pinch-zoom!important;
   }
 }
+
+/* Portrait layout: every dashboard block is a full-width vertical section.
+   Landscape rules remain independent and keep the dashboard on one screen. */
+<style id="dailyhub-portrait-single-column-layout">
+@media screen and (orientation:portrait) and (max-width:1100px) {
+  html.device-mobile, html.device-tablet {
+    height:auto!important;
+    min-height:100%!important;
+    max-height:none!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+  }
+  html.device-mobile body, html.device-tablet body {
+    height:auto!important;
+    min-height:100vh!important;
+    min-height:100dvh!important;
+    max-height:none!important;
+    overflow-x:hidden!important;
+    overflow-y:visible!important;
+  }
+  html.device-mobile .dashboard, html.device-tablet .dashboard {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:none!important;
+    grid-auto-rows:auto!important;
+    grid-auto-flow:row!important;
+    align-content:start!important;
+    align-items:stretch!important;
+    width:100%!important;
+    max-width:760px!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    margin:0 auto!important;
+    overflow:visible!important;
+  }
+  html.device-mobile .dashboard>.card, html.device-tablet .dashboard>.card {
+    grid-column:1/-1!important;
+    grid-row:auto!important;
+    width:100%!important;
+    height:auto!important;
+    max-height:none!important;
+    min-width:0!important;
+    overflow-x:hidden!important;
+    overflow-y:visible!important;
+    align-self:stretch!important;
+  }
+  html.device-mobile .dashboard>.ticker-card, html.device-tablet .dashboard>.ticker-card {
+    grid-column:1/-1!important;
+    grid-row:auto!important;
+    width:100%!important;
+    height:auto!important;
+    max-height:none!important;
+    overflow:visible!important;
+  }
+}
+</style>
+
 </style>
 
 </body>

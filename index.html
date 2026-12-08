@@ -4768,11 +4768,14 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         const current=data.current;
         if(!Number.isFinite(current.temperature_2m)||!Number.isInteger(current.weather_code)||current.weather_code<0||current.weather_code>99)return false;
         if(current.is_day!==undefined&&current.is_day!==0&&current.is_day!==1)return false;
-        if(current.apparent_temperature!==undefined&&!Number.isFinite(current.apparent_temperature))return false;
-        if(current.relative_humidity_2m!==undefined&&(!Number.isFinite(current.relative_humidity_2m)||current.relative_humidity_2m<0||current.relative_humidity_2m>100))return false;
-        if(current.wind_speed_10m!==undefined&&(!Number.isFinite(current.wind_speed_10m)||current.wind_speed_10m<0))return false;
-        if(data.hourly!==undefined&&(!data.hourly||typeof data.hourly!=="object"||!Array.isArray(data.hourly.time)||!Array.isArray(data.hourly.precipitation_probability)||data.hourly.time.length!==data.hourly.precipitation_probability.length||data.hourly.precipitation_probability.some(v=>v!==null&&(!Number.isFinite(v)||v<0||v>100))))return false;
-        if(data.daily!==undefined&&(!data.daily||typeof data.daily!=="object"||!Array.isArray(data.daily.time)||!Array.isArray(data.daily.temperature_2m_max)||!Array.isArray(data.daily.temperature_2m_min)||!Array.isArray(data.daily.weather_code)||data.daily.time.length!==data.daily.temperature_2m_max.length||data.daily.time.length!==data.daily.temperature_2m_min.length||data.daily.time.length!==data.daily.weather_code.length||data.daily.time.some(v=>typeof v!=="string"||!/^\\d{4}-\\d{2}-\\d{2}$/.test(v))))return false;
+        if(current.apparent_temperature!==undefined&&current.apparent_temperature!==null&&!Number.isFinite(current.apparent_temperature))return false;
+        if(current.relative_humidity_2m!==undefined&&current.relative_humidity_2m!==null&&(!Number.isFinite(current.relative_humidity_2m)||current.relative_humidity_2m<0||current.relative_humidity_2m>100))return false;
+        if(current.wind_speed_10m!==undefined&&current.wind_speed_10m!==null&&(!Number.isFinite(current.wind_speed_10m)||current.wind_speed_10m<0))return false;
+        // Forecast sections are optional: a partial hourly/daily response must not hide valid current conditions.
+        if(data.hourly!==undefined&&(!data.hourly||typeof data.hourly!=="object"||Array.isArray(data.hourly)))return false;
+        if(data.daily!==undefined&&(!data.daily||typeof data.daily!=="object"||Array.isArray(data.daily)))return false;
+        if(data.hourly&&data.hourly.precipitation_probability!==undefined&&(!Array.isArray(data.hourly.precipitation_probability)||data.hourly.precipitation_probability.some(v=>v!==null&&(!Number.isFinite(v)||v<0||v>100))))return false;
+        if(data.daily&&data.daily.time!==undefined&&(!Array.isArray(data.daily.time)||data.daily.time.some(v=>typeof v!=="string"||!/^\\d{4}-\\d{2}-\\d{2}$/.test(v))))return false;
         return true;
       }
       function weatherTemp(value){return typeof value==="number"&&Number.isFinite(value)?(value>0?"+":"")+Math.round(value)+"°":"--°";}

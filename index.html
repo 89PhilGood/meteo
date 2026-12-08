@@ -6356,14 +6356,14 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
  const scheduleFactRotation=()=>{
   if(factRotationTimer){clearTimeout(factRotationTimer);factRotationTimer=null;}
   const out=$("output");
-  if(!out||document.hidden||!cfg.facts||(cfg.customText||"").trim()||out.hidden||!latestFactText)return;
-  const duration=parseFloat(out.style.getPropertyValue("--ticker-duration"))||18;
+  if(!out||document.hidden||!cfg.facts||(cfg.customText||"").trim()||out.hidden||!latestFactText||factController)return;
+  if(!lastFactShownAt)lastFactShownAt=Date.now();
+  const remaining=Math.max(1000,FACT_DISPLAY_INTERVAL-(Date.now()-lastFactShownAt));
   factRotationTimer=setTimeout(()=>{
    factRotationTimer=null;
    if(document.hidden)return;
    rotateFactIfDue();
-   scheduleFactRotation();
-  },Math.max(3,duration)*1000+350);
+  },remaining);
  };
  const renderTicker=()=>{
   const out=$("output");if(!out)return;
@@ -6452,6 +6452,15 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   history.push({id,at:Date.now()});
   try{localStorage.setItem(FACT_HISTORY_KEY,JSON.stringify(history.slice(-1200)))}catch(e){}
  };
+ const isInterestingSummary=(item)=>{
+  const title=String(item&&item.title||"").trim();
+  const description=String(item&&item.description||"").toLowerCase();
+  const extract=String(item&&item.extract||"").slice(0,420).toLowerCase();
+  const lowValue=/\b(website|web site|dating site|online dating|social networking service|social media platform|mobile application|mobile app|software|company|brand|commercial product|advertising campaign|television series|tv series|film series|album|single by|fictional character|fictional universe|video game|pornographic|disambiguation|list of)\b/i;
+  if(!title||lowValue.test(description)||lowValue.test(title)||lowValue.test(extract))return false;
+  if(/^(list of|timeline of|index of|outline of)\b/i.test(title))return false;
+  return true;
+ };
  const sentenceFromExtract=(value)=>{
   const text=String(value||"").replace(/\s+/g," ").trim();
   if(text.length<55||text.length>1800)return "";
@@ -6479,7 +6488,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
    const link=entity&&entity.sitelinks&&entity.sitelinks[lang+"wiki"];
    if(!link||!link.title)return null;
    const summary=await fetchWikipediaSummary(lang,link.title,signal);
-   if(summary.type!=="standard"||!summary.extract)return null;
+   if(summary.type!=="standard"||!summary.extract||!isInterestingSummary(summary))return null;
    const text=sentenceFromExtract(summary.extract);
    if(!text)return null;
    return {...fact,text,lang,title:summary.title||link.title,updatedAt:Date.now()};
@@ -6488,6 +6497,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
  async function fetchNewFact(force){
   const lang=wikiLanguage();
   if(factController)return;
+  if(!force&&lastFactFetchAt&&Date.now()-lastFactFetchAt<FACT_FETCH_INTERVAL)return;
   const controller=new AbortController();factController=controller;
   const requestId=++factRequestId;
   let timeout=setTimeout(()=>controller.abort(),25000);
@@ -6506,7 +6516,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
     attempts++;
     const item=await fetchWikipediaSummary(lang,null,controller.signal);
     if(requestId!==factRequestId)return;
-    if(!item||item.type!=="standard"||!item.extract)continue;
+    if(!item||item.type!=="standard"||!item.extract||!isInterestingSummary(item))continue;
     const factText=sentenceFromExtract(item.extract);
     if(!factText)continue;
     const title=String(item.title||"").trim();
@@ -6528,7 +6538,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   }finally{
    clearTimeout(timeout);
    if(factController===controller)factController=null;
-   if(requestId===factRequestId){lastFactFetchAt=Date.now();writeFactStore();}
+   if(requestId===factRequestId){lastFactFetchAt=Date.now();writeFactStore();scheduleFactRotation();}
   }
  }
  const showNextFact=()=>{
@@ -6538,14 +6548,21 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   saveFactHistory(next.id);writeFactStore();renderTicker();
  };
  const rotateFactIfDue=()=>{
-  if(factQueue.length)showNextFact();
-  else if(!factController)fetchNewFact(true);
+  if(!latestFactText)return;
+  if(!lastFactShownAt)lastFactShownAt=Date.now();
+  if(Date.now()-lastFactShownAt<FACT_DISPLAY_INTERVAL)return;
+  if(factQueue.length){showNextFact();return;}
+  if(!factController){
+   fetchNewFact(true).then(()=>{
+    if(factQueue.length)showNextFact();
+    else lastFactShownAt=Date.now()-FACT_DISPLAY_INTERVAL+5*60*1000;
+    scheduleFactRotation();
+   });
+  }
  };
  const tickerFactOutput=$("output");
  if(tickerFactOutput)tickerFactOutput.addEventListener("animationiteration",()=>{
   if(!cfg.facts||(cfg.customText||"").trim()||tickerFactOutput.hidden)return;
-  if(factRotationTimer){clearTimeout(factRotationTimer);factRotationTimer=null;}
-  rotateFactIfDue();
   scheduleFactRotation();
  });
  readFactStore();

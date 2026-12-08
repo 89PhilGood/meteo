@@ -5849,7 +5849,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
         if (moonRow) {
           const compact = window.matchMedia && window.matchMedia("(max-width:1050px)").matches;
           const setImportant = (element, styles) => {
-            Object.keys(styles).forEach(property => element.style.setProperty(property, styles[property], "important"));
+            Object.keys(styles).forEach(property => element.style.setProperty(property.replace(/[A-Z]/g, letter => "-" + letter.toLowerCase()), styles[property], "important"));
           };
           setImportant(moonRow, {
             display:"grid",

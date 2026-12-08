@@ -4763,7 +4763,16 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
       }
 
-      function weatherTemp(value){return typeof value==="number"?(value>0?"+":"")+Math.round(value)+"°":"--°";}
+      function isValidWeatherPayload(data){
+        if(!data||!data.current||typeof data.current!=="object")return false;
+        const current=data.current;
+        if(!Number.isFinite(current.temperature_2m)||!Number.isInteger(current.weather_code)||current.weather_code<0||current.weather_code>99)return false;
+        if(current.is_day!==undefined&&current.is_day!==0&&current.is_day!==1)return false;
+        if(data.hourly!==undefined&&(!data.hourly||typeof data.hourly!=="object"||!Array.isArray(data.hourly.time)||!Array.isArray(data.hourly.precipitation_probability)))return false;
+        if(data.daily!==undefined&&(!data.daily||typeof data.daily!=="object"||!Array.isArray(data.daily.time)||!Array.isArray(data.daily.temperature_2m_max)||!Array.isArray(data.daily.temperature_2m_min)||!Array.isArray(data.daily.weather_code)))return false;
+        return true;
+      }
+      function weatherTemp(value){return typeof value==="number"&&Number.isFinite(value)?(value>0?"+":"")+Math.round(value)+"°":"--°";}
       function weatherIcon(code,isDay=true){
         if(code===0)return isDay?"☀️":"🌙";
         if([1,2].includes(code))return "⛅";
@@ -4809,7 +4818,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
             if(!resp.ok)throw new Error("Weather HTTP "+resp.status);
             data=await resp.json();
             if(requestId!==weatherRequestId)return;
-            if(!data||!data.current)throw new Error("Weather response has no current data");
+            if(!isValidWeatherPayload(data))throw new Error("Weather response has invalid current or forecast data");
             lastWeatherError=null;
             break;
           }catch(error){
@@ -4824,7 +4833,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         if(lastWeatherError){
           try{
             const cached=JSON.parse(localStorage.getItem("meteoWeatherCache")||"null");
-            if(cached&&cached.location===loc.name&&cached.data&&cached.data.current&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<36*60*60*1000){data=cached.data;weatherCacheTime=cached.savedAt;lastWeatherError=null;}
+            if(cached&&cached.location===loc.name&&isValidWeatherPayload(cached.data)&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<36*60*60*1000){data=cached.data;weatherCacheTime=cached.savedAt;lastWeatherError=null;}
           }catch(e){}
         }
         if(lastWeatherError)throw lastWeatherError;
@@ -5038,7 +5047,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
           try{localStorage.setItem("meteoNbuRatesCache",JSON.stringify({savedAt:Date.now(),list}))}catch(e){}
         }catch(error){
           let cached=null;try{cached=JSON.parse(localStorage.getItem("meteoNbuRatesCache")||"null")}catch(e){}
-          if(cached&&Array.isArray(cached.list)&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<72*60*60*1000)list=cached.list;
+          if(cached&&Array.isArray(cached.list)&&cached.list.some(item=>item&&item.cc==="USD"&&Number.isFinite(item.rate))&&cached.list.some(item=>item&&item.cc==="EUR"&&Number.isFinite(item.rate))&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<72*60*60*1000)list=cached.list;
           else throw error;
         }
 

@@ -2479,7 +2479,29 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
       .card-calendar { min-height:160px!important; }
       .ticker-card { grid-column:1 / -1; grid-row:auto; }
     }
-</style>
+
+    /* Desktop placement lock: keep calendar in the second dashboard row */
+    @media (min-width:1100px) {
+      .dashboard {
+        display:grid!important;
+        grid-template-columns:repeat(12,minmax(0,1fr))!important;
+        grid-template-rows:minmax(0,1fr) minmax(0,1fr) 44px!important;
+        grid-auto-flow:row!important;
+      }
+      .dashboard > .card-clock { grid-column:1 / span 5!important; grid-row:1!important; }
+      .dashboard > .card-weather { grid-column:6 / span 7!important; grid-row:1!important; }
+      .dashboard > .card-calendar {
+        grid-column:1 / span 7!important;
+        grid-row:2!important;
+        align-self:stretch!important;
+        transform:none!important;
+      }
+      .dashboard > .card-finance,
+      .dashboard > .card-fuel { grid-column:8 / span 5!important; grid-row:2!important; }
+      .dashboard > .ticker-card { grid-column:1 / -1!important; grid-row:3!important; }
+    }
+
+  </style>
   <script>
     (function(){
       try{

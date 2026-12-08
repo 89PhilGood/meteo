@@ -2719,6 +2719,55 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
   .fuel-favorite-price {font-size:15px!important;}
 }
 
+  
+/* Fuel station cards: clear, quiet separation between each network */
+.fuel-network-list {
+  gap:7px!important;
+}
+.fuel-network-card {
+  padding:8px 10px 7px!important;
+  border:1px solid rgba(94,234,212,.18)!important;
+  border-radius:11px!important;
+  background:linear-gradient(135deg,rgba(20,54,62,.48),rgba(12,31,41,.38))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 2px 8px rgba(0,0,0,.10)!important;
+  min-width:0!important;
+  transition:border-color .18s ease,background .18s ease!important;
+}
+.fuel-network-card:hover {
+  border-color:rgba(94,234,212,.34)!important;
+  background:linear-gradient(135deg,rgba(25,65,72,.58),rgba(14,38,48,.48))!important;
+}
+.fuel-network-card .fuel-network-row {
+  min-height:25px!important;
+}
+.fuel-network-card .fuel-network-meta {
+  margin-left:30px!important;
+  padding-top:3px!important;
+  border-top:1px solid rgba(148,163,184,.09)!important;
+}
+.fuel-favorite-list {
+  gap:6px!important;
+}
+.fuel-favorite-card {
+  padding:7px 9px!important;
+  border:1px solid rgba(94,234,212,.16)!important;
+  border-radius:10px!important;
+  background:rgba(17,45,54,.42)!important;
+  min-height:34px!important;
+}
+@media (min-width:768px) and (max-width:1099px) {
+  .fuel-network-card {padding:7px 8px!important;border-radius:10px!important;}
+  .fuel-network-list {gap:6px!important;}
+}
+@media (max-width:767px) {
+  .fuel-network-card {padding:7px 8px!important;border-radius:9px!important;}
+  .fuel-network-card .fuel-network-meta {margin-left:28px!important;}
+  .fuel-favorite-card {padding:6px 7px!important;}
+}
+@media (prefers-reduced-motion:reduce) {
+  .fuel-network-card {transition:none!important;}
+}
+
   </style>
   <script>
     (function(){
@@ -4487,7 +4536,7 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
    return {...st,shownPrice:p&&Number(p.price)>0?p.price:(fallback?Number(fallback.avg_uah):null),priceKind:p?(String(p.level||"").toLowerCase().match(/station|точн|individual|АЗС/i)?"station":"source"):(fallback?"network":"none"),priceDate:fallback?.date||""};
   }).sort((a,b)=>(a.shownPrice??Infinity)-(b.shownPrice??Infinity));
   rows.slice(0,5).forEach(st=>{
-   const row=document.createElement("div");row.className="fuel-favorite-row";
+   const row=document.createElement("div");row.className="fuel-favorite-row fuel-favorite-card";
    const badge=document.createElement("b");badge.className="fuel-network-brand";badge.textContent=brandCode(st.network||st.name);
    const info=document.createElement("div");info.className="fuel-favorite-info";
    const name=document.createElement("div");name.className="fuel-favorite-name";name.textContent=st.name||st.network||"АЗС";
@@ -4508,7 +4557,7 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
   if(!loaded){const diagnostic=document.createElement("div");diagnostic.className="fuel-sub";diagnostic.style.whiteSpace="pre-wrap";diagnostic.style.overflowWrap="anywhere";diagnostic.textContent="Диагностика топлива: "+fuelDiagnosticMessage;box.append(diagnostic);return}
   if(!favorites.length&&!rows.length){box.innerHTML='<div class="fuel-sub">'+(en?"No prices available for this fuel type at the selected networks.":ru?"Для выбранных сетей пока нет цены на этот вид топлива.":"Для вибраних мереж поки немає ціни на цей вид пального.")+'</div>';return}
   rows.slice(0,favorites.length?3:6).forEach(row=>{
-   const wrap=document.createElement("div"),line=document.createElement("div");line.className="fuel-network-row";
+   const wrap=document.createElement("div"),line=document.createElement("div");wrap.className="fuel-network-card";line.className="fuel-network-row";
    const name=document.createElement("span");name.className="fuel-network-name";
    const badge=document.createElement("b");badge.className="fuel-network-brand";badge.textContent=brandCode(row.network);
    const label=document.createElement("span");label.textContent=row.network;name.append(badge,label);

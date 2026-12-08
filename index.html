@@ -4768,8 +4768,11 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         const current=data.current;
         if(!Number.isFinite(current.temperature_2m)||!Number.isInteger(current.weather_code)||current.weather_code<0||current.weather_code>99)return false;
         if(current.is_day!==undefined&&current.is_day!==0&&current.is_day!==1)return false;
-        if(data.hourly!==undefined&&(!data.hourly||typeof data.hourly!=="object"||!Array.isArray(data.hourly.time)||!Array.isArray(data.hourly.precipitation_probability)))return false;
-        if(data.daily!==undefined&&(!data.daily||typeof data.daily!=="object"||!Array.isArray(data.daily.time)||!Array.isArray(data.daily.temperature_2m_max)||!Array.isArray(data.daily.temperature_2m_min)||!Array.isArray(data.daily.weather_code)))return false;
+        if(current.apparent_temperature!==undefined&&!Number.isFinite(current.apparent_temperature))return false;
+        if(current.relative_humidity_2m!==undefined&&(!Number.isFinite(current.relative_humidity_2m)||current.relative_humidity_2m<0||current.relative_humidity_2m>100))return false;
+        if(current.wind_speed_10m!==undefined&&(!Number.isFinite(current.wind_speed_10m)||current.wind_speed_10m<0))return false;
+        if(data.hourly!==undefined&&(!data.hourly||typeof data.hourly!=="object"||!Array.isArray(data.hourly.time)||!Array.isArray(data.hourly.precipitation_probability)||data.hourly.time.length!==data.hourly.precipitation_probability.length||data.hourly.precipitation_probability.some(v=>v!==null&&(!Number.isFinite(v)||v<0||v>100))))return false;
+        if(data.daily!==undefined&&(!data.daily||typeof data.daily!=="object"||!Array.isArray(data.daily.time)||!Array.isArray(data.daily.temperature_2m_max)||!Array.isArray(data.daily.temperature_2m_min)||!Array.isArray(data.daily.weather_code)||data.daily.time.length!==data.daily.temperature_2m_max.length||data.daily.time.length!==data.daily.temperature_2m_min.length||data.daily.time.length!==data.daily.weather_code.length||data.daily.time.some(v=>typeof v!=="string"||!/^\\d{4}-\\d{2}-\\d{2}$/.test(v))))return false;
         return true;
       }
       function weatherTemp(value){return typeof value==="number"&&Number.isFinite(value)?(value>0?"+":"")+Math.round(value)+"°":"--°";}
@@ -4860,7 +4863,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         const heading=document.querySelector(".card-weather .weather-head .section-label");
         if(heading)heading.textContent=(en?"WEATHER • ": "ПОГОДА • ")+displayCity.toLocaleUpperCase(en?"en-US":ru?"ru-RU":"uk-UA");
         const set=(id,label,value)=>{const el=document.getElementById(id);if(el)el.textContent=label+": "+value;};
-        set("weatherFeels",en?"Feels like":ru?"Ощущается":"Відчувається",weatherTemp(current.apparent_temperature)+"°C");
+        set("weatherFeels",en?"Feels like":ru?"Ощущается":"Відчувається",weatherTemp(current.apparent_temperature)+"C");
         set("weatherHumidity",en?"Humidity":ru?"Влажность":"Вологість",typeof current.relative_humidity_2m==="number"?current.relative_humidity_2m+"%":"--");
         set("weatherWind",en?"Wind":ru?"Ветер":"Вітер",typeof current.wind_speed_10m==="number"?Math.round(current.wind_speed_10m)+(en?" km/h":" км/ч"):"--");
         const times=data.hourly?.time||[],rain=data.hourly?.precipitation_probability||[];

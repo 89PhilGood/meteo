@@ -3185,6 +3185,38 @@ html.device-mobile.orientation-portrait .card-weather .weather-moon-item #moonPh
   font-size:calc((10px) * var(--ui-scale,1))!important;
 }
 
+ 
+    /* User-selectable clock presentations. One clock engine drives every style. */
+    .analog-clock{display:none;width:clamp(104px,16vw,176px);height:clamp(104px,16vw,176px);margin:4px auto 2px;flex:0 0 auto}
+    .analog-clock svg{display:block;width:100%;height:100%;overflow:visible}
+    .analog-face{fill:rgba(255,255,255,.025);stroke:rgba(148,163,184,.42);stroke-width:1.5}
+    .analog-inner{fill:var(--accent)}
+    .analog-hand{stroke-linecap:round;transform-origin:60px 60px}
+    .analog-hour{stroke:var(--text-main);stroke-width:4.2}
+    .analog-minute{stroke:var(--text-main);stroke-width:2.8}
+    .analog-second{stroke:var(--accent);stroke-width:1.2}
+    html[data-clock-style="analog"] .card-clock{align-items:center;text-align:center}
+    html[data-clock-style="analog"] .card-clock .time-block,
+    html[data-clock-style="analog"] .card-clock .clock-progress-wrap{display:none}
+    html[data-clock-style="analog"] .card-clock .analog-clock{display:block}
+    html[data-clock-style="analog"] .card-clock .date-line{margin-top:8px}
+    html[data-clock-style="minimal"] .card-clock .clock-heading,
+    html[data-clock-style="minimal"] .card-clock .clock-progress-wrap{display:none}
+    html[data-clock-style="minimal"] .card-clock .date-line{margin-top:8px;color:var(--text-muted);font-weight:500}
+    html[data-clock-style="neon"] .card-clock .time-hm{text-shadow:0 0 12px rgba(56,189,248,.35),0 0 30px rgba(56,189,248,.16)}
+    html[data-clock-style="neon"] .card-clock .clock-bar-track{height:7px;background:rgba(56,189,248,.12)}
+    html[data-clock-style="neon"] .card-clock .clock-bar-fill{box-shadow:0 0 12px rgba(56,189,248,.9),0 0 24px rgba(56,189,248,.38)}
+    html[data-clock-style="split"] .card-clock .time-hm{letter-spacing:.075em;font-variant-numeric:tabular-nums}
+    html[data-clock-style="split"] .card-clock .time-block{gap:12px}
+    html[data-clock-style="split"] .card-clock .date-line{letter-spacing:.08em;text-transform:uppercase;font-size:calc((13px) * var(--ui-scale,1))}
+    html[data-clock-style="flip"] .card-clock .time-hm{font-variant-numeric:tabular-nums;text-shadow:0 2px 0 rgba(255,255,255,.08)}
+    @media(max-width:600px){
+      .analog-clock{width:clamp(92px,25vw,132px);height:clamp(92px,25vw,132px)}
+      html[data-clock-style="analog"] .card-clock{padding-top:10px;padding-bottom:10px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      html[data-clock-style="neon"] .card-clock .time-hm{ text-shadow:none }
+    }
 </style>
   <script>
     (function(){
@@ -3618,6 +3650,15 @@ html.device-mobile.orientation-portrait .card-weather .weather-moon-item #moonPh
   <section class="card card-clock">
     <div class="clock-heading"><div class="section-label">ЧАСЫ</div></div>
     <div class="time-block"><span id="clockHM" class="time-hm">--:--</span><span id="alarmIndicator" class="alarm-indicator" aria-label="Будильник включён" title="Будильник включён" hidden>🔔</span></div>
+    <div class="analog-clock" id="analogClock" aria-hidden="true">
+      <svg viewBox="0 0 120 120" role="presentation">
+        <circle class="analog-face" cx="60" cy="60" r="54"></circle>
+        <circle class="analog-inner" cx="60" cy="60" r="2.5"></circle>
+        <line class="analog-hand analog-hour" id="analogHour" x1="60" y1="60" x2="60" y2="32"></line>
+        <line class="analog-hand analog-minute" id="analogMinute" x1="60" y1="60" x2="60" y2="18"></line>
+        <line class="analog-hand analog-second" id="analogSecond" x1="60" y1="66" x2="60" y2="13"></line>
+      </svg>
+    </div>
     <div class="clock-progress-wrap" aria-label="Прогресс текущей минуты">
       <div class="clock-bar-track" role="progressbar" aria-label="Прошедшие секунды текущей минуты" aria-valuemin="0" aria-valuemax="59" aria-valuenow="0">
         <div id="clockSecBar" class="clock-bar-fill"></div>
@@ -3749,6 +3790,15 @@ html.device-mobile.orientation-portrait .card-weather .weather-moon-item #moonPh
    <div id="gsFuelStations" class="fuel-stations-list"></div>
    <p class="settings-note" id="gsFuelNote">Цены отдельных станций показываются только если источник их предоставляет. Иначе используется средняя цена сети.</p>
   </div>
+  <h3>Стиль часов</h3>
+  <label class="setting-row"><span id="gsClockStyleLabel">Отображение часов</span><select id="gsClockStyle">
+   <option value="classic">Classic · Классические</option>
+   <option value="flip">Flip · Перекидные</option>
+   <option value="analog">Analog · Стрелочные</option>
+   <option value="neon">Neon · Неоновый акцент</option>
+   <option value="split">Split · Раздельные цифры</option>
+   <option value="minimal">Minimal · Минимализм</option>
+  </select></label>
   <h3>Внешний вид</h3>
   <label class="setting-row"><span>Тема</span><select id="gsTheme"><option value="dark">Тёмная</option><option value="light">Светлая</option></select></label>
   <label class="setting-row"><span>Цветовая схема</span><select id="gsPalette">
@@ -4867,12 +4917,13 @@ html.device-mobile.orientation-portrait .card-weather .weather-moon-item #moonPh
 <script>
 (function(){
  const $=id=>document.getElementById(id);
- const defaults={theme:"dark",palette:"cyan",font:"system",scale:1,news:true,feed:"tsn",speed:100,lang:"uk",church:true,customText:"",textColor:"",bgColor:"",customBg:"",marketView:"rates"};
+ const defaults={theme:"dark",palette:"cyan",font:"system",scale:1,news:true,feed:"tsn",speed:100,lang:"uk",church:true,customText:"",textColor:"",bgColor:"",customBg:"",marketView:"rates",clockStyle:"classic"};
  let cfg={...defaults};
  try{cfg={...cfg,...JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}")}}catch(e){}
  const save=()=>{try{localStorage.setItem("meteoBentoSettings",JSON.stringify(cfg))}catch(e){}};
  const apply=()=>{
   document.documentElement.dataset.theme=cfg.theme;
+  document.documentElement.dataset.clockStyle=cfg.clockStyle||"classic";
   const showFuel=cfg.marketView==="fuel";
   const financeCard=$("financeCard"),fuelCard=$("fuelCard"),fuelSettings=$("fuelSettingsGroup");
   if(financeCard)financeCard.classList.toggle("market-hidden",showFuel);
@@ -4909,6 +4960,7 @@ html.device-mobile.orientation-portrait .card-weather .weather-moon-item #moonPh
   });
   $("globalSettingsBtn").title=en?"Settings":ru?"Настройки":"Налаштування";
   $("globalSettingsBtn").setAttribute("aria-label",en?"Settings":ru?"Настройки":"Налаштування");
+  $("gsClockStyle").value=cfg.clockStyle||"classic";
   $("gsTheme").value=cfg.theme;$("gsPalette").value=cfg.palette||"cyan";$("gsFont").value=cfg.font;$("gsScale").value=cfg.scale;
   $("gsMarketView").value=cfg.marketView||"rates";
   $("gsMarketView").options[0].text=en?"Exchange rates":ru?"Курсы валют":"Курси валют";$("gsMarketView").options[1].text=en?"Fuel prices":ru?"Цены на топливо":"Ціни на пальне";
@@ -5004,6 +5056,7 @@ html.device-mobile.orientation-portrait .card-weather .weather-moon-item #moonPh
  panel.addEventListener("click",e=>{if(e.target===panel)close()});
  document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
  $("gsLang").addEventListener("change",e=>{cfg.lang=e.target.value;save();apply();$("refreshNowBtn").click()});
+ $("gsClockStyle").addEventListener("change",e=>{cfg.clockStyle=e.target.value;save();apply()});
  $("gsTheme").addEventListener("change",e=>{cfg.theme=e.target.value;save();apply()});
  $("gsMarketView").addEventListener("change",e=>{cfg.marketView=e.target.value;save();apply()});
  $("gsPalette").addEventListener("change",e=>{cfg.palette=e.target.value;save();apply()});
@@ -5534,6 +5587,17 @@ html.device-mobile.orientation-portrait .card-weather .weather-moon-item #moonPh
   let lastCalendarDate="";
   function updateDashboardClock(){
     const now=new Date();
+    const analogHour=document.getElementById("analogHour");
+    const analogMinute=document.getElementById("analogMinute");
+    const analogSecond=document.getElementById("analogSecond");
+    if(analogHour&&analogMinute&&analogSecond){
+      const seconds=now.getSeconds()+now.getMilliseconds()/1000;
+      const minutes=now.getMinutes()+seconds/60;
+      const hours=(now.getHours()%12)+minutes/60;
+      analogHour.style.transform="rotate("+(hours*30)+"deg)";
+      analogMinute.style.transform="rotate("+(minutes*6)+"deg)";
+      analogSecond.style.transform="rotate("+(seconds*6)+"deg)";
+    }
     const hm=document.getElementById("clockHM");
     const secBar=document.getElementById("clockSecBar");
     if(secBar){

@@ -1157,12 +1157,15 @@ html[data-theme="light"] .alarm-time{color-scheme:light}
       .weather-daylight{grid-column:1/-1}
     }
 
-    /* Единственная погодная сцена находится на общем слое экрана.
-       Карточка погоды не запускает собственную конкурирующую анимацию. */
+    /* Плавное движение погодного символа, независимо от фоновых эффектов. */
     .card-weather{position:relative;overflow:hidden}
     .card-weather::before{content:none!important}
-    .card-weather .weather-icon{animation:none!important;will-change:auto!important}
-    @media (prefers-reduced-motion:reduce){.card-weather .weather-icon{animation:none!important}}
+    @keyframes weatherIconFloat{
+      0%,100%{transform:translateY(0) scale(1)}
+      50%{transform:translateY(-3px) scale(1.045)}
+    }
+    .card-weather .weather-icon{animation:weatherIconFloat 4.8s ease-in-out infinite;will-change:transform}
+    @media (prefers-reduced-motion:reduce){.card-weather .weather-icon{animation:none!important;will-change:auto!important}}
 
 
 
@@ -3001,7 +3004,7 @@ html *::-webkit-scrollbar {
 html.device-mobile .weather-layer { opacity:.42; }
 html.device-mobile .particle { will-change:auto; }
 html.device-mobile .card-weather::before { content:none!important; }
-html.device-mobile .card-weather .weather-icon { animation:none!important; will-change:auto!important; }
+html.device-mobile .card-weather .weather-icon { will-change:auto; }
 html.device-mobile .sun-glow,
 html.device-mobile .moon-glow { animation-duration:10s!important; }
 

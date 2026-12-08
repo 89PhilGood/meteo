@@ -5546,8 +5546,8 @@ html[data-theme="light"] .card-fuel .fuel-network-list.fuel-network-muted { opac
   $("gsTheme").value=cfg.theme;$("gsPalette").value=cfg.palette||"cyan";$("gsFont").value=cfg.font;$("gsScale").value=cfg.scale;
   $("gsMarketView").value=cfg.marketView||"rates";
   $("gsMarketView").options[0].text=en?"Exchange rates":ru?"Курсы валют":"Курси валют";$("gsMarketView").options[1].text=en?"Fuel prices":ru?"Цены на топливо":"Ціни на пальне";
-  $("gsTextColor").value=cfg.textColor|| (cfg.theme==="light"?"#172334":"#f3f4f6");
-  $("gsBgColor").value=cfg.bgColor|| (cfg.theme==="light"?"#e9eef5":"#050b14");
+  $("gsTextColor").value=cfg.textColor|| (cfg.theme==="light"?"#1c1c1e":"#f3f4f6");
+  $("gsBgColor").value=cfg.bgColor|| (cfg.theme==="light"?"#f2f2f7":"#050b14");
   $("gsNewsOn").checked=cfg.news;$("gsChurchOn").checked=cfg.church!==false;$("gsFeed").value=cfg.feed;$("gsSpeed").value=cfg.speed;
   $("gsCustomText").value=cfg.customText||"";$("gsCustomText").placeholder=en?"Enter your text…":ru?"Введите свой текст…":"Введіть власний текст…";$("gsCustomTextNote").textContent=en?"Your text will be saved on this device and shown with the news.":ru?"Текст сохранится на этом устройстве и будет показываться вместе с новостями.":"Текст збережеться на цьому пристрої та показуватиметься разом із новинами.";
   if(en){
@@ -5672,9 +5672,10 @@ html[data-theme="light"] .card-fuel .fuel-network-list.fuel-network-muted { opac
    "Обновить":{uk:"Оновити",ru:"Обновить",en:"Refresh"},
    "Сбросить":{uk:"Скинути",ru:"Сбросить",en:"Reset"},
    "Готово ✕":{uk:"Готово ✕",ru:"Готово ✕",en:"Done ✕"},
-   "Настройки панели":{uk:"Налаштування панелі",ru:"Настройки панели",en:"Dashboard settings"}
+   "Настройки панели":{uk:"Налаштування панелі",ru:"Настройки панели",en:"Dashboard settings"},
+   "Параметры сохраняются в этом браузере. Новости загружаются из RSS выбранного источника; доступность зависит от RSS-прокси и самого сайта.":{uk:"Налаштування зберігаються в цьому браузері. Новини завантажуються з RSS вибраного джерела; доступність залежить від RSS-проксі та самого сайту.",ru:"Настройки сохраняются в этом браузере. Новости загружаются из RSS выбранного источника; доступность зависит от RSS-прокси и самого сайта.",en:"Settings are saved in this browser. News is loaded from the selected RSS source; availability depends on the RSS proxy and the source website."}
   };
-  document.querySelectorAll("#globalSettings h3,#globalSettings .setting-row span,#globalSettings .settings-top strong,#globalSettings .settings-top button,#globalSettings .fuel-settings-heading,#globalSettings #gsRefresh,#globalSettings #personalDatesExport,#globalSettings #personalDatesCopy,#globalSettings #gsResetAppearance").forEach(el=>{
+  document.querySelectorAll("#globalSettings h3,#globalSettings .setting-row span,#globalSettings .settings-top strong,#globalSettings .settings-top button,#globalSettings .fuel-settings-heading,#globalSettings .settings-note,#globalSettings #gsRefresh,#globalSettings #personalDatesExport,#globalSettings #personalDatesCopy,#globalSettings #gsResetAppearance").forEach(el=>{
    const key=el.dataset.baseText||(el.dataset.baseText=el.textContent.trim());
    const value=settingsCopy[key]&&settingsCopy[key][cfg.lang];
    if(value)el.textContent=value;

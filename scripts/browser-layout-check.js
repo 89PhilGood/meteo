@@ -1,0 +1,179 @@
+const fs = require("fs");
+const http = require("http");
+const path = require("path");
+const { chromium } = require("playwright");
+
+const root = process.cwd();
+const screenshotDir = path.join(root, "layout-screenshots");
+fs.mkdirSync(screenshotDir, { recursive: true });
+
+const mime = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".webmanifest": "application/manifest+json",
+  ".svg": "image/svg+xml"
+};
+
+const server = http.createServer((req, res) => {
+  let pathname;
+  try { pathname = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname); }
+  catch (_) { res.writeHead(400); res.end(); return; }
+  const relative = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
+  const file = path.resolve(root, relative);
+  if (!file.startsWith(root + path.sep) && file !== path.join(root, "index.html")) {
+    res.writeHead(403); res.end(); return;
+  }
+  fs.readFile(file, (error, data) => {
+    if (error) { res.writeHead(404); res.end("Not found"); return; }
+    res.writeHead(200, { "Content-Type": mime[path.extname(file)] || "application/octet-stream", "Cache-Control": "no-store" });
+    res.end(data);
+  });
+});
+
+const devices = [
+  { name: "iphone-compact", width: 568, height: 320, kind: "phone", ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" },
+  { name: "iphone-se", width: 667, height: 375, kind: "phone", ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" },
+  { name: "android-compact", width: 640, height: 360, kind: "phone", ua: "Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36" },
+  { name: "android-large", width: 915, height: 412, kind: "phone", ua: "Mozilla/5.0 (Linux; Android 15; Pixel 9 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36" },
+  { name: "ipad-mini", width: 1024, height: 768, kind: "tablet", ua: "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" },
+  { name: "ipad-air", width: 1180, height: 820, kind: "tablet", ua: "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" },
+  { name: "ipad-pro", width: 1366, height: 1024, kind: "tablet", ua: "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" },
+  { name: "android-tablet", width: 1280, height: 800, kind: "tablet", ua: "Mozilla/5.0 (Linux; Android 15; SM-X900) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" },
+  { name: "very-short-landscape", width: 568, height: 240, kind: "phone", ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" }
+];
+
+function overlap(a, b) {
+  return Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+    Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+}
+
+(async () => {
+  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  const base = "http://127.0.0.1:" + server.address().port + "/";
+  const browser = await chromium.launch({ headless: true });
+  const failures = [];
+  let screenshots = 0;
+
+  try {
+    for (const device of devices) {
+      for (const marketView of ["rates", "fuel"]) {
+        const context = await browser.newContext({
+          viewport: { width: device.width, height: device.height },
+          deviceScaleFactor: 1,
+          isMobile: true,
+          hasTouch: true,
+          userAgent: device.ua,
+          serviceWorkers: "block"
+        });
+        const page = await context.newPage();
+        const pageErrors = [];
+        page.on("pageerror", error => pageErrors.push(error.message));
+        await page.addInitScript(view => {
+          let saved = {};
+          try { saved = JSON.parse(localStorage.getItem("meteoBentoSettings") || "{}"); } catch (_) {}
+          localStorage.setItem("meteoBentoSettings", JSON.stringify({ ...saved, marketView: view }));
+        }, marketView);
+        await page.route("**/*", route => {
+          const url = route.request().url();
+          if (url.startsWith(base)) return route.continue();
+          return route.abort();
+        });
+
+        await page.goto(base, { waitUntil: "domcontentloaded", timeout: 20000 });
+        await page.waitForTimeout(900);
+
+        const metrics = await page.evaluate(() => {
+          const rect = element => {
+            const r = element.getBoundingClientRect();
+            return { left:r.left, right:r.right, top:r.top, bottom:r.bottom, width:r.width, height:r.height };
+          };
+          const visible = element => {
+            const s = getComputedStyle(element);
+            return s.display !== "none" && s.visibility !== "hidden" && !element.classList.contains("market-hidden");
+          };
+          const dashboard = document.querySelector(".dashboard");
+          const cards = [...dashboard.children].filter(visible);
+          const cardRects = cards.map(element => ({ id:element.id || element.className, rect:rect(element), overflowY:getComputedStyle(element).overflowY }));
+          const overlaps = [];
+          for (let i=0;i<cardRects.length;i++) for (let j=i+1;j<cardRects.length;j++) {
+            if (Math.min(cardRects[i].rect.right,cardRects[j].rect.right)-Math.max(cardRects[i].rect.left,cardRects[j].rect.left)>1 &&
+                Math.min(cardRects[i].rect.bottom,cardRects[j].rect.bottom)-Math.max(cardRects[i].rect.top,cardRects[j].rect.top)>1) {
+              overlaps.push([cardRects[i].id,cardRects[j].id]);
+            }
+          }
+          const sections = [
+            [".card-weather",[".weather-primary",".weather-sun-panel"]],
+            [".card-calendar",[".calendar-head",".week-grid",".holiday-next"]],
+            [".card-clock",[".clock-heading",".time-block",".clock-progress-wrap",".date-line"]],
+            [".card-finance",[".section-label",".rates-grid"]],
+            [".card-fuel",[".fuel-head",".fuel-favorite-list",".fuel-network-list",".fuel-updated"]]
+          ];
+          const sectionOverlaps = [];
+          for (const [cardSelector, childSelectors] of sections) {
+            const card=document.querySelector(cardSelector);
+            if(!card||!visible(card))continue;
+            const children=childSelectors.map(selector=>card.querySelector(selector)).filter(el=>el&&visible(el)).map(el=>({selector:el.className||el.id,rect:rect(el)}));
+            for(let i=0;i<children.length;i++)for(let j=i+1;j<children.length;j++){
+              const a=children[i].rect,b=children[j].rect;
+              if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>2 && Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2) sectionOverlaps.push([cardSelector,children[i].selector,children[j].selector]);
+            }
+          }
+          return {
+            width:innerWidth,height:innerHeight,
+            htmlWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,
+            htmlClasses:document.documentElement.className,
+            cards:cardRects,overlaps,sectionOverlaps,
+            dashboard:rect(dashboard),
+            pageHeight:document.documentElement.scrollHeight
+          };
+        });
+
+        const expectedClass = device.kind === "phone" ? "device-mobile" : "device-tablet";
+        if (!metrics.htmlClasses.includes(expectedClass)) failures.push(device.name+"/"+marketView+": wrong device class "+metrics.htmlClasses);
+        if (!metrics.htmlClasses.includes("orientation-landscape")) failures.push(device.name+"/"+marketView+": landscape class missing");
+        if (metrics.htmlWidth > device.width + 1 || metrics.bodyWidth > device.width + 1) failures.push(device.name+"/"+marketView+": horizontal overflow "+metrics.htmlWidth+"/"+metrics.bodyWidth+" > "+device.width);
+        if (metrics.overlaps.length) failures.push(device.name+"/"+marketView+": dashboard cards overlap "+JSON.stringify(metrics.overlaps));
+        if (metrics.sectionOverlaps.length) failures.push(device.name+"/"+marketView+": card sections overlap "+JSON.stringify(metrics.sectionOverlaps));
+        for (const card of metrics.cards) {
+          if (card.rect.left < -1 || card.rect.right > device.width + 1) failures.push(device.name+"/"+marketView+": card outside horizontal viewport "+card.id);
+          if (card.overflowY === "hidden" || card.overflowY === "clip") failures.push(device.name+"/"+marketView+": vertical clipping on "+card.id);
+        }
+
+        const file = path.join(screenshotDir, device.name+"-"+marketView+".png");
+        await page.screenshot({ path:file, fullPage:true });
+        screenshots++;
+
+        // Settings must remain reachable on short landscape screens.
+        await page.evaluate(() => document.getElementById("globalSettingsBtn").click());
+        await page.waitForTimeout(100);
+        const modal = await page.evaluate(() => {
+          const sheet=document.querySelector("#globalSettings .settings-sheet");
+          const r=sheet.getBoundingClientRect(),s=getComputedStyle(sheet);
+          return {top:r.top,bottom:r.bottom,height:r.height,overflowY:s.overflowY,viewport:innerHeight};
+        });
+        if (modal.top < -1 || modal.bottom > device.height + 1 || modal.overflowY !== "auto") {
+          failures.push(device.name+"/"+marketView+": settings sheet not scroll-safe "+JSON.stringify(modal));
+        }
+        if (pageErrors.length) failures.push(device.name+"/"+marketView+": JavaScript errors "+pageErrors.join(" | "));
+        await context.close();
+        console.log("PASS",device.name,marketView,JSON.stringify({width:metrics.width,height:metrics.height,pageHeight:metrics.pageHeight,cards:metrics.cards.length}));
+      }
+    }
+  } finally {
+    await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+
+  console.log("Landscape screenshots:",screenshots);
+  if (failures.length) {
+    console.error("LANDSCAPE LAYOUT FAILURES:\n"+failures.join("\n"));
+    process.exitCode=1;
+  } else {
+    console.log("All landscape device and market-layout checks passed.");
+  }
+})().catch(error => {
+  console.error(error);
+  process.exitCode=1;
+  server.close();
+});

@@ -38,7 +38,7 @@ jobs:
           key: ${{ runner.os }}-meteo-legacy-babel-7.26.10-preset-7.26.9-postcss-8.5.3
 
       - name: Install legacy build dependencies
-        run: npm install --no-save --package-lock=false @babel/core@7.26.10 @babel/preset-env@7.26.9 postcss@8.5.3
+        run: npm install --no-save --package-lock=false @babel/core@7.26.10 @babel/preset-env@7.26.9 postcss@8.5.3 playwright@1.56.1
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
@@ -130,6 +130,20 @@ jobs:
 
       - name: Build Safari 12 compatible application
         run: npm run build:legacy
+
+      - name: Install Chromium for responsive layout tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Verify landscape layouts on touch devices
+        run: npm run test:layout
+
+      - name: Upload responsive layout screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dailyhub-landscape-layout-screenshots
+          path: layout-screenshots/
+          if-no-files-found: ignore
 
       - name: Prepare clean Pages artifact
         run: |

@@ -6308,7 +6308,12 @@ html[data-theme="light"] .card-calendar .day-cell.today .calendar-day-dot{backgr
    try{localStorage.setItem(CACHE_KEY,JSON.stringify({name:loc.name,time:Date.now(),stations}))}catch(e){}
    renderStationPicker();renderFavoriteStations();
   }catch(e){
-   const box=$("gsFuelStationHint");if(box)box.textContent=isEn()?"Could not load stations. Check your connection and try again.":isRu()?"Не удалось получить список АЗС. Проверьте соединение и повторите попытку.":"Не вдалося отримати список АЗС. Перевірте з'єднання та повторіть спробу.";if(box)box.textContent=isRu()?"Не удалось получить список АЗС. Проверьте соединение и повторите попытку.":"Не вдалося отримати список АЗС. Перевірте з'єднання та повторіть спробу.";
+   const box=$("gsFuelStationHint");
+   if(box)box.textContent=isEn()
+    ?"Could not load stations. Check your connection and try again."
+    :isRu()
+     ?"Не удалось получить список АЗС. Проверьте соединение и повторите попытку."
+     :"Не вдалося отримати список АЗС. Перевірте з'єднання та повторіть спробу.";
   }finally{if(requestTimeout)clearTimeout(requestTimeout);stationLoading=false;renderStationPicker()}
  }
  settings=readSettings();if(!settings.fuelType)settings.fuelType="a95";$("gsFuelType").value=currentFuel();

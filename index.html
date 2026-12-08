@@ -5829,7 +5829,7 @@ html[data-theme="light"] .card-calendar .day-cell.today .calendar-day-dot{backgr
  $("gsBgColor").addEventListener("input",e=>{cfg.bgColor=e.target.value;save();apply()});
  $("gsCustomBgFile").addEventListener("change",e=>{
   const file=e.target.files&&e.target.files[0];if(!file)return;
-  if(file.size>12*1024*1024){alert(cfg.lang==="ru"?"Файл больше 12 МБ. Выберите изображение поменьше.":"Файл більший за 12 МБ. Виберіть менше зображення.");e.target.value="";return;}
+  if(file.size>12*1024*1024){alert(cfg.lang==="en"?"The file is larger than 12 MB. Choose a smaller image.":cfg.lang==="ru"?"Файл больше 12 МБ. Выберите изображение поменьше.":"Файл більший за 12 МБ. Виберіть менше зображення.");e.target.value="";return;}
   const reader=new FileReader();
   reader.onload=()=>{
    const img=new Image();
@@ -5838,12 +5838,12 @@ html[data-theme="light"] .card-calendar .day-cell.today .calendar-day-dot{backgr
     const canvas=document.createElement("canvas");canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
     const ctx=canvas.getContext("2d");ctx.drawImage(img,0,0,canvas.width,canvas.height);
     try{cfg.customBg=canvas.toDataURL("image/jpeg",.78);save();apply();}
-    catch(err){alert(cfg.lang==="ru"?"Не удалось сохранить фон. Попробуйте другое изображение.":"Не вдалося зберегти фон. Спробуйте інше зображення.");}
+    catch(err){alert(cfg.lang==="en"?"Could not save the background. Try another image.":cfg.lang==="ru"?"Не удалось сохранить фон. Попробуйте другое изображение.":"Не вдалося зберегти фон. Спробуйте інше зображення.");}
    };
-   img.onerror=()=>alert(cfg.lang==="ru"?"Не удалось открыть это изображение. Используйте JPG, PNG или WebP.":"Не вдалося відкрити це зображення. Використайте JPG, PNG або WebP.");
+   img.onerror=()=>alert(cfg.lang==="en"?"Could not open this image. Use JPG, PNG, or WebP.":cfg.lang==="ru"?"Не удалось открыть это изображение. Используйте JPG, PNG или WebP.":"Не вдалося відкрити це зображення. Використайте JPG, PNG або WebP.");
    img.src=reader.result;
   };
-  reader.onerror=()=>alert(cfg.lang==="ru"?"Не удалось прочитать файл.":"Не вдалося прочитати файл.");
+  reader.onerror=()=>alert(cfg.lang==="en"?"Could not read the file.":cfg.lang==="ru"?"Не удалось прочитать файл.":"Не вдалося прочитати файл.");
   reader.readAsDataURL(file);
  });
  $("gsResetAppearance").addEventListener("click",()=>{cfg.textColor="";cfg.bgColor="";cfg.customBg="";save();$("gsCustomBgFile").value="";apply()});

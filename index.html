@@ -5631,7 +5631,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
  cfg.customText=typeof cfg.customText==="string"?cfg.customText:"";
  cfg.textColor=typeof cfg.textColor==="string"&&/^#[0-9a-f]{6}$/i.test(cfg.textColor)?cfg.textColor:"";
  cfg.bgColor=typeof cfg.bgColor==="string"&&/^#[0-9a-f]{6}$/i.test(cfg.bgColor)?cfg.bgColor:"";
- cfg.customBg=typeof cfg.customBg==="string"&&/^data:image\\/(?:jpeg|png|webp);base64,[a-z0-9+/]+=*$/i.test(cfg.customBg)?cfg.customBg:"";
+ cfg.customBg=typeof cfg.customBg==="string"&&new RegExp("^data:image/(jpeg|png|webp);base64,[a-z0-9+/]+=*$","i").test(cfg.customBg)?cfg.customBg:"";
  const save=()=>{try{localStorage.setItem("meteoBentoSettings",JSON.stringify(cfg))}catch(e){}};
  const apply=()=>{
   document.documentElement.dataset.theme=cfg.theme;

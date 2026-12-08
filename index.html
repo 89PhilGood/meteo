@@ -4933,7 +4933,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
           daily:"sunrise,sunset,temperature_2m_max,temperature_2m_min,weather_code"
         });
         const weatherUrl="https://api.open-meteo.com/v1/forecast?"+params.toString();
-        let data=null,lastWeatherError=null,weatherCacheTime=0;
+        let data=null,lastWeatherError=null,weatherCacheTime=0,usedWeatherCache=false;
         for(let attempt=0;attempt<2;attempt++){
           if(requestId!==weatherRequestId)return;
           const controller=new AbortController();
@@ -4960,7 +4960,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         if(lastWeatherError){
           try{
             const cached=JSON.parse(localStorage.getItem("meteoWeatherCache")||"null");
-            if(cached&&cached.location===loc.name&&cached.latitude===loc.latitude&&cached.longitude===loc.longitude&&isValidWeatherPayload(cached.data)&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<36*60*60*1000){data=cached.data;weatherCacheTime=cached.savedAt;lastWeatherError=null;}
+            if(cached&&cached.location===loc.name&&cached.latitude===loc.latitude&&cached.longitude===loc.longitude&&isValidWeatherPayload(cached.data)&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<36*60*60*1000){data=cached.data;weatherCacheTime=cached.savedAt;usedWeatherCache=true;lastWeatherError=null;}
           }catch(e){}
         }
         if(lastWeatherError)throw lastWeatherError;
@@ -5005,7 +5005,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
           document.getElementById("daylightDurationBadge").textContent=en?dh+" h "+String(dm).padStart(2,"0")+" min":ru?dh+" ч "+String(dm).padStart(2,"0")+" мин":dh+" год "+String(dm).padStart(2,"0")+" хв";
         }
         const updated=weatherCacheTime||Date.now();try{localStorage.setItem(WEATHER_UPDATED_KEY,String(updated));}catch(e){}renderWeatherUpdated(updated);
-        return weatherCacheTime>0;
+        return usedWeatherCache;
       }
 
       let alertRegions = [];

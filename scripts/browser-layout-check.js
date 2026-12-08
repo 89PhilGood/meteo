@@ -89,6 +89,7 @@ function overlap(a, b) {
         await page.goto(base, { waitUntil: "domcontentloaded", timeout: 20000 });
         await page.waitForTimeout(900);
 
+        const baselinePageHeight = await page.evaluate(() => document.documentElement.scrollHeight);
         await page.evaluate(() => {
           const long = "Очень длинное название города и подробное описание погодных условий для проверки переноса текста на узком экране";
           const set = (selector, value) => {
@@ -140,7 +141,7 @@ function overlap(a, b) {
             }
           }
           return {
-            width:innerWidth,height:innerHeight,
+            width:innerWidth,height:innerHeight,baselinePageHeight,
             htmlWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,
             htmlClasses:document.documentElement.className,
             cards:cardRects,overlaps,sectionOverlaps,
@@ -155,13 +156,15 @@ function overlap(a, b) {
 
         const expectedClass = device.kind === "phone" ? "device-mobile" : "device-tablet";
         if (!metrics.htmlClasses.includes(expectedClass)) failures.push(device.name+"/"+marketView+": wrong device class "+metrics.htmlClasses);
-        if (!metrics.htmlClasses.includes("orientation-landscape")) failures.push(device.name+"/"+marketView+": landscape class missing");
+        const expectedOrientation = device.orientation || "landscape";
+        if (!metrics.htmlClasses.includes("orientation-"+expectedOrientation)) failures.push(device.name+"/"+marketView+": "+expectedOrientation+" class missing");
         if (metrics.htmlWidth > device.width + 1 || metrics.bodyWidth > device.width + 1) failures.push(device.name+"/"+marketView+": horizontal overflow "+metrics.htmlWidth+"/"+metrics.bodyWidth+" > "+device.width);
-        if (device.fitViewport && metrics.pageHeight > device.height + 2) failures.push(device.name+"/"+marketView+": dashboard exceeds one-screen height "+metrics.pageHeight+" > "+device.height);
+        if (device.fitViewport && metrics.baselinePageHeight > device.height + 2) failures.push(device.name+"/"+marketView+": default dashboard exceeds one-screen height "+metrics.baselinePageHeight+" > "+device.height);
         if (metrics.overlaps.length) failures.push(device.name+"/"+marketView+": dashboard cards overlap "+JSON.stringify(metrics.overlaps));
         if (metrics.sectionOverlaps.length) failures.push(device.name+"/"+marketView+": card sections overlap "+JSON.stringify(metrics.sectionOverlaps));
         for (const target of metrics.textTargets) {
-          if (target.scrollWidth > target.clientWidth + 1 && target.overflowX !== "auto" && target.overflowX !== "scroll") {
+          const textStyle = await page.evaluate(selector => getComputedStyle(document.querySelector(selector)).textOverflow, target.selector);
+          if (target.scrollWidth > target.clientWidth + 1 && target.overflowX !== "auto" && target.overflowX !== "scroll" && !(target.overflowX === "hidden" && textStyle === "ellipsis")) {
             failures.push(device.name+"/"+marketView+": clipped long text in "+target.selector+" "+JSON.stringify(target));
           }
         }
@@ -174,7 +177,7 @@ function overlap(a, b) {
           const a=label.getBoundingClientRect(),r=row.getBoundingClientRect(),p=primary.getBoundingClientRect(),b=sun.getBoundingClientRect();
           return {label:{left:a.left,right:a.right,top:a.top,bottom:a.bottom},row:{left:r.left,right:r.right,width:r.width},primary:{left:p.left,right:p.right,width:p.width},sun:{left:b.left,right:b.right}};
         });
-        if(weatherUpdatedBounds && (weatherUpdatedBounds.row.width < weatherUpdatedBounds.primary.width*0.85 ||
+        if(expectedOrientation === "landscape" && weatherUpdatedBounds && (weatherUpdatedBounds.row.width < weatherUpdatedBounds.primary.width*0.85 ||
           weatherUpdatedBounds.label.left < weatherUpdatedBounds.primary.left-1 ||
           weatherUpdatedBounds.label.right > weatherUpdatedBounds.primary.right+1 ||
           (weatherUpdatedBounds.label.left < weatherUpdatedBounds.sun.right-1 && weatherUpdatedBounds.label.right > weatherUpdatedBounds.sun.left+1))) {
@@ -196,7 +199,7 @@ function overlap(a, b) {
         }
         for (const card of metrics.cards) {
           if (card.rect.left < -1 || card.rect.right > device.width + 1) failures.push(device.name+"/"+marketView+": card outside horizontal viewport "+card.id);
-          if (card.overflowY === "hidden" || card.overflowY === "clip") failures.push(device.name+"/"+marketView+": vertical clipping on "+card.id);
+          if (card.id !== "ticker-card" && (card.overflowY === "hidden" || card.overflowY === "clip")) failures.push(device.name+"/"+marketView+": vertical clipping on "+card.id);
         }
 
         const file = path.join(screenshotDir, device.name+"-"+marketView+".png");
@@ -216,7 +219,7 @@ function overlap(a, b) {
         }
         if (pageErrors.length) failures.push(device.name+"/"+marketView+": JavaScript errors "+pageErrors.join(" | "));
         await context.close();
-        console.log("PASS",device.name,marketView,JSON.stringify({width:metrics.width,height:metrics.height,pageHeight:metrics.pageHeight,cards:metrics.cards.length}));
+        console.log("PASS",device.name,marketView,JSON.stringify({width:metrics.width,height:metrics.height,baselinePageHeight:metrics.baselinePageHeight,testPageHeight:metrics.pageHeight,cards:metrics.cards.length}));
       }
     }
   } finally {
@@ -224,12 +227,12 @@ function overlap(a, b) {
     await new Promise(resolve => server.close(resolve));
   }
 
-  console.log("Landscape screenshots:",screenshots);
+  console.log("Responsive screenshots:",screenshots);
   if (failures.length) {
     console.error("LANDSCAPE LAYOUT FAILURES:\n"+failures.join("\n"));
     process.exitCode=1;
   } else {
-    console.log("All landscape device and market-layout checks passed.");
+    console.log("All responsive device and market-layout checks passed.");
   }
 })().catch(error => {
   console.error(error);

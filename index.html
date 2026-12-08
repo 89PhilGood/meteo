@@ -4401,9 +4401,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
   <section class="card card-calendar">
     <div class="calendar-head">
       <div class="calendar-heading">
-        <button type="button" class="calendar-month-nav" id="calendarPrevMonth" aria-label="Попередній місяць" title="Попередній місяць">‹</button>
         <span id="calendarMonthLabel">Грудень 2026</span>
-        <button type="button" class="calendar-month-nav" id="calendarNextMonth" aria-label="Наступний місяць" title="Наступний місяць">›</button>
       </div>
       <button type="button" class="calendar-add-date" id="calendarAddDate">+ Дата</button>
       <span class="calendar-week-number" id="calendarWeekNumber">Тиждень 49</span>
@@ -5640,11 +5638,19 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         selectedCalendarDate=null;
         renderCalendar(new Date());
       };
-      document.getElementById("calendarPrevMonth").addEventListener("click",()=>shiftCalendarMonth(-1));
-      document.getElementById("calendarNextMonth").addEventListener("click",()=>shiftCalendarMonth(1));
       const calendarGrid=document.getElementById("weekGrid");
       if(calendarGrid){
         let swipeStartX=0,swipeStartY=0,swipeTracking=false;
+        let lastCalendarWheelAt=0;
+        calendarGrid.addEventListener("wheel",e=>{
+          if(!document.documentElement.classList.contains("device-desktop"))return;
+          if(Math.abs(e.deltaY)<24||Math.abs(e.deltaY)<Math.abs(e.deltaX)*1.15)return;
+          const now=Date.now();
+          if(now-lastCalendarWheelAt<450){e.preventDefault();return;}
+          lastCalendarWheelAt=now;
+          e.preventDefault();
+          shiftCalendarMonth(e.deltaY<0?1:-1);
+        },{passive:false});
         calendarGrid.addEventListener("touchstart",e=>{
           if(!e.touches||e.touches.length!==1){swipeTracking=false;return;}
           swipeStartX=e.touches[0].clientX;swipeStartY=e.touches[0].clientY;swipeTracking=true;
@@ -5678,11 +5684,6 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
       // Re-render every date-dependent label immediately when the interface language changes.
       window.addEventListener("meteo-language-change",()=>{
         const en=getLang()==="en",ru=getLang()==="ru";
-        const prevLabel=en?"Previous month":ru?"Предыдущий месяц":"Попередній місяць";
-        const nextLabel=en?"Next month":ru?"Следующий месяц":"Наступний місяць";
-        const prevButton=document.getElementById("calendarPrevMonth"),nextButton=document.getElementById("calendarNextMonth");
-        if(prevButton){prevButton.setAttribute("aria-label",prevLabel);prevButton.title=prevLabel;}
-        if(nextButton){nextButton.setAttribute("aria-label",nextLabel);nextButton.title=nextLabel;}
         renderCalendar(new Date());
         renderMoonPhase();
         renderWeatherUpdated(localStorage.getItem(WEATHER_UPDATED_KEY));

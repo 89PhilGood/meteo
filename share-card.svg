@@ -15,7 +15,7 @@
  <text x="66" y="91" text-anchor="middle" font-family="Arial,sans-serif" font-size="52" font-weight="900" font-style="italic" letter-spacing="-4" fill="#fff" stroke="#0753b8" stroke-width="1.5" paint-order="stroke">PH</text>
  <path d="M18 113 Q67 88 115 109" fill="none" stroke="#0753b8" stroke-width="7" stroke-linecap="round"/>
 </g>
-<text x="275" y="174" font-family="Arial,sans-serif" font-size="92" font-weight="800" fill="#fff" letter-spacing="-4">PhilHub</text>
+<text x="275" y="174" font-family="Arial,sans-serif" font-size="92" font-weight="800" fill="#fff" letter-spacing="-4">DailyHub</text>
 <text x="282" y="226" font-family="Arial,sans-serif" font-size="34" font-weight="600" fill="#fff4bd">by PhilGood</text>
 <text x="95" y="315" font-family="Arial,sans-serif" font-size="38" font-weight="700" fill="#fff">Всё важное — в одном месте</text>
 <g filter="url(#shadow)">

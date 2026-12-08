@@ -3010,15 +3010,14 @@ html *::-webkit-scrollbar {
 }
 
 
-/* Low-load profile for phones: retain weather motion but reduce compositing work */
-@media screen and (max-width:767px) {
-  .weather-layer { opacity:.22; }
-  .particle { will-change:auto; }
-  .card-weather::before { animation:none!important; }
-  body.weather-snow .card-weather::before { background-image:none!important; opacity:0!important; }
-  .card-weather .weather-icon { animation-duration:5s!important; will-change:auto!important; }
-  .sun-glow,.moon-glow { animation:none!important; }
-}
+/* Low-load profile selected by the detected device class */
+html.device-mobile .weather-layer { opacity:.22; }
+html.device-mobile .particle { will-change:auto; }
+html.device-mobile .card-weather::before { animation:none!important; }
+html.device-mobile body.weather-snow .card-weather::before { background-image:none!important; opacity:0!important; }
+html.device-mobile .card-weather .weather-icon { animation-duration:5s!important; will-change:auto!important; }
+html.device-mobile .sun-glow,
+html.device-mobile .moon-glow { animation:none!important; }
 
 /* Centered hero clock: remove the seconds ring and give the time the visual focus */
 .card-clock {
@@ -3058,28 +3057,25 @@ html *::-webkit-scrollbar {
   text-align:center!important;
   margin-top:clamp(14px,2.2vh,24px)!important;
 }
-@media (min-width:768px) and (max-width:1099px) {
-  .card-clock .time-hm {
-    font-size:calc((clamp(82px,12vw,148px)) * var(--ui-scale,1))!important;
-  }
-  .card-clock .clock-progress-wrap {max-width:290px!important;}
+/* Device-class clock sizing. Orientation is supplied by the environment marker script. */
+html.device-tablet .card-clock .time-hm {
+  font-size:calc((clamp(82px,12vw,148px)) * var(--ui-scale,1))!important;
 }
-@media (max-width:767px) {
-  .card-clock .clock-heading {margin-bottom:8px!important;}
-  .card-clock .time-hm {
-    font-size:calc((clamp(76px,19vw,116px)) * var(--ui-scale,1))!important;
-  }
-  .card-clock .clock-progress-wrap {width:76%!important;max-width:260px!important;margin-top:12px!important;}
-  .card-clock .date-line {margin-top:12px!important;}
+html.device-tablet .card-clock .clock-progress-wrap {max-width:290px!important;}
+
+html.device-mobile .card-clock .clock-heading {margin-bottom:8px!important;}
+html.device-mobile .card-clock .time-hm {
+  font-size:calc((clamp(76px,19vw,116px)) * var(--ui-scale,1))!important;
 }
-@media (max-width:767px) and (orientation:landscape) {
-  .card-clock .time-hm {
-    font-size:calc((clamp(58px,13vh,88px)) * var(--ui-scale,1))!important;
-  }
-  .card-clock .clock-heading {margin-bottom:4px!important;}
-  .card-clock .clock-progress-wrap {margin-top:7px!important;}
-  .card-clock .date-line {margin-top:7px!important;}
+html.device-mobile .card-clock .clock-progress-wrap {width:76%!important;max-width:260px!important;margin-top:12px!important;}
+html.device-mobile .card-clock .date-line {margin-top:12px!important;}
+
+html.device-mobile.orientation-landscape .card-clock .time-hm {
+  font-size:calc((clamp(58px,13vh,88px)) * var(--ui-scale,1))!important;
 }
+html.device-mobile.orientation-landscape .card-clock .clock-heading {margin-bottom:4px!important;}
+html.device-mobile.orientation-landscape .card-clock .clock-progress-wrap {margin-top:7px!important;}
+html.device-mobile.orientation-landscape .card-clock .date-line {margin-top:7px!important;}
 </style>
   <script>
     (function(){

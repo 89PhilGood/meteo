@@ -4922,9 +4922,17 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
           fetchAirAlert();
         } catch(error) {
           if(requestId!==alertRegionsLoadId)return;
-          select.innerHTML='<option value="kyiv">Київ</option>';
+          const savedRegion=selectedAlertRegion();
+          const knownRegion=alertRegions.find(region=>region&&region.slug===savedRegion);
+          const fallbackOption=document.createElement("option");
+          fallbackOption.value=savedRegion;
+          fallbackOption.textContent=knownRegion?(knownRegion.name_uk||knownRegion.name||savedRegion):(savedRegion==="kyiv"?"Київ":savedRegion);
+          select.innerHTML="";
+          select.appendChild(fallbackOption);
+          select.value=savedRegion;
           select.disabled=false;
           console.warn("Alert region directory:",error);
+          fetchAirAlert();
         } finally {
           if(requestTimeout)clearTimeout(requestTimeout);
           if(alertRegionsController===controller)alertRegionsController=null;

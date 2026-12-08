@@ -5449,7 +5449,7 @@ html[data-theme="light"] .card-calendar .day-cell.today .calendar-day-dot{backgr
         renderWeatherUpdated(localStorage.getItem(WEATHER_UPDATED_KEY));
         if(latestWeatherData){
           const en=getLang()==="en",ru=getLang()==="ru";
-          const city=weatherLocation.name;
+          const city=en&&/^(київ|kyiv)$/i.test(weatherLocation.name)?"Kyiv":weatherLocation.name;
           const heading=document.querySelector(".card-weather .weather-head .section-label");
           if(heading)heading.textContent=(en?"WEATHER • ":"ПОГОДА • ")+city.toLocaleUpperCase(en?"en-US":ru?"ru-RU":"uk-UA");
           const sunriseLabel=document.getElementById("sunriseLabel"),sunsetLabel=document.getElementById("sunsetLabel"),daylightLabel=document.getElementById("daylightLabel");

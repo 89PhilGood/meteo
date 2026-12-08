@@ -6219,7 +6219,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
    const row=document.createElement("div");row.className="fuel-station-option";
    const main=document.createElement("div");main.className="fuel-station-option-main";
    const name=document.createElement("div");name.className="fuel-station-option-name";name.textContent=st.name+(st.network&&st.network!==st.name?" · "+st.network:"");
-   const meta=document.createElement("div");meta.className="fuel-station-option-meta";meta.textContent=[st.address,st.dist.toFixed(1)+" км"].filter(Boolean).join(" · ");
+   const meta=document.createElement("div");meta.className="fuel-station-option-meta";meta.textContent=[st.address,st.dist.toFixed(1)+(en?" km":" км")].filter(Boolean).join(" · ");
    main.append(name,meta);
    const star=document.createElement("button");star.type="button";star.className="fuel-station-star"+(fav.has(st.id)?" active":"");star.textContent=fav.has(st.id)?"★":"☆";star.title=fav.has(st.id)?(en?"Remove from favorites":ru?"Убрать из избранного":"Прибрати з обраного"):(en?"Add to favorites":ru?"Добавить в избранное":"Додати в обране");
    star.addEventListener("click",()=>{let list=getFavorites();if(list.some(x=>x.id===st.id))list=list.filter(x=>x.id!==st.id);else list.push(st);setFavorites(list);renderStationPicker();renderFavoriteStations()});

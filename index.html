@@ -4312,6 +4312,35 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
 @media screen and (min-width:1100px) {
   html.no-flex-gap .ticker-card > * + * {margin-left:8px}
 }
+
+    /* Calendar header: week label left, month centered, add-date action right. */
+    .card-calendar .calendar-head {
+      display:grid!important;
+      grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
+      align-items:center!important;
+      column-gap:8px!important;
+    }
+    .card-calendar #calendarWeekNumber {
+      grid-column:1!important;justify-self:start!important;
+      min-width:0!important;padding:5px 9px!important;
+      border-radius:9px!important;background:var(--chip-bg)!important;
+      border:1px solid var(--card-border)!important;
+      color:var(--text-main)!important;font-size:11px!important;
+      font-size:calc((11px) * var(--ui-scale, 1))!important;
+      font-weight:750!important;letter-spacing:0!important;
+    }
+    .card-calendar .calendar-heading {
+      grid-column:2!important;justify-self:center!important;
+      text-align:center!important;min-width:0!important;
+      align-items:center!important;
+    }
+    .card-calendar #calendarAddDate {
+      grid-column:3!important;justify-self:end!important;
+    }
+    @media screen and (max-width:520px) {
+      .card-calendar .calendar-head {column-gap:5px!important;}
+      .card-calendar #calendarWeekNumber {padding:3px 5px!important;font-size:9px!important;font-size:calc((9px) * var(--ui-scale,1))!important;}
+    }
 </style>
 </head>
 <body class="weather-snow">
@@ -4400,11 +4429,11 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
 
   <section class="card card-calendar">
     <div class="calendar-head">
+      <span class="calendar-week-number" id="calendarWeekNumber">Тиждень 49</span>
       <div class="calendar-heading">
         <span id="calendarMonthLabel">Грудень 2026</span>
       </div>
       <button type="button" class="calendar-add-date" id="calendarAddDate">+ Дата</button>
-      <span class="calendar-week-number" id="calendarWeekNumber">Тиждень 49</span>
     </div>
     <div class="week-grid" id="weekGrid"></div>
     <div class="holiday-next" id="holidayNext">
@@ -5461,7 +5490,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
         isoFirstThursday.setUTCDate(isoFirstThursday.getUTCDate()-((isoFirstThursday.getUTCDay()+6)%7)+3);
         const isoWeek = 1+Math.round((isoDate-isoFirstThursday)/604800000);
         const weekLabel = document.getElementById("calendarWeekNumber");
-        weekLabel.textContent = "ISO · "+String(isoWeek).padStart(2,"0");
+        weekLabel.textContent = en ? "Week "+isoWeek : ru ? "Неделя "+isoWeek : "Тиждень "+isoWeek;
         weekLabel.title = en ? "Current ISO 8601 week "+isoWeek : ru ? "Текущая неделя по ISO 8601: "+isoWeek : "Поточний тиждень за ISO 8601: "+isoWeek;
         weekLabel.setAttribute("aria-label",weekLabel.title);
         const holidayYears=new Set([now.getFullYear()-1,now.getFullYear(),now.getFullYear()+1,viewDate.getFullYear()-1,viewDate.getFullYear(),viewDate.getFullYear()+1]);

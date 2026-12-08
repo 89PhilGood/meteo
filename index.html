@@ -4915,8 +4915,10 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
             });
             select.appendChild(optgroup);
           });
-          if(!alertRegions.some(x=>x.slug===current))select.value="kyiv";
-          else select.value=current;
+          if(!alertRegions.some(x=>x.slug===current)){
+            select.value="kyiv";
+            try{localStorage.setItem(alertRegionStorageKey,"kyiv")}catch(e){}
+          }else select.value=current;
           select.disabled=false;
           document.getElementById("alertRegionNote").textContent=en?"This region is saved on this device. Source: Tryvoha.online.":ru?"Регион выбирается отдельно на каждом устройстве. Источник: Tryvoha.online.":"Регіон обирається окремо на кожному пристрої. Джерело: Tryvoha.online.";
           fetchAirAlert();

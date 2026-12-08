@@ -6151,7 +6151,7 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
  const CACHE_KEY="meteoFuelStationsCache";
  const API="https://20.com.ua/api/v1/stations/bbox";
  const fuels={a95:{ru:"А-95",uk:"А-95"},a95plus:{ru:"А-95+",uk:"А-95+"},dp:{ru:"Дизель",uk:"Дизель"},dpplus:{ru:"Дизель+",uk:"Дизель+"},gaz:{ru:"Автогаз",uk:"Автогаз"}};
- let settings={},priceRows=[],stations=[],loaded=false,stationLoading=false,loadingPrices=false,fuelDiagnosticMessage="модуль запускается";
+ let settings={},priceRows=[],stations=[],loaded=false,stationLoading=false,stationRequestId=0,stationController=null,loadingPrices=false,fuelDiagnosticMessage="модуль запускается";
  const readSettings=()=>{try{return JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")}catch(e){return {}}};
  const writeSettings=()=>{try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings))}catch(e){}};
  const isRu=()=>readSettings().lang==="ru";
@@ -6160,8 +6160,8 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
  const fmt=n=>Number(n).toLocaleString(isEn()?"en-GB":"uk-UA",{minimumFractionDigits:2,maximumFractionDigits:2});
  const currentFuel=()=>fuels[settings.fuelType]?settings.fuelType:"a95";
  const selected=()=>Array.isArray(settings.fuelNetworks)?settings.fuelNetworks:[];
- const getFavorites=()=>{try{return JSON.parse(localStorage.getItem(FAV_KEY)||"[]")}catch(e){return []}};
- const setFavorites=a=>{try{localStorage.setItem(FAV_KEY,JSON.stringify(a))}catch(e){}};
+ const getFavorites=()=>{try{const value=JSON.parse(localStorage.getItem(FAV_KEY)||"[]");return Array.isArray(value)?value.filter(item=>item&&typeof item==="object"&&item.id!==undefined&&item.id!==null):[]}catch(e){return []}};
+ const setFavorites=a=>{try{localStorage.setItem(FAV_KEY,JSON.stringify(Array.isArray(a)?a:[]))}catch(e){}};
  const brandCode=name=>String(name||"АЗС").replace(/[^\p{L}\p{N}]+/gu," ").split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase().slice(0,3)||"АЗС";
  const weatherLoc=()=>{try{const x=JSON.parse(localStorage.getItem("meteoWeatherLocation")||"null");if(x&&Number.isFinite(x.latitude)&&Number.isFinite(x.longitude))return x}catch(e){}return {name:"Київ",latitude:50.4501,longitude:30.5234}};
  const haversine=(a,b)=>{const r=6371,rad=x=>x*Math.PI/180,dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon),v=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return 2*r*Math.asin(Math.sqrt(v))};
@@ -6375,27 +6375,36 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
   return [];
  }
  async function loadStations(force=false){
-  if(stationLoading)return;const loc=weatherLoc();
+  if(stationLoading&&!force)return;const loc=weatherLoc();
   if(!force){try{const c=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");if(c&&c.name===loc.name&&Date.now()-c.time<30*60*1000&&Array.isArray(c.stations)){stations=c.stations;renderStationPicker();renderFavoriteStations();return}}catch(e){}}
+  const requestId=++stationRequestId;
+  if(stationController)stationController.abort();
+  const controller=new AbortController();stationController=controller;
   stationLoading=true;renderStationPicker();
   let requestTimeout=null;
   try{
    const dLat=0.075,dLon=0.11,south=Math.max(-90,loc.latitude-dLat),north=Math.min(90,loc.latitude+dLat),west=Math.max(-180,loc.longitude-dLon),east=Math.min(180,loc.longitude+dLon);
    const url=API+"?"+new URLSearchParams({south:south.toFixed(5),west:west.toFixed(5),north:north.toFixed(5),east:east.toFixed(5)});
-   const controller=new AbortController();requestTimeout=setTimeout(()=>controller.abort(),12000);
+   requestTimeout=setTimeout(()=>controller.abort(),12000);
    const response=await fetch(url,{headers:{Accept:"application/json"},cache:"no-store",signal:controller.signal});
    if(!response.ok)throw new Error("HTTP "+response.status);
-   const data=await response.json();stations=normalizeStations(unwrapStationData(data));
+   const data=await response.json();
+   if(requestId!==stationRequestId)return;
+   stations=normalizeStations(unwrapStationData(data));
    try{localStorage.setItem(CACHE_KEY,JSON.stringify({name:loc.name,time:Date.now(),stations}))}catch(e){}
    renderStationPicker();renderFavoriteStations();
   }catch(e){
+   if(requestId!==stationRequestId)return;
    const box=$("gsFuelStationHint");
    if(box)box.textContent=isEn()
     ?"Could not load stations. Check your connection and try again."
     :isRu()
      ?"Не удалось получить список АЗС. Проверьте соединение и повторите попытку."
      :"Не вдалося отримати список АЗС. Перевірте з'єднання та повторіть спробу.";
-  }finally{if(requestTimeout)clearTimeout(requestTimeout);stationLoading=false;renderStationPicker()}
+  }finally{
+   if(requestTimeout)clearTimeout(requestTimeout);
+   if(requestId===stationRequestId){stationLoading=false;if(stationController===controller)stationController=null;renderStationPicker()}
+  }
  }
  settings=readSettings();if(!settings.fuelType)settings.fuelType="a95";$("gsFuelType").value=currentFuel();
  $("gsFuelType").addEventListener("change",e=>{settings.fuelType=e.target.value;writeSettings();renderPrices();renderFavoriteStations()});

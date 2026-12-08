@@ -5684,7 +5684,16 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
       });
 
       function updateSunArc(now) {
-        let localHour=now.getHours(),localMinute=now.getMinutes();\n        const zone=weatherLocation&&weatherLocation.timezone;\n        if(zone&&zone!=="auto"&&window.Intl&&Intl.DateTimeFormat){\n          try{\n            const parts=new Intl.DateTimeFormat("en-GB",{timeZone:zone,hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(now);\n            const hourPart=parts.find(p=>p.type==="hour"),minutePart=parts.find(p=>p.type==="minute");\n            if(hourPart&&minutePart){localHour=Number(hourPart.value);localMinute=Number(minutePart.value);}\n          }catch(e){}\n        }\n        const currentMinutes = localHour * 60 + localMinute + now.getSeconds() / 60;
+        let localHour=now.getHours(),localMinute=now.getMinutes();
+        const zone=weatherLocation&&weatherLocation.timezone;
+        if(zone&&zone!=="auto"&&window.Intl&&Intl.DateTimeFormat){
+          try{
+            const parts=new Intl.DateTimeFormat("en-GB",{timeZone:zone,hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(now);
+            const hourPart=parts.find(p=>p.type==="hour"),minutePart=parts.find(p=>p.type==="minute");
+            if(hourPart&&minutePart){localHour=Number(hourPart.value);localMinute=Number(minutePart.value);}
+          }catch(e){}
+        }
+        const currentMinutes = localHour * 60 + localMinute + now.getSeconds() / 60;
         const span = Math.max(1, sunTimesMinutes.sunset - sunTimesMinutes.sunrise);
         let progress = (currentMinutes - sunTimesMinutes.sunrise) / span;
         progress = Math.max(0, Math.min(1, progress));

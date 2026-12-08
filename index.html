@@ -6382,7 +6382,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
    const coords=st.geometry?.coordinates||st.coordinates;
    const lat=Number(st.lat??st.latitude??st.y??(Array.isArray(coords)?coords[1]:NaN));
    const lon=Number(st.lon??st.lng??st.longitude??st.x??(Array.isArray(coords)?coords[0]:NaN));
-   if(!Number.isFinite(lat)||!Number.isFinite(lon))return null;
+   if(!Number.isFinite(lat)||lat < -90||lat > 90||!Number.isFinite(lon)||lon < -180||lon > 180)return null;
    const network=String(st.network??st.brand??st.operator??st.chain??st.company??"").trim();
    const address=String(st.address??st.addr_full??st.full_address??[st.street,st.house_number].filter(Boolean).join(" ")??"").trim();
    const name=String(st.name??st.title??(network?"АЗС "+network:"АЗС")).trim();

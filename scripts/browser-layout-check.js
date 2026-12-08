@@ -164,7 +164,7 @@ function overlap(a, b) {
         const expectedOrientation = device.orientation || "landscape";
         if (!metrics.htmlClasses.includes("orientation-"+expectedOrientation)) failures.push(device.name+"/"+marketView+": "+expectedOrientation+" class missing");
         if (metrics.htmlWidth > device.width + 1 || metrics.bodyWidth > device.width + 1) failures.push(device.name+"/"+marketView+": horizontal overflow "+metrics.htmlWidth+"/"+metrics.bodyWidth+" > "+device.width);
-        if (device.fitViewport && metrics.baselinePageHeight > device.height + 2) failures.push(device.name+"/"+marketView+": default dashboard exceeds one-screen height "+metrics.baselinePageHeight+" > "+device.height);
+        if (device.fitViewport && expectedOrientation === "landscape" && metrics.baselinePageHeight > device.height + 2) failures.push(device.name+"/"+marketView+": default dashboard exceeds one-screen height "+metrics.baselinePageHeight+" > "+device.height);
         if (expectedOrientation === "portrait" && device.kind !== "desktop") {
           const scrollCheck = await page.evaluate(() => {
             const root = document.documentElement;

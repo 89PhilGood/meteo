@@ -6436,9 +6436,10 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
   return null;
  }
  function stationPrice(st){
-  const candidates=[st.prices,st.fuel_prices,st.current_prices,st.fuels,st.price_by_fuel,st.pricing];
+  const source=st.priceData&&typeof st.priceData==="object"?st.priceData:st;
+  const candidates=[source.prices,source.fuel_prices,source.current_prices,source.fuels,source.price_by_fuel,source.pricing];
   for(const obj of candidates){if(Array.isArray(obj)){const item=obj.find(x=>{const code=String(x.fuel??x.code??x.fuel_code??x.slug??"").toLowerCase(),fuel=currentFuel();return code===fuel||(code.includes(fuel)&&!((fuel==="a95"||fuel==="dp")&&code.includes("plus")))});if(item){const n=Number(item.price??item.price_uah??item.value??item.avg_uah??item.uah);if(Number.isFinite(n)&&n>0)return {price:n,level:String(item.level??item.price_level??item.type??"source")}}}else{const p=valueForFuel(obj,currentFuel());if(p)return p}}
-  for(const key of [currentFuel(),"price_"+currentFuel(),currentFuel()+"_price"]){const n=Number(st[key]);if(Number.isFinite(n)&&n>0)return {price:n,level:String(st.price_level??st.level??"source")}}
+  for(const key of [currentFuel(),"price_"+currentFuel(),currentFuel()+"_price"]){const n=Number(source[key]);if(Number.isFinite(n)&&n>0)return {price:n,level:String(source.price_level??source.level??"source")}}
   return null;
  }
  function normalizeStations(data){
@@ -6456,7 +6457,9 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
    const address=String(st.address??st.addr_full??st.full_address??[st.street,st.house_number].filter(Boolean).join(" ")??"").trim();
    const name=String(st.name??st.title??(network?"АЗС "+network:"АЗС")).trim();
    const id=String(st.id??st.station_id??st.osm_id??st.ref??(lat.toFixed(5)+","+lon.toFixed(5)));
-   return {id,name,network:network||name,address,lat,lon,dist:haversine({lat:loc.latitude,lon:loc.longitude},{lat,lon}),price:stationPrice(st),city:String(st.city??st.locality??loc.name),sourceUrl:st.url??st.page_url??""};
+   const priceData={};
+   ["prices","fuel_prices","current_prices","fuels","price_by_fuel","pricing","price_level","level","a95","a95plus","a95_plus","dp","diesel","dieselplus","dpplus","dp_plus","gaz","lpg","autogas","price_a95","price_a95plus","price_dp","price_dpplus","price_gaz"].forEach(key=>{if(st[key]!==undefined)priceData[key]=st[key]});
+   return {id,name,network:network||name,address,lat,lon,dist:haversine({lat:loc.latitude,lon:loc.longitude},{lat,lon}),price:stationPrice(st),priceFuel:currentFuel(),priceData,city:String(st.city??st.locality??loc.name),sourceUrl:st.url??st.page_url??""};
   }).filter(Boolean).sort((a,b)=>a.dist-b.dist);
  }
  function renderStationPicker(){
@@ -6486,7 +6489,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
   }
   if(!favorites.length)return;
   const rows=favorites.map(saved=>stations.find(x=>x.id===saved.id)||saved).map(st=>{
-   const p=stationPrice(st)||st.price||null;
+   const p=stationPrice(st)||(st.priceFuel===currentFuel()?st.price:null);
    const fallback=networkPrice(st.network);
    return {...st,shownPrice:p&&Number(p.price)>0?p.price:(fallback?Number(fallback.avg_uah):null),priceKind:p?(String(p.level||"").toLowerCase().match(/station|точн|individual|АЗС/i)?"station":"source"):(fallback?"network":"none"),priceDate:fallback?.date||""};
   }).sort((a,b)=>(a.shownPrice??Infinity)-(b.shownPrice??Infinity));
@@ -6670,7 +6673,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
   }
  }
  settings=readSettings();if(!settings.fuelType)settings.fuelType="a95";$("gsFuelType").value=currentFuel();
- $("gsFuelType").addEventListener("change",e=>{settings.fuelType=e.target.value;writeSettings();renderPrices();renderFavoriteStations()});
+ $("gsFuelType").addEventListener("change",e=>{settings.fuelType=e.target.value;writeSettings();stations=stations.map(st=>({...st,price:stationPrice(st),priceFuel:currentFuel()}));renderPrices();renderFavoriteStations()});
  window.addEventListener("meteo-language-change",updateLabels);
  $("gsLang").addEventListener("change",()=>setTimeout(updateLabels,0));
  $("gsMarketView").addEventListener("change",()=>setTimeout(()=>{$("fuelSettingsGroup").classList.toggle("market-hidden",readSettings().marketView!=="fuel")},0));

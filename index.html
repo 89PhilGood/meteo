@@ -374,6 +374,14 @@
       overflow-wrap: anywhere;
     }
 
+    .clock-progress-wrap{width:82%;max-width:268px;margin:9px auto 0;}
+    .clock-bar-track{width:100%;height:5px;border-radius:9999px;background-color:#16283d;overflow:hidden;}
+    .clock-bar-fill{height:100%;width:0%;border-radius:9999px;background:linear-gradient(90deg,#0ea5e9 0%,#38bdf8 70%,#7dd3fc 100%);box-shadow:0 0 9px rgba(56,189,248,.62);transition:width .32s ease;}
+    .clock-bar-ticks{display:flex;justify-content:space-between;margin-top:5px;}
+    .clock-bar-ticks .tick{display:block;width:1px;height:4px;background-color:rgba(148,163,184,.32);}
+    .clock-bar-ticks .tick.is-mid{height:6px;background-color:rgba(56,189,248,.55);}
+    @media(prefers-reduced-motion:reduce){.clock-bar-fill{transition:none!important;}}
+
     .date-line {
       margin-top: 10px;
       font-size:18px;font-size:calc((18px) * var(--ui-scale, 1));
@@ -2971,6 +2979,12 @@ html *::-webkit-scrollbar {
 <circle cx="34" cy="34" r="29" fill="rgba(15,23,42,.6)" stroke="rgba(148,163,184,.16)" stroke-width="3.5"></circle>
 <circle id="sec-arc" class="pulse-ring-progress" cx="34" cy="34" r="29" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="182.21" stroke-dashoffset="182.21"></circle>
 </svg><span id="clockSec" class="pulse-text">00</span></span><span id="alarmIndicator" class="alarm-indicator" aria-label="Будильник включён" title="Будильник включён" hidden>🔔</span></div>
+    <div class="clock-progress-wrap" aria-label="Прогресс текущей минуты">
+      <div class="clock-bar-track" role="progressbar" aria-label="Прошедшие секунды текущей минуты" aria-valuemin="0" aria-valuemax="59" aria-valuenow="0">
+        <div id="clockSecBar" class="clock-bar-fill"></div>
+      </div>
+      <div class="clock-bar-ticks" aria-hidden="true"><span class="tick"></span><span class="tick"></span><span class="tick is-mid"></span><span class="tick"></span><span class="tick"></span></div>
+    </div>
     <div id="dateText" class="date-line">Завантаження дати...</div>
   </section>
 
@@ -4884,6 +4898,7 @@ html *::-webkit-scrollbar {
     const hm=document.getElementById("clockHM");
     const sec=document.getElementById("clockSec");
     const arc=document.getElementById("sec-arc");
+    const secBar=document.getElementById("clockSecBar");
     if(hm){
       const nextTime=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
       if(hm.textContent!==nextTime){
@@ -4901,6 +4916,11 @@ html *::-webkit-scrollbar {
     if(sec){
       const seconds=now.getSeconds();
       const nextSeconds=String(seconds).padStart(2,"0");
+      if(secBar){
+        secBar.style.width=((seconds/60)*100).toFixed(2)+"%";
+        const track=secBar.parentNode;
+        if(track)track.setAttribute("aria-valuenow",String(seconds));
+      }
       if(sec.textContent!==nextSeconds){
         const rollover=sec.dataset.second==="59"&&seconds===0;
         if(arc){

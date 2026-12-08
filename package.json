@@ -1,7 +1,8 @@
 {
   "private": true,
   "scripts": {
-    "build:legacy": "node scripts/build-legacy.js"
+    "build:legacy": "node scripts/build-legacy.js",
+    "test": "node scripts/check-app.js"
   },
   "devDependencies": {
     "@babel/core": "7.26.10",

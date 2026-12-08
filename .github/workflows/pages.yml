@@ -45,14 +45,38 @@ jobs:
         with:
           enablement: true
 
+      - name: Restore last known good fuel data
+        uses: actions/cache@v4
+        with:
+          path: fuel-prices.json
+          key: meteo-fuel-prices-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            meteo-fuel-prices-v1-
+
       - name: Prepare fuel network prices
         run: |
           python - <<'PY'
           import csv, json, urllib.request, datetime, math
           url = "https://azs24.com.ua/vidkryti-dani/tsiny-merezhi.csv"
-          out = {"source": "АЗС24", "updated_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(), "prices": []}
+          now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+
+          def valid_rows(rows):
+              result = []
+              for row in rows:
+                  if not isinstance(row, dict):
+                      continue
+                  try:
+                      avg = float(row.get("avg_uah") or 0)
+                  except (TypeError, ValueError):
+                      continue
+                  if (row.get("fuel") in {"a95", "a95plus", "dp", "dpplus", "gaz"}
+                      and isinstance(row.get("network"), str) and row["network"].strip()
+                      and math.isfinite(avg) and avg > 0):
+                      result.append(row)
+              return result
+
           try:
-              req = urllib.request.Request(url, headers={"User-Agent": "MeteoDashboard/1.0"})
+              req = urllib.request.Request(url, headers={"User-Agent": "DailyHub/1.0"})
               with urllib.request.urlopen(req, timeout=45) as response:
                   rows = list(csv.DictReader(response.read().decode("utf-8-sig").splitlines()))
               latest = {}
@@ -64,24 +88,45 @@ jobs:
                   key = (network, fuel)
                   if key not in latest or (row.get("date") or "") > (latest[key].get("date") or ""):
                       latest[key] = row
+              prices = []
               for row in latest.values():
                   try:
                       avg = float(row.get("avg_uah") or 0)
-                  except ValueError:
+                  except (TypeError, ValueError):
                       continue
-                  if not math.isfinite(avg) or avg <= 0:
-                      continue
-                  item = {k: row.get(k, "") for k in ("date", "network", "network_slug", "fuel", "fuel_name", "min_uah", "avg_uah", "max_uah", "prices_count")}
-                  out["prices"].append(item)
-              out["prices"].sort(key=lambda x: (x["fuel"], x["network"]))
+                  if math.isfinite(avg) and avg > 0:
+                      prices.append({k: row.get(k, "") for k in
+                          ("date", "network", "network_slug", "fuel", "fuel_name", "min_uah", "avg_uah", "max_uah", "prices_count")})
+              prices.sort(key=lambda x: (x["fuel"], x["network"]))
+              if len(prices) < 20:
+                  raise RuntimeError("Fuel source returned fewer than 20 valid network prices")
+              out = {"source": "АЗС24", "updated_utc": now, "stale": False, "prices": prices}
+              print("Fresh fuel rows:", len(prices))
           except Exception as exc:
-              out["error"] = str(exc)
+              fallback = None
+              try:
+                  with open("fuel-prices.json", "r", encoding="utf-8") as file:
+                      candidate = json.load(file)
+                  cached = valid_rows(candidate.get("prices", []))
+                  if len(cached) >= 20:
+                      fallback = dict(candidate)
+                      fallback["prices"] = cached
+                      fallback["stale"] = True
+                      fallback["fallback_error"] = str(exc)
+              except Exception:
+                  pass
+              if fallback:
+                  out = fallback
+                  print("WARNING: using last known good fuel prices:", len(out["prices"]), "rows;", str(exc))
+              else:
+                  out = {"source": "АЗС24", "updated_utc": now, "stale": True, "error": str(exc), "prices": []}
+                  print("WARNING: no cached fuel prices available; publishing with prices unavailable:", str(exc))
           with open("fuel-prices.json", "w", encoding="utf-8") as file:
               json.dump(out, file, ensure_ascii=False, separators=(",", ":"))
-          print("Prepared fuel rows:", len(out["prices"]), "Error:", out.get("error", "none"))
-          if out.get("error") or len(out["prices"]) < 20:
-              raise SystemExit("Fuel feed is incomplete; refusing to publish an empty or partial update")
           PY
+
+      - name: Run application regression checks
+        run: npm test
 
       - name: Build Safari 12 compatible application
         run: npm run build:legacy
@@ -89,7 +134,7 @@ jobs:
       - name: Prepare clean Pages artifact
         run: |
           mkdir -p _site
-          cp index.html service-worker.js fuel-prices.json share-card.svg favicon.svg _site/
+          cp index.html service-worker.js fuel-prices.json share-card.svg favicon.svg manifest.webmanifest _site/
           touch _site/.nojekyll
 
       - name: Upload site artifact

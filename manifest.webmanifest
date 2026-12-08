@@ -1,0 +1,20 @@
+{
+  "name": "DailyHub by PhilGood",
+  "short_name": "DailyHub",
+  "description": "Погода, календарь и полезные инструменты в одном месте.",
+  "lang": "uk",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#05070d",
+  "theme_color": "#05070d",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

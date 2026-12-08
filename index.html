@@ -5913,13 +5913,15 @@ html[data-theme="light"] .card-calendar .day-cell.today .calendar-day-dot{backgr
  const ru=()=>language()==="ru", en=()=>language()==="en";
  const updateLabels=()=>{
   const r=ru();
-  document.getElementById("weatherModalTitle").textContent=en()?"Weather in Kyiv":r?"Погода в Киеве":"Погода у Києві";
+  document.getElementById("weatherModalTitle").textContent=en()?"Weather and forecast":r?"Погода и прогноз":"Погода та прогноз";
   document.getElementById("dailyTitle").textContent=en()?"5-day forecast":r?"Прогноз на 5 дней":"Прогноз на 5 днів";
   open.textContent=en()?"5-day forecast":r?"Прогноз на 5 дней":"Прогноз на 5 днів";
  };
  const show=()=>{updateLabels();modal.classList.add("open");modal.setAttribute("aria-hidden","false")};
  const hide=()=>{modal.classList.remove("open");modal.setAttribute("aria-hidden","true")};
- updateLabels();document.getElementById("gsLang")?.addEventListener("change",updateLabels);
+ updateLabels();
+ window.addEventListener("meteo-language-change",updateLabels);
+ document.getElementById("gsLang")?.addEventListener("change",updateLabels);
  open.addEventListener("click",show);close.addEventListener("click",hide);modal.addEventListener("click",e=>{if(e.target===modal)hide()});
  document.addEventListener("keydown",e=>{if(e.key==="Escape")hide()});
 })();

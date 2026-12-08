@@ -3188,7 +3188,7 @@ html.device-mobile.orientation-portrait .card-weather .weather-moon-item #moonPh
  
     /* Six genuinely different clock compositions, driven by the same lightweight clock tick. */
     .analog-clock,.flip-clock,.split-clock{display:none}
-    .analog-clock{width:clamp(112px,17vw,178px);height:clamp(112px,17vw,178px);margin:3px auto;flex:0 0 auto}
+    .analog-clock{position:relative;width:clamp(144px,19vw,210px);height:clamp(144px,19vw,210px);margin:3px auto;flex:0 0 auto}
     .analog-clock svg{display:block;width:100%;height:100%;overflow:visible}
     .analog-face{fill:var(--chip-bg);stroke:var(--card-border);stroke-width:1.5}
     .analog-numerals-roman{display:none}
@@ -3250,7 +3250,7 @@ html.device-mobile.orientation-portrait .card-weather .weather-moon-item #moonPh
       color:var(--text-muted);overflow-wrap:anywhere
     }
     @media(max-width:600px){
-      .analog-clock{width:clamp(96px,26vw,136px);height:clamp(96px,26vw,136px)}
+      .analog-clock{width:clamp(122px,34vw,154px);height:clamp(122px,34vw,154px)}
       .flip-digit{width:clamp(34px,10vw,52px);height:clamp(48px,13vw,66px);font-size:clamp(28px,8vw,42px)}
       .split-unit{padding:7px 6px}
       .split-number{font-size:clamp(32px,10vw,48px)}
@@ -3675,6 +3675,70 @@ html.device-mobile.orientation-portrait .card-weather .weather-moon-item #moonPh
   }
   .card-fuel .fuel-network-card {flex:0 0 auto!important;}
 }
+
+/* Additional themed clock faces: larger dials, Orbit and Studio */
+html[data-clock-style="analog"] .analog-clock,
+html[data-clock-style="roman"] .analog-clock,
+html[data-clock-style="orbit"] .analog-clock{
+  width:clamp(148px,20vw,216px);height:clamp(148px,20vw,216px);
+}
+html[data-clock-style="orbit"] .card-clock{align-items:center;text-align:center}
+html[data-clock-style="orbit"] .card-clock .time-block,
+html[data-clock-style="orbit"] .card-clock .clock-progress-wrap{display:none}
+html[data-clock-style="orbit"] .card-clock .analog-clock{display:block;filter:drop-shadow(0 5px 12px rgba(0,0,0,.10))}
+html[data-clock-style="orbit"] .analog-clock:before{
+  content:"";position:absolute;inset:-7px;border:1px solid var(--card-border);
+  border-radius:50%;pointer-events:none;opacity:.9
+}
+html[data-clock-style="orbit"] .analog-clock:after{
+  content:"";position:absolute;left:50%;top:-10px;width:7px;height:7px;
+  margin-left:-3.5px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 0 4px var(--chip-bg);pointer-events:none
+}
+html[data-clock-style="orbit"] .analog-face{stroke:var(--accent);stroke-width:1.8}
+html[data-clock-style="orbit"] .analog-hour{stroke-width:4.8}
+html[data-clock-style="orbit"] .analog-minute{stroke-width:3.2}
+html[data-clock-style="orbit"] .card-clock .date-line{margin-top:10px;color:var(--text-muted)}
+
+html[data-clock-style="studio"] .card-clock{
+  align-items:stretch;justify-content:center;text-align:left;
+  background:var(--card-bg);border:1px solid var(--card-border);
+}
+html[data-clock-style="studio"] .card-clock .clock-heading{
+  margin:0 0 auto;padding:0 0 10px;border-bottom:1px solid var(--card-border)
+}
+html[data-clock-style="studio"] .card-clock .clock-heading .section-label{color:var(--accent)}
+html[data-clock-style="studio"] .card-clock .time-block{
+  width:100%;justify-content:center;align-items:baseline;gap:clamp(4px,1vw,12px);
+  padding:clamp(8px,2vh,20px) 0 4px
+}
+html[data-clock-style="studio"] .card-clock .time-hm{
+  color:var(--text-main);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+  font-size:calc(clamp(54px,9vw,112px) * var(--ui-scale,1));
+  font-weight:650;letter-spacing:-.07em;line-height:1
+}
+html[data-clock-style="studio"] .card-clock .time-sec{
+  color:var(--accent);font-family:ui-monospace,SFMono-Regular,Consolas,monospace
+}
+html[data-clock-style="studio"] .card-clock .clock-progress-wrap{
+  width:100%;max-width:none;margin:8px 0 0
+}
+html[data-clock-style="studio"] .card-clock .clock-bar-track{background:var(--chip-bg)}
+html[data-clock-style="studio"] .card-clock .date-line{
+  margin-top:auto;padding-top:12px;border-top:1px solid var(--card-border);
+  color:var(--text-muted);text-align:left;font-size:calc(14px * var(--ui-scale,1))
+}
+@media(max-width:600px){
+  html[data-clock-style="analog"] .analog-clock,
+  html[data-clock-style="roman"] .analog-clock,
+  html[data-clock-style="orbit"] .analog-clock{
+    width:clamp(122px,34vw,156px);height:clamp(122px,34vw,156px)
+  }
+  html[data-clock-style="studio"] .card-clock .time-hm{
+    font-size:calc(clamp(48px,12vw,76px) * var(--ui-scale,1))
+  }
+  html[data-clock-style="studio"] .card-clock{padding:14px!important}
+}
 </style>
 
 </head>
@@ -3860,7 +3924,10 @@ html.device-mobile.orientation-portrait .card-weather .weather-moon-item #moonPh
    <option value="flip">Flip · Перекидные</option>
    <option value="analog">Analog · Арабские цифры</option>
    <option value="roman">Roman · Римские цифры</option>
+   <option value="orbit">Orbit · Орбитальный циферблат</option>
    <option value="split">Split · Раздельные цифры</option>
+   <option value="flip">Flip · Перекидные</option>
+   <option value="studio">Studio · Современная панель</option>
    <option value="minimal">Minimal · Минимализм</option>
   </select></label>
   <h3>Внешний вид</h3>

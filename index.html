@@ -2800,7 +2800,23 @@ html[data-theme="light"] #personalDateModal .pd-field input{color-scheme:light}
   background:transparent!important;
 }
 
-  </style>
+  
+/* Global scrollbar policy: hide visual scrollbars everywhere, preserve scrolling */
+html, body, *,
+html * {
+  scrollbar-width:none!important;
+  -ms-overflow-style:none!important;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar,
+html *::-webkit-scrollbar {
+  display:none!important;
+  width:0!important;
+  height:0!important;
+  background:transparent!important;
+}
+</style>
   <script>
     (function(){
       try{

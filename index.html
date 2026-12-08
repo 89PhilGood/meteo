@@ -5069,7 +5069,7 @@ html[data-clock-style="studio"] .card-clock .date-line{
   $("gsTextColor").value=cfg.textColor|| (cfg.theme==="light"?"#172334":"#f3f4f6");
   $("gsBgColor").value=cfg.bgColor|| (cfg.theme==="light"?"#e9eef5":"#050b14");
   $("gsNewsOn").checked=cfg.news;$("gsChurchOn").checked=cfg.church!==false;$("gsFeed").value=cfg.feed;$("gsSpeed").value=cfg.speed;
-  $("gsCustomText").value=cfg.customText||"";$("gsCustomText").placeholder=ru?"Введите свой текст…":"Введіть власний текст…";$("gsCustomTextNote").textContent=ru?"Текст сохранится на этом устройстве и будет показываться вместе с новостями.":"Текст збережеться на цьому пристрої та показуватиметься разом із новинами.";
+  $("gsCustomText").value=cfg.customText||"";$("gsCustomText").placeholder=en?"Enter your text…":ru?"Введите свой текст…":"Введіть власний текст…";$("gsCustomTextNote").textContent=en?"Your text will be saved on this device and shown with the news.":ru?"Текст сохранится на этом устройстве и будет показываться вместе с новостями.":"Текст збережеться на цьому пристрої та показуватиметься разом із новинами.";
   if(en){
    const byId={
     "sunriseLabel":"Sunrise","sunsetLabel":"Sunset","daylightLabel":"Daylight",
@@ -5111,6 +5111,45 @@ html[data-clock-style="studio"] .card-clock .date-line{
    $("sunriseLabel").textContent=ru?"Восход":"Схід";$("sunsetLabel").textContent=ru?"Закат":"Захід";$("daylightLabel").textContent="День";
    $("holidayCaption").textContent=ru?"Ближайшие праздники":"Найближчі свята";
   }
+  const uiLang=cfg.lang||"uk";
+  const uiText={
+   ru:{
+    personalDateTitle:"Новая личная дата",pdNameLabel:"Название события",pdNamePlaceholder:"Например: День рождения жены",pdDateLabel:"Дата",pdEmojiLabel:"Выбери значок",pdEmojiPlaceholder:"Другой эмодзи: выбери на клавиатуре",pdOtherEmoji:"Другой эмодзи",pdRepeatLabel:"Повторять ежегодно",pdAgeLabel:"Считать возраст",pdCancel:"Отмена",pdSave:"Сохранить",
+    weatherModalTitle:"Погода и прогноз",dailyTitle:"Прогноз на 5 дней",weatherFeels:"Ощущается: --°",weatherHumidity:"Влажность: --%",weatherWind:"Ветер: -- км/ч",weatherRain:"Осадки: --%",weatherSourceNote:"Данные: Open-Meteo. Прогноз может отличаться от фактических условий.",
+    gsClockStyleLabel:"Отображение часов",gsFuelFavoritesHeading:"Избранные АЗС",calendarAddDate:"+ Дата",weatherCardLabel:"Открыть подробный прогноз"
+   },
+   en:{
+    personalDateTitle:"New personal date",pdNameLabel:"Event name",pdNamePlaceholder:"For example: Wife's birthday",pdDateLabel:"Date",pdEmojiLabel:"Choose an icon",pdEmojiPlaceholder:"Another emoji: choose from keyboard",pdOtherEmoji:"Another emoji",pdRepeatLabel:"Repeat yearly",pdAgeLabel:"Track age",pdCancel:"Cancel",pdSave:"Save",
+    weatherModalTitle:"Weather and forecast",dailyTitle:"5-day forecast",weatherFeels:"Feels like: --°",weatherHumidity:"Humidity: --%",weatherWind:"Wind: -- km/h",weatherRain:"Precipitation: --%",weatherSourceNote:"Data: Open-Meteo. Forecast may differ from actual conditions.",
+    gsClockStyleLabel:"Clock display",gsFuelFavoritesHeading:"Favorite stations",calendarAddDate:"+ Date",weatherCardLabel:"Open detailed forecast"
+   },
+   uk:{
+    personalDateTitle:"Нова особиста дата",pdNameLabel:"Назва події",pdNamePlaceholder:"Наприклад: День народження дружини",pdDateLabel:"Дата",pdEmojiLabel:"Обери значок",pdEmojiPlaceholder:"Інший емодзі: обери на клавіатурі",pdOtherEmoji:"Інший емодзі",pdRepeatLabel:"Повторювати щороку",pdAgeLabel:"Рахувати вік",pdCancel:"Скасувати",pdSave:"Зберегти",
+    weatherModalTitle:"Погода та прогноз",dailyTitle:"Прогноз на 5 днів",weatherFeels:"Відчувається: --°",weatherHumidity:"Вологість: --%",weatherWind:"Вітер: -- км/год",weatherRain:"Опади: --%",weatherSourceNote:"Дані: Open-Meteo. Прогноз може відрізнятися від фактичних умов.",
+    gsClockStyleLabel:"Відображення годинника",gsFuelFavoritesHeading:"Обрані АЗС",calendarAddDate:"+ Дата",weatherCardLabel:"Відкрити детальний прогноз"
+   }
+  }[uiLang]||{};
+  const setText=(id,value)=>{const el=$(id);if(el&&value!==undefined)el.textContent=value;};
+  setText("personalDateTitle",uiText.personalDateTitle);setText("pdNameLabel",uiText.pdNameLabel);setText("pdDateLabel",uiText.pdDateLabel);setText("pdEmojiLabel",uiText.pdEmojiLabel);setText("pdOtherEmoji",uiText.pdOtherEmoji);setText("pdRepeatLabel",uiText.pdRepeatLabel);setText("pdAgeLabel",uiText.pdAgeLabel);setText("pdCancel",uiText.pdCancel);setText("pdSave",uiText.pdSave);
+  if($("pdName"))$("pdName").placeholder=uiText.pdNamePlaceholder;
+  if($("pdCustomEmoji"))$("pdCustomEmoji").placeholder=uiText.pdEmojiPlaceholder;
+  setText("weatherModalTitle",uiText.weatherModalTitle);setText("dailyTitle",uiText.dailyTitle);setText("weatherFeels",uiText.weatherFeels);setText("weatherHumidity",uiText.weatherHumidity);setText("weatherWind",uiText.weatherWind);setText("weatherRain",uiText.weatherRain);setText("weatherSourceNote",uiText.weatherSourceNote);
+  setText("gsClockStyleLabel",uiText.gsClockStyleLabel);setText("gsFuelFavoritesHeading",uiText.gsFuelFavoritesHeading);setText("calendarAddDate",uiText.calendarAddDate);
+  $("weatherCard").setAttribute("aria-label",uiText.weatherCardLabel);
+  $("personalDateClose").setAttribute("aria-label",en?"Close":ru?"Закрыть":"Закрити");
+  $("closeWeatherDetails").setAttribute("aria-label",en?"Close":ru?"Закрыть":"Закрити");
+  $("globalSettings").setAttribute("aria-label",en?"Dashboard settings":ru?"Настройки панели":"Налаштування панелі");
+  $("gsLang").setAttribute("aria-label",en?"Interface language":ru?"Язык интерфейса":"Мова інтерфейсу");
+  $("gsAlertRegion").setAttribute("aria-label",en?"City or region":ru?"Город или область":"Місто або область");
+  const generalLabels={
+   ru:{"Стиль часов":"Стиль часов","Календарь":"Календарь","Анимация погоды":"Анимация погоды","Повітряна тривога":"Воздушная тревога","Обновить":"Обновить"},
+   en:{"Стиль часов":"Clock style","Календарь":"Calendar","Анимация погоды":"Weather animation","Повітряна тривога":"Air raid alert","Обновить":"Refresh"},
+   uk:{"Стиль часов":"Стиль годинника","Календарь":"Календар","Анимация погоды":"Анімація погоди","Повітряна тривога":"Повітряна тривога","Обновить":"Оновити"}
+  }[uiLang];
+  document.querySelectorAll("#globalSettings h3,#globalSettings .setting-row span,#globalSettings .settings-top strong,#closeGlobalSettings").forEach(el=>{
+   const key=el.dataset.baseText||(el.dataset.baseText=el.textContent.trim());
+   if(generalLabels[key])el.textContent=generalLabels[key];
+  });
   if(window.fetchAirAlert)window.fetchAirAlert();
    if(window.loadAlertRegions)window.loadAlertRegions();
    window.dispatchEvent(new Event("meteo-language-change"));
@@ -5488,14 +5527,14 @@ html[data-clock-style="studio"] .card-clock .date-line{
   const loc=weatherLoc(),city=fuelCity();hint.textContent=stationLoading?(en?"Searching for stations near ":ru?"Ищем АЗС возле ":"Шукаємо АЗС біля ")+city+"…":stations.length?(en?"Found stations near ":ru?"Найдено АЗС рядом с ":"Знайдено АЗС поблизу ")+city+": "+stations.length:(en?"Tap to load fuel stations near ":ru?"Нажмите кнопку, чтобы загрузить заправки возле ":"Натисніть кнопку, щоб завантажити АЗС поблизу ")+city+".";
   box.innerHTML="";
   const shown=stations.filter(x=>(x.name+" "+x.network+" "+x.address).toLocaleLowerCase("uk").includes(query)).slice(0,120);
-  if(!shown.length){if(!stationLoading){const empty=document.createElement("div");empty.className="fuel-station-hint";empty.textContent=ru?"Заправки не найдены. Попробуйте обновить список или изменить город в настройках погоды.":"АЗС не знайдено. Спробуйте оновити список або змінити місто в налаштуваннях погоди.";box.append(empty)}return}
+  if(!shown.length){if(!stationLoading){const empty=document.createElement("div");empty.className="fuel-station-hint";empty.textContent=en?"No stations found. Refresh the list or change the weather location in settings.":ru?"Заправки не найдены. Попробуйте обновить список или изменить город в настройках погоды.":"АЗС не знайдено. Спробуйте оновити список або змінити місто в налаштуваннях погоди.";box.append(empty)}return}
   shown.forEach(st=>{
    const row=document.createElement("div");row.className="fuel-station-option";
    const main=document.createElement("div");main.className="fuel-station-option-main";
    const name=document.createElement("div");name.className="fuel-station-option-name";name.textContent=st.name+(st.network&&st.network!==st.name?" · "+st.network:"");
    const meta=document.createElement("div");meta.className="fuel-station-option-meta";meta.textContent=[st.address,st.dist.toFixed(1)+" км"].filter(Boolean).join(" · ");
    main.append(name,meta);
-   const star=document.createElement("button");star.type="button";star.className="fuel-station-star"+(fav.has(st.id)?" active":"");star.textContent=fav.has(st.id)?"★":"☆";star.title=fav.has(st.id)?(ru?"Убрать из избранного":"Прибрати з обраного"):(ru?"Добавить в избранное":"Додати в обране");
+   const star=document.createElement("button");star.type="button";star.className="fuel-station-star"+(fav.has(st.id)?" active":"");star.textContent=fav.has(st.id)?"★":"☆";star.title=fav.has(st.id)?(en?"Remove from favorites":ru?"Убрать из избранного":"Прибрати з обраного"):(en?"Add to favorites":ru?"Добавить в избранное":"Додати в обране");
    star.addEventListener("click",()=>{let list=getFavorites();if(list.some(x=>x.id===st.id))list=list.filter(x=>x.id!==st.id);else list.push(st);setFavorites(list);renderStationPicker();renderFavoriteStations()});
    row.append(main,star);box.append(row);
   });
@@ -5503,7 +5542,7 @@ html[data-clock-style="studio"] .card-clock .date-line{
  function renderFavoriteStations(){
   const box=$("fuelFavoriteList"),heading=$("fuelFavoritesHeading");if(!box)return;
   const ru=isRu(),favorites=getFavorites(),loc=weatherLoc();box.innerHTML="";
-  if(heading)heading.textContent=ru?"ИЗБРАННЫЕ АЗС":"ОБРАНІ АЗС";
+  if(heading)heading.textContent=isEn()?"FAVORITE STATIONS":ru?"ИЗБРАННЫЕ АЗС":"ОБРАНІ АЗС";
   if(!favorites.length)return;
   const rows=favorites.map(saved=>stations.find(x=>x.id===saved.id)||saved).map(st=>{
    const p=stationPrice(st)||st.price||null;
@@ -5515,7 +5554,7 @@ html[data-clock-style="studio"] .card-clock .date-line{
    const badge=document.createElement("b");badge.className="fuel-network-brand";badge.textContent=brandCode(st.network||st.name);
    const info=document.createElement("div");info.className="fuel-favorite-info";
    const name=document.createElement("div");name.className="fuel-favorite-name";name.textContent=st.name||st.network||"АЗС";
-   const meta=document.createElement("div");meta.className="fuel-favorite-meta";meta.textContent=[st.address,st.priceKind==="network"?(ru?"средняя цена сети":"середня ціна мережі"):st.priceKind==="station"?(ru?"цена станции":"ціна станції"):(ru?"цена не указана":"ціну не вказано")].filter(Boolean).join(" · ");
+   const meta=document.createElement("div");meta.className="fuel-favorite-meta";meta.textContent=[st.address,st.priceKind==="network"?(isEn()?"network average":ru?"средняя цена сети":"середня ціна мережі"):st.priceKind==="station"?(isEn()?"station price":ru?"цена станции":"ціна станції"):(isEn()?"price unavailable":ru?"цена не указана":"ціну не вказано")].filter(Boolean).join(" · ");
    info.append(name,meta);
    const price=document.createElement("strong");price.className="fuel-favorite-price";price.textContent=st.shownPrice?fmt(st.shownPrice)+" ₴":"—";
    row.append(badge,info,price);box.append(row);
@@ -5662,6 +5701,7 @@ html[data-clock-style="studio"] .card-clock .date-line{
  }
  settings=readSettings();if(!settings.fuelType)settings.fuelType="a95";$("gsFuelType").value=currentFuel();
  $("gsFuelType").addEventListener("change",e=>{settings.fuelType=e.target.value;writeSettings();renderPrices();renderFavoriteStations()});
+ window.addEventListener("meteo-language-change",updateLabels);
  $("gsLang").addEventListener("change",()=>setTimeout(updateLabels,0));
  $("gsMarketView").addEventListener("change",()=>setTimeout(()=>{$("fuelSettingsGroup").classList.toggle("market-hidden",readSettings().marketView!=="fuel")},0));
  $("gsFuelFindStations").addEventListener("click",()=>loadStations(true));

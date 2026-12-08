@@ -6416,10 +6416,10 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
  };
  async function fetchNewFact(force){
   const lang=wikiLanguage();
-  if(factController)factController.abort();
+  if(factController)return;
   const controller=new AbortController();factController=controller;
   const requestId=++factRequestId;
-  let timeout=setTimeout(()=>controller.abort(),12000);
+  let timeout=setTimeout(()=>controller.abort(),25000);
   try{
    if(latestFact&&latestFact.lang!==lang){
     const translated=await translateFactForLanguage(latestFact,lang,controller.signal);
@@ -6427,28 +6427,31 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
     if(translated){latestFact=translated;latestFactText=translated.text;writeFactStore();renderTicker();}
     else{latestFactText="";renderTicker();}
    }
-   const history=readFactHistory();
-   for(let attempt=0;attempt<5;attempt++){
+   const seenIds=new Set(readFactHistory().map(x=>x.id));
+   if(latestFact&&latestFact.id)seenIds.add(latestFact.id);
+   factQueue.forEach(x=>{if(x&&x.id)seenIds.add(x.id)});
+   let attempts=0,added=0;
+   while(attempts<24&&factQueue.length<8){
+    attempts++;
     const item=await fetchWikipediaSummary(lang,null,controller.signal);
     if(requestId!==factRequestId)return;
     if(!item||item.type!=="standard"||!item.extract)continue;
-    const text=sentenceFromExtract(item.extract);
-    if(!text)continue;
-    const id=String(item.wikibase_item||item.title||"").toLowerCase();
-    if(!id||history.some(x=>x.id===id)||factQueue.some(x=>x.id===id)||(latestFact&&latestFact.id===id))continue;
-    const fact={id,qid:item.wikibase_item||"",title:item.title||"",text,lang,updatedAt:Date.now(),url:item.content_urls&&item.content_urls.desktop&&item.content_urls.desktop.page||""};
-    lastFactFetchAt=Date.now();
+    const factText=sentenceFromExtract(item.extract);
+    if(!factText)continue;
+    const title=String(item.title||"").trim();
+    const id=String(item.wikibase_item||title).trim().toLowerCase();
+    if(!id||seenIds.has(id))continue;
+    const fact={id,qid:item.wikibase_item||"",title,text:factText,lang,updatedAt:Date.now(),url:item.content_urls&&item.content_urls.desktop&&item.content_urls.desktop.page||""};
+    seenIds.add(id);
     if(!latestFact||!latestFactText){
-     latestFact=fact;latestFactText=fact.text;lastFactShownAt=Date.now();saveFactHistory(id);
+     latestFact=fact;latestFactText=fact.text;lastFactShownAt=Date.now();saveFactHistory(id);renderTicker();
     }else{
-     factQueue.push(fact);
-     if(factQueue.length>30)factQueue=factQueue.slice(-30);
+     factQueue.push(fact);added++;
     }
     writeFactStore();
-    renderTicker();
-    return;
    }
    lastFactFetchAt=Date.now();
+   if(added)writeFactStore();
   }catch(e){
    if(requestId===factRequestId)console.warn("Interesting facts:",e);
   }finally{
@@ -6464,12 +6467,14 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   saveFactHistory(next.id);writeFactStore();renderTicker();
  };
  const rotateFactIfDue=()=>{
-  if(!latestFact){if(factQueue.length)showNextFact();else if(Date.now()-lastFactFetchAt>60*1000)fetchNewFact(true);return;}
-  if(Date.now()-lastFactShownAt>=FACT_DISPLAY_INTERVAL){
-   if(factQueue.length)showNextFact();
-   else if(Date.now()-lastFactFetchAt>60*1000)fetchNewFact(true);
-  }
+  if(factQueue.length)showNextFact();
+  else if(!factController)fetchNewFact(true);
  };
+ const tickerFactOutput=$("output");
+ if(tickerFactOutput)tickerFactOutput.addEventListener("animationiteration",()=>{
+  if(!cfg.facts||(cfg.customText||"").trim()||tickerFactOutput.hidden)return;
+  rotateFactIfDue();
+ });
  readFactStore();
  // Migrate the cached current fact into history so it cannot be fetched again.
  if(latestFact&&latestFact.id)saveFactHistory(latestFact.id);
@@ -6524,7 +6529,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
  $("gsSpeed").addEventListener("input",e=>{cfg.speed=+e.target.value;save();renderTicker()});
  $("gsCustomText").addEventListener("input",e=>{cfg.customText=e.target.value;save();renderTicker()});
  $("gsRefresh").addEventListener("click",()=>{loadNews();fetchNewFact(true);const refresh=$("refreshNowBtn");if(refresh)refresh.click()});
- apply();loadNews();fetchNewFact(true);window.loadAlertRegions();setInterval(showNextNewsTitle,25*1000);setInterval(loadNews,10*60*1000);setInterval(()=>{if(!document.hidden&&Date.now()-lastFactFetchAt>=FACT_FETCH_INTERVAL)fetchNewFact(false)},60*1000);setInterval(rotateFactIfDue,60*1000);window.addEventListener("online",()=>{loadNews();fetchNewFact(false)});document.addEventListener("visibilitychange",()=>{if(!document.hidden){loadNews();rotateFactIfDue();if(Date.now()-lastFactFetchAt>=FACT_FETCH_INTERVAL)fetchNewFact(false)}});
+ apply();loadNews();fetchNewFact(true);window.loadAlertRegions();setInterval(showNextNewsTitle,25*1000);setInterval(loadNews,10*60*1000);setInterval(()=>{if(!document.hidden&&factQueue.length<3&&!factController)fetchNewFact(false)},60*1000);window.addEventListener("online",()=>{loadNews();fetchNewFact(false)});document.addEventListener("visibilitychange",()=>{if(!document.hidden){loadNews();rotateFactIfDue();if(Date.now()-lastFactFetchAt>=FACT_FETCH_INTERVAL)fetchNewFact(false)}});
 })();
 </script>
 

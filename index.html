@@ -5755,14 +5755,10 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
             }).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
           }
           holidayList.innerHTML="";
-          if(!displayEvents.length){
-            const empty=document.createElement("div");
-            empty.className="holiday-item";
-            empty.textContent=selectedCalendarDate
-              ?(en?"No holidays on this date":ru?"На эту дату праздников нет":"На цю дату свят немає")
-              :(en?"No upcoming holidays":ru?"Ближайших праздников нет":"Найближчих свят немає");
-            holidayList.appendChild(empty);
-          }else{
+          const holidayNext=document.getElementById("holidayNext");
+          // Keep the panel only when there is something useful to show.
+          if(holidayNext)holidayNext.hidden=!displayEvents.length&&!selectedCalendarDate;
+          if(displayEvents.length){
             const todayDate=new Date(now.getFullYear(),now.getMonth(),now.getDate());
             displayEvents.forEach(event=>{
               const parts=event.date.split("-");
@@ -6227,7 +6223,19 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
  let latestNewsText="",newsRequestId=0,newsController=null;
  try{const cached=JSON.parse(localStorage.getItem("meteoNewsCache")||"null");if(cached&&cached.feed===cfg.feed&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<12*60*60*1000&&typeof cached.text==="string")latestNewsText=cached.text}catch(e){}
  const tickerDuration=()=>Math.max(60,240-(Number(cfg.speed)||100));
- const renderTicker=()=>{const out=$("output");if(!out)return;const custom=(cfg.customText||"").trim();const ticker=document.querySelector(".ticker-card");if(ticker)ticker.classList.toggle("custom-static-mode",!!custom);out.textContent=custom||((cfg.news?latestNewsText:"")|| (cfg.lang==="en"?"Add your text in settings":cfg.lang==="ru"?"Добавьте свой текст в настройках":"Додайте власний текст у налаштуваннях"));out.style.animationDuration=tickerDuration()+"s";};
+ const renderTicker=()=>{
+  const out=$("output");if(!out)return;
+  const custom=(cfg.customText||"").trim();
+  const news=(cfg.news?latestNewsText:"").trim();
+  const content=custom||news;
+  const ticker=document.querySelector(".ticker-card");
+  const track=out.closest(".ticker-track");
+  if(ticker)ticker.classList.toggle("custom-static-mode",!!custom);
+  out.textContent=content;
+  out.hidden=!content;
+  if(track)track.hidden=!content;
+  out.style.animationDuration=tickerDuration()+"s";
+ };
  async function loadNews(){
   const out=$("output"); if(!out)return;
   const requestId=++newsRequestId,feed=cfg.feed,lang=cfg.lang,url=feeds[feed]||feeds.tsn;

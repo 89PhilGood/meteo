@@ -2924,6 +2924,17 @@ html *::-webkit-scrollbar {
   .ticker-card .alert-status {font-size:9px!important;font-size:calc((9px) * var(--ui-scale,1))!important;padding:3px 6px!important;}
   .ticker-card #globalSettingsBtn {padding:3px 6px!important;font-size:10px!important;}
 }
+
+
+/* Low-load profile for phones: retain weather motion but reduce compositing work */
+@media screen and (max-width:767px) {
+  .weather-layer { opacity:.22; }
+  .particle { will-change:auto; }
+  .card-weather::before { animation:none!important; }
+  .body.weather-snow .card-weather::before { background-image:none!important; opacity:0!important; }
+  .card-weather .weather-icon { animation-duration:5s!important; will-change:auto!important; }
+  .sun-glow,.moon-glow { animation:none!important; }
+}
 </style>
   <script>
     (function(){
@@ -3168,8 +3179,8 @@ html *::-webkit-scrollbar {
       let currentMode = null;
       let autoDetectedMode = "clear";
       let isManualWeatherMode = false;
-      const legacyTabletMode = window.matchMedia("(min-width:768px) and (max-width:1050px)").matches;
-      let oledEnabled = !legacyTabletMode;
+      const compactDeviceMode = window.matchMedia("(max-width:1050px)").matches;
+      let oledEnabled = !compactDeviceMode;
       let sunTimesMinutes = { sunrise: 7 * 60 + 41, sunset: 15 * 60 + 55 };
       const WEATHER_UPDATED_KEY = "meteoWeatherUpdatedAt";
       function renderWeatherUpdated(timestamp) {
@@ -3284,7 +3295,7 @@ html *::-webkit-scrollbar {
           document.body.classList.remove(...WEATHER_MODES.map((m) => "weather-" + m));
           document.body.classList.add("weather-" + validMode);
           clearParticles();
-          const compactEffects = window.matchMedia("(min-width:768px) and (max-width:1050px)").matches;
+          const compactEffects = window.matchMedia("(max-width:1050px)").matches;
           if (validMode === "rain") spawnParticles("rain", compactEffects ? 8 : 28);
           else if (validMode === "snow") spawnParticles("snow", compactEffects ? 10 : 30);
           else if (validMode === "storm") spawnParticles("rain", compactEffects ? 10 : 32);

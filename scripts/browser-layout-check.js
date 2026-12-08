@@ -115,7 +115,7 @@ function overlap(a, b) {
           };
           const dashboard = document.querySelector(".dashboard");
           const cards = [...dashboard.children].filter(visible);
-          const cardRects = cards.map(element => ({ id:element.id || element.className, rect:rect(element), overflowY:getComputedStyle(element).overflowY }));
+          const cardRects = cards.map(element => ({ id:element.id || element.className, rect:rect(element), overflowY:getComputedStyle(element).overflowY, scrollHeight:element.scrollHeight, clientHeight:element.clientHeight }));
           const overlaps = [];
           for (let i=0;i<cardRects.length;i++) for (let j=i+1;j<cardRects.length;j++) {
             if (Math.min(cardRects[i].rect.right,cardRects[j].rect.right)-Math.max(cardRects[i].rect.left,cardRects[j].rect.left)>1 &&
@@ -199,7 +199,7 @@ function overlap(a, b) {
         }
         for (const card of metrics.cards) {
           if (card.rect.left < -1 || card.rect.right > device.width + 1) failures.push(device.name+"/"+marketView+": card outside horizontal viewport "+card.id);
-          if (card.id !== "ticker-card" && (card.overflowY === "hidden" || card.overflowY === "clip")) failures.push(device.name+"/"+marketView+": vertical clipping on "+card.id);
+          if (card.id !== "ticker-card" && (card.overflowY === "hidden" || card.overflowY === "clip") && card.scrollHeight > card.clientHeight + 1) failures.push(device.name+"/"+marketView+": actual vertical content clipping on "+card.id+" "+card.scrollHeight+"/"+card.clientHeight);
         }
 
         const file = path.join(screenshotDir, device.name+"-"+marketView+".png");

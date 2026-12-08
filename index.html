@@ -2819,6 +2819,111 @@ html *::-webkit-scrollbar {
 
 /* User text scale: apply to explicit pixel/viewport/rem font sizes throughout the UI */
 /* The scale affects text sizing only; layout dimensions and spacing remain unchanged. */
+
+/* Landscape fit: lock phone and tablet dashboards to one viewport without page scrolling */
+@media screen and (orientation:landscape) and (min-width:320px) and (max-width:1099px) {
+  html, body {width:100%;height:100%;min-height:0!important;overflow:hidden!important;}
+  body {
+    box-sizing:border-box;height:100dvh!important;
+    padding:max(5px,env(safe-area-inset-top)) max(7px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-left))!important;
+    overflow:hidden!important;
+  }
+  .dashboard {
+    width:100%!important;max-width:none!important;height:100%!important;min-height:0!important;margin:0!important;
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-template-rows:minmax(0,1fr) minmax(0,1fr) 34px!important;
+    gap:clamp(5px,.9vw,9px)!important;align-content:stretch!important;overflow:hidden!important;
+  }
+  .dashboard > .card {
+    min-width:0!important;min-height:0!important;width:auto!important;height:100%!important;max-height:100%!important;
+    padding:clamp(7px,1.05vh,12px)!important;border-radius:14px!important;overflow:hidden!important;
+  }
+  .dashboard > .card-clock {grid-column:1!important;grid-row:1!important;}
+  .dashboard > .card-weather {grid-column:2!important;grid-row:1!important;}
+  .dashboard > .card-calendar {grid-column:1!important;grid-row:2!important;}
+  .dashboard > .card-finance,.dashboard > .card-fuel {grid-column:2!important;grid-row:2!important;}
+  .dashboard > .ticker-card {
+    grid-column:1/-1!important;grid-row:3!important;width:100%!important;min-width:0!important;
+    min-height:34px!important;height:34px!important;max-height:34px!important;box-sizing:border-box!important;
+    padding:3px 8px!important;gap:6px!important;flex-wrap:nowrap!important;overflow:hidden!important;
+  }
+  .card-clock {justify-content:center!important;gap:0!important;}
+  .card-clock .clock-heading {margin:0 0 5px!important;}
+  .card-clock .time-block {min-width:0!important;gap:5px!important;justify-content:center!important;}
+  .card-clock .time-hm {font-size:calc((clamp(42px,8.2vh,68px)) * var(--ui-scale,1))!important;line-height:.98!important;}
+  .card-clock .time-sec {font-size:calc((clamp(16px,3vh,24px)) * var(--ui-scale,1))!important;}
+  .card-clock .pulse-ring-wrap {width:clamp(34px,5.5vh,42px)!important;height:clamp(34px,5.5vh,42px)!important;flex:0 0 auto!important;}
+  .card-clock .date-line {margin-top:6px!important;font-size:calc((clamp(12px,2.1vh,16px)) * var(--ui-scale,1))!important;line-height:1.2!important;}
+
+  .card-weather {justify-content:center!important;gap:0!important;}
+  .card-weather .weather-head {display:none!important;}
+  .weather-layout {grid-template-columns:minmax(0,7fr) minmax(0,5fr)!important;gap:7px!important;min-height:0!important;height:100%!important;}
+  .weather-primary {min-width:0!important;min-height:0!important;gap:5px!important;}
+  .weather-city {font-size:calc((10px) * var(--ui-scale,1))!important;margin-bottom:2px!important;}
+  .weather-temp-main {font-size:calc((clamp(36px,7.5vh,58px)) * var(--ui-scale,1))!important;}
+  .weather-icon {width:30px!important;height:30px!important;font-size:calc((22px) * var(--ui-scale,1))!important;}
+  .weather-condition-row {padding-top:4px!important;gap:4px!important;}
+  .weather-condition {font-size:calc((clamp(10px,1.8vh,13px)) * var(--ui-scale,1))!important;line-height:1.15!important;}
+  .card-weather .weather-updated {font-size:calc((8px) * var(--ui-scale,1))!important;}
+  .weather-sun-panel {padding:5px!important;gap:3px!important;border-radius:10px!important;justify-content:center!important;}
+  .weather-sun-item {padding:3px 4px!important;gap:3px!important;}
+  .weather-sun-label {font-size:calc((8px) * var(--ui-scale,1))!important;gap:3px!important;}
+  .weather-sun-item strong,.weather-daylight strong {font-size:calc((9px) * var(--ui-scale,1))!important;}
+  .weather-daylight {padding:4px!important;font-size:calc((8px) * var(--ui-scale,1))!important;}
+
+  .card-calendar {justify-content:flex-start!important;gap:0!important;padding:7px 8px!important;}
+  .card-calendar .calendar-head {flex:0 0 auto!important;min-height:0!important;margin-bottom:3px!important;gap:5px!important;}
+  .card-calendar .calendar-heading {font-size:calc((clamp(11px,1.8vh,14px)) * var(--ui-scale,1))!important;gap:4px!important;}
+  .card-calendar .calendar-add-date {padding:3px 5px!important;font-size:calc((9px) * var(--ui-scale,1))!important;}
+  .card-calendar .calendar-week-number {padding:2px 5px!important;font-size:calc((8px) * var(--ui-scale,1))!important;}
+  .card-calendar .week-grid {flex:1 1 0!important;min-height:0!important;height:auto!important;margin:0 0 3px!important;gap:2px!important;overflow:hidden!important;}
+  .card-calendar .day-cell {min-height:0!important;height:auto!important;padding:1px!important;gap:1px!important;border-radius:5px!important;}
+  .card-calendar .day-name {font-size:calc((8px) * var(--ui-scale,1))!important;line-height:1!important;}
+  .card-calendar .day-num {font-size:calc((clamp(11px,1.8vh,15px)) * var(--ui-scale,1))!important;line-height:1.05!important;}
+  .card-calendar .calendar-day-indicators {gap:2px!important;min-height:3px!important;}
+  .card-calendar .calendar-day-dot {width:3px!important;height:3px!important;flex-basis:3px!important;}
+  .card-calendar .holiday-next {flex:0 0 auto!important;min-height:0!important;margin:1px 0 0!important;padding:3px 5px!important;border-radius:7px!important;}
+  .card-calendar .holiday-list-head {font-size:calc((8px) * var(--ui-scale,1))!important;margin:0 0 1px!important;}
+  .card-calendar .holiday-list {max-height:25px!important;overflow:hidden!important;}
+  .card-calendar .holiday-item {padding:1px 0!important;gap:3px!important;}
+  .card-calendar .holiday-item-icon {font-size:calc((10px) * var(--ui-scale,1))!important;flex-basis:14px!important;width:14px!important;min-width:14px!important;}
+  .card-calendar .holiday-item-name {font-size:calc((9px) * var(--ui-scale,1))!important;line-height:1.05!important;}
+  .card-calendar .holiday-item-countdown {display:none!important;}
+  .card-calendar .holiday-item-date {font-size:calc((8px) * var(--ui-scale,1))!important;padding:1px 3px!important;margin-left:3px!important;}
+
+  .card-finance {justify-content:center!important;gap:5px!important;}
+  .card-finance .rates-grid {gap:7px!important;min-width:0!important;}
+  .card-finance .rate-caption {font-size:calc((10px) * var(--ui-scale,1))!important;gap:4px!important;margin-bottom:3px!important;}
+  .card-finance .currency-badge {width:18px!important;height:18px!important;font-size:calc((11px) * var(--ui-scale,1))!important;}
+  .card-finance .rate-main {font-size:calc((clamp(17px,3.2vh,25px)) * var(--ui-scale,1))!important;line-height:1.1!important;}
+  .card-finance .rate-trend {font-size:calc((9px) * var(--ui-scale,1))!important;}
+  .card-finance .sub-line {font-size:calc((8px) * var(--ui-scale,1))!important;margin-top:3px!important;line-height:1.15!important;}
+  .card-fuel {justify-content:flex-start!important;gap:2px!important;}
+  .card-fuel .fuel-head {gap:4px!important;flex-wrap:nowrap!important;}
+  .card-fuel .fuel-head .section-label {font-size:calc((9px) * var(--ui-scale,1))!important;}
+  .card-fuel .fuel-type-caption,.card-fuel .fuel-sub {font-size:calc((8px) * var(--ui-scale,1))!important;}
+  .card-fuel .fuel-favorites-heading {font-size:calc((8px) * var(--ui-scale,1))!important;margin:2px 0!important;}
+  .card-fuel .fuel-favorite-list {max-height:24px!important;overflow:hidden!important;gap:2px!important;}
+  .card-fuel .fuel-favorite-card {padding:2px 4px!important;min-height:0!important;}
+  .card-fuel .fuel-favorite-name {font-size:calc((9px) * var(--ui-scale,1))!important;}
+  .card-fuel .fuel-favorite-price {font-size:calc((11px) * var(--ui-scale,1))!important;}
+  .card-fuel .fuel-network-list {min-height:0!important;max-height:none!important;overflow:hidden!important;gap:3px!important;margin-top:3px!important;}
+  .card-fuel .fuel-network-card {padding:3px 5px!important;border-radius:6px!important;}
+  .card-fuel .fuel-network-row {min-height:0!important;gap:4px!important;}
+  .card-fuel .fuel-network-name {font-size:calc((9px) * var(--ui-scale,1))!important;}
+  .card-fuel .fuel-network-price {font-size:calc((11px) * var(--ui-scale,1))!important;}
+  .card-fuel .fuel-network-meta {font-size:calc((7px) * var(--ui-scale,1))!important;margin-left:22px!important;padding-top:1px!important;}
+  .card-fuel .fuel-updated {font-size:calc((7px) * var(--ui-scale,1))!important;margin-top:2px!important;}
+
+  .ticker-card .ticker-label {font-size:calc((9px) * var(--ui-scale,1))!important;}
+  .ticker-card .ticker-track {min-width:0!important;}
+  .ticker-card .ticker-track .custom-message {font-size:calc((10px) * var(--ui-scale,1))!important;}
+}
+@media screen and (orientation:landscape) and (min-width:320px) and (max-width:950px) {
+  .ticker-card #syncChip,.ticker-card #lastUpdateChip,.ticker-card #refreshNowBtn {display:none!important;}
+  .ticker-card .alert-status {font-size:calc((9px) * var(--ui-scale,1))!important;padding:3px 6px!important;}
+  .ticker-card #globalSettingsBtn {padding:3px 6px!important;font-size:10px!important;}
+}
 </style>
   <script>
     (function(){

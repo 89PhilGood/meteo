@@ -4692,6 +4692,7 @@ html[data-theme="light"] .card-calendar .day-cell.today .calendar-day-dot{backgr
         if([95,96,99].includes(code))return "⛈️";
         return "🌡️";
       }
+      let latestWeatherData=null;
       function renderForecast(data){
         const ru=getLang()==="ru", en=getLang()==="en", hourly=data.hourly||{}, daily=data.daily||{};
         const names=en?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]:ru?["Вс","Пн","Вт","Ср","Чт","Пт","Сб"]:["Нд","Пн","Вт","Ср","Чт","Пт","Сб"];
@@ -4737,6 +4738,7 @@ html[data-theme="light"] .card-calendar .day-cell.today .calendar-day-dot{backgr
           weatherCacheTime=Date.now();
           try{localStorage.setItem("meteoWeatherCache",JSON.stringify({savedAt:weatherCacheTime,location:loc.name,data}));}catch(e){}
         }
+        latestWeatherData=data;
         const current=data.current||{},ru=getLang()==="ru",en=getLang()==="en";
         const temp=weatherTemp(current.temperature_2m)+"C",code=current.weather_code,desc=mapWeatherCodeToText(code);
         autoDetectedMode=mapWeatherCodeToMode(code,current.is_day);
@@ -5445,6 +5447,17 @@ html[data-theme="light"] .card-calendar .day-cell.today .calendar-day-dot{backgr
         renderCalendar(new Date());
         renderMoonPhase();
         renderWeatherUpdated(localStorage.getItem(WEATHER_UPDATED_KEY));
+        if(latestWeatherData){
+          const en=getLang()==="en",ru=getLang()==="ru";
+          const city=weatherLocation.name;
+          const heading=document.querySelector(".card-weather .weather-head .section-label");
+          if(heading)heading.textContent=(en?"WEATHER • ":"ПОГОДА • ")+city.toLocaleUpperCase(en?"en-US":ru?"ru-RU":"uk-UA");
+          const sunriseLabel=document.getElementById("sunriseLabel"),sunsetLabel=document.getElementById("sunsetLabel"),daylightLabel=document.getElementById("daylightLabel");
+          if(sunriseLabel)sunriseLabel.textContent=en?"Sunrise":ru?"Восход":"Схід";
+          if(sunsetLabel)sunsetLabel.textContent=en?"Sunset":ru?"Закат":"Захід";
+          if(daylightLabel)daylightLabel.textContent=en?"Daylight":"День";
+          renderForecast(latestWeatherData);
+        }
       });
 
       function updateSunArc(now) {
@@ -5652,7 +5665,9 @@ html[data-theme="light"] .card-calendar .day-cell.today .calendar-day-dot{backgr
   setText("personalDateTitle",uiText.personalDateTitle);setText("pdNameLabel",uiText.pdNameLabel);setText("pdDateLabel",uiText.pdDateLabel);setText("pdEmojiLabel",uiText.pdEmojiLabel);setText("pdOtherEmoji",uiText.pdOtherEmoji);setText("pdRepeatLabel",uiText.pdRepeatLabel);setText("pdAgeLabel",uiText.pdAgeLabel);setText("pdCancel",uiText.pdCancel);setText("pdSave",uiText.pdSave);
   if($("pdName"))$("pdName").placeholder=uiText.pdNamePlaceholder;
   if($("pdCustomEmoji"))$("pdCustomEmoji").placeholder=uiText.pdEmojiPlaceholder;
-  setText("weatherModalTitle",uiText.weatherModalTitle);setText("dailyTitle",uiText.dailyTitle);setText("weatherFeels",uiText.weatherFeels);setText("weatherHumidity",uiText.weatherHumidity);setText("weatherWind",uiText.weatherWind);setText("weatherRain",uiText.weatherRain);setText("weatherSourceNote",uiText.weatherSourceNote);
+  setText("weatherModalTitle",uiText.weatherModalTitle);setText("dailyTitle",uiText.dailyTitle);
+  const setMetricLabel=(id,template)=>{const el=$(id);if(!el)return;const colon=template.indexOf(":");const label=colon<0?template:template.slice(0,colon);const current=el.textContent||"";const currentColon=current.indexOf(":");const value=currentColon<0?(colon<0?"":template.slice(colon+1).trim()):current.slice(currentColon+1).trim();el.textContent=label+(colon<0?"":": "+(value||template.slice(colon+1).trim()));};
+  setMetricLabel("weatherFeels",uiText.weatherFeels);setMetricLabel("weatherHumidity",uiText.weatherHumidity);setMetricLabel("weatherWind",uiText.weatherWind);setMetricLabel("weatherRain",uiText.weatherRain);setText("weatherSourceNote",uiText.weatherSourceNote);
   setText("gsClockStyleLabel",uiText.gsClockStyleLabel);setText("gsFuelFavoritesHeading",uiText.gsFuelFavoritesHeading);setText("calendarAddDate",uiText.calendarAddDate);
   $("weatherCard").setAttribute("aria-label",uiText.weatherCardLabel);
   $("personalDateClose").setAttribute("aria-label",en?"Close":ru?"Закрыть":"Закрити");

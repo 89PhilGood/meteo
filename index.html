@@ -4851,7 +4851,28 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
           if(geocodeController){geocodeController.abort();geocodeController=null;}
           button.disabled=false;
           weatherLocation={name:city.name,latitude:city.latitude,longitude:city.longitude,timezone:city.timezone||"auto",country:city.country||""};
-          try{localStorage.setItem("meteoWeatherLocation",JSON.stringify(weatherLocation));}catch(e){}
+          try{localStorage.setItem("meteoWeatherLocation",JSON.stringify(weatherLocation));localStorage.removeItem(WEATHER_UPDATED_KEY);}catch(e){}
+          // Never leave the previous city's conditions visible while the new location is loading.
+          latestWeatherData=null;
+          const lang=getLang(),en=lang==="en",ru=lang==="ru";
+          const displayCity=en&&/^(київ|kyiv)$/i.test(city.name)?"Kyiv":city.name;
+          const country=city.country||(en?"Ukraine":ru?"Украина":"Україна");
+          const cityEl=document.getElementById("weatherCity"),heading=document.querySelector(".card-weather .weather-head .section-label");
+          if(cityEl)cityEl.textContent=displayCity+(country?", "+country:"");
+          if(heading)heading.textContent=(en?"WEATHER • ":"ПОГОДА • ")+displayCity.toLocaleUpperCase(en?"en-US":ru?"ru-RU":"uk-UA");
+          const setText=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+          setText("weatherTempMain","--°");
+          setText("weatherCondition",en?"Loading weather…":ru?"Загрузка погоды…":"Завантаження погоди…");
+          setText("weatherEmoji","🌡️");
+          setText("weatherText",displayCity+" • "+(en?"weather loading":ru?"загрузка погоды":"завантаження погоди"));
+          setText("weatherFeels",(en?"Feels like":ru?"Ощущается":"Відчувається")+": --");
+          setText("weatherHumidity",(en?"Humidity":ru?"Влажность":"Вологість")+": --");
+          setText("weatherWind",(en?"Wind":ru?"Ветер":"Вітер")+": --");
+          setText("weatherRain",(en?"Precipitation probability":ru?"Вероятность осадков":"Імовірність опадів")+": --");
+          setText("sunriseText","--:--");setText("sunsetText","--:--");
+          setText("daylightDurationBadge","--");
+          setText("dailyForecast",en?"Loading forecast…":ru?"Загрузка прогноза…":"Завантаження прогнозу…");
+          renderWeatherUpdated(null);
           input.value=city.name;status(label("Місто вибрано. Оновлюємо прогноз…","Город выбран. Обновляем прогноз…","City selected. Updating forecast…"));
           window.dispatchEvent(new Event("meteo-weather-location-change"));
         };

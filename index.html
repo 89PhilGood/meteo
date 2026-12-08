@@ -3190,7 +3190,10 @@ html.device-mobile.orientation-portrait .card-weather .weather-moon-item #moonPh
     .analog-clock,.flip-clock,.split-clock{display:none}
     .analog-clock{width:clamp(112px,17vw,178px);height:clamp(112px,17vw,178px);margin:3px auto;flex:0 0 auto}
     .analog-clock svg{display:block;width:100%;height:100%;overflow:visible}
-    .analog-face{fill:rgba(255,255,255,.025);stroke:rgba(148,163,184,.42);stroke-width:1.5}
+    .analog-face{fill:var(--chip-bg);stroke:var(--card-border);stroke-width:1.5}
+    .analog-numerals-roman{display:none}
+    html[data-clock-style="roman"] .analog-numerals-arabic{display:none}
+    html[data-clock-style="roman"] .analog-numerals-roman{display:inline}
     .analog-inner{fill:var(--accent)}
     .analog-hand{stroke-linecap:round;transform-origin:60px 60px}
     .analog-hour{stroke:var(--text-main);stroke-width:4.2}
@@ -3205,10 +3208,16 @@ html.device-mobile.orientation-portrait .card-weather .weather-moon-item #moonPh
     .split-number{display:block;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:clamp(36px,7vw,62px);font-weight:750;line-height:1.05;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
     .split-caption{display:block;margin-top:4px;font-size:10px;letter-spacing:.22em;color:var(--text-muted);font-weight:700}
     .split-divider{align-self:center;font-size:clamp(24px,4vw,38px);color:var(--text-muted);font-weight:300}
-    html[data-clock-style="analog"] .card-clock{align-items:center;text-align:center}
-    html[data-clock-style="analog"] .card-clock .time-block,html[data-clock-style="analog"] .card-clock .clock-progress-wrap{display:none}
-    html[data-clock-style="analog"] .card-clock .analog-clock{display:block}
-    html[data-clock-style="analog"] .card-clock .date-line{margin-top:7px}
+    html[data-clock-style="analog"] .card-clock,
+    html[data-clock-style="roman"] .card-clock{align-items:center;text-align:center}
+    html[data-clock-style="analog"] .card-clock .time-block,
+    html[data-clock-style="analog"] .card-clock .clock-progress-wrap,
+    html[data-clock-style="roman"] .card-clock .time-block,
+    html[data-clock-style="roman"] .card-clock .clock-progress-wrap{display:none}
+    html[data-clock-style="analog"] .card-clock .analog-clock,
+    html[data-clock-style="roman"] .card-clock .analog-clock{display:block}
+    html[data-clock-style="analog"] .card-clock .date-line,
+    html[data-clock-style="roman"] .card-clock .date-line{margin-top:7px}
     html[data-clock-style="flip"] .card-clock{align-items:center;text-align:center}
     html[data-clock-style="flip"] .card-clock .time-block{display:none}
     html[data-clock-style="flip"] .card-clock .flip-clock{display:flex}
@@ -3218,39 +3227,37 @@ html.device-mobile.orientation-portrait .card-weather .weather-moon-item #moonPh
     html[data-clock-style="split"] .card-clock .time-block,html[data-clock-style="split"] .card-clock .clock-progress-wrap{display:none}
     html[data-clock-style="split"] .card-clock .split-clock{display:flex}
     html[data-clock-style="split"] .card-clock .date-line{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-muted)}
-    html[data-clock-style="minimal"] .card-clock{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:14px;padding:12px 20px;background:transparent;border-color:rgba(148,163,184,.12);box-shadow:none}
-    html[data-clock-style="minimal"] .card-clock .clock-heading,html[data-clock-style="minimal"] .card-clock .clock-progress-wrap{display:none}
-    html[data-clock-style="minimal"] .card-clock .time-block{align-items:baseline}
-    html[data-clock-style="minimal"] .card-clock .time-hm{font-size:clamp(32px,6vw,48px);font-weight:350;letter-spacing:-.06em}
-    html[data-clock-style="minimal"] .card-clock .date-line{margin:0;text-align:right;font-size:12px;font-weight:500;color:var(--text-muted)}
+    html[data-clock-style="minimal"] .card-clock{
+      display:flex;flex-direction:row;align-items:center;justify-content:space-between;
+      gap:clamp(8px,1.4vw,16px);min-width:0;width:100%;
+      padding:clamp(12px,1.8vw,20px)!important;
+      background:var(--card-bg)!important;border:1px solid var(--card-border)!important;
+      color:var(--text-main);box-shadow:none
+    }
+    html[data-clock-style="minimal"] .card-clock .clock-heading,
+    html[data-clock-style="minimal"] .card-clock .clock-progress-wrap{display:none}
+    html[data-clock-style="minimal"] .card-clock .time-block{
+      flex:1 1 auto;min-width:0;align-items:baseline;justify-content:flex-start
+    }
+    html[data-clock-style="minimal"] .card-clock .time-hm{
+      color:var(--text-main);font-size:calc(clamp(32px,6vw,48px) * var(--ui-scale,1));
+      font-weight:400;letter-spacing:-.055em;white-space:nowrap
+    }
+    html[data-clock-style="minimal"] .card-clock .time-sec{color:var(--text-muted)}
+    html[data-clock-style="minimal"] .card-clock .date-line{
+      flex:0 1 44%;min-width:0;margin:0;text-align:right;
+      font-size:calc(12px * var(--ui-scale,1));font-weight:500;
+      color:var(--text-muted);overflow-wrap:anywhere
+    }
     @media(max-width:600px){
       .analog-clock{width:clamp(96px,26vw,136px);height:clamp(96px,26vw,136px)}
       .flip-digit{width:clamp(34px,10vw,52px);height:clamp(48px,13vw,66px);font-size:clamp(28px,8vw,42px)}
       .split-unit{padding:7px 6px}
       .split-number{font-size:clamp(32px,10vw,48px)}
-      html[data-clock-style="analog"] .card-clock{padding-top:10px;padding-bottom:10px}
-      html[data-clock-style="minimal"] .card-clock{padding:10px 12px;gap:8px}
-      html[data-clock-style="minimal"] .card-clock .date-line{max-width:48%;font-size:10px}
-    }
-
-
-    html[data-clock-style="hybrid"] .card-clock{display:grid;grid-template-columns:minmax(90px,1fr) minmax(0,1.15fr);grid-template-rows:1fr auto;align-items:center;column-gap:clamp(8px,2vw,20px);text-align:center}
-    html[data-clock-style="hybrid"] .card-clock .clock-heading{grid-column:1/-1}
-    html[data-clock-style="hybrid"] .card-clock .analog-clock{display:block;grid-column:1;grid-row:2;width:clamp(88px,13vw,140px);height:clamp(88px,13vw,140px);margin:0 auto}
-    html[data-clock-style="hybrid"] .card-clock .time-block{grid-column:2;grid-row:2;justify-content:center;min-width:0}
-    html[data-clock-style="hybrid"] .card-clock .time-hm{font-size:clamp(34px,6vw,58px);font-weight:750}
-    html[data-clock-style="hybrid"] .card-clock .clock-progress-wrap{grid-column:2;grid-row:3;width:90%;margin:6px auto 0}
-    html[data-clock-style="hybrid"] .card-clock .date-line{grid-column:1/-1;margin-top:7px}
-    html[data-clock-style="dial-digital"] .card-clock{align-items:center;text-align:center}
-    html[data-clock-style="dial-digital"] .card-clock .analog-clock{display:block;width:clamp(90px,13vw,142px);height:clamp(90px,13vw,142px);margin:1px auto 4px}
-    html[data-clock-style="dial-digital"] .card-clock .time-block{justify-content:center}
-    html[data-clock-style="dial-digital"] .card-clock .time-hm{font-size:clamp(28px,5vw,42px);font-weight:650;letter-spacing:.02em}
-    html[data-clock-style="dial-digital"] .card-clock .clock-progress-wrap{max-width:230px;margin:5px auto 0}
-    @media(max-width:600px){
-      html[data-clock-style="hybrid"] .card-clock{column-gap:5px}
-      html[data-clock-style="hybrid"] .card-clock .analog-clock{width:clamp(76px,22vw,108px);height:clamp(76px,22vw,108px)}
-      html[data-clock-style="hybrid"] .card-clock .time-hm{font-size:clamp(28px,8vw,42px)}
-      html[data-clock-style="dial-digital"] .card-clock .analog-clock{width:clamp(82px,23vw,112px);height:clamp(82px,23vw,112px)}
+      html[data-clock-style="analog"] .card-clock,
+      html[data-clock-style="roman"] .card-clock{padding-top:10px;padding-bottom:10px}
+      html[data-clock-style="minimal"] .card-clock{padding:10px 12px!important;gap:8px}
+      html[data-clock-style="minimal"] .card-clock .date-line{flex-basis:42%;font-size:calc(10px * var(--ui-scale,1))}
     }
 </style>
   <script>
@@ -3690,6 +3697,26 @@ html.device-mobile.orientation-portrait .card-weather .weather-moon-item #moonPh
     <div class="analog-clock" id="analogClock" aria-hidden="true">
       <svg viewBox="0 0 120 120" role="presentation">
         <circle class="analog-face" cx="60" cy="60" r="54"></circle>
+        <g class="analog-ticks" stroke="var(--text-muted)" stroke-width="1.2" stroke-linecap="round">
+          <line x1="60" y1="9" x2="60" y2="14"/><line x1="85.5" y1="15.8" x2="83" y2="20.1"/>
+          <line x1="104.2" y1="34.5" x2="99.9" y2="37"/><line x1="111" y1="60" x2="106" y2="60"/>
+          <line x1="104.2" y1="85.5" x2="99.9" y2="83"/><line x1="85.5" y1="104.2" x2="83" y2="99.9"/>
+          <line x1="60" y1="111" x2="60" y2="106"/><line x1="34.5" y1="104.2" x2="37" y2="99.9"/>
+          <line x1="15.8" y1="85.5" x2="20.1" y2="83"/><line x1="9" y1="60" x2="14" y2="60"/>
+          <line x1="15.8" y1="34.5" x2="20.1" y2="37"/><line x1="34.5" y1="15.8" x2="37" y2="20.1"/>
+        </g>
+        <g class="analog-numerals analog-numerals-arabic" fill="var(--text-main)" text-anchor="middle" dominant-baseline="middle" font-size="9" font-weight="600">
+          <text x="60" y="23">12</text><text x="78.5" y="28">1</text><text x="92" y="41.5">2</text>
+          <text x="97" y="60">3</text><text x="92" y="78.5">4</text><text x="78.5" y="92">5</text>
+          <text x="60" y="97">6</text><text x="41.5" y="92">7</text><text x="28" y="78.5">8</text>
+          <text x="23" y="60">9</text><text x="28" y="41.5">10</text><text x="41.5" y="28">11</text>
+        </g>
+        <g class="analog-numerals analog-numerals-roman" fill="var(--text-main)" text-anchor="middle" dominant-baseline="middle" font-size="8" font-weight="600">
+          <text x="60" y="23">XII</text><text x="78.5" y="28">I</text><text x="92" y="41.5">II</text>
+          <text x="97" y="60">III</text><text x="92" y="78.5">IV</text><text x="78.5" y="92">V</text>
+          <text x="60" y="97">VI</text><text x="41.5" y="92">VII</text><text x="28" y="78.5">VIII</text>
+          <text x="23" y="60">IX</text><text x="28" y="41.5">X</text><text x="41.5" y="28">XI</text>
+        </g>
         <circle class="analog-inner" cx="60" cy="60" r="2.5"></circle>
         <line class="analog-hand analog-hour" id="analogHour" x1="60" y1="60" x2="60" y2="32"></line>
         <line class="analog-hand analog-minute" id="analogMinute" x1="60" y1="60" x2="60" y2="18"></line>
@@ -3831,9 +3858,8 @@ html.device-mobile.orientation-portrait .card-weather .weather-moon-item #moonPh
   <label class="setting-row"><span id="gsClockStyleLabel">Отображение часов</span><select id="gsClockStyle">
    <option value="classic">Classic · Классические</option>
    <option value="flip">Flip · Перекидные</option>
-   <option value="analog">Analog · Стрелочные</option>
-   <option value="hybrid">Hybrid · Стрелки + цифровые</option>
-   <option value="dial-digital">Dial Digital · Циферблат и цифры</option>
+   <option value="analog">Analog · Арабские цифры</option>
+   <option value="roman">Roman · Римские цифры</option>
    <option value="split">Split · Раздельные цифры</option>
    <option value="minimal">Minimal · Минимализм</option>
   </select></label>
@@ -4962,6 +4988,7 @@ html.device-mobile.orientation-portrait .card-weather .weather-moon-item #moonPh
  const apply=()=>{
   document.documentElement.dataset.theme=cfg.theme;
   if(cfg.clockStyle==="neon")cfg.clockStyle="classic";
+  if(cfg.clockStyle==="hybrid"||cfg.clockStyle==="dial-digital")cfg.clockStyle="analog";
   document.documentElement.dataset.clockStyle=cfg.clockStyle||"classic";
   const showFuel=cfg.marketView==="fuel";
   const financeCard=$("financeCard"),fuelCard=$("fuelCard"),fuelSettings=$("fuelSettingsGroup");

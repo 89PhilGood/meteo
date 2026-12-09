@@ -1897,8 +1897,7 @@ html[data-theme="light"] .alarm-time{color-scheme:light}
 .card-calendar .holiday-item-copy{
   display:block!important;
   flex:1 1 auto!important;
-  width:auto!important;
-  min-width:0!important;
+  width:auto!important;  min-width:0!important;
 }
 .card-calendar .holiday-item-name{
   display:block!important;
@@ -3797,8 +3796,7 @@ html[data-theme="light"] .card {
 }
 html[data-theme="light"] .chip,
 html[data-theme="light"] .weather-pill {
-  background:#f4f7fb;
-  border-color:rgba(40,60,85,.12);
+  background:#f4f7fb;  border-color:rgba(40,60,85,.12);
   color:var(--text-main);
 }
 html[data-theme="light"] .weather-pill { box-shadow:inset 0 1px 0 rgba(255,255,255,.9); }
@@ -5697,8 +5695,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
     <div class="ticker-track"><div id="output" class="custom-message">Дані оновлюються автоматично кожні 30 хвилин.</div></div>
     <div class="bottom-bar__meta">
       <button type="button" class="chip muted" id="refreshNowBtn" aria-label="Оновити зараз" title="Оновити зараз">↻</button>
-      <span class="chip muted" id="syncChip">● Автооновлення увімкнено</span>
-      <span class="chip muted" id="lastUpdateChip">Оновлено: --:--</span>
+      <span class="chip muted" id="syncChip">● Автооновлення увімкнено</span>      <span class="chip muted" id="lastUpdateChip">Оновлено: --:--</span>
       <button id="globalSettingsBtn" type="button" class="bottom-bar__settings-btn" aria-label="Налаштування" title="Налаштування">
         <svg class="settings-icon bottom-bar__settings-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="3"></circle>
@@ -7597,8 +7594,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   if(!id)return;
   const history=readFactHistory().filter(x=>x.id!==id);
   history.push({id,at:Date.now()});
-  try{localStorage.setItem(FACT_HISTORY_KEY,JSON.stringify(history.slice(-1200)))}catch(e){}
- };
+  try{localStorage.setItem(FACT_HISTORY_KEY,JSON.stringify(history.slice(-1200)))}catch(e){} };
  const isInterestingSummary=(item)=>{
   const title=String(item&&item.title||"").trim();
   const description=String(item&&item.description||"").toLowerCase();
@@ -9497,8 +9493,7 @@ html body .ticker-card.bottom-bar {
   display:flex!important;
   flex:0 0 auto!important;
   align-items:center!important;
-  min-width:0!important;
-  white-space:nowrap!important;
+  min-width:0!important;  white-space:nowrap!important;
 }
 .bottom-bar__meta > * {
   flex:0 0 auto!important;
@@ -9632,6 +9627,13 @@ html[data-theme] #globalSettingsBtn:focus-visible {
 }
 @media (prefers-reduced-motion:reduce) {
   .bottom-bar__settings-btn { transition:none!important; }
+}
+/* iPad landscape: cap the legacy 40px status row at the required 38px. */
+@media screen and (orientation:landscape) and (min-width:701px) and (max-width:1099px) and (min-height:341px) {
+ html.device-tablet body .dashboard>.ticker-card.bottom-bar,html.device-mobile body .dashboard>.ticker-card.bottom-bar {box-sizing:border-box!important;height:38px!important;min-height:38px!important;max-height:38px!important;padding:2px 7px!important;overflow:hidden!important;}
+ html.device-tablet body .dashboard>.ticker-card.bottom-bar .bottom-bar__meta,html.device-tablet body .dashboard>.ticker-card.bottom-bar .bottom-bar__left,html.device-tablet body .dashboard>.ticker-card.bottom-bar .ticker-label,html.device-tablet body .dashboard>.ticker-card.bottom-bar .ticker-track,html.device-mobile body .dashboard>.ticker-card.bottom-bar .bottom-bar__meta,html.device-mobile body .dashboard>.ticker-card.bottom-bar .bottom-bar__left,html.device-mobile body .dashboard>.ticker-card.bottom-bar .ticker-label,html.device-mobile body .dashboard>.ticker-card.bottom-bar .ticker-track {max-height:24px!important;}
+ html.device-tablet body .dashboard>.ticker-card.bottom-bar .bottom-bar__meta .chip,html.device-mobile body .dashboard>.ticker-card.bottom-bar .bottom-bar__meta .chip {height:24px!important;min-height:24px!important;line-height:22px!important;padding-top:0!important;padding-bottom:0!important;}
+ html.device-tablet body .dashboard>.ticker-card.bottom-bar #globalSettingsBtn,html.device-mobile body .dashboard>.ticker-card.bottom-bar #globalSettingsBtn {flex-basis:24px!important;width:24px!important;min-width:24px!important;max-width:24px!important;height:24px!important;min-height:24px!important;max-height:24px!important;}
 }
 </style>
 </body>

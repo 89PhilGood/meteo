@@ -5822,9 +5822,13 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   <script>
     (function () {
       const DEFAULT_WEATHER_LOCATION = {name:"Київ",latitude:50.4501,longitude:30.5234,timezone:"Europe/Kyiv"};
+      const WEATHER_LOCATION_KEY="meteoWeatherLocation",WEATHER_LOCATION_BACKUP_KEY="meteoWeatherLocationBackup";
       function loadWeatherLocation(){
         try{
-          const saved=JSON.parse(localStorage.getItem("meteoWeatherLocation")||"null");
+          let saved=null;
+          try{saved=JSON.parse(localStorage.getItem(WEATHER_LOCATION_KEY)||"null")}catch(e){}
+          if(!saved){try{saved=JSON.parse(localStorage.getItem(WEATHER_LOCATION_BACKUP_KEY)||"null")}catch(e){}}
+
           if(saved&&typeof saved.name==="string"&&saved.name.trim()&&Number.isFinite(saved.latitude)&&saved.latitude>=-90&&saved.latitude<=90&&Number.isFinite(saved.longitude)&&saved.longitude>=-180&&saved.longitude<=180){
             return {name:saved.name.trim().slice(0,100),latitude:saved.latitude,longitude:saved.longitude,timezone:typeof saved.timezone==="string"?saved.timezone:"auto",country:typeof saved.country==="string"?saved.country:""};
           }
@@ -6126,7 +6130,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
           if(geocodeController){geocodeController.abort();geocodeController=null;}
           button.disabled=false;
           weatherLocation={name:city.name,latitude:city.latitude,longitude:city.longitude,timezone:city.timezone||"auto",country:city.country||""};
-          try{localStorage.setItem("meteoWeatherLocation",JSON.stringify(weatherLocation));localStorage.removeItem(WEATHER_UPDATED_KEY);}catch(e){}
+          try{const serialized=JSON.stringify(weatherLocation);localStorage.setItem(WEATHER_LOCATION_KEY,serialized);try{localStorage.setItem(WEATHER_LOCATION_BACKUP_KEY,serialized)}catch(e){}localStorage.removeItem(WEATHER_UPDATED_KEY);}catch(e){}
           // Never leave the previous city's conditions visible while the new location is loading.
           latestWeatherData=null;
           const lang=getLang(),en=lang==="en",ru=lang==="ru";
@@ -7957,19 +7961,20 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
 (function(){
  const $=id=>document.getElementById(id);
  const SETTINGS_KEY="meteoBentoSettings";
- const FAV_KEY="meteoFuelFavoriteStations";
+ const FAV_KEY="meteoFuelFavoriteStations",FAV_BACKUP_KEY="meteoFuelFavoriteStationsBackup";
  const CACHE_KEY="meteoFuelStationsCache";
  const API="https://20.com.ua/api/v1/stations/bbox";
  const fuels={a95:{ru:"А-95",uk:"А-95"},a95plus:{ru:"А-95+",uk:"А-95+"},dp:{ru:"Дизель",uk:"Дизель"},dpplus:{ru:"Дизель+",uk:"Дизель+"},gaz:{ru:"Автогаз",uk:"Автогаз"}};
  let settings={},priceRows=[],stations=[],loaded=false,priceDataStale=false,stationDataStale=false,stationLoading=false,stationRequestId=0,stationController=null,loadingPrices=false,fuelDiagnosticMessage="модуль запускается";
- const readSettings=()=>{try{const value=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}");return value&&typeof value==="object"&&!Array.isArray(value)?value:{}}catch(e){return {}}};
+ const readSettingsRecord=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");return value&&typeof value==="object"&&!Array.isArray(value)?value:null}catch(e){return null}};
+ const readSettings=()=>readSettingsRecord(SETTINGS_KEY)||readSettingsRecord(SETTINGS_KEY+"Backup")||{};
  const writeSettings=()=>{try{
-  const stored=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}");
-  const latest=stored&&typeof stored==="object"&&!Array.isArray(stored)?stored:{};
+  const latest=readSettingsRecord(SETTINGS_KEY)||readSettingsRecord(SETTINGS_KEY+"Backup")||{};
   const merged={...latest};
   if(Object.prototype.hasOwnProperty.call(settings,"fuelType"))merged.fuelType=settings.fuelType;
   if(Object.prototype.hasOwnProperty.call(settings,"fuelNetworks"))merged.fuelNetworks=settings.fuelNetworks;
-  localStorage.setItem(SETTINGS_KEY,JSON.stringify(merged));
+  const serialized=JSON.stringify(merged);localStorage.setItem(SETTINGS_KEY,serialized);
+  try{localStorage.setItem(SETTINGS_KEY+"Backup",serialized)}catch(e){}
  }catch(e){}};
  const isRu=()=>readSettings().lang==="ru";
  const isEn=()=>readSettings().lang==="en";
@@ -7977,8 +7982,8 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
  const fmt=n=>Number(n).toLocaleString(isEn()?"en-GB":"uk-UA",{minimumFractionDigits:2,maximumFractionDigits:2});
  const currentFuel=()=>fuels[settings.fuelType]?settings.fuelType:"a95";
  const selected=()=>Array.isArray(settings.fuelNetworks)?settings.fuelNetworks:[];
- const getFavorites=()=>{try{const value=JSON.parse(localStorage.getItem(FAV_KEY)||"[]");return Array.isArray(value)?value.filter(item=>item&&typeof item==="object"&&item.id!==undefined&&item.id!==null):[]}catch(e){return []}};
- const setFavorites=a=>{try{localStorage.setItem(FAV_KEY,JSON.stringify(Array.isArray(a)?a:[]))}catch(e){}};
+ const getFavorites=()=>{const read=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");return Array.isArray(value)?value.filter(item=>item&&typeof item==="object"&&item.id!==undefined&&item.id!==null):null}catch(e){return null}};return read(FAV_KEY)||read(FAV_BACKUP_KEY)||[]};
+ const setFavorites=a=>{try{const serialized=JSON.stringify(Array.isArray(a)?a:[]);localStorage.setItem(FAV_KEY,serialized);try{localStorage.setItem(FAV_BACKUP_KEY,serialized)}catch(e){}}catch(e){}};
  const brandCode=name=>String(name||"АЗС").replace(/[^\p{L}\p{N}]+/gu," ").split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase().slice(0,3)||"АЗС";
  const weatherLoc=()=>{try{const x=JSON.parse(localStorage.getItem("meteoWeatherLocation")||"null");if(x&&Number.isFinite(x.latitude)&&x.latitude>=-90&&x.latitude<=90&&Number.isFinite(x.longitude)&&x.longitude>=-180&&x.longitude<=180)return x}catch(e){}return {name:"Київ",latitude:50.4501,longitude:30.5234}};
  const haversine=(a,b)=>{const r=6371,rad=x=>x*Math.PI/180,dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon),v=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return 2*r*Math.asin(Math.sqrt(v))};

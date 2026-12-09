@@ -113,6 +113,11 @@ function overlap(a, b) {
                 light: ["cyan","violet","emerald","rose","amber","ocean","mono","lavender","mint","coral","sand"]
               };
               const results = [];
+              // Palette assertions compare final computed colors, not intermediate transition frames.
+              const stableStyles = document.createElement("style");
+              stableStyles.textContent = "*,*::before,*::after{transition:none!important;animation:none!important}";
+              document.head.appendChild(stableStyles);
+              void root.offsetHeight;
               for (const [theme, names] of Object.entries(palettes)) {
                 for (const palette of names) {
                   root.dataset.theme = theme;
@@ -146,6 +151,7 @@ function overlap(a, b) {
               }
               if (originalTheme === null) delete root.dataset.theme; else root.setAttribute("data-theme", originalTheme);
               if (originalPalette === null) delete root.dataset.palette; else root.setAttribute("data-palette", originalPalette);
+              stableStyles.remove();
               return results;
             });
             if (paletteChecks.length) failures.push("theme-palette: settings gear or fuel card ignores the active palette " + JSON.stringify(paletteChecks));

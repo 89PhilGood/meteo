@@ -8967,6 +8967,31 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
 }
 </style>
 
+
+<style id="dailyhub-settings-theme-colors">
+/* Keep the settings gear synchronized with the active theme and accent palette. */
+html[data-theme] #globalSettingsBtn {
+  background:var(--chip-bg)!important;
+  color:var(--accent)!important;
+  border-color:var(--card-border)!important;
+  box-shadow:0 5px 18px rgba(0,0,0,.18),0 0 0 1px var(--card-border)!important;
+}
+html[data-theme] #globalSettingsBtn .settings-icon {
+  color:var(--accent)!important;
+  stroke:currentColor!important;
+}
+html[data-theme] #globalSettingsBtn:hover,
+html[data-theme] #globalSettingsBtn:focus-visible {
+  background:var(--card-bg)!important;
+  color:var(--accent)!important;
+  border-color:var(--accent)!important;
+  box-shadow:0 6px 22px rgba(0,0,0,.22),0 0 0 2px var(--chip-bg)!important;
+}
+html[data-theme] #globalSettingsBtn:hover .settings-icon,
+html[data-theme] #globalSettingsBtn:focus-visible .settings-icon {
+  color:var(--accent)!important;
+}
+</style>
 </body>
 </html>
 

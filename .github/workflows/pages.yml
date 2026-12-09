@@ -149,10 +149,13 @@ jobs:
         run: npm run build:legacy
 
       - name: Install Chromium for responsive layout tests
-        run: npx playwright install chromium
+        run: npx playwright install --with-deps chromium firefox webkit
 
       - name: Verify landscape layouts on touch devices
         run: npm run test:layout
+
+      - name: Verify responsive layouts across browser engines
+        run: npm run test:engines
 
       - name: Upload responsive layout screenshots
         if: always()

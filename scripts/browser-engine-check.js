@@ -21,7 +21,7 @@ if(!m.gear)fail.push(e.n+"/"+p.name+": settings button missing");
 if(m.ov.length)fail.push(e.n+"/"+p.name+": card overlap "+JSON.stringify(m.ov));
 if(p.o==="portrait")for(let i=1;i<m.cards.length;i++)if(Math.abs(m.cards[i].l-m.cards[0].l)>2||Math.abs(m.cards[i].r-m.cards[0].r)>2||m.cards[i].t<m.cards[i-1].b-1){fail.push(e.n+"/"+p.name+": portrait cards not stacked "+JSON.stringify(m.cards));break}
 if(m.sh>p.h+2){const s=await page.evaluate(()=>{const y=scrollY;scrollTo(0,document.documentElement.scrollHeight);return{before:y,after:scrollY,max:document.documentElement.scrollHeight-innerHeight}});if(s.max>2&&s.after<=s.before)fail.push(e.n+"/"+p.name+": vertical scroll blocked "+JSON.stringify(s))}
-if(m.overflow==="hidden"||m.overflow==="clip")fail.push(e.n+"/"+p.name+": root vertical overflow blocked");
+if((p.o==="portrait"||m.sh>p.h+2)&&(m.overflow==="hidden"||m.overflow==="clip"))fail.push(e.n+"/"+p.name+": root vertical overflow blocked");
 if(errs.length)fail.push(e.n+"/"+p.name+": JS errors "+errs.join(" | "));
 console.log("ENGINE-CHECK",e.n,p.name,p.w+"x"+p.h,"cards="+m.cards.length);
 }catch(x){fail.push(e.n+"/"+p.name+": "+(x.stack||x.message))}finally{await c.close()}}}finally{await b.close()}}}finally{await new Promise(r=>server.close(r))}

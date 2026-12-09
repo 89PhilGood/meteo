@@ -7900,7 +7900,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
       }
     })();
     return pageVersionCheckPromise;
-  };;
+  };
   navigator.serviceWorker.register("./service-worker.js", {scope:"./", updateViaCache:"none"})
     .then(registration => { swRegistration = registration; return registration.update(); })
     .catch(error => console.warn("App update check:", error));

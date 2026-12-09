@@ -9753,6 +9753,23 @@ html[class] body .dashboard>.ticker-card.bottom-bar {
   }
 }
 
+/* Mobile portrait: prevent the alert label glyphs from being vertically clipped. */
+@media screen and (orientation:portrait) and (max-width:700px) {
+  html body .dashboard>.ticker-card.bottom-bar .bottom-bar__left #airAlertStatus {
+    display:inline-flex!important;
+    align-items:center!important;
+    align-self:center!important;
+    box-sizing:border-box!important;
+    height:auto!important;
+    min-height:24px!important;
+    max-height:none!important;
+    padding:4px 7px!important;
+    line-height:1.35!important;
+    overflow:hidden!important;
+    vertical-align:middle!important;
+  }
+}
+
 
 </style>
 </body>

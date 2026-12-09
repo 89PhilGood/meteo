@@ -1,4 +1,4 @@
-const CACHE_NAME = "meteo-shell-v13";
+const CACHE_NAME = "meteo-shell-v14";
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
@@ -75,6 +75,8 @@ self.addEventListener("fetch", event => {
       const cache = await caches.open(CACHE_NAME);
       const cached = await cache.match(request, { ignoreSearch: true });
       if (cached) return cached;
+      const appShell = await cache.match(self.registration.scope);
+      if (appShell) return appShell;
       if (response) return response;
     } catch (error) {
       const cache = await caches.open(CACHE_NAME);

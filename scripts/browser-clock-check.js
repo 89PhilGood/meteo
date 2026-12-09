@@ -134,7 +134,8 @@ const expected = {
             await new Promise(resolve => setTimeout(resolve, 220));
             return { before, after: scale() };
           });
-          if (!(movement.after > movement.before + 0.0001)) failures.push(device.name + "/" + style + ": seconds bar did not advance smoothly " + JSON.stringify(movement));
+          const advanced = movement.after > movement.before + 0.0001 || (movement.before > 0.98 && movement.after < 0.03);
+          if (!advanced) failures.push(device.name + "/" + style + ": seconds bar did not advance smoothly " + JSON.stringify(movement));
         }
 
         if (want.analog) {

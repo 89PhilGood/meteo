@@ -117,6 +117,12 @@ function overlap(a, b) {
               const stableStyles = document.createElement("style");
               stableStyles.textContent = "*,*::before,*::after{transition:none!important;animation:none!important}";
               document.head.appendChild(stableStyles);
+              // Cancel already-running CSS transitions and disable them directly on probed nodes.
+              for (const element of [button, button.querySelector(".settings-icon"), fuelCard, fuelTitle]) {
+                if (!element) continue;
+                element.style.setProperty("transition", "none", "important");
+                element.getAnimations?.().forEach(animation => animation.cancel());
+              }
               void root.offsetHeight;
               for (const [theme, names] of Object.entries(palettes)) {
                 for (const palette of names) {

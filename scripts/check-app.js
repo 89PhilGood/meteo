@@ -151,6 +151,7 @@ assert(bottomBar.indexOf('id="lastUpdateChip"') < bottomBar.indexOf('id="globalS
 assert((html.match(/id="globalSettingsBtn"/g)||[]).length===1 && /class="bottom-bar__settings-btn"/.test(bottomBar), "There must be one settings button inside the bottom metadata group");
 assert(/id="dailyhub-bottom-bar-settings"/.test(html) && /bottom-bar__meta\s*\{[\s\S]*?flex:0 0 auto!important/.test(html), "Bottom metadata group must remain fixed-size and not shrink");
 assert(/\.bottom-bar__meta > \* \+ \* \{ margin-left:6px!important; \}/.test(html), "Bottom metadata spacing must use Safari 12-compatible sibling margins");
+assert(!/\.ticker-card[^{}]*\{[^}]*\\bgap\\s*:/.test(html), "Ticker flex layouts must not use the gap property; use sibling margins for Safari 12");
 assert(/\.bottom-bar__settings-btn:hover,[\s\S]*?color:var\(--accent\)!important;[\s\S]*?border-color:var\(--accent\)!important/.test(html), "Settings hover and keyboard focus must follow the active theme accent");
 assert(/\.bottom-bar__settings-btn,[\s\S]*?background:var\(--chip-bg\)!important;[\s\S]*?color:var\(--text-muted\)!important/.test(html), "Settings button base colors must use theme variables");
 assert(/\.bottom-bar__meta #syncChip,[\s\S]*?display:none!important/.test(html), "Compact screens must prioritize the updated chip and settings button without squeezing the metadata group");

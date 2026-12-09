@@ -123,6 +123,8 @@ assert(/localStorage\.setItem\(SETTINGS_KEY\+"Backup",serialized\)/.test(html), 
 assert(/Cached data • last update: /.test(html) && /Данные из кэша • обновлено: /.test(html) && /Дані з кешу • оновлено: /.test(html), "Weather cached-data status is not clearly localized");
 assert(/renderWeatherUpdated\(updated,usedWeatherCache\)/.test(html), "Weather update renderer does not receive the actual cache state");
 assert(/sunriseEl\.textContent="--:--";[\s\S]*?sunsetEl\.textContent="--:--";[\s\S]*?daylightEl\.textContent=en\?"-- h -- min":ru\?"-- ч -- мин":"-- год -- хв";[\s\S]*?if\(srMin!==null&&ssMin!==null&&ssMin>srMin\)/.test(html), "Missing or invalid sunrise/sunset data must clear values from the previously selected city");
+assert(/Number\.isFinite\(cached\.rates\.USD\)&&cached\.rates\.USD>0&&Number\.isFinite\(cached\.rates\.EUR\)&&cached\.rates\.EUR>0/.test(html), "Cached previous NBU rates must be strictly positive");
+assert(/Number\.isFinite\(item\.rate\)&&item\.rate>0/.test(html), "Live and cached NBU rates must reject zero, negative, and non-finite values");
 assert(/const setRateNote = \(id,dateText\) =>/.test(html) && /el\.dataset\.cached=usedCache\?"true":"false"/.test(html), "NBU cached-rate state is not disclosed or exposed for styling");
 assert(/en\?"Cached • ":ru\?"Кэш • ":"Кеш • "/.test(html), "NBU cached-rate label is not localized");
 assert(/let latestNewsText="",newsTitles=\[\],newsTitleIndex=0,newsRequestId=0,newsController=null,newsUsingCache=false/.test(html), "News cache status state is missing");

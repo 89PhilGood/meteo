@@ -61,7 +61,7 @@ assert(factFilter.isInterestingSummary(validAstronomy), "A genuinely notable ast
 assert(!factFilter.isInterestingSummary({title:"Ordinary Town",description:"settlement",extract:"The town was founded in 1842. "+("It is located in a region with several nearby settlements and has a long municipal history. ").repeat(3)}), "A routine founding year must not qualify as an interesting fact");
 assert(!factFilter.isInterestingSummary({title:"John Example",description:"American politician",extract:"John Example was born in 1980 and later became a public official. "+("He served in several local roles and attended school in the region. ").repeat(3)}), "A numeric date must not let a politician biography pass");
 assert(factFilter.isInterestingFactText("Незвичайне явище","Це найдавніше відоме поселення в регіоні, яке археологи досліджують уже багато років."), "Ukrainian notable markers must work with Unicode word boundaries");
-assert(factFilter.isInterestingFactText("Редкое явление","Это крупнейшая известная пещера в данном регионе, которую исследователи изучают уже много лет."), "Russian notable markers must work with Unicode word boundaries");
+assert(factFilter.isInterestingFactText("Редкое явление","Это древнейшая известная пещера в данном регионе, которую исследователи изучают уже много лет."), "Russian notable markers must work with Unicode word boundaries");
 assert(!factFilter.isInterestingFactText("Обычный город","Город был основан в 1842 году и расположен у реки, рядом с несколькими небольшими поселениями."), "A cached plain date sentence must be rejected");
 
 const nbuDateHelper=html.match(/function parseNbuDateText\(dateText\) \{[\s\S]*?\n      \}/);

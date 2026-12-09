@@ -126,8 +126,9 @@ assert(/newsUsingCache\?newsCachedLabel:""/.test(html), "Cached news headlines a
 assert(/newsUsingCache=true/.test(html) && /newsUsingCache=false/.test(html), "News cache status is not updated on cache fallback and successful refresh");
 assert(/WEATHER_CACHE_STATUS_KEY\)==="1"/.test(html), "Weather cache status is not restored after reload or language change");
 assert(/Date\.now\(\)-cached\.time<7\*24\*60\*60\*1000/.test(html), "Nearby station fallback cache has no seven-day expiry");
-const shortLandscapeFix = html.slice(html.indexOf("On very short landscape screens"));
+const shortLandscapeFix = html.slice(html.indexOf("Extremely short landscape screens cannot fit all cards"));
 assert(/html\.device-mobile body #globalSettingsBtn[\s\S]*?position:static!important/.test(shortLandscapeFix), "Settings gear must leave fixed positioning on very short landscape screens to avoid covering dashboard content");
+assert(/html\.device-mobile body \.dashboard>\.ticker-card[^}]*display:flex!important/.test(shortLandscapeFix), "Ticker must remain visible in the scrollable very-short landscape layout");
 assert(/previewTimer=null/.test(html) && /if\(previewTimer!==null\)\{clearTimeout\(previewTimer\);previewTimer=null\}/.test(html), "Alarm preview timers are not cancelled when a new sound starts or the alarm rings");
 const alarmPreviewSection=html.slice(html.indexOf('previewBtn.addEventListener("click"'),html.indexOf("function ringAlarm()"));
 assert(/stopSound\(\)/.test(alarmPreviewSection) && /const previewDuration=\["sunrise","raindrop","cosmos"\]\.includes\(alarm\?\.sound\)\?6200:1500/.test(alarmPreviewSection) && /previewTimer=setTimeout/.test(alarmPreviewSection), "Long alarm melody previews must play to completion and clean up their timer");

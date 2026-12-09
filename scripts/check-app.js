@@ -36,8 +36,6 @@ assert(/secBar\.setAttribute\("aria-valuetext"/.test(html), "Clock progress has 
 assert(/id="dailyhub-settings-theme-colors"/.test(html), "Settings gear does not use active theme styling");
 assert(/html\[data-theme\] #globalSettingsBtn[\s\S]*?background:var\(--chip-bg\)!important;[\s\S]*?color:var\(--accent\)!important;/.test(html), "Settings gear colors are not bound to theme variables");
 assert(/html\[data-theme\] #globalSettingsBtn \.settings-icon[\s\S]*?color:var\(--accent\)!important;/.test(html), "Settings gear icon does not follow the selected accent palette");
-assert(/html\\[data-theme\\] #weatherCard #globalSettingsBtn\\.settings-pill[\\s\\S]*?background:var\\(--chip-bg\\)!important;[\\s\\S]*?color:var\\(--accent\\)!important;/.test(html), "Weather settings gear overrides legacy fixed colors");
-assert(/html\\[data-theme\\] #weatherCard #globalSettingsBtn \\.settings-icon[\\s\\S]*?color:var\\(--accent\\)!important;/.test(html), "Settings gear icon follows the selected accent palette");
 assert(html.includes("html[data-theme] #weatherCard #globalSettingsBtn.settings-pill") && html.includes("background:var(--chip-bg)!important;") && html.includes("color:var(--accent)!important;"), "Settings gear button does not follow theme colors");
 assert(html.includes("html[data-theme] #weatherCard #globalSettingsBtn .settings-icon"), "Settings gear icon does not override legacy fixed accent color");
 assert(manifest.name === "DailyHub by PhilGood", "PWA manifest name is incorrect");

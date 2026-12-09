@@ -1,4 +1,4 @@
-const CACHE_NAME = "meteo-shell-v15";
+const CACHE_NAME = "meteo-shell-v16";
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {

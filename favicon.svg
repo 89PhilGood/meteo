@@ -1,14 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
- <defs>
-  <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1685f8"/><stop offset="1" stop-color="#0753b8"/></linearGradient>
-  <linearGradient id="yellow" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe34d"/><stop offset="1" stop-color="#ffc400"/></linearGradient>
- </defs>
- <rect width="64" height="64" rx="15" fill="url(#blue)"/>
- <path d="M0 39 Q18 35 32 39 T64 38 V64 H0Z" fill="url(#yellow)"/>
- <g fill="none" stroke="#ffdf35" stroke-width="3.5" stroke-linecap="round">
-  <path d="M32 5v6 M18 10l3.5 5 M46 10l-3.5 5 M10 22l6 2 M54 22l-6 2"/>
- </g>
- <path d="M19 27a14 14 0 0 1 26 0" fill="none" stroke="#ffdf35" stroke-width="5" stroke-linecap="round"/>
- <text x="32" y="43" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="900" font-style="italic" letter-spacing="-2" fill="#fff" stroke="#0753b8" stroke-width=".7" paint-order="stroke">PH</text>
- <path d="M9 55 Q31 43 55 53" fill="none" stroke="#0753b8" stroke-width="3.5" stroke-linecap="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><title>DailyHub by PhilGood</title>
+<defs>
+<linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#42c9ff"/><stop offset=".42" stop-color="#075de9"/><stop offset="1" stop-color="#061438"/></linearGradient>
+<linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#b9dcff"/></linearGradient>
+<linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff8b8"/><stop offset=".45" stop-color="#ffe45a"/><stop offset="1" stop-color="#ff9d22"/></linearGradient>
+<linearGradient id="t" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff"/><stop offset=".65" stop-color="#eaf5ff"/><stop offset="1" stop-color="#67e3ff"/></linearGradient>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".25"/><stop offset=".5" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#06132f" stop-opacity=".42"/></linearGradient>
+<filter id="glow"><feGaussianBlur stdDeviation="16"/></filter></defs>
+<rect width="512" height="512" rx="112" fill="url(#b)"/>
+<circle cx="256" cy="200" r="138" fill="#47caff" opacity=".23" filter="url(#glow)"/>
+<circle cx="205" cy="185" r="91" fill="#ffcf48" opacity=".48" filter="url(#glow)"/>
+<g stroke="#ffe98a" stroke-width="8" stroke-linecap="round"><path d="M205 58v22 M205 290v22 M78 185h22 M310 185h22 M115 95l16 16 M279 259l16 16 M115 275l16-16 M279 111l16-16"/></g>
+<circle cx="205" cy="185" r="76" fill="url(#s)" stroke="#fff2a6" stroke-opacity=".8" stroke-width="5"/>
+<g fill="url(#c)" stroke="#fff" stroke-opacity=".72" stroke-width="3"><circle cx="168" cy="265" r="57"/><circle cx="237" cy="237" r="78"/><circle cx="316" cy="268" r="57"/><rect x="116" y="262" width="252" height="66" rx="33"/></g>
+<path d="M34 348 Q256 385 478 348 V512 H34Z" fill="#03102a" opacity=".28"/><path d="M40 356 Q256 390 472 356" fill="none" stroke="#7fe4ff" stroke-opacity=".6" stroke-width="3"/>
+<text x="256" y="418" text-anchor="middle" font-family="Arial,sans-serif" font-size="63" font-weight="800" letter-spacing="-3" fill="url(#t)">DailyHub</text>
+<path d="M147 434 Q256 449 365 434" fill="none" stroke="#32caff" stroke-width="4" stroke-linecap="round"/>
+<text x="256" y="474" text-anchor="middle" font-family="Arial,sans-serif" font-size="27" font-weight="500" letter-spacing="1" fill="#eaf5ff">by PhilGood</text>
+<rect x="3" y="3" width="506" height="506" rx="109" fill="url(#g)" stroke="#c8f3ff" stroke-opacity=".55" stroke-width="6"/><path d="M48 35 Q256 -3 464 35" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="5" stroke-linecap="round"/></svg>

@@ -46,6 +46,9 @@ assert(manifest.name === "DailyHub by PhilGood", "PWA manifest name is incorrect
 assert(manifest.start_url === "./" && manifest.scope === "./", "PWA scope/start URL is incorrect");
 assert(manifest.icons.some(icon => icon.src === "apple-touch-icon.png" && icon.sizes === "180x180" && icon.type === "image/png"), "PWA manifest is missing the 180px Apple touch icon");
 assert(/rel="apple-touch-icon"[^>]*apple-touch-icon\.png/.test(html), "Apple touch icon link is missing");
+const appleTouchIcon = fs.readFileSync("apple-touch-icon.png");
+assert(appleTouchIcon.length > 100 && appleTouchIcon.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])), "Apple touch icon is not a valid PNG");
+assert(appleTouchIcon.readUInt32BE(16) === 180 && appleTouchIcon.readUInt32BE(20) === 180, "Apple touch icon must be exactly 180x180 pixels");
 const serviceWorker = fs.readFileSync("service-worker.js", "utf8");
 assert(/meteo-shell-v13/.test(serviceWorker), "Service worker cache version was not updated");
 assert(/return cached \|\| response/.test(serviceWorker), "App assets do not fall back to cache on HTTP errors");

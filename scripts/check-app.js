@@ -261,6 +261,7 @@ async function testFuelPriceOfflineFallback() {
     fetch: async () => { throw new Error("Simulated offline network"); },
     Request,
     Response,
+    Headers,
     URL
   };
   new vm.Script(serviceWorker, { filename: "service-worker.js" }).runInNewContext(context);

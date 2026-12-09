@@ -106,6 +106,7 @@ const clockSyncSection=html.slice(html.indexOf("function syncClockSecondBarAnima
 assert(clockSyncSection.includes("secBar.style.animationDelay=") && clockSyncSection.includes("void secBar.offsetWidth"), "Clock progress animation must be phase-aligned only during explicit synchronization");
 assert(/window\.requestAnimationFrame\(runAnalogClockFrame\)/.test(html) && /window\.cancelAnimationFrame\(analogFrame\)/.test(html) && /meteo-clock-style-change/.test(html), "Analog clock hands must animate smoothly only while the analog face is active and visible");
 assert(/syncClockSecondBarAnimation\(\)/.test(html) && /document\.addEventListener\("visibilitychange"/.test(html), "Clock progress must resynchronize to wall time after returning from a background tab");
+assert(/window\.addEventListener\("pagehide"/.test(html) && /window\.addEventListener\("pageshow"/.test(html) && /cancelAnimationFrame\(analogFrame\)/.test(html), "Clock animations must stop cleanly before page suspension and restart after page restoration");
 
 assert(/id="dailyhub-settings-theme-colors"/.test(html), "Settings gear does not use active theme styling");
 assert(/html\[data-theme\] #globalSettingsBtn[\s\S]*?background:var\(--chip-bg\)!important;[\s\S]*?color:var\(--accent\)!important;/.test(html), "Settings gear colors are not bound to theme variables");

@@ -33,6 +33,7 @@ assert(/const regionPayload=Array\.isArray\(payload\)\?payload:\(payload&&Array\
 assert(/const knownRegion=Array\.isArray\(alertRegions\)\?alertRegions\.find/.test(html), "Air alert fallback must remain safe when the region directory response is malformed");
 assert(/let alertRegionSelection=null/.test(html) && /if\(alertRegionSelection!==null\)return alertRegionSelection/.test(html), "Selected air-alert region must remain available in memory when browser storage is unavailable");
 assert(/window\.setAlertRegion\s*=\s*slug\s*=>\s*\{[\s\S]*?alertRegionSelection=slug;[\s\S]*?fetchAirAlert\(\)/.test(html) && /if\(typeof window\.setAlertRegion==="function"\)window\.setAlertRegion\(slug\)/.test(html), "Changing the air-alert region must refresh from the in-memory selection even when localStorage writes fail");
+assert(/const key=JSON\.stringify\(\[item\.date,item\.title,item\.icon,item\.repeatYearly,item\.countAge\]\)/.test(html), "Personal-date import deduplication must use an unambiguous composite key");
 assert(/FACT_DISPLAY_INTERVAL=30\*60\*1000/.test(html), "Fact display interval is not 30 minutes");
 assert(/window\.addEventListener\("meteo-language-change",\(\)=>loadNews\(\)\)/.test(html), "News fallback text must refresh when the application language changes");
 assert(/window\.addEventListener\("meteo-language-change",\(\)=>\{[\s\S]*?factController\.abort\(\)[\s\S]*?factRequestId\+\+[\s\S]*?latestFactText=""/.test(html), "Language change must cancel in-flight fact requests and clear stale-language facts");

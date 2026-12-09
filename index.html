@@ -8342,16 +8342,17 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
       if(!response.ok)throw new Error("HTTP "+response.status);
       const parsed=await response.json();
       fuelDiagnostic("JSON получен, записей: "+(Array.isArray(parsed?.prices)?parsed.prices.length:"неверный формат"));
-      return parsed;
+      return {data:parsed,headers:response.headers};
      })();
-     const data=await Promise.race([request,new Promise((_,reject)=>{
+     const result=await Promise.race([request,new Promise((_,reject)=>{
       timer=setTimeout(()=>{controller.abort();reject(new Error("Fuel data request timed out"));},12000);
      })]);
+     const data=result.data;
      if(!data||!Array.isArray(data.prices))throw new Error("Invalid fuel prices data");
      const validPrices=data.prices.filter(row=>row&&typeof row.network==="string"&&row.network.trim()&&Object.prototype.hasOwnProperty.call(fuels,row.fuel)&&Number.isFinite(Number(row.avg_uah))&&Number(row.avg_uah)>0);
      if(!validPrices.length)throw new Error(data.error||"Fuel prices feed contains no valid prices");
-     const servedFromCache=response.headers.get("X-DailyHub-Cache")==="stale";
-     const cachedAt=Number(response.headers.get("X-DailyHub-Cached-At"));
+     const servedFromCache=result.headers.get("X-DailyHub-Cache")==="stale";
+     const cachedAt=Number(result.headers.get("X-DailyHub-Cached-At"));
      const sourceUpdatedAt=Date.parse(data.updated_utc||"");
      let previousPriceCache=null;
      if(servedFromCache){try{previousPriceCache=JSON.parse(localStorage.getItem("meteoFuelPricesCache")||"null")}catch(e){}}

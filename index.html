@@ -9127,6 +9127,127 @@ html[data-theme] #weatherCard #globalSettingsBtn:focus-visible .settings-icon {
   }
 }
 </style>
+<style id="dailyhub-qa-final-fixes">
+/* Final responsive fixes reviewed from the programmer's version. */
+
+/* Landscape phones/tablets: use the full viewport when there is enough height. */
+@media screen and (orientation:landscape) and (min-width:320px) and (max-width:1099px) and (min-height:341px) {
+  html.device-mobile, html.device-tablet {
+    height:100%!important; min-height:0!important; overflow:hidden!important;
+  }
+  html.device-mobile body, html.device-tablet body {
+    height:100vh!important; height:100dvh!important;
+    min-height:0!important; overflow:hidden!important;
+  }
+  html.device-mobile .dashboard, html.device-tablet .dashboard {
+    height:100%!important; max-height:100%!important; min-height:0!important;
+    grid-template-rows:minmax(0,1fr) minmax(0,1fr) 40px!important;
+  }
+  html.device-mobile body .dashboard>.ticker-card, html.device-tablet body .dashboard>.ticker-card {
+    height:40px!important; min-height:40px!important; max-height:40px!important;
+  }
+  html[class] body #globalSettingsBtn {
+    top:auto!important;
+    right:calc(max(7px,env(safe-area-inset-right)) + 3px)!important;
+    bottom:calc(max(5px,env(safe-area-inset-bottom)) + 1px)!important;
+    width:38px!important; min-width:38px!important; height:38px!important; min-height:38px!important;
+  }
+  html[class] body .dashboard>.ticker-card { padding-right:calc(max(7px,env(safe-area-inset-right)) + 38px + 12px - 7px)!important; }
+  html[class] body .dashboard>.ticker-card #syncChip,
+  html[class] body .dashboard>.ticker-card #lastUpdateChip { max-width:30vw!important; overflow:hidden!important; text-overflow:ellipsis!important; }
+}
+@media screen and (orientation:landscape) and (max-width:700px) {
+  html[class] body .dashboard>.ticker-card #syncChip,
+  html[class] body .dashboard>.ticker-card #lastUpdateChip { display:none!important; }
+  html[class] body .dashboard>.ticker-card #refreshNowBtn { display:inline-flex!important; }
+}
+
+/* Extremely short landscape screens cannot fit all cards: allow scrolling instead of clipping. */
+@media screen and (orientation:landscape) and (max-height:340px) and (max-width:1099px) {
+  html, html.device-mobile, html.device-tablet, html.device-desktop {
+    height:auto!important; min-height:100%!important;
+    overflow-x:hidden!important; overflow-y:auto!important;
+    -webkit-overflow-scrolling:touch;
+  }
+  html body, html.device-mobile body, html.device-tablet body, html.device-desktop body {
+    height:auto!important; min-height:100vh!important; min-height:100dvh!important;
+    overflow:visible!important; padding-bottom:max(64px,env(safe-area-inset-bottom))!important;
+  }
+  html.device-mobile .dashboard, html.device-tablet .dashboard, html.device-desktop .dashboard {
+    display:grid!important; height:auto!important; max-height:none!important; min-height:0!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-template-rows:none!important; grid-auto-rows:auto!important; overflow:visible!important;
+  }
+  html.device-mobile .dashboard>.card, html.device-tablet .dashboard>.card, html.device-desktop .dashboard>.card {
+    height:auto!important; max-height:none!important; min-height:190px!important; overflow:visible!important;
+  }
+  html.device-mobile .card-calendar, html.device-tablet .card-calendar, html.device-desktop .card-calendar { min-height:250px!important; }
+  html.device-mobile .card-calendar .week-grid, html.device-tablet .card-calendar .week-grid, html.device-desktop .card-calendar .week-grid {
+    flex:0 0 auto!important; height:auto!important; overflow:visible!important;
+  }
+  html.device-mobile .card-calendar .day-cell, html.device-tablet .card-calendar .day-cell, html.device-desktop .card-calendar .day-cell {
+    min-height:24px!important; overflow:visible!important;
+  }
+  html.device-mobile body .dashboard>.ticker-card, html.device-tablet body .dashboard>.ticker-card, html.device-desktop body .dashboard>.ticker-card {
+    grid-column:1/-1!important; height:auto!important; min-height:44px!important; max-height:none!important;
+    flex-wrap:wrap!important; overflow:visible!important; padding:6px 10px!important;
+  }
+}
+
+/* Calendar heading stays readable; controls keep their own space. */
+html[class] body .card-calendar .calendar-head {
+  display:flex!important; flex-wrap:nowrap!important; align-items:center!important;
+  justify-content:space-between!important; gap:6px!important; min-width:0!important;
+  grid-template-columns:none!important;
+}
+html[class] body .card-calendar .calendar-head>* { position:static!important; transform:none!important; }
+html[class] body .card-calendar .calendar-head .calendar-week-number,
+html[class] body .card-calendar .calendar-head .calendar-add-date { flex:0 0 auto!important; white-space:nowrap!important; }
+html[class] body .card-calendar .calendar-head .calendar-heading {
+  flex:1 1 0!important; min-width:0!important; justify-content:center!important; text-align:center!important;
+  overflow:hidden!important; white-space:nowrap!important; text-overflow:ellipsis!important; margin:0!important;
+}
+@media screen and (max-width:700px) {
+  html[class] body .card-calendar .calendar-head .calendar-week-number { min-width:0!important; padding:4px 7px!important; }
+}
+@media screen and (orientation:landscape) and (max-height:420px) and (max-width:1099px) {
+  html[class] body .card-calendar .calendar-head .calendar-week-number,
+  html[class] body .card-calendar .calendar-head .calendar-add-date {
+    min-width:0!important; padding:3px 8px!important; height:auto!important; min-height:0!important;
+    font-size:calc(11px * var(--ui-scale,1))!important; border-radius:8px!important;
+  }
+}
+
+/* Keep the fixed settings control clear of the ticker and the final portrait card. */
+html[class] body .dashboard>.ticker-card {
+  padding-right:calc(max(16px,env(safe-area-inset-right)) + 48px + 10px - 8px)!important;
+}
+@media screen and (orientation:portrait) {
+  html[class] body #globalSettingsBtn {
+    top:auto!important;
+    right:max(12px,env(safe-area-inset-right))!important;
+    bottom:max(12px,env(safe-area-inset-bottom))!important;
+  }
+  html[class] body { padding-bottom:max(84px,calc(env(safe-area-inset-bottom) + 72px))!important; }
+  html[class] body .dashboard>.ticker-card { padding-right:10px!important; }
+}
+
+/* Keep sunrise, sunset, daylight and moon content inside compact landscape weather cards. */
+@media screen and (orientation:landscape) and (min-width:320px) and (max-width:1099px) and (min-height:341px) {
+  html.device-mobile body #weatherCard .weather-sun-panel,
+  html.device-tablet body #weatherCard .weather-sun-panel {
+    grid-template-rows:repeat(3,minmax(0,1fr))!important;
+    min-height:0!important; max-height:100%!important; overflow:hidden!important;
+    row-gap:3px!important; padding:3px!important; margin:0!important;
+  }
+  html.device-mobile body #weatherCard .weather-sun-panel>*,
+  html.device-tablet body #weatherCard .weather-sun-panel>* {
+    min-height:0!important; overflow:hidden!important; line-height:1.15!important;
+    padding-top:2px!important; padding-bottom:2px!important; margin-top:0!important; margin-bottom:0!important;
+  }
+}
+</style>
+
 </body>
 </html>
 

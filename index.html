@@ -9710,18 +9710,13 @@ html body .ticker-card.bottom-bar .bottom-bar__meta {
   margin-left:auto!important;
   margin-right:0!important;
   justify-content:flex-end!important;
-  column-gap:6px!important;
 }
-html body .ticker-card.bottom-bar .bottom-bar__meta > * {
-  margin-left:0!important;
-}
-html body .ticker-card.bottom-bar #globalSettingsBtn.bottom-bar__settings-btn {
-  margin:0!important;
-}
+html body .ticker-card.bottom-bar .bottom-bar__meta > * { margin-left:0!important; }
+html body .ticker-card.bottom-bar .bottom-bar__meta > * + * { margin-left:6px!important; }
+html body .ticker-card.bottom-bar #globalSettingsBtn.bottom-bar__settings-btn { margin-left:6px!important; }
 @media screen and (max-width:700px) {
-  html body .ticker-card.bottom-bar .bottom-bar__meta {
-    column-gap:5px!important;
-  }
+  html body .ticker-card.bottom-bar .bottom-bar__meta > * + * { margin-left:5px!important; }
+  html body .ticker-card.bottom-bar #globalSettingsBtn.bottom-bar__settings-btn { margin-left:5px!important; }
 }
 </style>
 </body>

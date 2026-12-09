@@ -33,6 +33,7 @@ assert(/savedFetchAt<=now&&now-savedFetchAt<24\*60\*60\*1000/.test(html) && /sav
 const factFetchSection=html.slice(html.indexOf("async function fetchNewFact(force)"),html.indexOf("const showNextFact="));
 assert(/lastFactFetchAt=Date\.now\(\)/.test(factFetchSection) && !/finally\{[\s\S]*lastFactFetchAt=Date\.now\(\)/.test(factFetchSection), "Failed fact requests must not start the 15-minute fetch cooldown");
 assert(/Date\.now\(\)-lastFactShownAt<FACT_DISPLAY_INTERVAL/.test(html), "Fact rotation due check is missing");
+assert(/Number\.isFinite\(Number\(x\.at\)\)&&Number\(x\.at\)>=cutoff&&Number\(x\.at\)<=now/.test(html), "Fact history must reject invalid and future timestamps");
 assert(/isInterestingSummary\(item\)/.test(html), "Wikipedia fact quality filter is missing");
 assert(/сайтів знайомств/.test(html), "Localized Wikipedia fact quality filter is missing");
 assert(/fuel:currentFuel\(\)/.test(html), "Fuel station query does not include selected fuel");

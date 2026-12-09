@@ -9753,6 +9753,16 @@ html[class] body .dashboard>.ticker-card.bottom-bar {
   }
 }
 
+
+/* iOS PWA portrait: add a small top clearance below the translucent status bar.
+   Keep the document scrollable; do not change the root overscroll behavior. */
+@supports (-webkit-touch-callout: none) {
+  @media screen and (orientation:portrait) and (max-width:767px) {
+    body {
+      padding-top:max(24px,env(safe-area-inset-top))!important;
+    }
+  }
+}
 </style>
 </body>
 </html>

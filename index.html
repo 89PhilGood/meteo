@@ -7733,7 +7733,13 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
  if(latestFactText)renderTicker();
  window.addEventListener("meteo-language-change",()=>{
   if(latestFact&&latestFact.lang!==wikiLanguage()){
-   factQueue=[];writeFactStore();fetchNewFact(true);
+   if(factController){factController.abort();factController=null;}
+   factRequestId++;
+   latestFactText="";
+   factQueue=[];
+   writeFactStore();
+   renderTicker();
+   fetchNewFact(true);
   }
  });
  const panel=$("globalSettings");

@@ -7854,7 +7854,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
  const soundSelect=$("alarmSound"),musicFile=$("alarmMusicFile"),soundStatus=$("alarmSoundStatus"),previewBtn=$("alarmPreview"),customAudio=$("alarmCustomAudio");
  const ALARM_KEY="meteoAlarm",ALARM_BACKUP_KEY="meteoAlarmBackup";
  let alarm=null,lastSavedAlarm=null,lastFired="",audio=null,beepTimer=null,customAudioUrl=null,customBlob=null,alarmFocusRelease=null,ringFocusRelease=null;
- const readAlarmRecord=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");return value&&typeof value==="object"&&!Array.isArray(value)&&typeof value.enabled==="boolean"&&typeof value.time==="string"&&/^([01]\\d|2[0-3]):[0-5]\\d$/.test(value.time)?value:null}catch(e){return null}};
+ const readAlarmRecord=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");return value&&typeof value==="object"&&!Array.isArray(value)&&typeof value.enabled==="boolean"&&typeof value.time==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(value.time)?value:null}catch(e){return null}};
  alarm=readAlarmRecord(ALARM_KEY)||readAlarmRecord(ALARM_BACKUP_KEY);
  lastSavedAlarm=alarm?{...alarm}:null;
  const lang=()=>{try{return JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}").lang||"uk"}catch(e){return "uk"}};

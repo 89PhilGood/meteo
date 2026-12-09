@@ -35,10 +35,10 @@ jobs:
         uses: actions/cache@v6.1.0
         with:
           path: ~/.npm
-          key: ${{ runner.os }}-meteo-legacy-babel-7.26.10-helper-7.26.9-preset-7.26.9-postcss-8.5.3
+          key: ${{ runner.os }}-meteo-legacy-babel-7.29.17-helper-7.29.17-preset-7.29.17-postcss-8.5.34
 
       - name: Install legacy build dependencies
-        run: npm install --no-save --package-lock=false @babel/core@7.26.10 @babel/helper-create-class-features-plugin@7.26.9 @babel/preset-env@7.26.9 postcss@8.5.3 playwright@1.56.1
+        run: npm install --no-save --package-lock=false @babel/core@7.29.17 @babel/helper-create-class-features-plugin@7.29.17 @babel/preset-env@7.29.17 postcss@8.5.34 playwright@1.56.1
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6.0.0

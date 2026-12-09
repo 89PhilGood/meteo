@@ -6129,7 +6129,12 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
           if(geocodeController){geocodeController.abort();geocodeController=null;}
           button.disabled=false;
           weatherLocation={name:city.name,latitude:city.latitude,longitude:city.longitude,timezone:city.timezone||"auto",country:city.country||""};
-          try{const serialized=JSON.stringify(weatherLocation);localStorage.setItem(WEATHER_LOCATION_KEY,serialized);try{localStorage.setItem(WEATHER_LOCATION_BACKUP_KEY,serialized)}catch(e){}localStorage.removeItem(WEATHER_UPDATED_KEY);}catch(e){}
+          const serialized=JSON.stringify(weatherLocation);
+          let primarySaved=false,backupSaved=false;
+          try{localStorage.setItem(WEATHER_LOCATION_KEY,serialized);primarySaved=true;}catch(e){}
+          try{localStorage.setItem(WEATHER_LOCATION_BACKUP_KEY,serialized);backupSaved=true;}catch(e){}
+          try{localStorage.removeItem(WEATHER_UPDATED_KEY);}catch(e){}
+          const storageWarning=!primarySaved&&!backupSaved?label("Місто вибрано лише до перезавантаження: пам’ять браузера недоступна.","Город выбран только до перезагрузки: хранилище браузера недоступно.","City selected for this session only: browser storage is unavailable."):!primarySaved?label("Основное сохранение недоступно, но резервная копия обновлена.","Основное сохранение недоступно, но резервная копия обновлена.","Primary storage is unavailable, but the backup was updated."):!backupSaved?label("Город сохранён, но резервную копию обновить не удалось.","Город сохранён, но резервную копию обновить не удалось.","City saved, but its backup could not be updated."):"";
           // Never leave the previous city's conditions visible while the new location is loading.
           latestWeatherData=null;
           const lang=getLang(),en=lang==="en",ru=lang==="ru";
@@ -6151,7 +6156,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
           setText("daylightDurationBadge","--");
           setText("dailyForecast",en?"Loading forecast…":ru?"Загрузка прогноза…":"Завантаження прогнозу…");
           renderWeatherUpdated(null);
-          input.value=city.name;status(label("Місто вибрано. Оновлюємо прогноз…","Город выбран. Обновляем прогноз…","City selected. Updating forecast…"));
+          input.value=city.name;status(label("Місто вибрано. Оновлюємо прогноз…","Город выбран. Обновляем прогноз…","City selected. Updating forecast…")+(storageWarning?" "+storageWarning:""));
           window.dispatchEvent(new Event("meteo-weather-location-change"));
         };
         form.addEventListener("submit",async event=>{

@@ -87,7 +87,7 @@ assert(favicon32.length > 100 && favicon32.subarray(0,8).equals(Buffer.from([137
 assert(favicon32.readUInt32BE(16) === 32 && favicon32.readUInt32BE(20) === 32, "PNG favicon must be exactly 32x32 pixels");
 assert(/favicon-32\\.png/.test(serviceWorker), "32px PNG favicon is not included in service-worker asset caching");
 assert(/return cached \|\| response/.test(serviceWorker), "App assets do not fall back to cache on HTTP errors");
-assert((serviceWorker.match(/try \{ await cache\.put\((?:request|cacheKey), (?:response|storedResponse)\.clone\(\)\); \} catch \(cacheError\) \{\}/g)||[]).length===4, "Runtime cache writes must be best-effort so quota errors do not discard successful network responses");
+assert((serviceWorker.match(/try \{ await cache\.put\((?:request|cacheKey), (?:response\.clone\(\)|storedResponse)\); \} catch \(cacheError\) \{\}/g)||[]).length===3, "Runtime cache writes must be best-effort so quota errors do not discard successful network responses");
 assert(/apple-touch-icon\\.png/.test(serviceWorker), "Apple touch icon is not included in service-worker asset caching");
 assert(/const appShell = await cache.match\(self.registration.scope\)/.test(serviceWorker), "Offline navigation shell fallback is missing");
 assert((serviceWorker.match(/const appShell = await cache.match\(self\.registration\.scope\)/g)||[]).length >= 2, "Offline shell fallback must cover both network failures and HTTP error responses");

@@ -6418,7 +6418,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
           else if(sourceStale)setState("unknown",(en?"⚠ DATA OUTDATED • ":ru?"⚠ ДАННЫЕ УСТАРЕЛИ • ":"⚠ ДАНІ ЗАСТАРІЛІ • ")+regionName.toLocaleUpperCase());
           else if(knownSafe)setState("safe","🟢 "+regionName.toLocaleUpperCase()+(en?" • NO ALERT":ru?" • БЕЗ ТРЕВОГИ":" • БЕЗ ТРЕВОГИ"));
           else setState("unknown","◌ "+regionName.toLocaleUpperCase()+(en?" • NO DATA":ru?" • НЕТ ДАННЫХ":" • НЕМАЄ ДАНИХ"));
-          return requestId===alertRequestId&&!el.classList.contains("unknown");
+          return requestId===alertRequestId&&!sourceStale&&!el.classList.contains("unknown");
         }catch(error){
           setState("unknown","◌ "+regionName.toLocaleUpperCase()+(en?" • OFFLINE":ru?" • НЕТ СВЯЗИ":" • НЕМАЄ ЗВ’ЯЗКУ"));
           return requestId===alertRequestId?false:undefined;

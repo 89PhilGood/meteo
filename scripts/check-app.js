@@ -155,7 +155,7 @@ assert(/@media screen and \(orientation:portrait\) and \(max-width:430px\)[\s\S]
 const bottomBar = html.slice(html.indexOf('<section class="ticker-card bottom-bar"'), html.indexOf('</section>', html.indexOf('<section class="ticker-card bottom-bar"')) + 10);
 assert(bottomBar.includes('<div class="bottom-bar__left">') && bottomBar.includes('class="ticker-track"') && bottomBar.includes('class="bottom-bar__meta"'), "Bottom status bar must preserve its left, flexible center, and right metadata zones");
 assert(bottomBar.indexOf('id="lastUpdateChip"') < bottomBar.indexOf('id="globalSettingsBtn"'), "Settings button must immediately follow the last-updated chip in the metadata group");
-assert((html.match(/id="globalSettingsBtn"/g)||[]).length===1 && /class="bottom-bar__settings-btn"/.test(bottomBar), "There must be one settings button inside the bottom metadata group");
+assert((html.match(/id="globalSettingsBtn"/g)||[]).length===1 && /class="[^"]*\bbottom-bar__settings-btn\b[^"]*"/.test(bottomBar), "There must be one settings button inside the bottom metadata group");
 assert(!bottomBar.includes("bottom-bar__settings-label"), "Settings button must remain icon-only");
 assert(/html\[data-theme\] #globalSettingsBtn\.bottom-bar__settings-btn\s*\{[\s\S]*?width:auto!important;[\s\S]*?height:26px!important;[\s\S]*?padding:0 9px!important;[\s\S]*?border-radius:999px!important;[\s\S]*?background:var\(--chip-bg\)!important;/.test(html), "Settings button must use the same 26px pill geometry and horizontal padding as the update chip");
 assert(/class="chip muted bottom-bar__settings-btn"/.test(bottomBar), "Settings button must share the update chip base classes");

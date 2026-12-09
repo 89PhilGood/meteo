@@ -5864,7 +5864,8 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
       const compactDeviceMode = window.matchMedia("(max-width:1050px)").matches;
       let oledEnabled = !compactDeviceMode;
       const WEATHER_UPDATED_KEY = "meteoWeatherUpdatedAt";
-      function renderWeatherUpdated(timestamp) {
+      const WEATHER_CACHE_STATUS_KEY = "meteoWeatherUsingCache";
+      function renderWeatherUpdated(timestamp, isCached = false) {
         const el = document.getElementById("weatherUpdated");
         if (!el) return;
         const ru = getLang() === "ru", en = getLang() === "en";
@@ -5881,9 +5882,12 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
         const today = new Date();
         const sameDay = date.getFullYear()===today.getFullYear() && date.getMonth()===today.getMonth() && date.getDate()===today.getDate();
         const day = String(date.getDate()).padStart(2,"0") + "." + String(date.getMonth()+1).padStart(2,"0");
-        el.textContent = (en ? "Weather updated: " : ru ? "Погода обновлена: " : "Погоду оновлено: ") + (sameDay ? time : day + " " + time);
+        const updatedLabel = en ? "Weather updated: " : ru ? "Погода обновлена: " : "Погоду оновлено: ";
+        const cachedLabel = en ? "Cached data • last update: " : ru ? "Данные из кэша • обновлено: " : "Дані з кешу • оновлено: ";
+        el.textContent = (isCached ? cachedLabel : updatedLabel) + (sameDay ? time : day + " " + time);
+        el.dataset.cached = isCached ? "true" : "false";
       }
-      try { renderWeatherUpdated(localStorage.getItem(WEATHER_UPDATED_KEY)); } catch(e) { renderWeatherUpdated(null); }
+      try { renderWeatherUpdated(localStorage.getItem(WEATHER_UPDATED_KEY), localStorage.getItem(WEATHER_CACHE_STATUS_KEY) === "1"); } catch(e) { renderWeatherUpdated(null); }
       window.renderWeatherUpdated = renderWeatherUpdated;
 
       // Moon phase is calculated locally from the synodic month; no API calls or recurring timer.
@@ -6276,7 +6280,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
           const diff=ssMin-srMin,dh=Math.floor(diff/60),dm=diff%60;
           document.getElementById("daylightDurationBadge").textContent=en?dh+" h "+String(dm).padStart(2,"0")+" min":ru?dh+" ч "+String(dm).padStart(2,"0")+" мин":dh+" год "+String(dm).padStart(2,"0")+" хв";
         }
-        const updated=weatherCacheTime||Date.now();try{localStorage.setItem(WEATHER_UPDATED_KEY,String(updated));}catch(e){}renderWeatherUpdated(updated);
+        const updated=weatherCacheTime||Date.now();try{localStorage.setItem(WEATHER_UPDATED_KEY,String(updated));if(usedWeatherCache)localStorage.setItem(WEATHER_CACHE_STATUS_KEY,"1");else localStorage.removeItem(WEATHER_CACHE_STATUS_KEY);}catch(e){}renderWeatherUpdated(updated,usedWeatherCache);
         return usedWeatherCache;
       }
 
@@ -7025,7 +7029,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
         const en=getLang()==="en",ru=getLang()==="ru";
         renderCalendar(new Date());
         renderMoonPhase();
-        renderWeatherUpdated(localStorage.getItem(WEATHER_UPDATED_KEY));
+        renderWeatherUpdated(localStorage.getItem(WEATHER_UPDATED_KEY),localStorage.getItem(WEATHER_CACHE_STATUS_KEY)==="1");
         if(latestWeatherData){
           const en=getLang()==="en",ru=getLang()==="ru";
           const city=en&&/^(київ|kyiv)$/i.test(weatherLocation.name)?"Kyiv":weatherLocation.name;

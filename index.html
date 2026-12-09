@@ -5838,7 +5838,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
       let weatherLocation = loadWeatherLocation();
       const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
       let refreshInProgress = false;
-      const getLang = () => { try { return JSON.parse(localStorage.getItem("meteoBentoSettings") || "{}").lang || "uk"; } catch(e) { return "uk"; } };
+      const getLang = () => { try { const primary=JSON.parse(localStorage.getItem("meteoBentoSettings")||"null");const backup=JSON.parse(localStorage.getItem("meteoBentoSettingsBackup")||"null");return (primary&&typeof primary==="object"&&primary.lang)||(backup&&typeof backup==="object"&&backup.lang)||"uk"; } catch(e) { try{return JSON.parse(localStorage.getItem("meteoBentoSettingsBackup")||"{}").lang||"uk"}catch(err){return "uk"} } };
 
       const outputEl = document.getElementById("output");
       const weatherLayer = document.getElementById("weatherLayer");
@@ -6814,7 +6814,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
         const allHolidays=[];
         holidayYears.forEach(year=>allHolidays.push(...getUkraineHolidays(year)));
         allHolidays.sort((a,b)=>a.date.localeCompare(b.date));
-        const showChurch=(()=>{try{return JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}").church!==false}catch(e){return true}})();
+        const showChurch=(()=>{try{const primary=JSON.parse(localStorage.getItem("meteoBentoSettings")||"null");const backup=JSON.parse(localStorage.getItem("meteoBentoSettingsBackup")||"null");const saved=primary&&typeof primary==="object"?primary:backup;return !saved||saved.church!==false}catch(e){try{return JSON.parse(localStorage.getItem("meteoBentoSettingsBackup")||"{}").church!==false}catch(err){return true}}})();
         const holidays=allHolidays.filter(h=>showChurch||!h.church);
         const holidayMap=new Map();holidays.forEach(h=>{const names=holidayMap.get(h.date)||[];if(!names.includes(h.name))names.push(h.name);holidayMap.set(h.date,names);});
         const keyFor=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -7780,7 +7780,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
  let releaseFocus=null;
  weatherCard.addEventListener("click",e=>{if(e.target.closest("button,a,input,select"))return;open.click()});
  weatherCard.addEventListener("keydown",e=>{if(e.target.closest("button,a,input,select"))return;if(e.key==="Enter"||e.key===" "){e.preventDefault();open.click()}});
- const language=()=>{try{return JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}").lang||"uk"}catch(e){return "uk"}};
+ const language=()=>{try{const primary=JSON.parse(localStorage.getItem("meteoBentoSettings")||"null");const backup=JSON.parse(localStorage.getItem("meteoBentoSettingsBackup")||"null");return (primary&&typeof primary==="object"&&primary.lang)||(backup&&typeof backup==="object"&&backup.lang)||"uk"}catch(e){try{return JSON.parse(localStorage.getItem("meteoBentoSettingsBackup")||"{}").lang||"uk"}catch(err){return "uk"}}};
  const ru=()=>language()==="ru", en=()=>language()==="en";
  const updateLabels=()=>{
   const r=ru();
@@ -7857,7 +7857,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
  const readAlarmRecord=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");return value&&typeof value==="object"&&!Array.isArray(value)&&typeof value.enabled==="boolean"&&typeof value.time==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(value.time)?value:null}catch(e){return null}};
  alarm=readAlarmRecord(ALARM_KEY)||readAlarmRecord(ALARM_BACKUP_KEY);
  lastSavedAlarm=alarm?{...alarm}:null;
- const lang=()=>{try{return JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}").lang||"uk"}catch(e){return "uk"}};
+ const lang=()=>{try{const primary=JSON.parse(localStorage.getItem("meteoBentoSettings")||"null");const backup=JSON.parse(localStorage.getItem("meteoBentoSettingsBackup")||"null");return (primary&&typeof primary==="object"&&primary.lang)||(backup&&typeof backup==="object"&&backup.lang)||"uk"}catch(e){try{return JSON.parse(localStorage.getItem("meteoBentoSettingsBackup")||"{}").lang||"uk"}catch(err){return "uk"}}};
  const ru=()=>lang()==="ru",en=()=>lang()==="en",msg=(uk,ruText,enText)=>en()?enText:ru()?ruText:uk;
  function render(){
   const r=ru(),e=en(),t=(uk,ruText,enText)=>e?enText:r?ruText:uk,indicator=$("alarmIndicator");
@@ -7987,7 +7987,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
  const getFavorites=()=>{const read=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");return Array.isArray(value)?value.filter(item=>item&&typeof item==="object"&&item.id!==undefined&&item.id!==null):null}catch(e){return null}};return read(FAV_KEY)||read(FAV_BACKUP_KEY)||[]};
  const setFavorites=a=>{try{const serialized=JSON.stringify(Array.isArray(a)?a:[]);localStorage.setItem(FAV_KEY,serialized);try{localStorage.setItem(FAV_BACKUP_KEY,serialized)}catch(e){}}catch(e){}};
  const brandCode=name=>String(name||"АЗС").replace(/[^\p{L}\p{N}]+/gu," ").split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase().slice(0,3)||"АЗС";
- const weatherLoc=()=>{try{const x=JSON.parse(localStorage.getItem("meteoWeatherLocation")||"null");if(x&&Number.isFinite(x.latitude)&&x.latitude>=-90&&x.latitude<=90&&Number.isFinite(x.longitude)&&x.longitude>=-180&&x.longitude<=180)return x}catch(e){}return {name:"Київ",latitude:50.4501,longitude:30.5234}};
+ const weatherLoc=()=>{const valid=x=>x&&typeof x.name==="string"&&Number.isFinite(x.latitude)&&x.latitude>=-90&&x.latitude<=90&&Number.isFinite(x.longitude)&&x.longitude>=-180&&x.longitude<=180;try{const primary=JSON.parse(localStorage.getItem("meteoWeatherLocation")||"null");if(valid(primary))return primary}catch(e){}try{const backup=JSON.parse(localStorage.getItem("meteoWeatherLocationBackup")||"null");if(valid(backup))return backup}catch(e){}return {name:"Київ",latitude:50.4501,longitude:30.5234}};
  const haversine=(a,b)=>{const r=6371,rad=x=>x*Math.PI/180,dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon),v=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return 2*r*Math.asin(Math.sqrt(v))};
  function availableNetworks(){return [...new Set(priceRows.map(x=>x.network).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"uk"))}
  function setDefaultsIfNeeded(){

@@ -7693,19 +7693,21 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
  const isInterestingSummary=(item)=>{
   const title=String(item&&item.title||"").trim();
   const description=String(item&&item.description||"").toLowerCase();
-  const extract=String(item&&item.extract||"").slice(0,420).toLowerCase();
-  const lowValue=/\b(website|web site|dating site|online dating|social networking service|social media platform|mobile application|mobile app|software|company|brand|commercial product|advertising campaign|television series|tv series|film series|album|single by|fictional character|fictional universe|video game|pornographic|disambiguation|list of)\b|вебсайт|веб-сайт|сайт знакомств|сайт знайомств|сайтов знакомств|сайтів знайомств|мережа сайтів знайомств|сеть сайтов знакомств|социальная сеть|соціальна мережа|мобильное приложение|мобільний застосунок|компания|компанія|программное обеспечение|програмне забезпечення|торговая марка|торгова марка|телесериал|телесеріал|видеоигра|відеогра|фильм|фільм/i;
-  if(!title||lowValue.test(description)||lowValue.test(title)||lowValue.test(extract))return false;
-  if(/^(list of|timeline of|index of|outline of)\b/i.test(title))return false;
-  return true;
+  const extract=String(item&&item.extract||"").replace(/\s+/g," ").trim();
+  const lowValue=/\b(website|web site|dating site|online dating|social networking service|social media platform|mobile application|mobile app|software|company|brand|commercial product|advertising campaign|television series|tv series|film series|album|single by|fictional character|fictional universe|video game|pornographic|disambiguation|list of|politician|political party|actor|actress|singer|rapper|footballer|basketball player|athlete|wrestler|youtuber|influencer|model|businessperson|mayor|member of parliament)\b|вебсайт|веб-сайт|сайт знакомств|сайт знайомств|сайтов знакомств|сайтів знайомств|мережа сайтів знайомств|сеть сайтов знакомств|социальная сеть|соціальна мережа|мобильное приложение|мобільний застосунок|компания|компанія|программное обеспечение|програмне забезпечення|торговая марка|торгова марка|телесериал|телесеріал|видеоигра|відеогра|фильм|фільм|политик|політик|певец|співач|актёр|актор|актриса|спортсмен|футболист|футболіст|блогер|инфлюенсер|депутат|мэр|мер\b/i;
+  const weakTopic=/\b(disambiguation|list of|timeline of|index of|outline of|surname|given name|family name)\b|список|значения|значення|фамилия|прізвище/i;
+  const notableSignal=/\b(first|largest|smallest|oldest|youngest|longest|shortest|deepest|highest|lowest|only known|record|discovered|invented|founded|originated|extinct|prehistoric|ancient|rare|unique|unusual|survived|million|billion|thousand|percent|kilomet(er|re)|meter|centimeter|year|century|species|planet|moon|star|volcano|earthquake|fossil|archaeolog|scientist|experiment)\b|\b(перв(ый|ая|ое|і|а|е)|сам(ый|ая|ое|і|а|е) больш|найстар|найдавніш|найглибш|найвищ|рекорд|відкрив|винай|вимер|доістор|древн|давн|рідкіс|унікаль|незвич|мільйон|мільярд|тисяч|відсот|кілометр|метр|століт|видів|планет|вулкан|землетрус|скам'яніл|археолог|науковц|експеримент|сам(ый|ая|ое) большой|древн|редк|уникальн|необычн|миллион|миллиард|тысяч|процент|километр|метр|век|видов|планет|вулкан|землетряс|окаменел|археолог|учён|учен|эксперимент)\b|\d[\d,. ]*\s?(%|km|км|m|м|°|лет|років|years?)?/i;
+  if(!title||title.length>100||extract.length<180)return false;
+  if(lowValue.test(description)||lowValue.test(title)||lowValue.test(extract)||weakTopic.test(title))return false;
+  return notableSignal.test(extract);
  };
  const sentenceFromExtract=(value)=>{
   const text=String(value||"").replace(/\s+/g," ").trim();
-  if(text.length<55||text.length>1800)return "";
-  const match=text.match(/^.{45,320}?[.!?](?=\s|$)/u);
-  if(!match)return "";
-  const sentence=match[0].trim();
-  return sentence.length>=55&&sentence.length<=320?sentence:"";
+  if(text.length<180||text.length>5000)return "";
+  const sentences=text.match(/[^.!?]+[.!?]+/gu)||[];
+  const signal=/\b(first|largest|smallest|oldest|youngest|longest|shortest|deepest|highest|lowest|record|discovered|invented|extinct|prehistoric|ancient|rare|unique|unusual|million|billion|thousand|percent|species|planet|volcano|earthquake|fossil|archaeolog|scientist|experiment)\b|\b(перв|найстар|найдавніш|найглибш|найвищ|рекорд|відкрив|винай|вимер|доістор|давн|рідкіс|унікаль|незвич|мільйон|мільярд|тисяч|відсот|кілометр|століт|планет|вулкан|землетрус|скам'яніл|археолог|науковц|експеримент|древн|редк|уникальн|необычн|миллион|миллиард|тысяч|процент|век|планет|вулкан|землетряс|окаменел|археолог|учён|учен|эксперимент)\b|\d[\d,. ]*\s?(%|km|км|m|м|°|лет|років|years?)/i;
+  const candidates=sentences.slice(0,8).map(x=>x.trim()).filter(x=>x.length>=55&&x.length<=320);
+  return candidates.find(x=>signal.test(x))||"";
  };
  const fetchWikipediaSummary=async(lang,title,signal)=>{
   const path=title?encodeURIComponent(String(title).replace(/ /g,"_")):"random/summary";

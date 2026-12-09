@@ -31,6 +31,8 @@ assert(/isInterestingSummary\(item\)/.test(html), "Wikipedia fact quality filter
 assert(/сайтів знайомств/.test(html), "Localized Wikipedia fact quality filter is missing");
 assert(/fuel:currentFuel\(\)/.test(html), "Fuel station query does not include selected fuel");
 assert(/rel="manifest"/.test(html), "PWA manifest link is missing");
+assert(/secBar\.setAttribute\("aria-valuenow",String\(elapsedWholeSeconds\)\)/.test(html), "Clock progress does not expose its current value to assistive technology");
+assert(/secBar\.setAttribute\("aria-valuetext"/.test(html), "Clock progress has no accessible value text");
 assert(manifest.name === "DailyHub by PhilGood", "PWA manifest name is incorrect");
 assert(manifest.start_url === "./" && manifest.scope === "./", "PWA scope/start URL is incorrect");
 const serviceWorker = fs.readFileSync("service-worker.js", "utf8");

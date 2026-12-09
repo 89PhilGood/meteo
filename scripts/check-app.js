@@ -33,6 +33,9 @@ assert(/fuel:currentFuel\(\)/.test(html), "Fuel station query does not include s
 assert(/rel="manifest"/.test(html), "PWA manifest link is missing");
 assert(/secBar\.setAttribute\("aria-valuenow",String\(elapsedWholeSeconds\)\)/.test(html), "Clock progress does not expose its current value to assistive technology");
 assert(/secBar\.setAttribute\("aria-valuetext"/.test(html), "Clock progress has no accessible value text");
+assert(/id="dailyhub-settings-theme-colors"/.test(html), "Settings gear does not use active theme styling");
+assert(/html\[data-theme\] #globalSettingsBtn[\s\S]*?background:var\(--chip-bg\)!important;[\s\S]*?color:var\(--accent\)!important;/.test(html), "Settings gear colors are not bound to theme variables");
+assert(/html\[data-theme\] #globalSettingsBtn \.settings-icon[\s\S]*?color:var\(--accent\)!important;/.test(html), "Settings gear icon does not follow the selected accent palette");
 assert(manifest.name === "DailyHub by PhilGood", "PWA manifest name is incorrect");
 assert(manifest.start_url === "./" && manifest.scope === "./", "PWA scope/start URL is incorrect");
 const serviceWorker = fs.readFileSync("service-worker.js", "utf8");

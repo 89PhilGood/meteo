@@ -29,6 +29,8 @@ assert(html.includes("#moonPhaseName,") && html.includes("white-space:normal!imp
 assert(/overflow-y:auto!important/.test(html), "Landscape page scrolling fallback is missing");
 assert(/data\.stale===true/.test(html), "Air alert stale-data protection is missing");
 assert(/FACT_DISPLAY_INTERVAL=30\*60\*1000/.test(html), "Fact display interval is not 30 minutes");
+const factFetchSection=html.slice(html.indexOf("async function fetchNewFact(force)"),html.indexOf("const showNextFact="));
+assert(/lastFactFetchAt=Date\.now\(\)/.test(factFetchSection) && !/finally\{[\s\S]*lastFactFetchAt=Date\.now\(\)/.test(factFetchSection), "Failed fact requests must not start the 15-minute fetch cooldown");
 assert(/Date\.now\(\)-lastFactShownAt<FACT_DISPLAY_INTERVAL/.test(html), "Fact rotation due check is missing");
 assert(/isInterestingSummary\(item\)/.test(html), "Wikipedia fact quality filter is missing");
 assert(/сайтів знайомств/.test(html), "Localized Wikipedia fact quality filter is missing");

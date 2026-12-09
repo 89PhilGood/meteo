@@ -5832,7 +5832,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
       let weatherLocation = loadWeatherLocation();
       const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
       let refreshInProgress = false;
-      const getLang = () => { try { const primary=JSON.parse(localStorage.getItem("meteoBentoSettings")||"null");const backup=JSON.parse(localStorage.getItem("meteoBentoSettingsBackup")||"null");return (primary&&typeof primary==="object"&&primary.lang)||(backup&&typeof backup==="object"&&backup.lang)||"uk"; } catch(e) { try{return JSON.parse(localStorage.getItem("meteoBentoSettingsBackup")||"{}").lang||"uk"}catch(err){return "uk"} } };
+      const getLang = () => { const read=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");return value&&typeof value==="object"&&!Array.isArray(value)?value:null}catch(e){return null}};const primary=read("meteoBentoSettings"),backup=read("meteoBentoSettingsBackup"),supported=["uk","ru","en"];return supported.includes(primary?.lang)?primary.lang:supported.includes(backup?.lang)?backup.lang:"uk"; };
 
       const outputEl = document.getElementById("output");
       const weatherLayer = document.getElementById("weatherLayer");
@@ -7860,7 +7860,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
  let releaseFocus=null;
  weatherCard.addEventListener("click",e=>{if(e.target.closest("button,a,input,select"))return;open.click()});
  weatherCard.addEventListener("keydown",e=>{if(e.target.closest("button,a,input,select"))return;if(e.key==="Enter"||e.key===" "){e.preventDefault();open.click()}});
- const language=()=>{try{const primary=JSON.parse(localStorage.getItem("meteoBentoSettings")||"null");const backup=JSON.parse(localStorage.getItem("meteoBentoSettingsBackup")||"null");return (primary&&typeof primary==="object"&&primary.lang)||(backup&&typeof backup==="object"&&backup.lang)||"uk"}catch(e){try{return JSON.parse(localStorage.getItem("meteoBentoSettingsBackup")||"{}").lang||"uk"}catch(err){return "uk"}}};
+ const language=()=>{const read=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");return value&&typeof value==="object"&&!Array.isArray(value)?value:null}catch(e){return null}};const primary=read("meteoBentoSettings"),backup=read("meteoBentoSettingsBackup"),supported=["uk","ru","en"];return supported.includes(primary?.lang)?primary.lang:supported.includes(backup?.lang)?backup.lang:"uk"};
  const ru=()=>language()==="ru", en=()=>language()==="en";
  const updateLabels=()=>{
   const r=ru();

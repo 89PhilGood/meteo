@@ -100,6 +100,13 @@ assert(/secBar\.setAttribute\("aria-valuenow",String\(elapsedWholeSeconds\)\)/.t
 assert(/secBar\.setAttribute\("aria-valuetext"/.test(html), "Clock progress has no accessible value text");
 assert(/window\.setInterval\(updateClockSecondBar,1000\)/.test(html), "Clock progress accessibility value is not refreshed every second");
 assert(/const language=document\.documentElement\.lang\|\|"uk",wrap=document\.querySelector\("\.clock-progress-wrap"\)/.test(html) && /language==="en"\?"Current minute progress":language==="ru"\?"Прогресс текущей минуты":"Прогрес поточної хвилини"/.test(html) && /secBar\.setAttribute\("aria-label",secondsLabel\)/.test(html), "Clock progress accessible labels must follow the selected interface language");
+const clockBarSection=html.slice(html.indexOf("function updateClockSecondBar()"),html.indexOf("function syncClockSecondBarAnimation()"));
+assert(!/animationDelay|style\.animation=/.test(clockBarSection), "Clock progress must not restart or retime its running animation on every one-second accessibility update");
+const clockSyncSection=html.slice(html.indexOf("function syncClockSecondBarAnimation()"),html.indexOf("let analogFrame=null"));
+assert(/animationDelay="-"+elapsedSeconds+"s"/.test(clockSyncSection) && /void secBar\.offsetWidth/.test(clockSyncSection), "Clock progress animation must be phase-aligned only during explicit synchronization");
+assert(/window\.requestAnimationFrame\(runAnalogClockFrame\)/.test(html) && /window\.cancelAnimationFrame\(analogFrame\)/.test(html) && /meteo-clock-style-change/.test(html), "Analog clock hands must animate smoothly only while the analog face is active and visible");
+assert(/syncClockSecondBarAnimation\(\)/.test(html) && /document\.addEventListener\("visibilitychange"/.test(html), "Clock progress must resynchronize to wall time after returning from a background tab");
+
 assert(/id="dailyhub-settings-theme-colors"/.test(html), "Settings gear does not use active theme styling");
 assert(/html\[data-theme\] #globalSettingsBtn[\s\S]*?background:var\(--chip-bg\)!important;[\s\S]*?color:var\(--accent\)!important;/.test(html), "Settings gear colors are not bound to theme variables");
 assert(/html\[data-theme\] #globalSettingsBtn \.settings-icon[\s\S]*?color:var\(--accent\)!important;/.test(html), "Settings gear icon does not follow the selected accent palette");

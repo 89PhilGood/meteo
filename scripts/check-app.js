@@ -112,7 +112,7 @@ assert(/tx\.onabort=\(\)=>reject\(tx\.error\|\|new Error\("Audio storage aborted
 assert(/!\["mp3","m4a","wav"\]\.includes\(extension\)/.test(html) && /file\.size===0\|\|file\.size>15\*1024\*1024/.test(html), "Custom alarm audio must reject unsupported, empty, or oversized files");
 assert(/function stopSound\(\)\{if\(beepTimer\)\{clearInterval\(beepTimer\);beepTimer=null\}/.test(html), "Stopping the alarm does not clear its repeating sound timer");
 assert(/if\(navigator\.vibrate\)navigator\.vibrate\(0\)/.test(html), "Stopping the alarm does not cancel vibration");
-assert(/setInterval\(\(\)=>\{if\(!alarm\?\.enabled\)return;const now=new Date\(\)/.test(html), "Alarm polling does not check its enabled state before ringing");
+assert(/function checkAlarm\(\)\{if\(!alarm\?\.enabled\|\|ring\.classList\.contains\("open"\)\)return;const now=new Date\(\)/.test(html) && /setInterval\(checkAlarm,1000\)/.test(html), "Alarm polling must check enabled state and avoid duplicate ringing");
 assert(/try\{renderWeatherUpdated\(localStorage\.getItem\(WEATHER_UPDATED_KEY\),localStorage\.getItem\(WEATHER_CACHE_STATUS_KEY\)==="1"\);\}catch\(e\)\{renderWeatherUpdated\(null\);\}/.test(html), "Weather update language-change handler does not tolerate blocked browser storage");
 assert(/parsed\.format!=="meteo-personal-dates"\|\|parsed\.version!==1\|\|!Array\.isArray\(parsed\.dates\)/.test(html), "Personal-date import does not validate the backup format and version");
 assert(/const legacyArray=Array\.isArray\(parsed\)/.test(html), "Personal-date import no longer recognizes legacy array backups");

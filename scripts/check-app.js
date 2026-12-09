@@ -142,6 +142,9 @@ assert(/const showChurch=\(\(\)=>\{const read=key=>/.test(html) && /typeof prima
 assert(/localStorage\.setItem\(WEATHER_LOCATION_KEY,serialized\)/.test(html) && /localStorage\.setItem\(WEATHER_LOCATION_BACKUP_KEY,serialized\)/.test(html), "Selected weather city does not maintain a separate backup");
 assert(/let primarySaved=false,backupSaved=false/.test(html), "Weather city selection does not track primary and backup storage independently");
 assert(/meteo-weather-location-change",\(\)=>\{weatherRequestId\+\+;if\(weatherController\)weatherController\.abort\(\);refreshAllData\(true\);\}\)/.test(html), "Weather location refresh must preserve the in-memory city when browser storage is unavailable");
+assert(/window\.addEventListener\("offline",showOfflineStatus\)/.test(html), "Losing the network must immediately show an offline status");
+assert(/if\(navigator\.onLine===false\)\{showOfflineStatus\(\);return;\}/.test(html), "Offline refreshes must avoid repeated network requests and preserve cached dashboard data");
+assert(/Offline • saved data/.test(html) && /Нет интернета • сохранённые данные/.test(html) && /Немає інтернету • збережені дані/.test(html), "Offline status must be localized in all supported languages");
 assert(!/meteo-weather-location-change",\(\)=>\{[^}]*weatherLocation=loadWeatherLocation\(\)/.test(html), "Weather location refresh must not overwrite the selected in-memory city with stale storage");
 assert(/City selected for this session only: browser storage is unavailable\./.test(html), "Weather city selection does not warn when neither storage record can be saved");
 assert(/City saved, but its backup could not be updated\./.test(html), "Weather city selection does not report backup write failures");

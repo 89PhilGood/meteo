@@ -6611,7 +6611,11 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
         const en=getLang()==="en",ru=getLang()==="ru";
         syncChip.className="chip warn";
         syncChip.textContent=en?"● Offline • saved data":ru?"● Нет интернета • сохранённые данные":"● Немає інтернету • збережені дані";
-        try{renderWeatherUpdated(localStorage.getItem(WEATHER_UPDATED_KEY),true);}catch(e){renderWeatherUpdated(null,true);}
+        let updated=null;try{updated=localStorage.getItem(WEATHER_UPDATED_KEY);}catch(e){}
+        if(updated)renderWeatherUpdated(updated,true);
+        else{const el=document.getElementById("weatherUpdated");if(el)el.textContent=en?"Offline • no saved weather data":ru?"Нет интернета • нет сохранённых данных о погоде":"Немає інтернету • немає збережених даних про погоду";}
+        if(weatherController)weatherController.abort();
+        if(alertController)alertController.abort();
       }
       window.addEventListener("offline",showOfflineStatus);
       async function refreshAllData(force = false) {
@@ -6631,6 +6635,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
           }
           try { if(await fetchNbuRates())anyError=true; } catch (e) { anyError = true; }
           try { if(await fetchAirAlert()===false)anyError=true; } catch (e) { anyError = true; }
+          if(navigator.onLine===false){showOfflineStatus();return;}
           const now = new Date();
           const stamp = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
           lastUpdateChip.textContent = (getLang()==="en"?"Updated: ":getLang()==="ru"?"Обновлено: ":"Оновлено: ")+stamp;

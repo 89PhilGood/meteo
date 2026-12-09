@@ -7573,6 +7573,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   }
   if(requestId===newsRequestId)renderTicker();
  }
+ window.addEventListener("meteo-language-change",()=>loadNews());
  const FACT_CACHE_KEY="dailyHubFactsCacheV1";
  const FACT_HISTORY_KEY="dailyHubFactsHistoryV1";
  const FACT_FETCH_INTERVAL=15*60*1000;

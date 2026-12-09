@@ -5,6 +5,7 @@ const server=http.createServer((req,res)=>{let p;try{p=decodeURIComponent(new UR
 const profiles=[
 {name:"iphone-14-portrait",w:390,h:844,ua:"Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",o:"portrait"},
 {name:"iphone-se-portrait",w:375,h:667,ua:"Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",o:"portrait"},
+{name:"iphone-5-compact-portrait",w:320,h:568,ua:"Mozilla/5.0 (iPhone; CPU iPhone OS 12_5_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/12.1.2 Mobile/15E148 Safari/604.1",o:"portrait"},
 {name:"android-compact-portrait",w:360,h:800,ua:"Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",o:"portrait"},
 {name:"iphone-landscape",w:844,h:390,ua:"Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",o:"landscape"},
 {name:"short-landscape",w:568,h:320,ua:"Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",o:"landscape"},

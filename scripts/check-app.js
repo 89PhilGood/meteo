@@ -88,6 +88,7 @@ assert(/if\(parsed\.length===0\|\|normalized\.length>0\)return normalized/.test(
 assert(/const SETTINGS_KEY="meteoBentoSettings",SETTINGS_BACKUP_KEY="meteoBentoSettingsBackup"/.test(html), "Settings backup key is missing");
 assert(/readSettingsRecord\(SETTINGS_KEY\)\|\|readSettingsRecord\(SETTINGS_BACKUP_KEY\)/.test(html), "Settings loader does not recover from a malformed primary record using its backup");
 assert(/localStorage\.setItem\(SETTINGS_KEY,serialized\)/.test(html) && /try\{localStorage\.setItem\(SETTINGS_BACKUP_KEY,serialized\)\}catch\(e\)\{\}/.test(html), "Settings save does not maintain a separate backup without failing the primary save");
+assert(/const saveStatus=\(\)=>/.test(html) && /id="settingsSaveStatus"/.test(html) && /Changes may be lost after reload\./.test(html), "Settings persistence failures are not reported accessibly to the user");
 assert(/readSettingsRecord\(SETTINGS_KEY\)\|\|readSettingsRecord\(SETTINGS_BACKUP_KEY\)\|\|\{\}/.test(html), "Settings save does not preserve valid backup data when the primary record is damaged");
 assert(/WEATHER_LOCATION_KEY="meteoWeatherLocation",WEATHER_LOCATION_BACKUP_KEY="meteoWeatherLocationBackup"/.test(html) && /for\(const key of \[WEATHER_LOCATION_KEY,WEATHER_LOCATION_BACKUP_KEY\]\)/.test(html), "Selected weather city does not recover from its backup");
 assert(/for\(const key of \[WEATHER_LOCATION_KEY,WEATHER_LOCATION_BACKUP_KEY\]\)/.test(html), "Selected weather city loader does not validate the primary record before trying the backup");

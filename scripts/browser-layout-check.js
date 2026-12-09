@@ -105,8 +105,7 @@ function overlap(a, b) {
               const button = document.getElementById("globalSettingsBtn");
               const fuelCard = document.getElementById("fuelCard");
               const fuelTitle = document.getElementById("fuelTitle");
-              const fuelWasHidden = fuelCard && fuelCard.classList.contains("market-hidden");
-              if (fuelCard) fuelCard.classList.remove("market-hidden");
+              // Keep the layout stable after page.hover(); the hidden card still exposes computed theme styles.
               const originalTheme = root.getAttribute("data-theme");
               const originalPalette = root.getAttribute("data-palette");
               const palettes = {
@@ -147,7 +146,6 @@ function overlap(a, b) {
               }
               if (originalTheme === null) delete root.dataset.theme; else root.setAttribute("data-theme", originalTheme);
               if (originalPalette === null) delete root.dataset.palette; else root.setAttribute("data-palette", originalPalette);
-              if (fuelWasHidden) fuelCard.classList.add("market-hidden");
               return results;
             });
             if (paletteChecks.length) failures.push("theme-palette: settings gear or fuel card ignores the active palette " + JSON.stringify(paletteChecks));

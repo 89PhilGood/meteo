@@ -6381,15 +6381,23 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
           el.className="alert-status "+state;
           document.body.classList.toggle("air-alert-active",state==="active");
           document.body.classList.toggle("air-alert-yellow",state==="yellow");
-          const shortLabel = state==="active"
-            ? (en?"🔴 AIR ALERT":ru?"🔴 ТРЕВОГА":"🔴 ТРИВОГА")
-            : state==="yellow"
-              ? (en?"🟡 THREAT":ru?"🟡 УГРОЗА":"🟡 ЗАГРОЗА")
-              : state==="safe"
-                ? (en?"🟢 NO ALERT":ru?"🟢 НЕТ ТРЕВОГИ":"🟢 БЕЗ ТРИВОГИ")
-                : (en?"⚠ NO DATA":ru?"⚠ НЕТ ДАННЫХ":"⚠ НЕМАЄ ДАНИХ");
+          const stale=/DATA OUTDATED|ДАННЫЕ УСТАРЕЛИ|ДАНІ ЗАСТАРІЛІ/.test(String(label||""));
+          const shortLabel = stale
+            ? state==="active"
+              ? (en?"⚠ ALERT*":ru?"⚠ ТРЕВОГА*":"⚠ ТРИВОГА*")
+              : state==="yellow"
+                ? (en?"⚠ THREAT*":ru?"⚠ УГРОЗА*":"⚠ ЗАГРОЗА*")
+                : (en?"⚠ STALE DATA":ru?"⚠ ДАННЫЕ УСТАРЕЛИ":"⚠ ДАНІ ЗАСТАРІЛІ")
+            : state==="active"
+              ? (en?"🔴 AIR ALERT":ru?"🔴 ТРЕВОГА":"🔴 ТРИВОГА")
+              : state==="yellow"
+                ? (en?"🟡 THREAT":ru?"🟡 УГРОЗА":"🟡 ЗАГРОЗА")
+                : state==="safe"
+                  ? (en?"🟢 NO ALERT":ru?"🟢 НЕТ ТРЕВОГИ":"🟢 БЕЗ ТРИВОГИ")
+                  : (en?"⚠ NO DATA":ru?"⚠ НЕТ ДАННЫХ":"⚠ НЕМАЄ ДАНИХ");
           el.textContent=shortLabel;
-          el.title=(en?"Region: ":ru?"Регион: ":"Область: ")+regionName+". "+(en?"Informational source, not an official alert channel. Follow official alerts and local sirens.":ru?"Информационный источник, не официальный канал оповещения. Следите за официальными уведомлениями и сиренами.":"Інформаційне джерело, не офіційний канал оповіщення. Стежте за офіційними повідомленнями та сиренами.");
+          const staleNote=stale?(en?"Data is outdated; showing the last known alert status.":ru?"Данные устарели; показан последний известный статус тревоги.":"Дані застарілі; показано останній відомий статус тривоги."):"";
+          el.title=(en?"Region: ":ru?"Регион: ":"Область: ")+regionName+". "+(staleNote?staleNote+" ":"")+(en?"Informational source, not an official alert channel. Follow official alerts and local sirens.":ru?"Информационный источник, не официальный канал оповещения. Следите за официальными уведомлениями и сиренами.":"Інформаційне джерело, не офіційний канал оповіщення. Стежте за офіційними повідомленнями та сиренами.");
           el.setAttribute("aria-label",shortLabel+". "+regionName+". "+el.title);
           el.href="https://tryvoha.online/";
           const note=document.getElementById("alertRegionNote");

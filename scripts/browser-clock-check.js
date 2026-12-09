@@ -1,0 +1,173 @@
+const fs = require("fs");
+const http = require("http");
+const path = require("path");
+const { chromium } = require("playwright");
+
+const root = process.cwd();
+const screenshotDir = path.join(root, "layout-screenshots");
+fs.mkdirSync(screenshotDir, { recursive: true });
+const mime = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".webmanifest": "application/manifest+json",
+  ".svg": "image/svg+xml",
+  ".png": "image/png"
+};
+const server = http.createServer((req, res) => {
+  let pathname;
+  try { pathname = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname); }
+  catch (_) { res.writeHead(400); res.end(); return; }
+  const relative = pathname === "/" ? "index.html" : pathname.replace(/^\\/+/, "");
+  const file = path.resolve(root, relative);
+  if (!file.startsWith(root + path.sep) && file !== path.join(root, "index.html")) {
+    res.writeHead(403); res.end(); return;
+  }
+  fs.readFile(file, (error, data) => {
+    if (error) { res.writeHead(404); res.end("Not found"); return; }
+    res.writeHead(200, { "Content-Type": mime[path.extname(file)] || "application/octet-stream", "Cache-Control": "no-store" });
+    res.end(data);
+  });
+});
+
+const devices = [
+  { name: "iphone-14-portrait", width: 390, height: 844, ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" },
+  { name: "iphone-14-landscape", width: 844, height: 390, ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" },
+  { name: "iphone-se-portrait", width: 375, height: 667, ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" },
+  { name: "ipad-air-landscape", width: 1180, height: 820, ua: "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" }
+];
+const styles = ["classic", "flip", "analog", "roman", "split", "studio", "minimal"];
+const expected = {
+  classic: { time: true, flip: false, analog: false, split: false, bar: true },
+  flip: { time: false, flip: true, analog: false, split: false, bar: true },
+  analog: { time: false, flip: false, analog: true, split: false, bar: false },
+  roman: { time: false, flip: false, analog: true, split: false, bar: false },
+  split: { time: false, flip: false, analog: false, split: true, bar: false },
+  studio: { time: true, flip: false, analog: false, split: false, bar: true },
+  minimal: { time: true, flip: false, analog: false, split: false, bar: false }
+};
+
+(async () => {
+  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  const base = "http://127.0.0.1:" + server.address().port + "/";
+  const browser = await chromium.launch({ headless: true });
+  const failures = [];
+  let screenshots = 0;
+  try {
+    for (const device of devices) {
+      for (const style of styles) {
+        const context = await browser.newContext({
+          viewport: { width: device.width, height: device.height },
+          deviceScaleFactor: 1,
+          isMobile: true,
+          hasTouch: true,
+          userAgent: device.ua,
+          serviceWorkers: "block",
+          reducedMotion: "no-preference"
+        });
+        const page = await context.newPage();
+        const pageErrors = [];
+        page.on("pageerror", error => pageErrors.push(error.message));
+        await page.addInitScript(clockStyle => {
+          let saved = {};
+          try { saved = JSON.parse(localStorage.getItem("meteoBentoSettings") || "{}"); } catch (_) {}
+          localStorage.setItem("meteoBentoSettings", JSON.stringify({ ...saved, clockStyle, marketView: "rates", lang: "ru" }));
+        }, style);
+        await page.route("**/*", route => route.request().url().startsWith(base) ? route.continue() : route.abort());
+        await page.goto(base, { waitUntil: "domcontentloaded", timeout: 20000 });
+        await page.waitForTimeout(650);
+
+        const layout = await page.evaluate(() => {
+          const visible = selector => {
+            const element = document.querySelector(selector);
+            if (!element) return false;
+            const style = getComputedStyle(element);
+            return style.display !== "none" && style.visibility !== "hidden" && element.getClientRects().length > 0;
+          };
+          const card = document.querySelector(".card-clock");
+          const rect = element => {
+            const r = element.getBoundingClientRect();
+            return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height };
+          };
+          const bar = document.getElementById("clockSecBar");
+          const barStyle = bar ? getComputedStyle(bar) : null;
+          const date = document.getElementById("dateText");
+          const time = document.getElementById("clockHM");
+          return {
+            clockStyle: document.documentElement.dataset.clockStyle,
+            card: rect(card),
+            cardScrollWidth: card.scrollWidth,
+            cardClientWidth: card.clientWidth,
+            time: visible(".card-clock .time-block"),
+            flip: visible(".card-clock .flip-clock"),
+            analog: visible(".card-clock .analog-clock"),
+            split: visible(".card-clock .split-clock"),
+            bar: visible(".card-clock .clock-progress-wrap"),
+            barAnimation: barStyle && barStyle.animationName,
+            barDuration: barStyle && barStyle.animationDuration,
+            timeOverflow: visible(".card-clock .time-block") && time.scrollWidth > time.clientWidth + 2,
+            dateOverflow: date.scrollWidth > date.clientWidth + 2,
+            hands: ["analogHour", "analogMinute", "analogSecond"].map(id => document.getElementById(id)?.getAttribute("transform") || ""),
+            reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches
+          };
+        });
+        const want = expected[style];
+        for (const key of ["time", "flip", "analog", "split", "bar"]) {
+          if (layout[key] !== want[key]) failures.push(device.name + "/" + style + ": unexpected visibility for " + key + " " + JSON.stringify(layout));
+        }
+        if (layout.clockStyle !== style) failures.push(device.name + "/" + style + ": selected style was not applied (" + layout.clockStyle + ")");
+        if (layout.card.left < -1 || layout.card.right > device.width + 1 || layout.card.width <= 0) failures.push(device.name + "/" + style + ": clock card is outside viewport " + JSON.stringify(layout.card));
+        if (layout.cardScrollWidth > layout.cardClientWidth + 2) failures.push(device.name + "/" + style + ": horizontal overflow in clock card " + layout.cardScrollWidth + "/" + layout.cardClientWidth);
+        if (layout.timeOverflow || layout.dateOverflow) failures.push(device.name + "/" + style + ": clock text overflows its layout " + JSON.stringify(layout));
+        if (want.bar && (layout.barAnimation !== "clockMinuteFlow" || layout.barDuration !== "60s")) failures.push(device.name + "/" + style + ": seconds bar does not use the continuous 60-second animation " + JSON.stringify(layout));
+
+        if (want.bar) {
+          const movement = await page.evaluate(async () => {
+            const bar = document.getElementById("clockSecBar");
+            const scale = () => {
+              const transform = getComputedStyle(bar).transform;
+              if (!transform || transform === "none") return 0;
+              const match = transform.match(/^matrix\\(([^,]+)/);
+              return match ? Number(match[1]) : 0;
+            };
+            const before = scale();
+            await new Promise(resolve => setTimeout(resolve, 220));
+            return { before, after: scale() };
+          });
+          if (!(movement.after > movement.before + 0.0001)) failures.push(device.name + "/" + style + ": seconds bar did not advance smoothly " + JSON.stringify(movement));
+        }
+
+        if (want.analog) {
+          const movement = await page.evaluate(async () => {
+            const hand = document.getElementById("analogSecond");
+            const before = hand.getAttribute("transform");
+            await new Promise(resolve => setTimeout(resolve, 220));
+            return { before, after: hand.getAttribute("transform") };
+          });
+          if (movement.before === movement.after) failures.push(device.name + "/" + style + ": analog second hand did not move between animation frames " + JSON.stringify(movement));
+        }
+
+        if (pageErrors.length) failures.push(device.name + "/" + style + ": JavaScript errors " + pageErrors.join(" | "));
+        const file = path.join(screenshotDir, "clock-" + device.name + "-" + style + ".png");
+        await page.screenshot({ path: file, fullPage: true });
+        screenshots++;
+        await context.close();
+        console.log("PASS", device.name, style, JSON.stringify({ width: layout.card.width, height: layout.card.height, bar: layout.bar, analog: layout.analog }));
+      }
+    }
+  } finally {
+    await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+  console.log("Clock style screenshots:", screenshots);
+  if (failures.length) {
+    console.error("CLOCK VISUAL / MOTION FAILURES:\n" + failures.join("\n"));
+    process.exitCode = 1;
+  } else {
+    console.log("All seven clock styles passed on all four device profiles.");
+  }
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+  server.close();
+});

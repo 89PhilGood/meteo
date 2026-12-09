@@ -1,5 +1,4 @@
-<!DOCTYPE html>
-<html lang="uk">
+<!DOCTYPE html><html lang="uk">
 <head>
   <meta charset="UTF-8" />
   <meta name="meteo-build" content="development"/>
@@ -1997,8 +1996,7 @@ html[data-theme="light"] .alarm-time{color-scheme:light}
     @media screen and (min-width:768px) and (max-width:1050px) and (orientation:landscape) {
       .card-weather .weather-sun-panel {
         display:grid!important;
-        grid-template-columns:1fr 1fr!important;
-        grid-template-rows:auto auto auto!important;
+        grid-template-columns:1fr 1fr!important;        grid-template-rows:auto auto auto!important;
         align-items:center!important;
         justify-items:stretch!important;
         width:100%!important;
@@ -3997,8 +3995,7 @@ html[data-theme="light"] .weather-icon {
 html[data-theme="light"] .ticker-card {
   background:#ffffff !important;
   border-color:rgba(60,60,67,.13) !important;
-  box-shadow:0 2px 10px rgba(30,40,60,.045) !important;
-}
+  box-shadow:0 2px 10px rgba(30,40,60,.045) !important;}
 html[data-theme="light"] .card-calendar .day-cell {
   background:#f7f7fa !important;
   border:1px solid #e5e5eb !important;
@@ -5997,8 +5994,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
         if (code === 71 || code === 73 || code === 75 || code === 77 || code === 85 || code === 86) return "snow";
         if (
           code === 51 || code === 53 || code === 55 || code === 56 || code === 57 ||
-          code === 61 || code === 63 || code === 65 || code === 66 || code === 67 ||
-          code === 80 || code === 81 || code === 82
+          code === 61 || code === 63 || code === 65 || code === 66 || code === 67 ||          code === 80 || code === 81 || code === 82
         ) return "rain";
         if (code === 1 || code === 2) return isDay === 0 ? "night" : "partly";
         if (code === 3 || code === 45 || code === 48) return "clouds";
@@ -7997,8 +7993,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
  previewBtn.addEventListener("click",()=>{stopSound();if(alarm?.sound==="custom"){playSelectedSound();previewTimer=setTimeout(()=>{customAudio.pause();customAudio.currentTime=0;previewTimer=null},5000)}else{beep();// Let the composed melodies finish before suspending the audio context.
 const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?6200:1500;previewTimer=setTimeout(()=>{try{audio?.suspend()}catch(e){}previewTimer=null},previewDuration)}});
 
- function ringAlarm(){stopSound();if(modal.classList.contains("open"))hide();ring.classList.add("open");ring.setAttribute("aria-hidden","false");ringFocusRelease=window.meteoTrapFocus(ring,$("alarmStop"),card);if(alarm?.sound==="custom"){playSelectedSound();}else{beep();beepTimer=setInterval(beep,6500)}if(navigator.vibrate)navigator.vibrate([400,200,400,200,800]);}
- function stop(){ring.classList.remove("open");ring.setAttribute("aria-hidden","true");stopSound();if(ringFocusRelease){const release=ringFocusRelease;ringFocusRelease=null;release();}if(navigator.vibrate)navigator.vibrate(0)}
+ function ringAlarm(){stopSound();if(modal.classList.contains("open"))hide();ring.classList.add("open");ring.setAttribute("aria-hidden","false");ringFocusRelease=window.meteoTrapFocus(ring,$("alarmStop"),card);if(alarm?.sound==="custom"){playSelectedSound();}else{beep();beepTimer=setInterval(beep,6500)}if(navigator.vibrate)navigator.vibrate([400,200,400,200,800]);} function stop(){ring.classList.remove("open");ring.setAttribute("aria-hidden","true");stopSound();if(ringFocusRelease){const release=ringFocusRelease;ringFocusRelease=null;release();}if(navigator.vibrate)navigator.vibrate(0)}
  $("alarmStop").addEventListener("click",stop);
  setInterval(()=>{if(!alarm?.enabled)return;const now=new Date(),key=now.toDateString()+" "+alarm.time;if(now.getHours().toString().padStart(2,"0")+":"+now.getMinutes().toString().padStart(2,"0")===alarm.time&&lastFired!==key){lastFired=key;ringAlarm()}},1000);
  document.addEventListener("keydown",e=>{
@@ -9634,6 +9629,23 @@ html[data-theme] #globalSettingsBtn:focus-visible {
  html.device-tablet body .dashboard>.ticker-card.bottom-bar .bottom-bar__meta,html.device-tablet body .dashboard>.ticker-card.bottom-bar .bottom-bar__left,html.device-tablet body .dashboard>.ticker-card.bottom-bar .ticker-label,html.device-tablet body .dashboard>.ticker-card.bottom-bar .ticker-track,html.device-mobile body .dashboard>.ticker-card.bottom-bar .bottom-bar__meta,html.device-mobile body .dashboard>.ticker-card.bottom-bar .bottom-bar__left,html.device-mobile body .dashboard>.ticker-card.bottom-bar .ticker-label,html.device-mobile body .dashboard>.ticker-card.bottom-bar .ticker-track {max-height:24px!important;}
  html.device-tablet body .dashboard>.ticker-card.bottom-bar .bottom-bar__meta .chip,html.device-mobile body .dashboard>.ticker-card.bottom-bar .bottom-bar__meta .chip {height:24px!important;min-height:24px!important;line-height:22px!important;padding-top:0!important;padding-bottom:0!important;}
  html.device-tablet body .dashboard>.ticker-card.bottom-bar #globalSettingsBtn,html.device-mobile body .dashboard>.ticker-card.bottom-bar #globalSettingsBtn {flex-basis:24px!important;width:24px!important;min-width:24px!important;max-width:24px!important;height:24px!important;min-height:24px!important;max-height:24px!important;}
+}
+
+/* Keep the settings control fully tied to the active theme palette.
+   This explicit selector also overrides legacy fixed-button declarations. */
+html[data-theme][data-palette] body .dashboard .bottom-bar__meta #globalSettingsBtn:hover,
+html[data-theme][data-palette] body .dashboard .bottom-bar__meta #globalSettingsBtn:focus-visible {
+  color:var(--accent)!important;
+  border:1px solid var(--accent)!important;
+  background:var(--card-bg)!important;
+  outline:2px solid var(--accent)!important;
+  outline-offset:2px!important;
+  box-shadow:none!important;
+}
+html[data-theme][data-palette] body .dashboard .bottom-bar__meta #globalSettingsBtn:hover .bottom-bar__settings-icon,
+html[data-theme][data-palette] body .dashboard .bottom-bar__meta #globalSettingsBtn:focus-visible .bottom-bar__settings-icon {
+  color:var(--accent)!important;
+  stroke:var(--accent)!important;
 }
 </style>
 </body>

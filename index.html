@@ -7319,6 +7319,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   if(cfg.clockStyle==="orbit")cfg.clockStyle="analog";
   if(cfg.clockStyle==="hybrid"||cfg.clockStyle==="dial-digital")cfg.clockStyle="analog";
   document.documentElement.dataset.clockStyle=cfg.clockStyle||"classic";
+  window.dispatchEvent(new Event("meteo-clock-style-change"));
   const showFuel=cfg.marketView==="fuel";
   const financeCard=$("financeCard"),fuelCard=$("fuelCard"),fuelSettings=$("fuelSettingsGroup");
   if(financeCard)financeCard.classList.toggle("market-hidden",showFuel);
@@ -8536,18 +8537,6 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
   let lastCalendarDate="";
   function updateDashboardClock(){
     const now=new Date();
-    const analogHour=document.getElementById("analogHour");
-    const analogMinute=document.getElementById("analogMinute");
-    const analogSecond=document.getElementById("analogSecond");
-    if(analogHour&&analogMinute&&analogSecond){
-      const seconds=now.getSeconds()+now.getMilliseconds()/1000;
-      const minutes=now.getMinutes()+seconds/60;
-      const hours=(now.getHours()%12)+minutes/60;
-      /* SVG rotate() uses the dial's exact center and is reliable in Safari/iOS. */
-      analogHour.setAttribute("transform","rotate("+(hours*30)+" 60 60)");
-      analogMinute.setAttribute("transform","rotate("+(minutes*6)+" 60 60)");
-      analogSecond.setAttribute("transform","rotate("+(seconds*6)+" 60 60)");
-    }
     const hm=document.getElementById("clockHM");
     const hourText=String(now.getHours()).padStart(2,"0");
     const minuteText=String(now.getMinutes()).padStart(2,"0");
@@ -8603,15 +8592,63 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
       return;
     }
     secBar.style.transform="";
+  }
+  function syncClockSecondBarAnimation(){
+    const secBar=document.getElementById("clockSecBar");
+    if(!secBar)return;
+    const now=new Date();
+    const elapsedSeconds=now.getSeconds()+now.getMilliseconds()/1000;
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+      secBar.style.animation="none";
+      secBar.style.transform="scaleX("+(elapsedSeconds/60)+")";
+      return;
+    }
+    // Align the compositor animation once, not every second.
+    secBar.style.animation="none";
+    secBar.style.transform="scaleX(0)";
+    void secBar.offsetWidth;
+    secBar.style.animation="";
     secBar.style.animationDelay="-"+elapsedSeconds+"s";
+    secBar.style.transform="";
+  }
+  let analogFrame=null;
+  function updateAnalogHands(now){
+    const analogHour=document.getElementById("analogHour");
+    const analogMinute=document.getElementById("analogMinute");
+    const analogSecond=document.getElementById("analogSecond");
+    if(!analogHour||!analogMinute||!analogSecond)return;
+    const seconds=now.getSeconds()+now.getMilliseconds()/1000;
+    const minutes=now.getMinutes()+seconds/60;
+    const hours=(now.getHours()%12)+minutes/60;
+    analogHour.setAttribute("transform","rotate("+(hours*30)+" 60 60)");
+    analogMinute.setAttribute("transform","rotate("+(minutes*6)+" 60 60)");
+    analogSecond.setAttribute("transform","rotate("+(seconds*6)+" 60 60)");
+  }
+  function runAnalogClockFrame(){
+    analogFrame=null;
+    if(document.hidden||!["analog","roman"].includes(document.documentElement.dataset.clockStyle))return;
+    updateAnalogHands(new Date());
+    analogFrame=window.requestAnimationFrame(runAnalogClockFrame);
+  }
+  function syncAnalogClockLoop(){
+    const shouldAnimate=!document.hidden&&["analog","roman"].includes(document.documentElement.dataset.clockStyle);
+    if(shouldAnimate&&analogFrame===null){updateAnalogHands(new Date());analogFrame=window.requestAnimationFrame(runAnalogClockFrame)}
+    else if(!shouldAnimate&&analogFrame!==null){window.cancelAnimationFrame(analogFrame);analogFrame=null}
   }
   updateDashboardClock();
   updateClockSecondBar();
+  syncClockSecondBarAnimation();
+  syncAnalogClockLoop();
   window.setInterval(updateDashboardClock,250);
   window.setInterval(updateClockSecondBar,1000);
   document.addEventListener("visibilitychange",()=>{
-    if(!document.hidden){updateDashboardClock();updateClockSecondBar()}
+    if(!document.hidden){updateDashboardClock();updateClockSecondBar();syncClockSecondBarAnimation()}
+    syncAnalogClockLoop();
   });
+  window.addEventListener("meteo-clock-style-change",syncAnalogClockLoop);
+  const reducedMotionQuery=window.matchMedia("(prefers-reduced-motion: reduce)");
+  if(reducedMotionQuery.addEventListener)reducedMotionQuery.addEventListener("change",()=>{syncClockSecondBarAnimation();updateClockSecondBar()});
+  else if(reducedMotionQuery.addListener)reducedMotionQuery.addListener(()=>{syncClockSecondBarAnimation();updateClockSecondBar()});
 })();
 </script>
 <!-- Automatic dimming: 23:00-07:00 or after 5 minutes without interaction -->

@@ -9001,6 +9001,108 @@ html[data-theme] #weatherCard #globalSettingsBtn:focus-visible .settings-icon {
   color:var(--accent)!important;
 }
 </style>
+
+<style id="dailyhub-moon-phase-no-clipping">
+/* Final moon layout: keep all four astronomy items in predictable grid tracks. */
+@media screen and (max-width:1100px) {
+  html.device-mobile #weatherCard .weather-sun-panel,
+  html.device-tablet #weatherCard .weather-sun-panel {
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-template-rows:auto auto auto!important;
+    align-content:stretch!important;
+    min-width:0!important;
+    overflow:visible!important;
+  }
+  html.device-mobile #weatherCard .weather-sun-panel > .weather-sun-item:nth-child(1),
+  html.device-tablet #weatherCard .weather-sun-panel > .weather-sun-item:nth-child(1) {
+    grid-column:1!important;
+    grid-row:1!important;
+  }
+  html.device-mobile #weatherCard .weather-sun-panel > .weather-sun-item:nth-child(2),
+  html.device-tablet #weatherCard .weather-sun-panel > .weather-sun-item:nth-child(2) {
+    grid-column:2!important;
+    grid-row:1!important;
+  }
+  html.device-mobile #weatherCard .weather-sun-panel > .weather-daylight,
+  html.device-tablet #weatherCard .weather-sun-panel > .weather-daylight {
+    grid-column:1/-1!important;
+    grid-row:2!important;
+    min-width:0!important;
+  }
+  html.device-mobile #weatherCard .weather-sun-panel > .weather-moon-item,
+  html.device-tablet #weatherCard .weather-sun-panel > .weather-moon-item {
+    grid-column:1/-1!important;
+    grid-row:3!important;
+    display:grid!important;
+    grid-template-columns:20px minmax(0,1fr) auto!important;
+    grid-template-rows:auto!important;
+    align-items:center!important;
+    justify-content:stretch!important;
+    gap:6px!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:0!important;
+    padding:4px 6px!important;
+    overflow:visible!important;
+    white-space:normal!important;
+  }
+  html.device-mobile #weatherCard .weather-moon-item #moonPhaseIcon,
+  html.device-tablet #weatherCard .weather-moon-item #moonPhaseIcon {
+    grid-column:1!important;
+    grid-row:1!important;
+    width:20px!important;
+    min-width:20px!important;
+  }
+  html.device-mobile #weatherCard .weather-moon-item #moonPhaseName,
+  html.device-tablet #weatherCard .weather-moon-item #moonPhaseName {
+    grid-column:2!important;
+    grid-row:1!important;
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    font-size:10px!important;
+    line-height:1.15!important;
+    white-space:normal!important;
+    overflow:visible!important;
+    text-overflow:clip!important;
+    overflow-wrap:anywhere!important;
+    word-break:normal!important;
+  }
+  html.device-mobile #weatherCard .weather-moon-item #moonPhaseIllumination,
+  html.device-tablet #weatherCard .weather-moon-item #moonPhaseIllumination {
+    grid-column:3!important;
+    grid-row:1!important;
+    justify-self:end!important;
+    min-width:0!important;
+    max-width:none!important;
+    margin:0!important;
+    font-size:9px!important;
+    line-height:1.15!important;
+    white-space:nowrap!important;
+  }
+}
+@media screen and (orientation:landscape) and (min-width:320px) and (max-width:700px) {
+  html.device-mobile #weatherCard .weather-sun-panel > .weather-moon-item,
+  html.device-tablet #weatherCard .weather-sun-panel > .weather-moon-item {
+    grid-template-columns:20px minmax(0,1fr)!important;
+    grid-template-rows:auto auto!important;
+    row-gap:2px!important;
+  }
+  html.device-mobile #weatherCard .weather-moon-item #moonPhaseName,
+  html.device-tablet #weatherCard .weather-moon-item #moonPhaseName {
+    grid-column:2!important;
+    grid-row:1!important;
+  }
+  html.device-mobile #weatherCard .weather-moon-item #moonPhaseIllumination,
+  html.device-tablet #weatherCard .weather-moon-item #moonPhaseIllumination {
+    grid-column:2!important;
+    grid-row:2!important;
+    justify-self:start!important;
+  }
+}
+</style>
 </body>
 </html>
 

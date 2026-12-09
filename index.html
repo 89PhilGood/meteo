@@ -7805,7 +7805,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   }
  }
  const showNextFact=()=>{
-  if(!factQueue.length)return;
+  if(factRotationTimer||!factQueue.length)return;
   const next=factQueue.shift();
   latestFact=next;latestFactText=next.text;lastFactShownAt=Date.now();
   saveFactHistory(next);writeFactStore();renderTicker();

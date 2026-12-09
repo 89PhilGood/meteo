@@ -50,7 +50,9 @@ assert(/savedFetchAt<=now&&now-savedFetchAt<24\*60\*60\*1000/.test(html) && /sav
 const factFetchSection=html.slice(html.indexOf("async function fetchNewFact(force)"),html.indexOf("const showNextFact="));
 assert(/lastFactFetchAt=Date\.now\(\)/.test(factFetchSection) && !/finally\{[\s\S]*lastFactFetchAt=Date\.now\(\)/.test(factFetchSection), "Failed fact requests must not start the 15-minute fetch cooldown");
 assert(/Number\.isFinite\(Number\(x\.at\)\)&&Number\(x\.at\)>0&&Number\(x\.at\)<=Date\.now\(\)/.test(html), "Fact history must reject invalid and future timestamps");
-assert(!/cutoff|slice\(-1200\)/.test(html.slice(html.indexOf("const readFactHistory="),html.indexOf("const saveFactHistory=")), "Fact history must never expire or discard old entries");
+assert(!/cutoff|slice\(-1200\)/.test(html.slice(html.indexOf("const readFactHistory="),html.indexOf("const factLowValue=")), "Fact history must never expire or discard old entries");
+assert(/JSON\.stringify\(history\)/.test(html) && !/JSON\.stringify\(history\.slice\(-1200\)\)/.test(html), "Fact history writes must retain every previously displayed fact");
+assert(/if\(!cfg\.facts&&latestFactText\)/.test(html) && /if\(cfg\.facts&&!latestFactText\)/.test(html), "Disabling and re-enabling facts must not replay the current fact");
 assert(/latestFact=null;latestFactText="";lastFactShownAt=0;/.test(html) && /cached current fact has already had its one display/.test(html), "A cached fact must be consumed on app startup instead of being replayed");
 assert(/isInterestingSummary\(item\)/.test(html), "Wikipedia fact quality filter is missing");
 assert(/factNotableSignal/.test(html) && /return factNotableSignal\.test\(text\)/.test(html), "Facts must pass a concrete relevance signal rather than any arbitrary number");

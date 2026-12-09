@@ -48,6 +48,9 @@ assert(/lastFactFetchAt=Date\.now\(\)/.test(factFetchSection) && !/finally\{[\s\
 assert(/Date\.now\(\)-lastFactShownAt<FACT_DISPLAY_INTERVAL/.test(html), "Fact rotation due check is missing");
 assert(/Number\.isFinite\(Number\(x\.at\)\)&&Number\(x\.at\)>=cutoff&&Number\(x\.at\)<=now/.test(html), "Fact history must reject invalid and future timestamps");
 assert(/isInterestingSummary\(item\)/.test(html), "Wikipedia fact quality filter is missing");
+assert(/return notableSignal\.test\(extract\)/.test(html), "Facts must pass a relevance signal instead of accepting arbitrary random Wikipedia summaries");
+assert(/extract\.length<180/.test(html) && /candidates\.find\(x=>signal\.test\(x\)\)/.test(html), "Facts must have sufficient context and display a sentence containing a concrete interesting detail");
+assert(/footballer|politician|actor|singer/.test(html), "Low-value celebrity and political profile topics must be filtered");
 assert(/сайтів знайомств/.test(html), "Localized Wikipedia fact quality filter is missing");
 const nbuDateHelper=html.match(/function parseNbuDateText\(dateText\) \{[\s\S]*?\n      \}/);
 assert(nbuDateHelper, "NBU date parser is missing");

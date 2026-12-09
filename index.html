@@ -7130,6 +7130,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
         if (!document.hidden) refreshAllData(true);
       });
 
+      // Preserve the in-memory city when browser storage is unavailable.
       window.addEventListener("meteo-weather-location-change",()=>{weatherRequestId++;if(weatherController)weatherController.abort();refreshAllData(true);});
       window.addEventListener("meteo-calendar-date-change",()=>{renderCalendar(new Date());});
       applyWeatherMode("clear");

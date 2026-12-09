@@ -7999,6 +7999,8 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
   indicator.title=alarm?.enabled?t("Будильник увімкнено: ","Будильник включён: ","Alarm enabled: ")+alarm.time:t("Будильник вимкнено","Будильник выключен","Alarm disabled");
   indicator.setAttribute("aria-label",indicator.title);
   $("alarmTitle").textContent=t("Будильник","Будильник","Alarm");
+  $("alarmModal").querySelector(".alarm-kicker").textContent=t("Налаштуй час і вибери мелодію пробудження","Настрой время и выбери мелодию пробуждения","Set the time and choose a wake-up sound");
+  $("alarmModal").querySelector(".alarm-time-caption").textContent=t("Час пробудження","Время пробуждения","Wake-up time");
   $("alarmSave").textContent=alarm?.enabled?t("Змінити","Изменить","Change"):t("Увімкнути","Включить","Enable");
   $("alarmOff").textContent=t("Вимкнути","Выключить","Disable");
   status.textContent=alarm?.enabled?t("Будильник встановлено на ","Будильник установлен на ","Alarm is set for ")+alarm.time:t("Будильник вимкнено. Він спрацює, лише якщо сторінка відкрита й пристрій не призупинив її.","Будильник выключен. Он сработает, только если страница открыта и устройство не приостановило её.","Alarm is off. It only rings while this page remains open and the device does not suspend it.");

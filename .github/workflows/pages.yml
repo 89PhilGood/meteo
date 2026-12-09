@@ -168,7 +168,7 @@ jobs:
       - name: Prepare clean Pages artifact
         run: |
           mkdir -p _site
-          cp index.html service-worker.js fuel-prices.json share-card.svg favicon.svg apple-touch-icon.png manifest.webmanifest _site/
+          cp index.html service-worker.js fuel-prices.json share-card.svg favicon.svg favicon-32.png apple-touch-icon.png manifest.webmanifest _site/
           touch _site/.nojekyll
 
       - name: Upload site artifact

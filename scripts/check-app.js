@@ -56,6 +56,7 @@ assert(!/parts\.slice\(0,\s*2\)\.join\("\."\)/.test(html), "Future-dated NBU rat
 assert(/fuel:currentFuel\(\)/.test(html), "Fuel station query does not include selected fuel");
 assert(/pricesRefreshQueued=false/.test(html) && /if\(loadingPrices\)\{pricesRefreshQueued=true;/.test(html), "A fuel refresh requested during an active load must be queued rather than silently dropped");
 assert(/if\(pricesRefreshQueued\)\{pricesRefreshQueued=false;setTimeout\(\(\)=>loadPrices\(\),0\)\}/.test(html), "A queued fuel refresh must run after the active load finishes");
+assert(/gsFuelType"\)\.addEventListener\("change",[\s\S]*?renderFavoriteStations\(\);loadStations\(true\)\}/.test(html), "Changing fuel type must reload nearby stations using the newly selected fuel");
 assert(/rel="manifest"/.test(html), "PWA manifest link is missing");
 assert(/secBar\.setAttribute\("aria-valuenow",String\(elapsedWholeSeconds\)\)/.test(html), "Clock progress does not expose its current value to assistive technology");
 assert(/secBar\.setAttribute\("aria-valuetext"/.test(html), "Clock progress has no accessible value text");

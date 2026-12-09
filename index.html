@@ -8350,9 +8350,17 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
      if(!data||!Array.isArray(data.prices))throw new Error("Invalid fuel prices data");
      const validPrices=data.prices.filter(row=>row&&typeof row.network==="string"&&row.network.trim()&&Object.prototype.hasOwnProperty.call(fuels,row.fuel)&&Number.isFinite(Number(row.avg_uah))&&Number(row.avg_uah)>0);
      if(!validPrices.length)throw new Error(data.error||"Fuel prices feed contains no valid prices");
+     const servedFromCache=response.headers.get("X-DailyHub-Cache")==="stale";
+     const cachedAt=Number(response.headers.get("X-DailyHub-Cached-At"));
+     const sourceUpdatedAt=Date.parse(data.updated_utc||"");
+     let previousPriceCache=null;
+     if(servedFromCache){try{previousPriceCache=JSON.parse(localStorage.getItem("meteoFuelPricesCache")||"null")}catch(e){}}
+     const savedAt=servedFromCache
+      ?(Number.isFinite(cachedAt)&&cachedAt>0?cachedAt:Number.isFinite(sourceUpdatedAt)?sourceUpdatedAt:Number.isFinite(previousPriceCache?.time)?previousPriceCache.time:Date.now())
+      :Date.now();
      priceRows=validPrices;
-     priceDataStale=data.stale===true;
-     try{localStorage.setItem("meteoFuelPricesCache",JSON.stringify({time:Date.now(),prices:priceRows,updated_utc:data.updated_utc||"",stale:priceDataStale}))}catch(e){}
+     priceDataStale=data.stale===true||servedFromCache;
+     try{localStorage.setItem("meteoFuelPricesCache",JSON.stringify({time:savedAt,prices:priceRows,updated_utc:data.updated_utc||"",stale:priceDataStale}))}catch(e){}
      loaded=true;
      setDefaultsIfNeeded();
      $("gsFuelType").value=currentFuel();

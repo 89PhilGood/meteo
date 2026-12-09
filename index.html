@@ -6729,21 +6729,26 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
         const file=event.target.files&&event.target.files[0];if(!file)return;
         const reader=new FileReader();
         reader.onload=()=>{
+          const ru=getLang()==="ru",en=getLang()==="en";
+          let incoming=[];
           try{
             const parsed=JSON.parse(String(reader.result||""));
             const legacyArray=Array.isArray(parsed);
             if(!legacyArray&&(!parsed||parsed.format!=="meteo-personal-dates"||parsed.version!==1||!Array.isArray(parsed.dates)))throw new Error("format");
-            const incoming=normalizePersonalDates(legacyArray?parsed:parsed.dates);
+            incoming=normalizePersonalDates(legacyArray?parsed:parsed.dates);
             if(!incoming.length)throw new Error("empty");
+          }catch(error){
+            personalBackupStatus.textContent=en?"Could not read this backup. Check that it is a valid Meteo JSON file.":ru?"Не удалось прочитать копию. Проверь, что это корректный JSON-файл метеостанции.":"Не вдалося прочитати копію. Перевір, чи це коректний JSON-файл метеостанції.";
+            event.target.value="";return;
+          }
+          try{
             const merged=getPersonalDates(),seen={};
             merged.concat(incoming).forEach(item=>{const key=[item.date,item.title,item.icon,item.repeatYearly,item.countAge].join("|");if(!seen[key])seen[key]=item;});
             const result=savePersonalDates(Object.keys(seen).map(key=>seen[key]));
             renderCalendar(new Date());
-            const ru=getLang()==="ru",en=getLang()==="en";
             personalBackupStatus.textContent=en?"Imported "+incoming.length+" date(s). Total saved: "+result.length+".":ru?"Импортировано дат: "+incoming.length+". Всего сохранено: "+result.length+".":"Імпортовано дат: "+incoming.length+". Усього збережено: "+result.length+".";
           }catch(error){
-            const ru=getLang()==="ru",en=getLang()==="en";
-            personalBackupStatus.textContent=en?"Could not read this backup. Check that it is a valid Meteo JSON file.":ru?"Не удалось прочитать копию. Проверь, что это корректный JSON-файл метеостанции.":"Не вдалося прочитати копію. Перевір, чи це коректний JSON-файл метеостанції.";
+            personalBackupStatus.textContent=en?"The backup is valid, but the dates could not be saved. Browser storage may be full or unavailable.":ru?"Резервная копия корректна, но сохранить даты не удалось. Память браузера может быть заполнена или недоступна.":"Резервна копія коректна, але зберегти дати не вдалося. Пам’ять браузера може бути заповнена або недоступна.";
           }
           event.target.value="";
         };

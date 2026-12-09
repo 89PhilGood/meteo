@@ -9657,6 +9657,52 @@ html[data-theme][data-palette] #globalSettingsBtn:focus-visible .settings-icon {
   color:var(--accent)!important;
   stroke:var(--accent)!important;
 }
+
+/* The settings gear must use the exact same chip geometry as the update badge. */
+html[data-theme] #globalSettingsBtn.bottom-bar__settings-btn {
+  position:static!important;
+  inset:auto!important;
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:auto!important;
+  min-width:26px!important;
+  max-width:none!important;
+  height:26px!important;
+  min-height:26px!important;
+  max-height:26px!important;
+  margin:0!important;
+  padding:0 9px!important;
+  border:1px solid var(--chip-border,var(--card-border))!important;
+  border-radius:999px!important;
+  background:var(--chip-bg)!important;
+  color:var(--text-muted)!important;
+  box-shadow:none!important;
+  line-height:1!important;
+}
+html[data-theme] #globalSettingsBtn.bottom-bar__settings-btn .bottom-bar__settings-icon {
+  width:14px!important;height:14px!important;flex:0 0 14px!important;
+  color:currentColor!important;stroke:currentColor!important;
+}
+@media screen and (max-width:700px) {
+  html[data-theme] #globalSettingsBtn.bottom-bar__settings-btn {
+    width:auto!important;min-width:24px!important;max-width:none!important;
+    height:24px!important;min-height:24px!important;max-height:24px!important;
+    padding:0 7px!important;
+  }
+  html[data-theme] #globalSettingsBtn.bottom-bar__settings-btn .bottom-bar__settings-icon {
+    width:13px!important;height:13px!important;flex-basis:13px!important;
+  }
+}
+@media screen and (orientation:landscape) and (max-height:560px) {
+  html[data-theme] #globalSettingsBtn.bottom-bar__settings-btn {
+    width:auto!important;min-width:24px!important;max-width:none!important;
+    height:24px!important;min-height:24px!important;max-height:24px!important;
+    padding:0 7px!important;
+  }
+}
+
 </style>
 </body>
 </html>

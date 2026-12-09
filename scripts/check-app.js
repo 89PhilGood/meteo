@@ -155,5 +155,6 @@ assert(!/\.ticker-card[^{}]*\{[^}]*\bgap\s*:/.test(html), "Ticker flex layouts m
 assert(/\.bottom-bar__settings-btn:hover,[\s\S]*?color:var\(--accent\)!important;[\s\S]*?border-color:var\(--accent\)!important/.test(html), "Settings hover and keyboard focus must follow the active theme accent");
 assert(/\.bottom-bar__settings-btn,[\s\S]*?background:var\(--chip-bg\)!important;[\s\S]*?color:var\(--text-muted\)!important/.test(html), "Settings button base colors must use theme variables");
 assert(/\.bottom-bar__meta #syncChip,[\s\S]*?display:none!important/.test(html), "Compact screens must prioritize the updated chip and settings button without squeezing the metadata group");
+assert(/\.bottom-bar \.ticker-track\s*\{ display:block!important; \}/.test(html) && /\.bottom-bar__meta #lastUpdateChip \{ display:inline-flex!important; \}/.test(html), "Compact portrait rules must keep the news ticker and update-time chip visible");
 
 console.log("DailyHub checks passed:", scriptCount, "scripts;", styleCount, "styles;", ids.length, "unique IDs.");

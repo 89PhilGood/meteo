@@ -7162,6 +7162,17 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
  cfg.textColor=typeof cfg.textColor==="string"&&/^#[0-9a-f]{6}$/i.test(cfg.textColor)?cfg.textColor:"";
  cfg.bgColor=typeof cfg.bgColor==="string"&&/^#[0-9a-f]{6}$/i.test(cfg.bgColor)?cfg.bgColor:"";
  cfg.customBg=typeof cfg.customBg==="string"&&new RegExp("^data:image/(jpeg|png|webp);base64,[a-z0-9+/]+=*$","i").test(cfg.customBg)?cfg.customBg:"";
+ const saveStatus=()=>{
+  let status=$("settingsSaveStatus");
+  if(!status){
+   const panel=$("globalSettings");
+   if(!panel)return null;
+   status=document.createElement("p");status.id="settingsSaveStatus";status.className="settings-note";status.setAttribute("role","status");status.setAttribute("aria-live","polite");
+   const anchor=panel.querySelector(".settings-top")||panel.firstElementChild;
+   if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(status,anchor.nextSibling);else panel.insertBefore(status,panel.firstChild);
+  }
+  return status;
+ };
  const save=()=>{try{
   const latest=readSettingsRecord(SETTINGS_KEY)||readSettingsRecord(SETTINGS_BACKUP_KEY)||{};
   const merged={...latest,...cfg};
@@ -7169,8 +7180,13 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   const serialized=JSON.stringify(merged);
   localStorage.setItem(SETTINGS_KEY,serialized);
   try{localStorage.setItem(SETTINGS_BACKUP_KEY,serialized)}catch(e){}
+  const status=saveStatus();if(status)status.textContent="";
   return true
- }catch(e){return false}};
+ }catch(e){
+  const status=saveStatus();
+  if(status)status.textContent=cfg.lang==="en"?"Settings could not be saved. Browser storage may be full or unavailable. Changes may be lost after reload.":cfg.lang==="ru"?"Не удалось сохранить настройки. Память браузера может быть заполнена или недоступна. После перезагрузки изменения могут пропасть.":"Не вдалося зберегти налаштування. Пам’ять браузера може бути заповнена або недоступна. Після перезавантаження зміни можуть зникнути.";
+  return false
+ }};
  let appliedLang=cfg.lang;
  const apply=()=>{
   const languageChanged=appliedLang!==cfg.lang;

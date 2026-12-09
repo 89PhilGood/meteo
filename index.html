@@ -6512,7 +6512,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
           const today = new Date();
           today.setHours(0, 0, 0, 0);
           if (rateDate && !Number.isNaN(rateDate.getTime()) && rateDate > today) {
-            return (en ? "Effective from " : ru ? "Действует с " : "Діє з ") + parts.slice(0, 2).join(".");
+            return (en ? "Effective from " : ru ? "Действует с " : "Діє з ") + dateText;
           }
           return (en ? "NBU rate as of " : ru ? "Курс НБУ на " : "Курс НБУ на ") + dateText;
         };

@@ -8645,6 +8645,12 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
     if(!document.hidden){updateDashboardClock();updateClockSecondBar();syncClockSecondBarAnimation()}
     syncAnalogClockLoop();
   });
+  window.addEventListener("pagehide",()=>{
+    if(analogFrame!==null){window.cancelAnimationFrame(analogFrame);analogFrame=null}
+  });
+  window.addEventListener("pageshow",()=>{
+    updateDashboardClock();updateClockSecondBar();syncClockSecondBarAnimation();syncAnalogClockLoop();
+  });
   window.addEventListener("meteo-clock-style-change",syncAnalogClockLoop);
   const reducedMotionQuery=window.matchMedia("(prefers-reduced-motion: reduce)");
   if(reducedMotionQuery.addEventListener)reducedMotionQuery.addEventListener("change",()=>{syncClockSecondBarAnimation();updateClockSecondBar()});

@@ -54,6 +54,7 @@ assert(/const rateDate = parseNbuDateText\(dateText\)/.test(html), "NBU rate not
 assert(/const stale=\/DATA OUTDATED\|ДАННЫЕ УСТАРЕЛИ\|ДАНІ ЗАСТАРІЛІ\//.test(html) && /Data is outdated; showing the last known alert status/.test(html), "Air-alert compact labels must preserve the stale-data warning");
 assert(!/parts\.slice\(0,\s*2\)\.join\("\."\)/.test(html), "Future-dated NBU rate notes must not reference an undefined parts variable");
 assert(/fuel:currentFuel\(\)/.test(html), "Fuel station query does not include selected fuel");
+assert(/return \{data:parsed,headers:response\.headers\}/.test(html) && /const servedFromCache=result\.headers\.get\("X-DailyHub-Cache"\)/.test(html) && /const cachedAt=Number\(result\.headers\.get\("X-DailyHub-Cached-At"\)\)/.test(html), "Fuel loader must retain response headers outside the request closure before reading cache metadata");
 assert(/pricesRefreshQueued=false/.test(html) && /if\(loadingPrices\)\{pricesRefreshQueued=true;/.test(html), "A fuel refresh requested during an active load must be queued rather than silently dropped");
 assert(/if\(pricesRefreshQueued\)\{pricesRefreshQueued=false;setTimeout\(\(\)=>loadPrices\(\),0\)\}/.test(html), "A queued fuel refresh must run after the active load finishes");
 assert(/gsFuelType"\)\.addEventListener\("change",[\s\S]*?renderFavoriteStations\(\);loadStations\(true\)\}/.test(html), "Changing fuel type must reload nearby stations using the newly selected fuel");

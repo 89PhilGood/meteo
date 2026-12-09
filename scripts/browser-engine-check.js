@@ -21,7 +21,7 @@ if(p.name==="iphone-14-portrait"){
   const visible=el=>{const s=getComputedStyle(el);return s.display!=="none"&&s.visibility!=="hidden"&&el.getClientRects().length>0&&!el.closest("[aria-hidden='true'],[hidden]")};
   const named=el=>{
    const labelled=el.getAttribute("aria-labelledby");
-   const labelledText=labelled?labelled.split(/\\s+/).map(id=>document.getElementById(id)?.textContent||"").join(" "):"";
+   const labelledText=labelled?labelled.split(/\s+/).map(id=>document.getElementById(id)?.textContent||"").join(" "):"";
    const labels=el.labels?[...el.labels].map(x=>x.textContent||"").join(" "):"";
    const imageAlt=[...el.querySelectorAll("img[alt]")].map(x=>x.alt).join(" ");
    return [el.getAttribute("aria-label"),labelledText,el.getAttribute("title"),el.innerText,el.value,el.getAttribute("placeholder"),labels,imageAlt].some(x=>String(x||"").trim().length>0);

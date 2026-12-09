@@ -7661,12 +7661,15 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
    const data=JSON.parse(localStorage.getItem(FACT_CACHE_KEY)||"null");
    if(data&&typeof data==="object"){
     latestFact=data.current&&typeof data.current.text==="string"&&isInterestingFactText(data.current.title,data.current.text)?data.current:null;
-    const historyIds=new Set(readFactHistory().map(x=>x.id));
+    const history=readFactHistory(),historyIds=new Set(history.map(x=>x.id)),historyFingerprints=new Set(history.map(x=>x.fingerprint).filter(Boolean));
     const currentId=latestFact&&latestFact.id?latestFact.id:"";
-    const seenIds=new Set(currentId?[currentId]:[]);
+    const currentFingerprint=latestFact?factFingerprint(latestFact.text):"";
+    const seenIds=new Set(currentId?[currentId]:[]),seenFingerprints=new Set(currentFingerprint?[currentFingerprint]:[]);
     factQueue=Array.isArray(data.queue)?data.queue.filter(x=>{
-     if(!x||typeof x.text!=="string"||!x.id||!isInterestingFactText(x.title,x.text)||seenIds.has(x.id)||historyIds.has(x.id))return false;
-     seenIds.add(x.id);return true;
+     if(!x||typeof x.text!=="string"||!x.id||!isInterestingFactText(x.title,x.text))return false;
+     const fingerprint=factFingerprint(x.text);
+     if(seenIds.has(x.id)||historyIds.has(x.id)||!fingerprint||seenFingerprints.has(fingerprint)||historyFingerprints.has(fingerprint))return false;
+     seenIds.add(x.id);seenFingerprints.add(fingerprint);return true;
     }).slice(0,30):[];
     const now=Date.now(),savedFetchAt=Number(data.lastFetchAt),savedShownAt=Number(data.lastShownAt);
     lastFactFetchAt=Number.isFinite(savedFetchAt)&&savedFetchAt>0&&savedFetchAt<=now&&now-savedFetchAt<24*60*60*1000?savedFetchAt:0;
@@ -7685,14 +7688,18 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
    return Array.isArray(data)?data.filter(x=>x&&typeof x.id==="string"&&x.id.length>0&&x.id.length<=300&&Number.isFinite(Number(x.at))&&Number(x.at)>=cutoff&&Number(x.at)<=now).slice(-1200):[];
   }catch(e){return []}
  };
- const saveFactHistory=(id)=>{
-  if(!id)return;
-  const history=readFactHistory().filter(x=>x.id!==id);
-  history.push({id,at:Date.now()});
+ const saveFactHistory=(fact)=>{
+  if(!fact)return;
+  const id=typeof fact==="string"?fact:String(fact.id||"");
+  const fingerprint=typeof fact==="object"?factFingerprint(fact.text):"";
+  if(!id&&!fingerprint)return;
+  const history=readFactHistory().filter(x=>x.id!==id&&(!fingerprint||x.fingerprint!==fingerprint));
+  history.push({id,fingerprint,at:Date.now()});
   try{localStorage.setItem(FACT_HISTORY_KEY,JSON.stringify(history.slice(-1200)))}catch(e){} };
  const factLowValue=/\b(website|web site|dating site|online dating|social networking service|social media platform|mobile application|mobile app|software|company|brand|commercial product|advertising campaign|television series|tv series|film series|album|single by|fictional character|fictional universe|video game|pornographic|disambiguation|list of|politician|political party|actor|actress|singer|rapper|footballer|basketball player|athlete|wrestler|youtuber|influencer|model|businessperson|mayor|member of parliament|biography|born|died|astronomer|physicist|mathematician|writer|philosopher|historian)\b|вебсайт|веб-сайт|сайт знакомств|сайт знайомств|сайтов знакомств|сайтів знайомств|мережа сайтів знайомств|сеть сайтов знакомств|социальная сеть|соціальна мережа|мобильное приложение|мобільний застосунок|компания|компанія|программное обеспечение|програмне забезпечення|торговая марка|торгова марка|телесериал|телесеріал|видеоигра|відеогра|фильм|фільм|политик|політик|певец|співач|актёр|актор|актриса|спортсмен|футболист|футболіст|блогер|инфлюенсер|депутат|мэр|мер\b|біограф|народився|народилася|родился|родилась|помер|умер|астроном|фізик|физик|математик|письменник|писатель|філософ|философ|історик|историк/iu;
  const weakFactTopic=/\b(disambiguation|list of|timeline of|index of|outline of|surname|given name|family name)\b|список|значения|значення|фамилия|прізвище/iu;
  const factNotableSignal=/\b(first|largest|smallest|oldest|youngest|longest|shortest|deepest|highest|lowest|only known|record|discovered|invented|extinct|prehistoric|ancient|rare|unique|unusual|survived|million|billion|species|planet|moon|star|volcano|earthquake|fossil|archaeolog|experiment|breakthrough|supernova|asteroid|meteorite|glacier|cave|ocean|deep-sea)\b|(?:^|[^\p{L}])(?:перв\p{L}*|найстар\p{L}*|найдавніш\p{L}*|найглибш\p{L}*|найвищ\p{L}*|рекорд\p{L}*|відкрит\p{L}*|винай\p{L}*|вимер\p{L}*|доістор\p{L}*|древн\p{L}*|давн\p{L}*|рідкіс\p{L}*|унікаль\p{L}*|незвич\p{L}*|мільйон\p{L}*|мільярд\p{L}*|видів|планет\p{L}*|вулкан\p{L}*|землетрус\p{L}*|скам'яніл\p{L}*|археолог\p{L}*|експеримент\p{L}*|прорив\p{L}*|наднов\p{L}*|астероїд\p{L}*|метеорит\p{L}*|льодовик\p{L}*|печер\p{L}*|океан\p{L}*|перв\p{L}*|найбільш\p{L}*|рекорд\p{L}*|відкрит\p{L}*|вимер\p{L}*|доистор\p{L}*|древн\p{L}*|редк\p{L}*|уникальн\p{L}*|необычн\p{L}*|миллион\p{L}*|миллиард\p{L}*|видов|планет\p{L}*|вулкан\p{L}*|землетряс\p{L}*|окаменел\p{L}*|археолог\p{L}*|эксперимент\p{L}*|прорыв\p{L}*|сверхнов\p{L}*|астероид\p{L}*|метеорит\p{L}*|ледник\p{L}*|пещер\p{L}*|океан\p{L}*)(?=$|[^\p{L}])|\d+(?:[.,]\d+)?\s?(?:%|km|км|meters?|метр\w*|centimeters?|сантиметр\w*|miles?|миль\w*|°\s?[CFСФ])/iu;
+ const factFingerprint=value=>String(value||"").normalize("NFKC").toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu,"");
  const isInterestingFactText=(titleValue,textValue)=>{
   const title=String(titleValue||"").trim();
   const text=String(textValue||"").replace(/\s+/g," ").trim();
@@ -7755,9 +7762,10 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
     if(translated){latestFact=translated;latestFactText=translated.text;writeFactStore();renderTicker();}
     else{latestFactText="";renderTicker();}
    }
-   const seenIds=new Set(readFactHistory().map(x=>x.id));
-   if(latestFact&&latestFact.id)seenIds.add(latestFact.id);
-   factQueue.forEach(x=>{if(x&&x.id)seenIds.add(x.id)});
+   const history=readFactHistory();
+   const seenIds=new Set(history.map(x=>x.id)),seenFingerprints=new Set(history.map(x=>x.fingerprint).filter(Boolean));
+   if(latestFact){if(latestFact.id)seenIds.add(latestFact.id);const fingerprint=factFingerprint(latestFact.text);if(fingerprint)seenFingerprints.add(fingerprint);}
+   factQueue.forEach(x=>{if(x&&x.id)seenIds.add(x.id);const fingerprint=x&&factFingerprint(x.text);if(fingerprint)seenFingerprints.add(fingerprint);});
    let attempts=0,added=0;
    while(attempts<24&&factQueue.length<8){
     attempts++;
@@ -7768,11 +7776,12 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
     if(!factText)continue;
     const title=String(item.title||"").trim();
     const id=String(item.wikibase_item||title).trim().toLowerCase();
-    if(!id||seenIds.has(id))continue;
+    const fingerprint=factFingerprint(factText);
+    if(!id||!fingerprint||seenIds.has(id)||seenFingerprints.has(fingerprint))continue;
     const fact={id,qid:item.wikibase_item||"",title,text:factText,lang,updatedAt:Date.now(),url:item.content_urls&&item.content_urls.desktop&&item.content_urls.desktop.page||""};
-    seenIds.add(id);
+    seenIds.add(id);seenFingerprints.add(fingerprint);
     if(!latestFact||!latestFactText){
-     latestFact=fact;latestFactText=fact.text;lastFactShownAt=Date.now();saveFactHistory(id);renderTicker();
+     latestFact=fact;latestFactText=fact.text;lastFactShownAt=Date.now();saveFactHistory(fact);renderTicker();
     }else{
      factQueue.push(fact);added++;
     }
@@ -7792,7 +7801,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   if(!factQueue.length)return;
   const next=factQueue.shift();
   latestFact=next;latestFactText=next.text;lastFactShownAt=Date.now();
-  saveFactHistory(next.id);writeFactStore();renderTicker();
+  saveFactHistory(next);writeFactStore();renderTicker();
  };
  const rotateFactIfDue=()=>{
   if(!latestFactText)return;
@@ -7814,7 +7823,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
  });
  readFactStore();
  // Migrate the cached current fact into history so it cannot be fetched again.
- if(latestFact&&latestFact.id)saveFactHistory(latestFact.id);
+ if(latestFact)saveFactHistory(latestFact);
  if(latestFact&&latestFact.lang!==wikiLanguage())latestFactText="";
  if(latestFactText)renderTicker();
  window.addEventListener("meteo-language-change",()=>{

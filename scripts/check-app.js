@@ -283,7 +283,7 @@ async function testFuelPriceOfflineFallback() {
   assert.strictEqual(matchedKey, origin + "/fuel-prices.json", "Fuel fallback cache lookup must ignore query parameters");
   const payload = await response.json();
   assert.deepStrictEqual(payload, cachedPayload, "Offline fuel fallback returned unexpected cached data");
-  assert(/response\.headers\.get\("X-DailyHub-Cache"\)==="stale"/.test(html), "Fuel loader must detect stale responses served by the service worker");
+  assert(/result\.headers\.get\("X-DailyHub-Cache"\)==="stale"/.test(html), "Fuel loader must detect stale responses served by the service worker");
   assert(/priceDataStale=data\.stale===true\|\|servedFromCache/.test(html), "Fuel loader must disclose cached service-worker prices as stale");
   assert(/Number\.isFinite\(cachedAt\)&&cachedAt>0\?cachedAt/.test(html), "Fuel loader must preserve the original service-worker cache timestamp");
 }

@@ -7852,8 +7852,10 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
  const $=id=>document.getElementById(id);
  const card=document.querySelector(".card-clock"),modal=$("alarmModal"),ring=$("alarmRinging"),time=$("alarmTime"),status=$("alarmStatus");
  const soundSelect=$("alarmSound"),musicFile=$("alarmMusicFile"),soundStatus=$("alarmSoundStatus"),previewBtn=$("alarmPreview"),customAudio=$("alarmCustomAudio");
+ const ALARM_KEY="meteoAlarm",ALARM_BACKUP_KEY="meteoAlarmBackup";
  let alarm=null,lastSavedAlarm=null,lastFired="",audio=null,beepTimer=null,customAudioUrl=null,customBlob=null,alarmFocusRelease=null,ringFocusRelease=null;
- try{alarm=JSON.parse(localStorage.getItem("meteoAlarm")||"null")}catch(e){}
+ const readAlarmRecord=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");return value&&typeof value==="object"&&!Array.isArray(value)&&typeof value.enabled==="boolean"&&typeof value.time==="string"&&/^([01]\\d|2[0-3]):[0-5]\\d$/.test(value.time)?value:null}catch(e){return null}};
+ alarm=readAlarmRecord(ALARM_KEY)||readAlarmRecord(ALARM_BACKUP_KEY);
  lastSavedAlarm=alarm?{...alarm}:null;
  const lang=()=>{try{return JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}").lang||"uk"}catch(e){return "uk"}};
  const ru=()=>lang()==="ru",en=()=>lang()==="en",msg=(uk,ruText,enText)=>en()?enText:ru()?ruText:uk;
@@ -7888,7 +7890,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
  function show(){render();modal.classList.add("open");modal.setAttribute("aria-hidden","false");alarmFocusRelease=window.meteoTrapFocus(modal,time,card)}
  function hide(){modal.classList.remove("open");modal.setAttribute("aria-hidden","true");if(alarmFocusRelease){const release=alarmFocusRelease;alarmFocusRelease=null;release();}}
  function save(){
-  try{localStorage.setItem("meteoAlarm",JSON.stringify(alarm));lastSavedAlarm=alarm?{...alarm}:null;render();return true}
+  try{const serialized=JSON.stringify(alarm);localStorage.setItem(ALARM_KEY,serialized);try{localStorage.setItem(ALARM_BACKUP_KEY,serialized)}catch(e){}lastSavedAlarm=alarm?{...alarm}:null;render();return true}
   catch(e){alarm=lastSavedAlarm?{...lastSavedAlarm}:null;render();status.textContent=msg("Не вдалося зберегти будильник. Перевірте вільне місце в пам’яті браузера.","Не удалось сохранить будильник. Проверьте свободное место в памяти браузера.","Could not save the alarm. Check available browser storage.");return false}
  }
  const dbPromise=new Promise((resolve,reject)=>{if(!window.indexedDB){reject(new Error("IndexedDB unavailable"));return}const req=indexedDB.open("meteoAlarmMedia",1);req.onupgradeneeded=()=>req.result.createObjectStore("audio");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});

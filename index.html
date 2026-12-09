@@ -7888,7 +7888,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
         const response = await fetch(location.pathname + "?app-check=" + Date.now(), {cache:"no-store", signal:controller.signal});
         if (!response.ok) return;
         const html = await response.text();
-        const match = html.match(/<meta\\s+name=["']meteo-build["']\\s+content=["']([^"']+)["']/i);
+        const match = html.match(/<meta\s+name=["']meteo-build["']\s+content=["']([^"']+)["']/i);
         if (match && match[1] !== BUILD && !refreshing) {
           refreshing = true;
           location.reload();

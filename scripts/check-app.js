@@ -157,7 +157,8 @@ assert(bottomBar.includes('<div class="bottom-bar__left">') && bottomBar.include
 assert(bottomBar.indexOf('id="lastUpdateChip"') < bottomBar.indexOf('id="globalSettingsBtn"'), "Settings button must immediately follow the last-updated chip in the metadata group");
 assert((html.match(/id="globalSettingsBtn"/g)||[]).length===1 && /class="bottom-bar__settings-btn"/.test(bottomBar), "There must be one settings button inside the bottom metadata group");
 assert(!bottomBar.includes("bottom-bar__settings-label"), "Settings button must remain icon-only");
-assert(/\.bottom-bar__settings-btn,[\s\S]*?width:26px!important;[\s\S]*?height:26px!important;[\s\S]*?padding:0!important;[\s\S]*?border-radius:999px!important;[\s\S]*?background:var\(--chip-bg\)!important;/.test(html), "Icon-only settings button must match the update chip height, pill shape, and theme surface");
+assert(/html\[data-theme\] #globalSettingsBtn\.bottom-bar__settings-btn\s*\{[\s\S]*?width:auto!important;[\s\S]*?height:26px!important;[\s\S]*?padding:0 9px!important;[\s\S]*?border-radius:999px!important;[\s\S]*?background:var\(--chip-bg\)!important;/.test(html), "Settings button must use the same 26px pill geometry and horizontal padding as the update chip");
+assert(/class="chip muted bottom-bar__settings-btn"/.test(bottomBar), "Settings button must share the update chip base classes");
 
 assert(/id="dailyhub-bottom-bar-settings"/.test(html) && /bottom-bar__meta\s*\{[\s\S]*?flex:0 0 auto!important/.test(html), "Bottom metadata group must remain fixed-size and not shrink");
 assert(/\.bottom-bar__meta > \* \+ \* \{ margin-left:6px!important; \}/.test(html), "Bottom metadata spacing must use Safari 12-compatible sibling margins");

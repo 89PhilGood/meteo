@@ -205,6 +205,7 @@ assert(/function playSelectedSound\(onFailure\)/.test(html) && /playSelectedSoun
 
 assert(/id="alarmTimeHint" class="alarm-time-hint"/.test(html) && /24-часовой формат/.test(html), "Alarm time input has no clear 24-hour format hint");
 assert(/const updateCardLabel=\(\)=>card\.setAttribute\("aria-label",msg\("Відкрити будильник","Открыть будильник","Open alarm"\)\)/.test(html) && /function render\(\)\{[\s\S]*?updateCardLabel\(\)/.test(html) && !/card\.setAttribute\("aria-label","Открыть будильник"\)/.test(html), "Alarm trigger accessible name must follow the selected interface language");
+assert(/\$\("alarmRinging"\)\.setAttribute\("aria-label",t\("Будильник","Будильник","Alarm"\)\)/.test(html), "Alarm ringing dialog accessible name must follow the selected interface language");
 assert(/\.alarm-kicker"\)\.textContent=t\("Налаштуй час і вибери мелодію пробудження","Настрой время и выбери мелодию пробуждения","Set the time and choose a wake-up sound"\)/.test(html) && /\.alarm-time-caption"\)\.textContent=t\("Час пробудження","Время пробуждения","Wake-up time"\)/.test(html), "Alarm setup headings must be localized in Ukrainian, Russian, and English");
 assert(/#alarmModal \.alarm-sheet\s*\{[\s\S]*?display:flex!important;flex-direction:column!important/.test(html) && /#alarmModal \.alarm-actions #alarmSave\{grid-column:1\/-1/.test(html), "Alarm setup must use a phone-first vertical layout with a prominent primary action");
 const alarmUxStyle=(html.match(/<style id="dailyhub-alarm-ux-refresh">([\s\S]*?)<\/style>/)||[])[1]||"";

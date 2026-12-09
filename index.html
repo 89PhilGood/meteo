@@ -8517,8 +8517,14 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
     const now=new Date();
     const elapsedSeconds=now.getSeconds()+now.getMilliseconds()/1000;
     const elapsedWholeSeconds=Math.floor(elapsedSeconds);
+    const language=document.documentElement.lang||"uk",wrap=document.querySelector(".clock-progress-wrap");
+    const progressLabel=language==="en"?"Current minute progress":language==="ru"?"Прогресс текущей минуты":"Прогрес поточної хвилини";
+    const secondsLabel=language==="en"?"Elapsed seconds in the current minute":language==="ru"?"Прошедшие секунды текущей минуты":"Минулі секунди поточної хвилини";
+    const valueText=language==="en"?elapsedWholeSeconds+" of 60 seconds elapsed":language==="ru"?"Прошло "+elapsedWholeSeconds+" из 60 секунд":"Минуло "+elapsedWholeSeconds+" із 60 секунд";
+    if(wrap)wrap.setAttribute("aria-label",progressLabel);
+    secBar.setAttribute("aria-label",secondsLabel);
     secBar.setAttribute("aria-valuenow",String(elapsedWholeSeconds));
-    secBar.setAttribute("aria-valuetext",elapsedWholeSeconds+" / 60 seconds elapsed");
+    secBar.setAttribute("aria-valuetext",valueText);
     if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){
       secBar.style.animation="none";
       secBar.style.transform="scaleX("+(elapsedSeconds/60)+")";
@@ -8530,6 +8536,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
   updateDashboardClock();
   updateClockSecondBar();
   window.setInterval(updateDashboardClock,250);
+  window.setInterval(updateClockSecondBar,1000);
   document.addEventListener("visibilitychange",()=>{
     if(!document.hidden){updateDashboardClock();updateClockSecondBar()}
   });

@@ -233,4 +233,54 @@ assert(/now\.getHours\(\)\.toString\(\)\.padStart\(2,"0"\)\+":"\+now\.getMinutes
 assert(/function stop\(\)\{ring\.classList\.remove\("open"\)[\s\S]*?stopSound\(\)/.test(alarmScript) && /clearInterval\(beepTimer\)/.test(alarmScript), "Stopping the ringing alarm must cancel repeated audio playback");
 assert(/function checkAlarm\(\)/.test(alarmScript) && /setInterval\(checkAlarm,1000\)/.test(alarmScript) && /document\.addEventListener\("visibilitychange",[\s\S]*?checkAlarm\(\)/.test(alarmScript) && /window\.addEventListener\("pageshow",checkAlarm\)/.test(alarmScript) && /window\.addEventListener\("focus",checkAlarm\)/.test(alarmScript), "Alarm time must be rechecked when the app returns to the foreground");
 
-console.log("DailyHub checks passed:", scriptCount, "scripts;", styleCount, "styles;", ids.length, "unique IDs.");
+
+async function testFuelPriceOfflineFallback() {
+  const origin = "https://dailyhub.example";
+  let fetchHandler = null;
+  let matchedKey = null;
+  const cachedPayload = { source: "АЗС24", stale: false, prices: [{ fuel: "a95", network: "Test", avg_uah: "55.00" }] };
+  const cache = {
+    match: async key => {
+      matchedKey = key.url;
+      return new Response(JSON.stringify(cachedPayload), {
+        status: 200,
+        headers: { "Content-Type": "application/json" }
+      });
+    },
+    put: async () => {}
+  };
+  const context = {
+    self: {
+      location: { origin },
+      registration: { scope: origin + "/" },
+      addEventListener: (type, handler) => {
+        if (type === "fetch") fetchHandler = handler;
+      }
+    },
+    caches: { open: async () => cache },
+    fetch: async () => { throw new Error("Simulated offline network"); },
+    Request,
+    Response,
+    URL
+  };
+  new vm.Script(serviceWorker, { filename: "service-worker.js" }).runInNewContext(context);
+  assert.strictEqual(typeof fetchHandler, "function", "Service worker fetch handler is missing");
+  let responsePromise = null;
+  fetchHandler({
+    request: new Request(origin + "/fuel-prices.json?cacheBust=123"),
+    respondWith: promise => { responsePromise = promise; }
+  });
+  assert(responsePromise, "Fuel price request was not intercepted by the service worker");
+  const response = await responsePromise;
+  assert(response && response.ok, "Offline fuel request did not return the cached successful response");
+  assert.strictEqual(matchedKey, origin + "/fuel-prices.json", "Fuel fallback cache lookup must ignore query parameters");
+  const payload = await response.json();
+  assert.deepStrictEqual(payload, cachedPayload, "Offline fuel fallback returned unexpected cached data");
+}
+
+testFuelPriceOfflineFallback().then(() => {
+  console.log("DailyHub checks passed:", scriptCount, "scripts;", styleCount, "styles;", ids.length, "unique IDs; fuel offline fallback verified.");
+}).catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});

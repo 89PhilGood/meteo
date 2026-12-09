@@ -8081,7 +8081,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
  const fmt=n=>Number(n).toLocaleString(isEn()?"en-GB":"uk-UA",{minimumFractionDigits:2,maximumFractionDigits:2});
  const currentFuel=()=>fuels[settings.fuelType]?settings.fuelType:"a95";
  const selected=()=>Array.isArray(settings.fuelNetworks)?settings.fuelNetworks:[];
- const getFavorites=()=>{const read=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");return Array.isArray(value)?value.filter(item=>item&&typeof item==="object"&&item.id!==undefined&&item.id!==null):null}catch(e){return null}};return read(FAV_KEY)||read(FAV_BACKUP_KEY)||[]};
+ const getFavorites=()=>{const read=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");if(!Array.isArray(value))return null;const valid=value.filter(item=>item&&typeof item==="object"&&item.id!==undefined&&item.id!==null);return value.length&&!valid.length?null:valid}catch(e){return null}};return read(FAV_KEY)||read(FAV_BACKUP_KEY)||[]};
  const setFavorites=a=>{
   try{
    const serialized=JSON.stringify(Array.isArray(a)?a:[]);localStorage.setItem(FAV_KEY,serialized);

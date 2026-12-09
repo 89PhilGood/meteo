@@ -124,6 +124,8 @@ assert(/Cached data • last update: /.test(html) && /Данные из кэша
 assert(/renderWeatherUpdated\(updated,usedWeatherCache\)/.test(html), "Weather update renderer does not receive the actual cache state");
 assert(/sunriseEl\.textContent="--:--";[\s\S]*?sunsetEl\.textContent="--:--";[\s\S]*?daylightEl\.textContent=en\?"-- h -- min":ru\?"-- ч -- мин":"-- год -- хв";[\s\S]*?if\(srMin!==null&&ssMin!==null&&ssMin>srMin\)/.test(html), "Missing or invalid sunrise/sunset data must clear values from the previously selected city");
 assert(/Number\.isFinite\(cached\.rates\.USD\)&&cached\.rates\.USD>0&&Number\.isFinite\(cached\.rates\.EUR\)&&cached\.rates\.EUR>0/.test(html), "Cached previous NBU rates must be strictly positive");
+assert(/data\.hourly&&data\.hourly\.time!==undefined&&\(!Array\.isArray\(data\.hourly\.time\)/.test(html), "Weather payload validation must reject malformed hourly timestamps");
+assert(/data\.daily&&\["temperature_2m_max","temperature_2m_min","weather_code","sunrise","sunset"\]\.some\(key=>data\.daily\[key\]!==undefined&&!Array\.isArray\(data\.daily\[key\]\)\)/.test(html), "Weather payload validation must reject malformed daily forecast arrays");
 assert(/Number\.isFinite\(item\.rate\)&&item\.rate>0/.test(html), "Live and cached NBU rates must reject zero, negative, and non-finite values");
 assert(/const setRateNote = \(id,dateText\) =>/.test(html) && /el\.dataset\.cached=usedCache\?"true":"false"/.test(html), "NBU cached-rate state is not disclosed or exposed for styling");
 assert(/en\?"Cached • ":ru\?"Кэш • ":"Кеш • "/.test(html), "NBU cached-rate label is not localized");

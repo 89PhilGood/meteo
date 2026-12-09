@@ -6438,7 +6438,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
       async function fetchNbuPreviousRates(rateDateText) {
         if(!rateDateText)return {};
         const cacheKey="meteoNbuPrevious:v2:"+rateDateText;
-        try{const cached=JSON.parse(localStorage.getItem(cacheKey)||"null");if(cached&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<24*60*60*1000&&cached.rates&&Number.isFinite(cached.rates.USD)&&Number.isFinite(cached.rates.EUR))return cached.rates;}catch(e){}
+        try{const cached=JSON.parse(localStorage.getItem(cacheKey)||"null");if(cached&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<24*60*60*1000&&cached.rates&&Number.isFinite(cached.rates.USD)&&cached.rates.USD>0&&Number.isFinite(cached.rates.EUR)&&cached.rates.EUR>0)return cached.rates;}catch(e){}
         const parts=rateDateText.split(".");
         if(parts.length!==3)return {};
         const base=new Date(Number(parts[2]),Number(parts[1])-1,Number(parts[0]));
@@ -6455,7 +6455,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
             const rows=await response.json();
             if(!Array.isArray(rows))continue;
             const usd=rows.find(x=>x&&x.cc==="USD"),eur=rows.find(x=>x&&x.cc==="EUR");
-            if(usd&&eur&&Number.isFinite(usd.rate)&&Number.isFinite(eur.rate)){previous={USD:usd.rate,EUR:eur.rate,date:dateParam};break;}
+            if(usd&&eur&&Number.isFinite(usd.rate)&&usd.rate>0&&Number.isFinite(eur.rate)&&eur.rate>0){previous={USD:usd.rate,EUR:eur.rate,date:dateParam};break;}
           }catch(e){break;}
           finally{clearTimeout(timeout);}
         }
@@ -6472,12 +6472,12 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
             if(!resp.ok)throw new Error("NBU HTTP "+resp.status);
             list=await resp.json();
             if(!Array.isArray(list))throw new Error("NBU bad format");
-            if(!list.some(item=>item&&item.cc==="USD"&&Number.isFinite(item.rate))||!list.some(item=>item&&item.cc==="EUR"&&Number.isFinite(item.rate)))throw new Error("NBU response is missing valid USD/EUR rates");
+            if(!list.some(item=>item&&item.cc==="USD"&&Number.isFinite(item.rate)&&item.rate>0)||!list.some(item=>item&&item.cc==="EUR"&&Number.isFinite(item.rate)&&item.rate>0))throw new Error("NBU response is missing valid USD/EUR rates");
           }finally{clearTimeout(timeout)}
           try{localStorage.setItem("meteoNbuRatesCache",JSON.stringify({savedAt:Date.now(),list}))}catch(e){}
         }catch(error){
           let cached=null;try{cached=JSON.parse(localStorage.getItem("meteoNbuRatesCache")||"null")}catch(e){}
-          if(cached&&Array.isArray(cached.list)&&cached.list.some(item=>item&&item.cc==="USD"&&Number.isFinite(item.rate))&&cached.list.some(item=>item&&item.cc==="EUR"&&Number.isFinite(item.rate))&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<72*60*60*1000){list=cached.list;usedCache=true;}
+          if(cached&&Array.isArray(cached.list)&&cached.list.some(item=>item&&item.cc==="USD"&&Number.isFinite(item.rate)&&item.rate>0)&&cached.list.some(item=>item&&item.cc==="EUR"&&Number.isFinite(item.rate)&&item.rate>0)&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<72*60*60*1000){list=cached.list;usedCache=true;}
           else throw error;
         }
 

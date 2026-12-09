@@ -29,6 +29,7 @@ assert(html.includes("#moonPhaseName,") && html.includes("white-space:normal!imp
 assert(/overflow-y:auto!important/.test(html), "Landscape page scrolling fallback is missing");
 assert(/data\.stale===true/.test(html), "Air alert stale-data protection is missing");
 assert(/FACT_DISPLAY_INTERVAL=30\*60\*1000/.test(html), "Fact display interval is not 30 minutes");
+assert(/savedFetchAt<=now&&now-savedFetchAt<24\*60\*60\*1000/.test(html) && /savedShownAt<=now&&now-savedShownAt<24\*60\*60\*1000/.test(html), "Persisted fact timestamps are not checked for future or stale values");
 const factFetchSection=html.slice(html.indexOf("async function fetchNewFact(force)"),html.indexOf("const showNextFact="));
 assert(/lastFactFetchAt=Date\.now\(\)/.test(factFetchSection) && !/finally\{[\s\S]*lastFactFetchAt=Date\.now\(\)/.test(factFetchSection), "Failed fact requests must not start the 15-minute fetch cooldown");
 assert(/Date\.now\(\)-lastFactShownAt<FACT_DISPLAY_INTERVAL/.test(html), "Fact rotation due check is missing");

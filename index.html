@@ -5561,6 +5561,55 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
 }
 </style>
 
+
+<style id="dailyhub-alarm-ux-refresh">
+/* Alarm setup: one clear vertical flow, sized for phones first. */
+#alarmModal{padding:12px!important;align-items:center!important}
+#alarmModal .alarm-sheet{
+  display:flex!important;flex-direction:column!important;gap:12px!important;
+  width:min(460px,100%)!important;max-height:calc(100vh - 24px)!important;
+  max-height:calc(100dvh - 24px)!important;overflow-x:hidden!important;
+  overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;
+  padding:clamp(16px,4vw,22px)!important;border-radius:24px!important;
+}
+#alarmModal .alarm-head{display:flex!important;align-items:center!important;gap:12px!important;margin:0!important}
+#alarmModal .alarm-head-icon{width:46px!important;height:46px!important;flex-basis:46px!important;border-radius:15px!important;font-size:23px!important}
+#alarmModal .alarm-sheet h2{font-size:clamp(21px,5vw,25px)!important;line-height:1.15!important}
+#alarmModal .alarm-kicker{font-size:13px!important;line-height:1.4!important}
+#alarmModal .alarm-time-wrap{
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:center!important;gap:4px!important;margin:0!important;
+  padding:18px 14px 14px!important;border:1px solid color-mix(in srgb,var(--accent) 38%,var(--card-border))!important;
+  border-radius:20px!important;background:linear-gradient(145deg,var(--chip-bg),transparent)!important;
+}
+#alarmModal .alarm-time-caption{font-size:11px!important;letter-spacing:.12em!important}
+#alarmModal .alarm-time{width:100%!important;min-height:68px!important;font-size:clamp(54px,15vw,72px)!important;line-height:1.1!important;letter-spacing:-.045em!important}
+#alarmModal .alarm-time-hint{font-size:11px!important;color:var(--text-muted)!important;line-height:1.3!important}
+#alarmModal .alarm-section{margin:0!important;padding:13px!important;border-radius:16px!important}
+#alarmModal .alarm-field-label,#alarmModal .alarm-file-label{font-size:13px!important;margin-bottom:8px!important}
+#alarmModal .alarm-sound-select,#alarmModal #alarmMusicFile{min-height:48px!important;border-radius:12px!important}
+#alarmModal .alarm-preview{min-height:44px!important;margin-top:9px!important;border-radius:12px!important}
+#alarmModal .alarm-sound-status{font-size:12px!important;line-height:1.45!important}
+#alarmModal .alarm-note{margin:0!important;padding:11px 12px!important;border-radius:13px!important;font-size:12px!important}
+#alarmModal .alarm-actions{
+  display:grid!important;grid-template-columns:1fr 1fr!important;gap:9px!important;
+  margin:0!important;padding-top:2px!important;
+}
+#alarmModal .alarm-actions button{min-width:0!important;width:100%!important;min-height:48px!important;padding:11px 10px!important;border-radius:13px!important;font-size:14px!important}
+#alarmModal .alarm-actions #alarmSave{grid-column:1/-1;grid-row:1}
+#alarmModal .alarm-actions #alarmOff{grid-column:1;grid-row:2}
+#alarmModal .alarm-actions #alarmClose{grid-column:2;grid-row:2;flex-basis:auto!important}
+#alarmModal .alarm-actions .primary{font-weight:800!important}
+#alarmModal :is(input,select,button):focus-visible{outline:2px solid var(--accent)!important;outline-offset:3px!important}
+@media(max-height:620px){
+  #alarmModal{align-items:flex-start!important}
+  #alarmModal .alarm-sheet{gap:9px!important;padding:13px!important}
+  #alarmModal .alarm-time-wrap{padding:10px!important}
+  #alarmModal .alarm-time{min-height:52px!important;font-size:clamp(44px,11vw,58px)!important}
+  #alarmModal .alarm-section{padding:10px!important}
+}
+@media(prefers-reduced-motion:reduce){#alarmModal .alarm-actions button{transition:none!important}}
+</style>
 </head>
 <body class="weather-snow">
   <div class="weather-layer" id="weatherLayer" aria-hidden="true">
@@ -7891,6 +7940,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
   <div class="alarm-time-wrap">
    <span class="alarm-time-caption">Время пробуждения</span>
    <input id="alarmTime" class="alarm-time" type="time" value="07:00" aria-label="Время будильника">
+   <span id="alarmTimeHint" class="alarm-time-hint">24-часовой формат</span>
   </div>
   <div class="alarm-section">
    <label for="alarmSound" class="alarm-field-label">Звук будильника</label>
@@ -7967,7 +8017,8 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
   $("alarmRinging").querySelector("h2").textContent=t("⏰ Час прокидатися!","⏰ Пора вставать!","⏰ Time to wake up!");
   $("alarmRinging").querySelector("p").textContent=t("Будильник спрацював","Сработал будильник","Alarm is ringing");
   soundStatus.textContent=(alarm?.sound==="custom"&&customBlob)?t("Власну музику завантажено","Своя музыка загружена","Custom audio loaded"):t("Можна вибрати сигнал або завантажити аудіофайл","Можно выбрать сигнал или загрузить аудиофайл","Choose a tone or upload an audio file");
-  time.value=alarm?.time||"07:00";soundSelect.value=alarm?.sound||"classic";
+  const draftTime=time.value;time.value=modal.classList.contains("open")&&draftTime?draftTime:alarm?.time||"07:00";soundSelect.value=alarm?.sound||"classic";
+  $("alarmTimeHint").textContent=t("24-годинний формат","24-часовой формат","24-hour format");
  }
  window.addEventListener("meteo-language-change",render);
  function show(){if(modal.classList.contains("open"))return;render();modal.classList.add("open");modal.setAttribute("aria-hidden","false");alarmFocusRelease=window.meteoTrapFocus(modal,time,card)}
@@ -7989,11 +8040,11 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
   const extension=String(file.name||"").split(".").pop().toLowerCase(),allowedTypes=["audio/mpeg","audio/mp3","audio/mp4","audio/m4a","audio/x-m4a","audio/wav","audio/x-wav","audio/wave","audio/vnd.wave","application/octet-stream"];
   if(!["mp3","m4a","wav"].includes(extension)||(file.type&&!allowedTypes.includes(file.type.toLowerCase()))){soundStatus.textContent=msg("Підтримуються лише MP3, M4A та WAV","Поддерживаются только MP3, M4A и WAV","Only MP3, M4A and WAV files are supported");musicFile.value="";return}
   if(file.size===0||file.size>15*1024*1024){soundStatus.textContent=msg("Файл порожній або більший за 15 МБ. Виберіть інший.","Файл пустой или больше 15 МБ. Выберите другой.","File is empty or larger than 15 MB. Choose another file.");musicFile.value="";return}
-  try{await storeMusic(file);await loadMusic();alarm={...(alarm||{time:"07:00",enabled:false}),sound:"custom"};soundSelect.value="custom";soundStatus.textContent=msg("Музику завантажено: ","Музыка загружена: ","Audio loaded: ")+file.name;save()}
+  try{await storeMusic(file);await loadMusic();alarm={...(alarm||{time:"07:00",enabled:false}),time:time.value||alarm?.time||"07:00",sound:"custom"};soundSelect.value="custom";soundStatus.textContent=msg("Музику завантажено: ","Музыка загружена: ","Audio loaded: ")+file.name;save()}
   catch(e){soundStatus.textContent=msg("Не вдалося зберегти файл у пам’яті браузера","Не удалось сохранить файл в памяти браузера","Could not save the audio file in browser storage")}
  }
  musicFile.addEventListener("change",()=>chooseMusic(musicFile.files?.[0]));
- soundSelect.addEventListener("change",()=>{if(soundSelect.value==="custom"&&!customBlob){soundStatus.textContent=msg("Спочатку завантажте власний аудіофайл","Сначала загрузи свой аудиофайл","Upload your audio file first");soundSelect.value=alarm?.sound||"classic";return}alarm={...(alarm||{time:"07:00",enabled:false}),sound:soundSelect.value};save()});
+ soundSelect.addEventListener("change",()=>{if(soundSelect.value==="custom"&&!customBlob){soundStatus.textContent=msg("Спочатку завантажте власний аудіофайл","Сначала загрузи свой аудиофайл","Upload your audio file first");soundSelect.value=alarm?.sound||"classic";return}alarm={...(alarm||{time:"07:00",enabled:false}),time:time.value||alarm?.time||"07:00",sound:soundSelect.value};save()});
 
  card.setAttribute("tabindex","0");card.setAttribute("role","button");card.setAttribute("aria-label","Открыть будильник");
  card.addEventListener("click",e=>{if(e.target.closest("button,a,input,select"))return;show()});

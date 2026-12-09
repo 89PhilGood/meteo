@@ -39,6 +39,13 @@ assert(/Date\.now\(\)-lastFactShownAt<FACT_DISPLAY_INTERVAL/.test(html), "Fact r
 assert(/Number\.isFinite\(Number\(x\.at\)\)&&Number\(x\.at\)>=cutoff&&Number\(x\.at\)<=now/.test(html), "Fact history must reject invalid and future timestamps");
 assert(/isInterestingSummary\(item\)/.test(html), "Wikipedia fact quality filter is missing");
 assert(/сайтів знайомств/.test(html), "Localized Wikipedia fact quality filter is missing");
+const nbuDateHelper=html.match(/function parseNbuDateText\(dateText\) \{[\s\S]*?\n      \}/);
+assert(nbuDateHelper, "NBU date parser is missing");
+const parseNbuDateText=vm.runInNewContext("("+nbuDateHelper[0].replace(/^function parseNbuDateText/, "function")+")");
+assert(parseNbuDateText("09.12.2026") instanceof Date, "NBU date parser rejects a valid date");
+for (const invalidDate of ["31.02.2026","29.02.2025","00.12.2026","12.13.2026","1.12.2026","12.12.26",""]) assert.strictEqual(parseNbuDateText(invalidDate), null, "NBU date parser accepts invalid date: "+invalidDate);
+assert(/const base=parseNbuDateText\(rateDateText\);[\s\S]*?if\(!base\)return \{\}/.test(html), "Previous NBU rates must reject invalid dates before cache lookup");
+assert(/const rateDate = parseNbuDateText\(dateText\)/.test(html), "NBU rate note must use strict date validation");
 assert(/fuel:currentFuel\(\)/.test(html), "Fuel station query does not include selected fuel");
 assert(/rel="manifest"/.test(html), "PWA manifest link is missing");
 assert(/secBar\.setAttribute\("aria-valuenow",String\(elapsedWholeSeconds\)\)/.test(html), "Clock progress does not expose its current value to assistive technology");

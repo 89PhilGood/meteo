@@ -7998,6 +7998,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
  function render(){
   const r=ru(),e=en(),t=(uk,ruText,enText)=>e?enText:r?ruText:uk,indicator=$("alarmIndicator");
   updateCardLabel();
+  $("alarmRinging").setAttribute("aria-label",t("Будильник","Будильник","Alarm"));
   indicator.hidden=!alarm?.enabled;
   indicator.title=alarm?.enabled?t("Будильник увімкнено: ","Будильник включён: ","Alarm enabled: ")+alarm.time:t("Будильник вимкнено","Будильник выключен","Alarm disabled");
   indicator.setAttribute("aria-label",indicator.title);

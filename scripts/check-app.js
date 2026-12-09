@@ -53,6 +53,15 @@ assert(/extract\.length<180/.test(html) && /candidates\.find\(x=>factNotableSign
 assert(/footballer|politician|actor|singer/.test(html), "Low-value celebrity and political profile topics must be filtered");
 assert(/сайтів знайомств/.test(html), "Localized Wikipedia fact quality filter is missing");
 assert(/isInterestingFactText\(data\.current\.title,data\.current\.text\)/.test(html) && /!isInterestingFactText\(x\.title,x\.text\)/.test(html), "Cached current facts and queued facts must be revalidated by the new filter");
+assert(/factFingerprint\(x\.text\)/.test(html) && /seenFingerprints\.has\(fingerprint\)/.test(html), "Fact queue must reject duplicate content even when Wikipedia article IDs differ");
+assert(/historyFingerprints/.test(html) && /fingerprint,at:Date\.now\(\)/.test(html), "Displayed fact fingerprints must be persisted to history");
+assert(/saveFactHistory\(fact\)/.test(html) && /saveFactHistory\(next\)/.test(html), "Displayed facts must be saved with their content fingerprints");
+const fingerprintStart=html.indexOf(" const factFingerprint=");
+const fingerprintEnd=html.indexOf(" const isInterestingFactText=",fingerprintStart);
+const fingerprint=vm.runInNewContext("(()=>{"+html.slice(fingerprintStart,fingerprintEnd)+";return factFingerprint;})()");
+assert(fingerprint("The Largest Canyon in Mars!")===fingerprint("the largest canyon, in MARS"), "Fact fingerprints must ignore case and punctuation");
+assert(fingerprint("Факт про Київ")===fingerprint("ФАКТ, ПРО КИЇВ"), "Fact fingerprints must normalize Cyrillic text");
+assert(fingerprint("same fact")===fingerprint("same   fact"), "Fact fingerprints must ignore whitespace differences");
 const factFilterStart=html.indexOf(" const factLowValue=");
 const factFilterEnd=html.indexOf(" const fetchWikipediaSummary=",factFilterStart);
 const factFilter=vm.runInNewContext("(()=>{"+html.slice(factFilterStart,factFilterEnd)+";return {isInterestingSummary,sentenceFromExtract,isInterestingFactText};})()");

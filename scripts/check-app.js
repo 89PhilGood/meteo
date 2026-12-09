@@ -85,9 +85,11 @@ assert(/stationDataStale=true/.test(html), "Nearby stations do not preserve a st
 assert(/Cached station list \(may be outdated\)/.test(html), "Nearby station stale-cache state is not disclosed");
 assert(/WEATHER_CACHE_STATUS_KEY = "meteoWeatherUsingCache"/.test(html), "Weather cache status is not persisted across reloads");
 assert(/const ALARM_KEY="meteoAlarm",ALARM_BACKUP_KEY="meteoAlarmBackup"/.test(html), "Alarm backup key is missing");
-assert(/readAlarmRecord\(ALARM_KEY\)\|\|readAlarmRecord\(ALARM_BACKUP_KEY\)/.test(html), "Alarm does not recover a valid backup when the primary record is damaged");
+assert(/const primaryAlarm=readAlarmRecord\(ALARM_KEY\),backupAlarm=readAlarmRecord\(ALARM_BACKUP_KEY\)/.test(html) && /sound:primaryAlarm\.sound\|\|backupAlarm\?\.sound\|\|"classic"/.test(html), "Alarm must recover a valid backup sound when only the primary sound field is invalid");
+assert(/const validAlarmSounds=\["classic","digital","gentle","sunrise","raindrop","cosmos","custom"\]/.test(html), "Alarm sound recovery must use the supported sound whitelist");
 assert(/typeof value\.enabled==="boolean"/.test(html) && /\^\(\[01\]\\d\|2\[0-3\]\):\[0-5\]\\d\$/.test(html), "Alarm recovery does not validate its enabled state and 24-hour time");
 assert(/\["classic","digital","gentle","sunrise","raindrop","cosmos","custom"\]\.includes\(value\.sound\)/.test(html), "Alarm recovery does not validate the saved sound against supported options");
+assert(/const readLanguageRecord=key=>/.test(html) && /supported\.includes\(primary\?\.lang\)\?primary\.lang:supported\.includes\(backup\?\.lang\)\?backup\.lang:"uk"/.test(html), "Alarm language reader must ignore invalid primary language values and recover a supported backup language");
 assert(/localStorage\.setItem\(ALARM_KEY,serialized\)[\s\S]*?localStorage\.setItem\(ALARM_BACKUP_KEY,serialized\)/.test(html), "Alarm save does not update its separate backup");
 assert(/catch\(e\)\{alarm=lastSavedAlarm\?\{\.\.\.lastSavedAlarm\}:null;render\(\);status\.textContent=msg\(/.test(html), "Alarm save failure does not restore the last saved state and report the error");
 assert(/Alarm saved, but its backup could not be updated\./.test(html), "Alarm backup write failures are not reported");

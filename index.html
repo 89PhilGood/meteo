@@ -5686,8 +5686,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
 
   <section class="ticker-card bottom-bar" aria-label="Статус і оновлення">
     <div class="bottom-bar__left">
-      <a class="alert-status unknown" id="airAlertStatus" href="https://tryvoha.online/" target="_blank" rel="noopener" aria-label="Статус повітряної тривоги">◌ Тривоги: завантаження</a>
-      <div class="ticker-label">LIVE</div>
+      <a class="alert-status unknown" id="airAlertStatus" href="https://tryvoha.online/" target="_blank" rel="noopener" aria-label="Статус повітряної тривоги">◌ НЕМАЄ ДАНИХ</a>
     </div>
     <div class="ticker-track"><div id="output" class="custom-message">Дані оновлюються автоматично кожні 30 хвилин.</div></div>
     <div class="bottom-bar__meta">
@@ -6381,10 +6380,17 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
           if(requestId!==alertRequestId)return;
           el.className="alert-status "+state;
           document.body.classList.toggle("air-alert-active",state==="active");
-           document.body.classList.toggle("air-alert-yellow",state==="yellow");
-          el.textContent=label;
-          el.title=en?"Informational source, not an official alert channel. Follow official alerts and local sirens.":ru?"Информационный источник, не официальный канал оповещения. Следите за официальными уведомлениями и сиренами.":"Інформаційне джерело, не офіційний канал оповіщення. Стежте за офіційними повідомленнями та сиренами.";
-          el.setAttribute("aria-label",label+". "+el.title);
+          document.body.classList.toggle("air-alert-yellow",state==="yellow");
+          const shortLabel = state==="active"
+            ? (en?"🔴 AIR ALERT":ru?"🔴 ТРЕВОГА":"🔴 ТРИВОГА")
+            : state==="yellow"
+              ? (en?"🟡 THREAT":ru?"🟡 УГРОЗА":"🟡 ЗАГРОЗА")
+              : state==="safe"
+                ? (en?"🟢 NO ALERT":ru?"🟢 НЕТ ТРЕВОГИ":"🟢 БЕЗ ТРИВОГИ")
+                : (en?"⚠ NO DATA":ru?"⚠ НЕТ ДАННЫХ":"⚠ НЕМАЄ ДАНИХ");
+          el.textContent=shortLabel;
+          el.title=(en?"Region: ":ru?"Регион: ":"Область: ")+regionName+". "+(en?"Informational source, not an official alert channel. Follow official alerts and local sirens.":ru?"Информационный источник, не официальный канал оповещения. Следите за официальными уведомлениями и сиренами.":"Інформаційне джерело, не офіційний канал оповіщення. Стежте за офіційними повідомленнями та сиренами.");
+          el.setAttribute("aria-label",shortLabel+". "+regionName+". "+el.title);
           el.href="https://tryvoha.online/";
           const note=document.getElementById("alertRegionNote");
           if(note)note.textContent=en?"Informational source only, not an official alert channel. If data is outdated or unavailable, check official alerts and local sirens.":ru?"Только информационный источник, не официальный канал оповещения. Если данные устарели или недоступны, проверяйте официальные уведомления и сирены.":"Лише інформаційне джерело, не офіційний канал оповіщення. Якщо дані застарілі або недоступні, перевіряйте офіційні сповіщення та сирени.";
@@ -9780,6 +9786,63 @@ html[class] body .dashboard>.ticker-card.bottom-bar {
 }
 
 
+</style>
+
+<style id="dailyhub-alert-badge-final">
+/* Alert badge matches the Updated chip geometry; its state class controls only the status color. */
+html body .dashboard>.ticker-card.bottom-bar .bottom-bar__left {
+  display:flex!important;
+  flex:0 0 auto!important;
+  min-width:0!important;
+  align-items:center!important;
+  overflow:visible!important;
+}
+html body .dashboard>.ticker-card.bottom-bar .bottom-bar__left #airAlertStatus {
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:none!important;
+  height:26px!important;
+  min-height:26px!important;
+  max-height:26px!important;
+  margin:0!important;
+  padding:0 9px!important;
+  border-radius:999px!important;
+  font-size:11px!important;
+  line-height:1!important;
+  font-weight:700!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+  text-decoration:none!important;
+  animation:none!important;
+  box-shadow:none!important;
+}
+html body .dashboard>.ticker-card.bottom-bar .bottom-bar__left #airAlertStatus.active {
+  color:#fff!important;background:#dc2626!important;border-color:#ef4444!important;
+}
+html body .dashboard>.ticker-card.bottom-bar .bottom-bar__left #airAlertStatus.yellow {
+  color:#422006!important;background:#facc15!important;border-color:#eab308!important;
+}
+html body .dashboard>.ticker-card.bottom-bar .bottom-bar__left #airAlertStatus.safe {
+  color:#34d399!important;background:rgba(52,211,153,.10)!important;border-color:rgba(52,211,153,.35)!important;
+}
+html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__left #airAlertStatus.safe {
+  color:#18734b!important;background:#e6f5ec!important;border-color:#bfe5ce!important;
+}
+html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__left #airAlertStatus.unknown {
+  color:#667085!important;background:#f2f2f7!important;border-color:#dedee5!important;
+}
+@media screen and (max-width:700px) {
+  html body .dashboard>.ticker-card.bottom-bar .bottom-bar__left #airAlertStatus {
+    height:24px!important;min-height:24px!important;max-height:24px!important;
+    padding:0 7px!important;font-size:10px!important;
+  }
+}
 </style>
 </body>
 </html>

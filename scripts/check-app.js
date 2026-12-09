@@ -28,6 +28,7 @@ assert(html.includes("html.device-mobile #weatherCard .weather-moon-item,") && h
 assert(html.includes("#moonPhaseName,") && html.includes("white-space:normal!important;"), "Landscape moon phase name is forced onto a clipped single line");
 assert(/overflow-y:auto!important/.test(html), "Landscape page scrolling fallback is missing");
 assert(/data\.stale===true/.test(html), "Air alert stale-data protection is missing");
+assert(/return requestId===alertRequestId&&!sourceStale&&!el\.classList\.contains\("unknown"\)/.test(html), "Stale air-alert responses must not mark the overall data sync as current");
 assert(/const regionPayload=Array\.isArray\(payload\)\?payload:\(payload&&Array\.isArray\(payload\.regions\)\?payload\.regions:payload&&Array\.isArray\(payload\.data\)\?payload\.data:\[\]\)/.test(html), "Air alert region loader must reject malformed region payloads without replacing the last valid list");
 assert(/const knownRegion=Array\.isArray\(alertRegions\)\?alertRegions\.find/.test(html), "Air alert fallback must remain safe when the region directory response is malformed");
 assert(/FACT_DISPLAY_INTERVAL=30\*60\*1000/.test(html), "Fact display interval is not 30 minutes");

@@ -201,5 +201,6 @@ assert(/globalSettingsBtn"\)\.addEventListener\("click",\(\)=>\{if\(panel\.class
 assert(/const show=\(\)=>\{if\(modal\.classList\.contains\("open"\)\)return;updateLabels\(\);/.test(html), "Repeated weather-modal open actions must not stack focus traps");
 assert(/function show\(\)\{if\(modal\.classList\.contains\("open"\)\)return;render\(\);/.test(html), "Repeated alarm-modal open actions must not stack focus traps");
 assert(/function ringAlarm\(\)\{stopSound\(\);\[\["globalSettings","closeGlobalSettings"\],\["weatherDetailsModal","closeWeatherDetails"\],\["personalDateModal","personalDateClose"\]\]/.test(html), "Alarm ringing must close other modal dialogs and release their focus traps");
+assert(/function playSelectedSound\(onFailure\)/.test(html) && /playSelectedSound\(\(\)=>\{if\(ring\.classList\.contains\("open"\)&&!beepTimer\)\{beep\(\);beepTimer=setInterval\(beep,6500\)\}\}\)/.test(html), "Failed custom alarm audio playback must fall back to the built-in alarm tone");
 
 console.log("DailyHub checks passed:", scriptCount, "scripts;", styleCount, "styles;", ids.length, "unique IDs.");

@@ -30,7 +30,7 @@ const statusBar=await page.evaluate(()=>{
    fontSize:s.fontSize,paddingLeft:s.paddingLeft,paddingRight:s.paddingRight,borderRadius:s.borderRadius};
  });
  const a=getComputedStyle(alert),u=updated&&getComputedStyle(updated);
- const sameGeometry=!!updated&&updated.getClientRects().length>0&&["height","fontSize","paddingLeft","paddingRight","borderRadius","lineHeight"].every(k=>a[k]===u[k]);
+ const sameGeometry=!!updated&&updated.getClientRects().length>0?["height","fontSize","paddingLeft","paddingRight","borderRadius","lineHeight"].every(k=>a[k]===u[k]):null;
  return {missing:false,livePresent:!!bar.querySelector(".ticker-label"),sameGeometry,cases};
 });
 if(statusBar.missing)fail.push(e.n+"/"+p.name+": air-alert badge missing");

@@ -7665,7 +7665,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
  const FACT_CACHE_KEY="dailyHubFactsCacheV1";
  const FACT_HISTORY_KEY="dailyHubFactsHistoryV1";
  const FACT_FETCH_INTERVAL=15*60*1000;
- const FACT_DISPLAY_INTERVAL=30*60*1000;
+ const FACT_DISPLAY_INTERVAL=5*60*1000;
  let latestFact=null,latestFactText="",factQueue=[],factController=null,factRequestId=0,lastFactFetchAt=0,lastFactShownAt=0,factRotationTimer=null;
  const wikiLanguage=()=>cfg.lang==="en"?"en":cfg.lang==="ru"?"ru":"uk";
  const readFactStore=()=>{
@@ -7823,7 +7823,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   if(!factController){
    fetchNewFact(true).then(()=>{
     if(factQueue.length)showNextFact();
-    else lastFactShownAt=Date.now()-FACT_DISPLAY_INTERVAL+5*60*1000;
+    else lastFactShownAt=Date.now()-FACT_DISPLAY_INTERVAL+60*1000;
     scheduleFactRotation();
    });
   }

@@ -7130,7 +7130,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
         if (!document.hidden) refreshAllData(true);
       });
 
-      window.addEventListener("meteo-weather-location-change",()=>{weatherRequestId++;if(weatherController)weatherController.abort();weatherLocation=loadWeatherLocation();refreshAllData(true);});
+      window.addEventListener("meteo-weather-location-change",()=>{weatherRequestId++;if(weatherController)weatherController.abort();refreshAllData(true);});
       window.addEventListener("meteo-calendar-date-change",()=>{renderCalendar(new Date());});
       applyWeatherMode("clear");
       if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)oledEnabled=false;

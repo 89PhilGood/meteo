@@ -31,13 +31,13 @@ const statusBar=await page.evaluate(()=>{
  });
  const a=getComputedStyle(alert),u=updated&&getComputedStyle(updated);
  const sameGeometry=!!updated&&updated.getClientRects().length>0?["height","fontSize","paddingLeft","paddingRight","borderRadius","lineHeight"].every(k=>a[k]===u[k]):null;
- return {missing:false,livePresent:!!bar.querySelector(".ticker-label"),sameGeometry,cases};
+ return {missing:false,livePresent:!!bar.querySelector(".ticker-label"),sameGeometry,geometry:updated&&updated.getClientRects().length>0?{alert:{height:a.height,fontSize:a.fontSize,paddingLeft:a.paddingLeft,paddingRight:a.paddingRight,borderRadius:a.borderRadius,lineHeight:a.lineHeight},updated:{height:u.height,fontSize:u.fontSize,paddingLeft:u.paddingLeft,paddingRight:u.paddingRight,borderRadius:u.borderRadius,lineHeight:u.lineHeight}}:null,cases};
 });
 if(statusBar.missing)fail.push(e.n+"/"+p.name+": air-alert badge missing");
 else {
  if(statusBar.livePresent)fail.push(e.n+"/"+p.name+": obsolete LIVE label is still present");
  for(const item of statusBar.cases)if(item.width<=0||item.scrollWidth>item.clientWidth+1||!item.textWithin||!item.insideBar)fail.push(e.n+"/"+p.name+": alert text does not fit its badge "+JSON.stringify(item));
- if(statusBar.sameGeometry===false)fail.push(e.n+"/"+p.name+": alert badge geometry differs from Updated chip");
+ if(statusBar.sameGeometry===false)fail.push(e.n+"/"+p.name+": alert badge geometry differs from Updated chip "+JSON.stringify(statusBar.geometry));
 }
 const m=await page.evaluate(()=>{const d=document.querySelector(".dashboard"),v=e=>e&&getComputedStyle(e).display!=="none"&&e.getClientRects().length&&!e.classList.contains("market-hidden"),cards=d?[...d.children].filter(v):[],r=cards.map(e=>{const x=e.getBoundingClientRect();return{l:x.left,r:x.right,t:x.top,b:x.bottom,id:e.id||e.className}}),ov=[];for(let i=0;i<r.length;i++)for(let j=i+1;j<r.length;j++)if(Math.min(r[i].r,r[j].r)-Math.max(r[i].l,r[j].l)>1&&Math.min(r[i].b,r[j].b)-Math.max(r[i].t,r[j].t)>1)ov.push([r[i].id,r[j].id]);return{iw:innerWidth,sw:document.documentElement.scrollWidth,bw:document.body.scrollWidth,sh:document.documentElement.scrollHeight,oh:document.documentElement.classList.contains("orientation-portrait")?"portrait":"landscape",cards:r,ov,gear:!!document.getElementById("globalSettingsBtn"),overflow:getComputedStyle(document.documentElement).overflowY}});count++;
 if(m.sw>p.w+1||m.bw>p.w+1)fail.push(e.n+"/"+p.name+": horizontal overflow "+JSON.stringify(m));

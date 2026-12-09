@@ -62,6 +62,7 @@ assert(/if \(response\) return response/.test(serviceWorker), "Navigation should
 assert(/stationDataStale=true/.test(html), "Nearby stations do not preserve a stale cache on network failure");
 assert(/Cached station list \(may be outdated\)/.test(html), "Nearby station stale-cache state is not disclosed");
 assert(/WEATHER_CACHE_STATUS_KEY = "meteoWeatherUsingCache"/.test(html), "Weather cache status is not persisted across reloads");
+assert(/try\{renderWeatherUpdated\(localStorage\.getItem\(WEATHER_UPDATED_KEY\),localStorage\.getItem\(WEATHER_CACHE_STATUS_KEY\)==="1"\);\}catch\(e\)\{renderWeatherUpdated\(null\);\}/.test(html), "Weather update language-change handler does not tolerate blocked browser storage");
 assert(/Cached data • last update: /.test(html) && /Данные из кэша • обновлено: /.test(html) && /Дані з кешу • оновлено: /.test(html), "Weather cached-data status is not clearly localized");
 assert(/renderWeatherUpdated\(updated,usedWeatherCache\)/.test(html), "Weather update renderer does not receive the actual cache state");
 assert(/const setRateNote = \(id,dateText\) =>/.test(html) && /el\.dataset\.cached=usedCache\?"true":"false"/.test(html), "NBU cached-rate state is not disclosed or exposed for styling");

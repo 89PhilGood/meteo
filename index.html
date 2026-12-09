@@ -5662,6 +5662,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
       </div>
       <button type="button" class="calendar-add-date" id="calendarAddDate">+ Дата</button>
     </div>
+    <p class="settings-note" id="calendarStorageStatus" role="status" aria-live="polite" hidden></p>
     <div class="week-grid" id="weekGrid"></div>
     <div class="holiday-next" id="holidayNext">
       <div class="holiday-list-head" id="holidayCaption">Найближчі свята</div>
@@ -6641,11 +6642,22 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
           repeatYearly:item.repeatYearly===true,countAge:item.countAge===true&&item.repeatYearly===true
         }));
       }
+      let personalDatesBackupFailed=false;
       function savePersonalDates(items) {
         const clean=normalizePersonalDates(items),serialized=JSON.stringify(clean);
         localStorage.setItem(PERSONAL_DATES_KEY,serialized);
-        try{localStorage.setItem(PERSONAL_DATES_BACKUP_KEY,JSON.stringify({version:1,savedAt:new Date().toISOString(),dates:clean}));}catch(e){}
+        personalDatesBackupFailed=false;
+        try{localStorage.setItem(PERSONAL_DATES_BACKUP_KEY,JSON.stringify({version:1,savedAt:new Date().toISOString(),dates:clean}));}
+        catch(e){personalDatesBackupFailed=true;}
         return clean;
+      }
+      function reportPersonalDatesBackupStatus(target) {
+        if(!target)return;
+        const en=getLang()==="en",ru=getLang()==="ru";
+        target.hidden=!personalDatesBackupFailed;
+        target.textContent=personalDatesBackupFailed
+          ?(en?"Dates were saved, but the backup could not be updated.":ru?"Даты сохранены, но резервную копию обновить не удалось.":"Дати збережено, але резервну копію не вдалося оновити.")
+          :"";
       }
       function restorePersonalDatesBackup() {
         try {
@@ -6707,6 +6719,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
       }
       const personalBackupText=document.getElementById("personalDatesBackupText");
       const personalBackupStatus=document.getElementById("personalDatesBackupStatus");
+      const calendarStorageStatus=document.getElementById("calendarStorageStatus");
       function personalBackupPayload(){
         return {format:"meteo-personal-dates",version:1,exportedAt:new Date().toISOString(),dates:getPersonalDates()};
       }
@@ -6753,6 +6766,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
             const result=savePersonalDates(Object.keys(seen).map(key=>seen[key]));
             renderCalendar(new Date());
             personalBackupStatus.textContent=en?"Imported "+incoming.length+" date(s). Total saved: "+result.length+".":ru?"Импортировано дат: "+incoming.length+". Всего сохранено: "+result.length+".":"Імпортовано дат: "+incoming.length+". Усього збережено: "+result.length+".";
+            if(personalDatesBackupFailed)personalBackupStatus.textContent+=" "+(en?"The backup could not be updated.":ru?"Резервную копию обновить не удалось.":"Резервну копію не вдалося оновити.");
           }catch(error){
             personalBackupStatus.textContent=en?"The backup is valid, but the dates could not be saved. Browser storage may be full or unavailable.":ru?"Резервная копия корректна, но сохранить даты не удалось. Память браузера может быть заполнена или недоступна.":"Резервна копія коректна, але зберегти дати не вдалося. Пам’ять браузера може бути заповнена або недоступна.";
           }
@@ -6786,7 +6800,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
         if(check.getFullYear()!==Number(parts[1])||check.getMonth()!==Number(parts[2])-1||check.getDate()!==Number(parts[3])){window.alert(en?"Invalid date.":ru?"Некорректная дата.":"Некоректна дата.");return;}
         const items=getPersonalDates();
         items.push({date:rawDate,title:pdName.value.trim().slice(0,60),icon:(pdCustomEmoji.value.trim()||pdSelectedEmoji||"📌").slice(0,8),repeatYearly:pdRepeat.checked,countAge:pdRepeat.checked&&pdAge.checked});
-        try{savePersonalDates(items);closePersonalDateModal();renderCalendar(new Date());}
+        try{savePersonalDates(items);reportPersonalDatesBackupStatus(calendarStorageStatus);closePersonalDateModal();renderCalendar(new Date());}
         catch(e){window.alert(en?"Could not save the date. Browser storage may be full.":ru?"Не удалось сохранить дату. Возможно, память браузера заполнена.":"Не вдалося зберегти дату. Можливо, пам’ять браузера заповнена.");}
       });
 
@@ -6981,7 +6995,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
                   const index=saved.findIndex(entry=>entry.date===(event.sourceDate||event.date)&&entry.title===(event.sourceTitle||event.name));
                   if(index<0)return;
                   saved.splice(index,1);
-                  try{savePersonalDates(saved);renderCalendar(new Date());}
+                  try{savePersonalDates(saved);reportPersonalDatesBackupStatus(calendarStorageStatus);renderCalendar(new Date());}
                   catch(err){window.alert(en?"Could not delete this date.":ru?"Не удалось удалить эту дату.":"Не вдалося видалити цю дату.");}
                 },{passive:true});
               }

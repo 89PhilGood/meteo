@@ -37,6 +37,23 @@ if(alarmLayout.buttons.some(x=>!x.insideSheet))fail.push(e.n+"/"+p.name+": alarm
 if(alarmLayout.textNodes.some(x=>!x.withinSheet||x.scrollWidth>x.clientWidth+2||x.scrollHeight>x.clientHeight+2))fail.push(e.n+"/"+p.name+": alarm text clips or overflows "+JSON.stringify(alarmLayout.textNodes));
 if(alarmLayout.after.scrollHeight>alarmLayout.after.clientHeight+1&&alarmLayout.after.scrollTop<=0)fail.push(e.n+"/"+p.name+": alarm sheet cannot scroll to its actions");
 if(alarmLayout.after.close.bottom>alarmLayout.after.viewportHeight+1)fail.push(e.n+"/"+p.name+": alarm close action remains below viewport after scrolling "+JSON.stringify(alarmLayout.after));
+const alarmPersistence=await (async()=>{
+ await page.locator("#alarmTime").fill("06:45");
+ await page.locator("#alarmSound").selectOption("gentle");
+ await page.locator("#alarmSave").click();
+ const saved=await page.evaluate(()=>({primary:JSON.parse(localStorage.getItem("meteoAlarm")||"null"),backup:JSON.parse(localStorage.getItem("meteoAlarmBackup")||"null")}));
+ await page.locator("#alarmClose").click({timeout:5000});
+ await page.locator(".card-clock").evaluate(el=>el.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,view:window})));
+ await page.locator("#alarmModal.open").waitFor({state:"visible",timeout:5000});
+ const reopened=await page.evaluate(()=>({time:document.getElementById("alarmTime").value,sound:document.getElementById("alarmSound").value}));
+ await page.locator("#alarmOff").click();
+ const disabled=await page.evaluate(()=>JSON.parse(localStorage.getItem("meteoAlarm")||"null"));
+ return {saved,reopened,disabled};
+})();
+for(const [label,value] of [["saved",alarmPersistence.saved.primary],["backup",alarmPersistence.saved.backup],["disabled",alarmPersistence.disabled]]) {
+ if(!value||value.time!=="06:45"||value.sound!=="gentle"||value.enabled!==(label!=="disabled"))fail.push(e.n+"/"+p.name+": alarm "+label+" state was not preserved "+JSON.stringify(value));
+}
+if(alarmPersistence.reopened.time!=="06:45"||alarmPersistence.reopened.sound!=="gentle")fail.push(e.n+"/"+p.name+": alarm values were not restored when reopening the modal "+JSON.stringify(alarmPersistence.reopened));
 await page.locator("#alarmClose").click({timeout:5000});
 await page.locator("#alarmModal.open").waitFor({state:"hidden",timeout:5000});
 const statusBar=await page.evaluate(()=>{

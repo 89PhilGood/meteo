@@ -6283,6 +6283,10 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
         renderForecast(data);
         const daily=data.daily||{},sunriseIso=Array.isArray(daily.sunrise)?daily.sunrise[0]:null,sunsetIso=Array.isArray(daily.sunset)?daily.sunset[0]:null;
         const srMin=parseIsoTimeToMinutes(sunriseIso),ssMin=parseIsoTimeToMinutes(sunsetIso);
+        const sunriseEl=document.getElementById("sunriseText"),sunsetEl=document.getElementById("sunsetText"),daylightEl=document.getElementById("daylightDurationBadge");
+        sunriseEl.textContent="--:--";
+        sunsetEl.textContent="--:--";
+        daylightEl.textContent=en?"-- h -- min":ru?"-- ч -- мин":"-- год -- хв";
         if(srMin!==null&&ssMin!==null&&ssMin>srMin){
           document.getElementById("sunriseText").textContent=formatMinutes(srMin);
           document.getElementById("sunsetText").textContent=formatMinutes(ssMin);

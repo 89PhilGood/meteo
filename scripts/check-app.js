@@ -49,7 +49,7 @@ assert(/window\.addEventListener\("meteo-language-change",\(\)=>\{[\s\S]*?factCo
 assert(/savedFetchAt<=now&&now-savedFetchAt<24\*60\*60\*1000/.test(html) && /savedShownAt<=now&&now-savedShownAt<24\*60\*60\*1000/.test(html), "Persisted fact timestamps are not checked for future or stale values");
 const factFetchSection=html.slice(html.indexOf("async function fetchNewFact(force)"),html.indexOf("const showNextFact="));
 assert(/lastFactFetchAt=Date\.now\(\)/.test(factFetchSection) && !/finally\{[\s\S]*lastFactFetchAt=Date\.now\(\)/.test(factFetchSection), "Failed fact requests must not start the 15-minute fetch cooldown");
-assert(/Number\.isFinite\(Number\(x\.at\)\)&&Number\(x\.at\)>0&&Number\(x\.at\)<=Date\.now\(\)/.test(html), "Fact history must reject invalid and future timestamps");
+assert(/Number\.isFinite\(Number\(x\.at\)\)&&Number\(x\.at\)>=cutoff&&Number\(x\.at\)<=Date\.now\(\)/.test(html), "Fact history must reject expired, invalid, and future timestamps");
 assert(/cutoff=Date\.now\(\)-180\*24\*60\*60\*1000/.test(html.slice(html.indexOf("const readFactHistory="),html.indexOf("const factLowValue="))), "Fact history must expire entries older than 180 days");
 assert(/JSON\.stringify\(history\)/.test(html) && !/JSON\.stringify\(history\.slice\(-1200\)\)/.test(html), "Fact history writes must retain every displayed fact that is still within the 180-day window");
 assert(/if\(!cfg\.facts&&latestFactText\)/.test(html) && /if\(cfg\.facts&&!latestFactText\)/.test(html), "Disabling and re-enabling facts must not replay the current fact");

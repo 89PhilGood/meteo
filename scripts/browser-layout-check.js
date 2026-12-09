@@ -103,6 +103,10 @@ function overlap(a, b) {
             const paletteChecks = await page.evaluate(async () => {
               const root = document.documentElement;
               const button = document.getElementById("globalSettingsBtn");
+              const fuelCard = document.getElementById("fuelCard");
+              const fuelTitle = document.getElementById("fuelTitle");
+              const fuelWasHidden = fuelCard && fuelCard.classList.contains("market-hidden");
+              if (fuelCard) fuelCard.classList.remove("market-hidden");
               const originalTheme = root.getAttribute("data-theme");
               const originalPalette = root.getAttribute("data-palette");
               const palettes = {
@@ -123,19 +127,30 @@ function overlap(a, b) {
                   const style = getComputedStyle(button);
                   const icon = button.querySelector(".settings-icon");
                   const iconColor = icon ? getComputedStyle(icon).color : style.color;
+                  const backgroundProbe = document.createElement("span");
+                  backgroundProbe.style.backgroundColor = "var(--card-bg)";
+                  fuelCard?.appendChild(backgroundProbe);
+                  const expectedFuelBackground = backgroundProbe.isConnected ? getComputedStyle(backgroundProbe).backgroundColor : "";
+                  backgroundProbe.remove();
+                  const fuelBackground = fuelCard ? getComputedStyle(fuelCard).backgroundColor : "";
+                  const fuelTitleColor = fuelTitle ? getComputedStyle(fuelTitle).color : "";
                   if (style.outlineStyle === "none" || parseFloat(style.outlineWidth) < 1.5 ||
                       style.outlineColor !== accent || style.borderTopColor !== accent ||
                       style.color !== accent || iconColor !== accent) {
-                    results.push({theme,palette,accent,outline:style.outlineColor,outlineStyle:style.outlineStyle,
+                    results.push({theme,palette,kind:"settings-gear",accent,outline:style.outlineColor,outlineStyle:style.outlineStyle,
                       outlineWidth:style.outlineWidth,border:style.borderTopColor,color:style.color,iconColor});
+                  }
+                  if (fuelCard && (fuelBackground !== expectedFuelBackground || fuelTitleColor !== accent)) {
+                    results.push({theme,palette,kind:"fuel-theme",expectedFuelBackground,fuelBackground,fuelTitleColor,accent});
                   }
                 }
               }
               if (originalTheme === null) delete root.dataset.theme; else root.setAttribute("data-theme", originalTheme);
               if (originalPalette === null) delete root.dataset.palette; else root.setAttribute("data-palette", originalPalette);
+              if (fuelWasHidden) fuelCard.classList.add("market-hidden");
               return results;
             });
-            if (paletteChecks.length) failures.push("theme-palette/gear: hover ring or icon ignores selected accent palette " + JSON.stringify(paletteChecks));
+            if (paletteChecks.length) failures.push("theme-palette: settings gear or fuel card ignores the active palette " + JSON.stringify(paletteChecks));
           }
         }
 

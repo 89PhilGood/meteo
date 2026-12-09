@@ -224,7 +224,28 @@ function overlap(a, b) {
         const expectedOrientation = device.orientation || "landscape";
         if (!metrics.htmlClasses.includes("orientation-"+expectedOrientation)) failures.push(device.name+"/"+marketView+": "+expectedOrientation+" class missing");
         if (metrics.htmlWidth > device.width + 1 || metrics.bodyWidth > device.width + 1) failures.push(device.name+"/"+marketView+": horizontal overflow "+metrics.htmlWidth+"/"+metrics.bodyWidth+" > "+device.width);
-        if (device.fitViewport && expectedOrientation === "landscape" && metrics.baselinePageHeight > device.height + 2) failures.push(device.name+"/"+marketView+": default dashboard exceeds one-screen height "+metrics.baselinePageHeight+" > "+device.height);
+        if (device.fitViewport && expectedOrientation === "landscape" && device.height > 340 && metrics.baselinePageHeight > device.height + 2) failures.push(device.name+"/"+marketView+": default dashboard exceeds one-screen height "+metrics.baselinePageHeight+" > "+device.height);
+        if (expectedOrientation === "landscape" && device.kind !== "desktop" && device.height <= 340) {
+          const shortLandscapeScroll = await page.evaluate(() => {
+            const root = document.documentElement, body = document.body;
+            const before = window.scrollY;
+            const maxScroll = Math.max(0, root.scrollHeight - window.innerHeight);
+            window.scrollTo(0, maxScroll);
+            return {
+              maxScroll,
+              scrollMoved: window.scrollY > before,
+              htmlOverflowY: getComputedStyle(root).overflowY,
+              bodyOverflowY: getComputedStyle(body).overflowY
+            };
+          });
+          if (shortLandscapeScroll.maxScroll > 2 && !shortLandscapeScroll.scrollMoved) {
+            failures.push(device.name+"/"+marketView+": very short landscape page cannot scroll despite overflow "+JSON.stringify(shortLandscapeScroll));
+          }
+          if (["hidden","clip"].includes(shortLandscapeScroll.htmlOverflowY) || ["hidden","clip"].includes(shortLandscapeScroll.bodyOverflowY)) {
+            failures.push(device.name+"/"+marketView+": very short landscape scrolling is blocked "+JSON.stringify(shortLandscapeScroll));
+          }
+        }
+
         if (expectedOrientation === "portrait" && device.kind !== "desktop") {
           const scrollCheck = await page.evaluate(() => {
             const root = document.documentElement;

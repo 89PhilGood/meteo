@@ -39,8 +39,8 @@ assert(/const knownRegion=Array\.isArray\(alertRegions\)\?alertRegions\.find/.te
 assert(/let alertRegionSelection=null/.test(html) && /if\(alertRegionSelection!==null\)return alertRegionSelection/.test(html), "Selected air-alert region must remain available in memory when browser storage is unavailable");
 assert(/window\.setAlertRegion\s*=\s*slug\s*=>\s*\{[\s\S]*?alertRegionSelection=slug;[\s\S]*?fetchAirAlert\(\)/.test(html) && /if\(typeof window\.setAlertRegion==="function"\)window\.setAlertRegion\(slug\)/.test(html), "Changing the air-alert region must refresh from the in-memory selection even when localStorage writes fail");
 assert(/const key=JSON\.stringify\(\[item\.date,item\.title,item\.icon,item\.repeatYearly,item\.countAge\]\)/.test(html), "Personal-date import deduplication must use an unambiguous composite key");
-assert(/FACT_DISPLAY_INTERVAL=5\*60\*1000/.test(html), "Facts must rotate every five minutes");
-assert(/lastFactShownAt=Date\.now\(\)-FACT_DISPLAY_INTERVAL\+60\*1000/.test(html), "Failed fact fetches must retry rotation after one minute");
+assert(!/FACT_DISPLAY_INTERVAL/.test(html), "Facts must not be held on screen by a fixed five-minute timer");
+assert(/const advanceFactAfterPass=\(\)=>/.test(html) && /addEventListener\("animationiteration",\(\)=>\{[\s\S]*?advanceFactAfterPass\(\)/.test(html), "Each fact must advance after exactly one complete ticker pass");
 assert(/const newsTitleKey=value=>/.test(html) && /const applyNewsTitles=\(items,feed\)=>/.test(html), "News refresh must preserve the current headline position");
 const newsLoadSection=html.slice(html.indexOf("async function loadNews()"),html.indexOf('window.addEventListener("meteo-language-change",()=>loadNews())'));
 assert(/applyNewsTitles\(titles,feed\)/.test(newsLoadSection) && /applyNewsTitles\(cached\.titles/.test(newsLoadSection) && !/newsTitleIndex=0/.test(newsLoadSection), "Successful and cached RSS refreshes must not reset the headline to the first item");
@@ -49,8 +49,9 @@ assert(/window\.addEventListener\("meteo-language-change",\(\)=>\{[\s\S]*?factCo
 assert(/savedFetchAt<=now&&now-savedFetchAt<24\*60\*60\*1000/.test(html) && /savedShownAt<=now&&now-savedShownAt<24\*60\*60\*1000/.test(html), "Persisted fact timestamps are not checked for future or stale values");
 const factFetchSection=html.slice(html.indexOf("async function fetchNewFact(force)"),html.indexOf("const showNextFact="));
 assert(/lastFactFetchAt=Date\.now\(\)/.test(factFetchSection) && !/finally\{[\s\S]*lastFactFetchAt=Date\.now\(\)/.test(factFetchSection), "Failed fact requests must not start the 15-minute fetch cooldown");
-assert(/Date\.now\(\)-lastFactShownAt<FACT_DISPLAY_INTERVAL/.test(html), "Fact rotation due check is missing");
-assert(/Number\.isFinite\(Number\(x\.at\)\)&&Number\(x\.at\)>=cutoff&&Number\(x\.at\)<=now/.test(html), "Fact history must reject invalid and future timestamps");
+assert(/Number\.isFinite\(Number\(x\.at\)\)&&Number\(x\.at\)>0&&Number\(x\.at\)<=Date\.now\(\)/.test(html), "Fact history must reject invalid and future timestamps");
+assert(!/cutoff|slice\(-1200\)/.test(html.slice(html.indexOf("const readFactHistory="),html.indexOf("const saveFactHistory=")), "Fact history must never expire or discard old entries");
+assert(/latestFact=null;latestFactText="";lastFactShownAt=0;/.test(html) && /cached current fact has already had its one display/.test(html), "A cached fact must be consumed on app startup instead of being replayed");
 assert(/isInterestingSummary\(item\)/.test(html), "Wikipedia fact quality filter is missing");
 assert(/factNotableSignal/.test(html) && /return factNotableSignal\.test\(text\)/.test(html), "Facts must pass a concrete relevance signal rather than any arbitrary number");
 assert(/extract\.length<180/.test(html) && /candidates\.find\(x=>factNotableSignal\.test\(x\)/.test(html), "Facts must have sufficient context and display a sentence containing a concrete interesting detail");

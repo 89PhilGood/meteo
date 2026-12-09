@@ -9714,9 +9714,16 @@ html body .ticker-card.bottom-bar .bottom-bar__meta {
 html body .ticker-card.bottom-bar .bottom-bar__meta > * { margin-left:0!important; }
 html body .ticker-card.bottom-bar .bottom-bar__meta > * + * { margin-left:6px!important; }
 html body .ticker-card.bottom-bar #globalSettingsBtn.bottom-bar__settings-btn { margin-left:6px!important; }
+/* Give the alert badge and LIVE label a clearly visible separation. */
+html body .ticker-card.bottom-bar .bottom-bar__left > #airAlertStatus + .ticker-label {
+  margin-left:12px!important;
+}
 @media screen and (max-width:700px) {
   html body .ticker-card.bottom-bar .bottom-bar__meta > * + * { margin-left:5px!important; }
   html body .ticker-card.bottom-bar #globalSettingsBtn.bottom-bar__settings-btn { margin-left:5px!important; }
+  html body .ticker-card.bottom-bar .bottom-bar__left > #airAlertStatus + .ticker-label {
+    margin-left:10px!important;
+  }
 }
 /* Match the settings gear's outer inset to the alert's left inset exactly. */
 html body .ticker-card.bottom-bar {

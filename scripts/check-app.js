@@ -62,6 +62,12 @@ assert(/if \(response\) return response/.test(serviceWorker), "Navigation should
 assert(/stationDataStale=true/.test(html), "Nearby stations do not preserve a stale cache on network failure");
 assert(/Cached station list \(may be outdated\)/.test(html), "Nearby station stale-cache state is not disclosed");
 assert(/WEATHER_CACHE_STATUS_KEY = "meteoWeatherUsingCache"/.test(html), "Weather cache status is not persisted across reloads");
+assert(/try\{alarm=JSON\.parse\(localStorage\.getItem\("meteoAlarm"\)\|\|"null"\)\}catch\(e\)\{\}/.test(html), "Alarm startup does not tolerate malformed or unavailable local storage");
+assert(/catch\(e\)\{alarm=lastSavedAlarm\?\{\.\.\.lastSavedAlarm\}:null;render\(\);status\.textContent=msg\(/.test(html), "Alarm save failure does not restore the last saved state and report the error");
+assert(/if\(!window\.indexedDB\)\{reject\(new Error\("IndexedDB unavailable"\)\);return\}/.test(html) && /Could not open audio file/.test(html), "Custom alarm audio does not handle unavailable IndexedDB");
+assert(/function stopSound\(\)\{if\(beepTimer\)\{clearInterval\(beepTimer\);beepTimer=null\}/.test(html), "Stopping the alarm does not clear its repeating sound timer");
+assert(/if\(navigator\.vibrate\)navigator\.vibrate\(0\)/.test(html), "Stopping the alarm does not cancel vibration");
+assert(/setInterval\(\(\)=>\{if\(!alarm\?\.enabled\)return;const now=new Date\(\)/.test(html), "Alarm polling does not check its enabled state before ringing");
 assert(/try\{renderWeatherUpdated\(localStorage\.getItem\(WEATHER_UPDATED_KEY\),localStorage\.getItem\(WEATHER_CACHE_STATUS_KEY\)==="1"\);\}catch\(e\)\{renderWeatherUpdated\(null\);\}/.test(html), "Weather update language-change handler does not tolerate blocked browser storage");
 assert(/Cached data • last update: /.test(html) && /Данные из кэша • обновлено: /.test(html) && /Дані з кешу • оновлено: /.test(html), "Weather cached-data status is not clearly localized");
 assert(/renderWeatherUpdated\(updated,usedWeatherCache\)/.test(html), "Weather update renderer does not receive the actual cache state");

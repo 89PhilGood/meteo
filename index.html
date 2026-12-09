@@ -4469,7 +4469,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
     cursor:pointer!important; opacity:.94; transition:background .25s ease,box-shadow .25s ease,transform .2s ease!important;
   }
   #globalSettingsBtn .settings-icon {display:block!important;width:23px!important;height:23px!important;flex:0 0 23px!important;animation:dailyHubGearSpin 18s linear infinite;}
-  #globalSettingsBtn:hover,#globalSettingsBtn:focus-visible {opacity:1;background:rgba(18,42,65,.98)!important;box-shadow:0 6px 24px rgba(0,0,0,.32),0 0 22px rgba(56,189,248,.28)!important;outline:2px solid rgba(56,189,248,.5);outline-offset:3px;}
+  #globalSettingsBtn:hover,#globalSettingsBtn:focus-visible {opacity:1;background:var(--card-bg)!important;border-color:var(--accent)!important;color:var(--accent)!important;box-shadow:0 6px 24px rgba(0,0,0,.32),0 0 0 2px var(--accent),0 0 22px var(--accent)!important;outline:0!important;}
   #globalSettingsBtn:hover .settings-icon,#globalSettingsBtn:focus-visible .settings-icon {animation-duration:1.2s;}
   #globalSettingsBtn:active {transform:scale(.94)!important;}
   @keyframes dailyHubGearSpin {to {transform:rotate(360deg)}}

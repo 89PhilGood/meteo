@@ -203,4 +203,8 @@ assert(/function show\(\)\{if\(modal\.classList\.contains\("open"\)\)return;rend
 assert(/function ringAlarm\(\)\{stopSound\(\);\[\["globalSettings","closeGlobalSettings"\],\["weatherDetailsModal","closeWeatherDetails"\],\["personalDateModal","personalDateClose"\]\]/.test(html), "Alarm ringing must close other modal dialogs and release their focus traps");
 assert(/function playSelectedSound\(onFailure\)/.test(html) && /playSelectedSound\(\(\)=>\{if\(ring\.classList\.contains\("open"\)&&!beepTimer\)\{beep\(\);beepTimer=setInterval\(beep,6500\)\}\}\)/.test(html), "Failed custom alarm audio playback must fall back to the built-in alarm tone");
 
+assert(/id="alarmTimeHint" class="alarm-time-hint"/.test(html) && /24-часовой формат/.test(html), "Alarm time input has no clear 24-hour format hint");
+assert(/#alarmModal \.alarm-sheet\s*\{[\s\S]*?display:flex!important;flex-direction:column!important/.test(html) && /#alarmModal \.alarm-actions #alarmSave\{grid-column:1\/-1/.test(html), "Alarm setup must use a phone-first vertical layout with a prominent primary action");
+assert(/modal\.classList\.contains\("open"\)&&draftTime\?draftTime:alarm\?\.time\|\|"07:00"/.test(html), "Refreshing alarm labels must preserve an in-progress time selection");
+assert(/time:time\.value\|\|alarm\?\.time\|\|"07:00",sound:soundSelect\.value/.test(html) && /time:time\.value\|\|alarm\?\.time\|\|"07:00",sound:"custom"/.test(html), "Changing alarm sound or uploading custom audio must not discard the selected time");
 console.log("DailyHub checks passed:", scriptCount, "scripts;", styleCount, "styles;", ids.length, "unique IDs.");

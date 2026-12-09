@@ -139,6 +139,15 @@ try{
  const restoredAlarm=await recoveryPage.evaluate(()=>({time:document.getElementById("alarmTime").value,sound:document.getElementById("alarmSound").value,enabled:!document.getElementById("alarmIndicator").hidden}));
  if(restoredAlarm.time!=="06:42"||restoredAlarm.sound!=="gentle"||!restoredAlarm.enabled)fail.push("storage-recovery: corrupted primary alarm did not fall back to the valid backup "+JSON.stringify(restoredAlarm));
  await recoveryPage.locator("#alarmClose").click();
+ await recoveryPage.reload({waitUntil:"domcontentloaded",timeout:20000});
+ await recoveryPage.waitForTimeout(400);
+ const afterReloadTheme=await recoveryPage.evaluate(()=>document.documentElement.dataset.theme);
+ if(afterReloadTheme!=="light")fail.push("storage-recovery: selected theme was not restored after reload "+afterReloadTheme);
+ await recoveryPage.locator(".card-clock").evaluate(el=>el.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,view:window})));
+ await recoveryPage.locator("#alarmModal.open").waitFor({state:"visible",timeout:5000});
+ const afterReloadAlarm=await recoveryPage.evaluate(()=>({time:document.getElementById("alarmTime").value,sound:document.getElementById("alarmSound").value}));
+ if(afterReloadAlarm.time!=="06:42"||afterReloadAlarm.sound!=="gentle")fail.push("storage-recovery: alarm was not restored after full page reload "+JSON.stringify(afterReloadAlarm));
+ await recoveryPage.locator("#alarmClose").click();
  await recoveryContext.setOffline(true);
  await recoveryPage.waitForFunction(()=>/Offline|Нет интернета|Немає інтернету/.test(document.getElementById("syncChip")?.textContent||""),{timeout:5000}).catch(()=>fail.push("offline-transition: sync status did not change immediately after network loss"));
  await recoveryContext.setOffline(false);
@@ -159,7 +168,23 @@ try{
  const disabledDashboard=await disabledPage.locator(".dashboard").count();
  if(!disabledDashboard||disabledErrors.length)fail.push("storage-disabled: dashboard failed to initialize when browser storage is blocked "+JSON.stringify({dashboard:disabledDashboard,errors:disabledErrors}));
  await disabledContext.close();
- console.log("RECOVERY-CHECK corrupted backups, offline transition and blocked storage");
+ const swContext=await recoveryBrowser.newContext({viewport:{width:1280,height:900}});
+ const swPage=await swContext.newPage(),swErrors=[];
+ swPage.on("pageerror",error=>swErrors.push(error.message));
+ await swPage.route("**/*",r=>r.request().url().startsWith(base)?r.continue():r.abort());
+ await swPage.goto(base,{waitUntil:"domcontentloaded",timeout:20000});
+ await swPage.evaluate(()=>navigator.serviceWorker.ready);
+ await swPage.waitForFunction(()=>!!navigator.serviceWorker.controller,{timeout:10000}).catch(()=>fail.push("service-worker: app shell was not controlled after registration"));
+ const swCache=await swPage.evaluate(async()=>({controller:!!navigator.serviceWorker.controller,keys:await caches.keys(),scope:(await navigator.serviceWorker.getRegistration())?.scope||""}));
+ if(!swCache.controller||!swCache.keys.some(key=>key.startsWith("meteo-shell-")))fail.push("service-worker: shell cache or controller missing "+JSON.stringify(swCache));
+ await swContext.setOffline(true);
+ await swPage.reload({waitUntil:"domcontentloaded",timeout:15000}).catch(error=>fail.push("service-worker: cached app shell failed to load after offline reload "+error.message));
+ const offlineShell=await swPage.locator(".dashboard").count().catch(()=>0);
+ if(!offlineShell)fail.push("service-worker: dashboard is unavailable after offline reload");
+ if(swErrors.length)fail.push("service-worker: page errors "+swErrors.join(" | "));
+ await swContext.close();
+ console.log("RECOVERY-CHECK corrupted backups, reload persistence, offline transition, blocked storage and service-worker shell");
+
 }finally{await recoveryBrowser.close()}
 }finally{await new Promise(r=>server.close(r))}
 console.log("Cross-engine viewport checks:",count);if(fail.length){console.error(fail.join("\n"));process.exitCode=1}else console.log("All cross-engine viewport checks passed.")})().catch(e=>{console.error(e);process.exitCode=1;server.close()});

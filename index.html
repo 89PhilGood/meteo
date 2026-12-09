@@ -7878,19 +7878,29 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   const updateServiceWorker = async () => {
     try { if (swRegistration) await swRegistration.update(); } catch (e) { /* Retry on the next check. */ }
   };
+  let pageVersionCheckPromise = null;
   const checkPageVersion = async () => {
-    if (document.hidden) return;
-    try {
-      const response = await fetch(location.pathname + "?app-check=" + Date.now(), {cache:"no-store"});
-      if (!response.ok) return;
-      const html = await response.text();
-      const match = html.match(/<meta\s+name=["']meteo-build["']\s+content=["']([^"']+)["']/i);
-      if (match && match[1] !== BUILD && !refreshing) {
-        refreshing = true;
-        location.reload();
+    if (document.hidden || pageVersionCheckPromise) return pageVersionCheckPromise;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 8000);
+    pageVersionCheckPromise = (async () => {
+      try {
+        const response = await fetch(location.pathname + "?app-check=" + Date.now(), {cache:"no-store", signal:controller.signal});
+        if (!response.ok) return;
+        const html = await response.text();
+        const match = html.match(/<meta\\s+name=["']meteo-build["']\\s+content=["']([^"']+)["']/i);
+        if (match && match[1] !== BUILD && !refreshing) {
+          refreshing = true;
+          location.reload();
+        }
+      } catch (e) { /* Keep the running dashboard usable while offline. */ }
+      finally {
+        clearTimeout(timeout);
+        pageVersionCheckPromise = null;
       }
-    } catch (e) { /* Keep the running dashboard usable while offline. */ }
-  };
+    })();
+    return pageVersionCheckPromise;
+  };;
   navigator.serviceWorker.register("./service-worker.js", {scope:"./", updateViaCache:"none"})
     .then(registration => { swRegistration = registration; return registration.update(); })
     .catch(error => console.warn("App update check:", error));

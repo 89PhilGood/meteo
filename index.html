@@ -7602,15 +7602,6 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
  };
  const scheduleFactRotation=()=>{
   if(factRotationTimer){clearTimeout(factRotationTimer);factRotationTimer=null;}
-  const out=$("output");
-  if(!out||document.hidden||!cfg.facts||(cfg.customText||"").trim()||out.hidden||!latestFactText||factController)return;
-  if(!lastFactShownAt)lastFactShownAt=Date.now();
-  const remaining=Math.max(1000,FACT_DISPLAY_INTERVAL-(Date.now()-lastFactShownAt));
-  factRotationTimer=setTimeout(()=>{
-   factRotationTimer=null;
-   if(document.hidden)return;
-   rotateFactIfDue();
-  },remaining);
  };
  const renderTicker=()=>{
   const out=$("output");if(!out)return;
@@ -7665,8 +7656,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
  const FACT_CACHE_KEY="dailyHubFactsCacheV1";
  const FACT_HISTORY_KEY="dailyHubFactsHistoryV1";
  const FACT_FETCH_INTERVAL=15*60*1000;
- const FACT_DISPLAY_INTERVAL=5*60*1000;
- let latestFact=null,latestFactText="",factQueue=[],factController=null,factRequestId=0,lastFactFetchAt=0,lastFactShownAt=0,factRotationTimer=null;
+  let latestFact=null,latestFactText="",factQueue=[],factController=null,factRequestId=0,lastFactFetchAt=0,lastFactShownAt=0,factRotationTimer=null;
  const wikiLanguage=()=>cfg.lang==="en"?"en":cfg.lang==="ru"?"ru":"uk";
  const readFactStore=()=>{
   try{
@@ -7696,8 +7686,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
  const readFactHistory=()=>{
   try{
    const data=JSON.parse(localStorage.getItem(FACT_HISTORY_KEY)||"[]");
-   const now=Date.now(),cutoff=now-30*24*60*60*1000;
-   return Array.isArray(data)?data.filter(x=>x&&typeof x.id==="string"&&x.id.length>0&&x.id.length<=300&&Number.isFinite(Number(x.at))&&Number(x.at)>=cutoff&&Number(x.at)<=now).slice(-1200):[];
+   return Array.isArray(data)?data.filter(x=>x&&typeof x.id==="string"&&x.id.length>0&&x.id.length<=300&&Number.isFinite(Number(x.at))&&Number(x.at)>0&&Number(x.at)<=Date.now()):[];
   }catch(e){return []}
  };
  const saveFactHistory=(fact)=>{
@@ -7815,38 +7804,36 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   latestFact=next;latestFactText=next.text;lastFactShownAt=Date.now();
   saveFactHistory(next);writeFactStore();renderTicker();
  };
- const rotateFactIfDue=()=>{
+ const advanceFactAfterPass=()=>{
   if(!latestFactText)return;
-  if(!lastFactShownAt)lastFactShownAt=Date.now();
-  if(Date.now()-lastFactShownAt<FACT_DISPLAY_INTERVAL)return;
   if(factQueue.length){showNextFact();return;}
-  if(!factController){
-   fetchNewFact(true).then(()=>{
-    if(factQueue.length)showNextFact();
-    else lastFactShownAt=Date.now()-FACT_DISPLAY_INTERVAL+60*1000;
-    scheduleFactRotation();
-   });
-  }
+  // A fact is consumed after one complete ticker pass. Never leave it on screen
+  // while waiting for another one, and never restore it after a failed fetch.
+  latestFact=null;latestFactText="";lastFactShownAt=0;
+  writeFactStore();renderTicker();
+  if(!factController)fetchNewFact(true);
  };
  const tickerFactOutput=$("output");
  if(tickerFactOutput)tickerFactOutput.addEventListener("animationiteration",()=>{
   if(!cfg.facts||(cfg.customText||"").trim()||tickerFactOutput.hidden)return;
-  scheduleFactRotation();
+  advanceFactAfterPass();
  });
  readFactStore();
- // Migrate the cached current fact into history so it cannot be fetched again.
+ // The cached current fact has already had its one display. Record it permanently
+ // and discard it on startup so reopening the app cannot show it again.
  if(latestFact)saveFactHistory(latestFact);
- if(latestFact&&latestFact.lang!==wikiLanguage())latestFactText="";
- if(latestFactText)renderTicker();
+ latestFact=null;latestFactText="";lastFactShownAt=0;
+ const persistedFactHistory=readFactHistory();
+ const persistedIds=new Set(persistedFactHistory.map(x=>x.id));
+ const persistedFingerprints=new Set(persistedFactHistory.map(x=>x.fingerprint).filter(Boolean));
+ factQueue=factQueue.filter(x=>x&&!persistedIds.has(x.id)&&!persistedFingerprints.has(factFingerprint(x.text)));
+ writeFactStore();
  window.addEventListener("meteo-language-change",()=>{
   if(factController){factController.abort();factController=null;}
   factRequestId++;
-  if(latestFact&&latestFact.lang!==wikiLanguage()){
-   latestFactText="";
-   factQueue=[];
-   writeFactStore();
-   renderTicker();
-  }
+  // Language changes must not translate and replay the currently displayed fact.
+  latestFact=null;latestFactText="";lastFactShownAt=0;factQueue=[];
+  writeFactStore();renderTicker();
   fetchNewFact(true);
  });
  const panel=$("globalSettings");
@@ -7893,7 +7880,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
  $("gsSpeed").addEventListener("input",e=>{cfg.speed=+e.target.value;save();renderTicker()});
  $("gsCustomText").addEventListener("input",e=>{cfg.customText=e.target.value;save();renderTicker()});
  $("gsRefresh").addEventListener("click",()=>{loadNews();fetchNewFact(true);const refresh=$("refreshNowBtn");if(refresh)refresh.click()});
- apply();loadNews();fetchNewFact(true);window.loadAlertRegions();setInterval(showNextNewsTitle,25*1000);setInterval(loadNews,10*60*1000);setInterval(()=>{if(!document.hidden&&factQueue.length<3&&!factController)fetchNewFact(false)},60*1000);window.addEventListener("online",()=>{loadNews();fetchNewFact(false)});document.addEventListener("visibilitychange",()=>{if(!document.hidden){loadNews();rotateFactIfDue();scheduleFactRotation();if(Date.now()-lastFactFetchAt>=FACT_FETCH_INTERVAL)fetchNewFact(false)}});
+ apply();loadNews();fetchNewFact(true);window.loadAlertRegions();setInterval(showNextNewsTitle,25*1000);setInterval(loadNews,10*60*1000);setInterval(()=>{if(!document.hidden&&factQueue.length<3&&!factController)fetchNewFact(false)},60*1000);window.addEventListener("online",()=>{loadNews();fetchNewFact(false)});document.addEventListener("visibilitychange",()=>{if(!document.hidden){loadNews();if(Date.now()-lastFactFetchAt>=FACT_FETCH_INTERVAL)fetchNewFact(false)}});
 })();
 </script>
 

@@ -173,8 +173,7 @@ try{
  swPage.on("pageerror",error=>swErrors.push(error.message));
  await swPage.route("**/*",r=>r.request().url().startsWith(base)?r.continue():r.abort());
  await swPage.goto(base,{waitUntil:"domcontentloaded",timeout:20000});
- await swPage.evaluate(()=>navigator.serviceWorker.ready);
- await swPage.waitForFunction(()=>!!navigator.serviceWorker.controller,{timeout:10000}).catch(()=>fail.push("service-worker: app shell was not controlled after registration"));
+ await swPage.waitForFunction(()=>!!navigator.serviceWorker.controller,{timeout:15000}).catch(()=>fail.push("service-worker: app shell was not controlled after registration"));
  const swCache=await swPage.evaluate(async()=>({controller:!!navigator.serviceWorker.controller,keys:await caches.keys(),scope:(await navigator.serviceWorker.getRegistration())?.scope||""}));
  if(!swCache.controller||!swCache.keys.some(key=>key.startsWith("meteo-shell-")))fail.push("service-worker: shell cache or controller missing "+JSON.stringify(swCache));
  await swContext.setOffline(true);

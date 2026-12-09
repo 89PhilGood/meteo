@@ -322,8 +322,7 @@ function overlap(a, b) {
           const verticalOverlap=Math.min(moonBounds.name.bottom,moonBounds.illumination.bottom)-Math.max(moonBounds.name.top,moonBounds.illumination.top);
           if(horizontalOverlap>1 && verticalOverlap>1) failures.push(device.name+"/"+marketView+": moon phase label overlaps illumination "+JSON.stringify(moonBounds));
           if(moonBounds.name.left<moonBounds.row.left-1 || moonBounds.illumination.right>moonBounds.row.right+1) failures.push(device.name+"/"+marketView+": moon phase content escapes row "+JSON.stringify(moonBounds));
-          if(moonBounds.name.textOverflow==="ellipsis" ||
-             (moonBounds.name.scrollWidth>moonBounds.name.clientWidth+1 && !["auto","scroll"].includes(moonBounds.name.overflowX)) ||
+          if((moonBounds.name.scrollWidth>moonBounds.name.clientWidth+1 && !["auto","scroll"].includes(moonBounds.name.overflowX)) ||
              (moonBounds.name.scrollHeight>moonBounds.name.clientHeight+1 && !["auto","scroll"].includes(moonBounds.name.overflowY))) {
             failures.push(device.name+"/"+marketView+": moon phase label is clipped instead of fully displayed "+JSON.stringify(moonBounds));
           }

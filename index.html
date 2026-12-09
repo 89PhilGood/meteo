@@ -8377,7 +8377,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
   }
  }
  settings=readSettings();if(!settings.fuelType)settings.fuelType="a95";$("gsFuelType").value=currentFuel();
- $("gsFuelType").addEventListener("change",e=>{const previous=currentFuel();settings.fuelType=e.target.value;if(!writeSettings()){settings.fuelType=previous;e.target.value=previous;}stations=stations.map(st=>({...st,price:stationPrice(st),priceFuel:currentFuel()}));renderPrices();renderFavoriteStations()});
+ $("gsFuelType").addEventListener("change",e=>{const previous=currentFuel();settings.fuelType=e.target.value;if(!writeSettings()){settings.fuelType=previous;e.target.value=previous;}stations=stations.map(st=>({...st,price:stationPrice(st),priceFuel:currentFuel()}));renderPrices();renderFavoriteStations();loadStations(true)});
  window.addEventListener("meteo-language-change",updateLabels);
  $("gsLang").addEventListener("change",()=>setTimeout(updateLabels,0));
  $("gsMarketView").addEventListener("change",()=>setTimeout(()=>{$("fuelSettingsGroup").classList.toggle("market-hidden",readSettings().marketView!=="fuel")},0));

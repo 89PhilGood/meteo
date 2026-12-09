@@ -5751,6 +5751,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
    <label class="setting-row"><span id="gsFuelTypeLabel">Вид топлива</span><select id="gsFuelType"><option value="a95">А-95</option><option value="a95plus">А-95+</option><option value="dp">Дизель</option><option value="dpplus">Дизель+</option><option value="gaz">Автогаз</option></select></label>
    <div class="fuel-settings-heading" id="gsFuelNetworksLabel">Показывать сети АЗС</div>
    <div id="gsFuelNetworks" class="fuel-settings-list">Загрузка списка сетей…</div>
+   <p class="settings-note" id="gsFuelStorageStatus" role="status" aria-live="polite"></p>
    <div class="fuel-settings-heading" id="gsFuelStationsTitle">Избранные заправки</div>
    <button type="button" class="fuel-find-btn" id="gsFuelFindStations">Найти АЗС возле города погоды</button>
    <input id="gsFuelStationSearch" class="fuel-station-search" type="search" aria-label="Поиск АЗС по названию или адресу" placeholder="Поиск по названию или адресу">
@@ -7991,14 +7992,22 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
  let settings={},priceRows=[],stations=[],loaded=false,priceDataStale=false,stationDataStale=false,stationLoading=false,stationRequestId=0,stationController=null,loadingPrices=false,fuelDiagnosticMessage="модуль запускается";
  const readSettingsRecord=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");return value&&typeof value==="object"&&!Array.isArray(value)?value:null}catch(e){return null}};
  const readSettings=()=>readSettingsRecord(SETTINGS_KEY)||readSettingsRecord(SETTINGS_KEY+"Backup")||{};
- const writeSettings=()=>{try{
-  const latest=readSettingsRecord(SETTINGS_KEY)||readSettingsRecord(SETTINGS_KEY+"Backup")||{};
-  const merged={...latest};
-  if(Object.prototype.hasOwnProperty.call(settings,"fuelType"))merged.fuelType=settings.fuelType;
-  if(Object.prototype.hasOwnProperty.call(settings,"fuelNetworks"))merged.fuelNetworks=settings.fuelNetworks;
-  const serialized=JSON.stringify(merged);localStorage.setItem(SETTINGS_KEY,serialized);
-  try{localStorage.setItem(SETTINGS_KEY+"Backup",serialized)}catch(e){}
- }catch(e){}};
+ const fuelStorageStatus=(state)=>{
+  const el=$("gsFuelStorageStatus");if(!el)return;
+  const en=isEn(),ru=isRu();
+  el.textContent=state==="failed"?(en?"Fuel settings could not be saved. Browser storage may be full or unavailable.":ru?"Не удалось сохранить настройки топлива. Память браузера может быть заполнена или недоступна.":"Не вдалося зберегти налаштування пального. Пам’ять браузера може бути заповнена або недоступна."):state==="backup"?(en?"Fuel settings were saved, but the backup could not be updated.":ru?"Настройки топлива сохранены, но резервную копию обновить не удалось.":"Налаштування пального збережено, але резервну копію оновити не вдалося."):"";
+ };
+ const writeSettings=()=>{
+  try{
+   const latest=readSettingsRecord(SETTINGS_KEY)||readSettingsRecord(SETTINGS_KEY+"Backup")||{};
+   const merged={...latest};
+   if(Object.prototype.hasOwnProperty.call(settings,"fuelType"))merged.fuelType=settings.fuelType;
+   if(Object.prototype.hasOwnProperty.call(settings,"fuelNetworks"))merged.fuelNetworks=settings.fuelNetworks;
+   const serialized=JSON.stringify(merged);localStorage.setItem(SETTINGS_KEY,serialized);
+   try{localStorage.setItem(SETTINGS_KEY+"Backup",serialized);fuelStorageStatus("saved")}catch(e){fuelStorageStatus("backup")}
+   return true;
+  }catch(e){fuelStorageStatus("failed");return false}
+ };
  const isRu=()=>readSettings().lang==="ru";
  const isEn=()=>readSettings().lang==="en";
  const fuelCity=()=>{const name=weatherLoc().name;return isEn()&&/^(київ|kyiv)$/i.test(name)?"Kyiv":name};
@@ -8006,7 +8015,13 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
  const currentFuel=()=>fuels[settings.fuelType]?settings.fuelType:"a95";
  const selected=()=>Array.isArray(settings.fuelNetworks)?settings.fuelNetworks:[];
  const getFavorites=()=>{const read=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");return Array.isArray(value)?value.filter(item=>item&&typeof item==="object"&&item.id!==undefined&&item.id!==null):null}catch(e){return null}};return read(FAV_KEY)||read(FAV_BACKUP_KEY)||[]};
- const setFavorites=a=>{try{const serialized=JSON.stringify(Array.isArray(a)?a:[]);localStorage.setItem(FAV_KEY,serialized);try{localStorage.setItem(FAV_BACKUP_KEY,serialized)}catch(e){}}catch(e){}};
+ const setFavorites=a=>{
+  try{
+   const serialized=JSON.stringify(Array.isArray(a)?a:[]);localStorage.setItem(FAV_KEY,serialized);
+   try{localStorage.setItem(FAV_BACKUP_KEY,serialized);fuelStorageStatus("saved")}catch(e){fuelStorageStatus("backup")}
+   return true;
+  }catch(e){fuelStorageStatus("failed");return false}
+ };
  const brandCode=name=>String(name||"АЗС").replace(/[^\p{L}\p{N}]+/gu," ").split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase().slice(0,3)||"АЗС";
  const weatherLoc=()=>{const valid=x=>x&&typeof x.name==="string"&&Number.isFinite(x.latitude)&&x.latitude>=-90&&x.latitude<=90&&Number.isFinite(x.longitude)&&x.longitude>=-180&&x.longitude<=180;try{const primary=JSON.parse(localStorage.getItem("meteoWeatherLocation")||"null");if(valid(primary))return primary}catch(e){}try{const backup=JSON.parse(localStorage.getItem("meteoWeatherLocationBackup")||"null");if(valid(backup))return backup}catch(e){}return {name:"Київ",latitude:50.4501,longitude:30.5234}};
  const haversine=(a,b)=>{const r=6371,rad=x=>x*Math.PI/180,dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon),v=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return 2*r*Math.asin(Math.sqrt(v))};
@@ -8025,7 +8040,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
   const box=$("gsFuelNetworks");if(!box)return;const ru=isRu(),en=isEn(),names=availableNetworks(),chosen=selected();
   if(!names.length){box.textContent=en?"Network list is currently unavailable.":ru?"Список сетей пока недоступен.":"Список мереж поки недоступний.";return}
   box.innerHTML="";
-  names.forEach(name=>{const label=document.createElement("label");label.className="fuel-network-option";const input=document.createElement("input");input.type="checkbox";input.value=name;input.checked=chosen.includes(name);const text=document.createElement("span");text.textContent=name;input.addEventListener("change",()=>{const set=new Set(selected());if(input.checked)set.add(name);else set.delete(name);settings.fuelNetworks=[...set];writeSettings();renderPrices()});label.append(input,text);box.append(label)})
+  names.forEach(name=>{const label=document.createElement("label");label.className="fuel-network-option";const input=document.createElement("input");input.type="checkbox";input.value=name;input.checked=chosen.includes(name);const text=document.createElement("span");text.textContent=name;input.addEventListener("change",()=>{const previous=selected().slice(),set=new Set(previous);if(input.checked)set.add(name);else set.delete(name);settings.fuelNetworks=[...set];if(!writeSettings()){settings.fuelNetworks=previous;renderNetworkOptions();}renderPrices()});label.append(input,text);box.append(label)})
  }
  function networkPrice(network){
   if(!network)return null;
@@ -8294,7 +8309,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
   }
  }
  settings=readSettings();if(!settings.fuelType)settings.fuelType="a95";$("gsFuelType").value=currentFuel();
- $("gsFuelType").addEventListener("change",e=>{settings.fuelType=e.target.value;writeSettings();stations=stations.map(st=>({...st,price:stationPrice(st),priceFuel:currentFuel()}));renderPrices();renderFavoriteStations()});
+ $("gsFuelType").addEventListener("change",e=>{const previous=currentFuel();settings.fuelType=e.target.value;if(!writeSettings()){settings.fuelType=previous;e.target.value=previous;}stations=stations.map(st=>({...st,price:stationPrice(st),priceFuel:currentFuel()}));renderPrices();renderFavoriteStations()});
  window.addEventListener("meteo-language-change",updateLabels);
  $("gsLang").addEventListener("change",()=>setTimeout(updateLabels,0));
  $("gsMarketView").addEventListener("change",()=>setTimeout(()=>{$("fuelSettingsGroup").classList.toggle("market-hidden",readSettings().marketView!=="fuel")},0));

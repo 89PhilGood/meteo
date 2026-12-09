@@ -85,6 +85,8 @@ assert(/key\.startsWith\("dailyhub-philgood-shell-"\)/.test(serviceWorker), "Ser
 assert(/\["meteo-shell-v16", "meteo-shell-v17", "meteo-shell-v18"\]\.includes\(key\)/.test(serviceWorker), "Legacy cleanup must target only known DailyHub cache versions");
 assert(!/key\.startsWith\("meteo-shell-"\)/.test(serviceWorker), "Service worker must not delete unrelated origin-wide caches");
 assert(manifest.icons.some(icon => icon.src.split("?")[0] === "favicon-32.png" && icon.sizes === "32x32" && icon.type === "image/png"), "PWA manifest is missing the 32px PNG favicon");
+const pagesWorkflow = fs.readFileSync(".github/workflows/pages.yml", "utf8");
+assert(/cp [^\n]*favicon-32\\.png[^\n]*_site\//.test(pagesWorkflow), "GitHub Pages artifact must include the 32px PNG favicon referenced by the app and manifest");
 assert(/rel="icon"[^>]*type="image\/png"[^>]*favicon-32\.png/.test(html), "32px PNG favicon fallback link is missing");
 const favicon32 = fs.readFileSync("favicon-32.png");
 assert(favicon32.length > 100 && favicon32.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])), "32px favicon is not a valid PNG");

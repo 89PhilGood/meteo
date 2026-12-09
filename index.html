@@ -8111,7 +8111,11 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
 
  function ringAlarm(){stopSound();[["globalSettings","closeGlobalSettings"],["weatherDetailsModal","closeWeatherDetails"],["personalDateModal","personalDateClose"]].forEach(([modalId,closeId])=>{const openModal=$(modalId),closeButton=$(closeId);if(openModal?.classList.contains("open"))closeButton?.click()});if(modal.classList.contains("open"))hide();ring.classList.add("open");ring.setAttribute("aria-hidden","false");ringFocusRelease=window.meteoTrapFocus(ring,$("alarmStop"),card);if(alarm?.sound==="custom"){playSelectedSound(()=>{if(ring.classList.contains("open")&&!beepTimer){beep();beepTimer=setInterval(beep,6500)}})}else{beep();beepTimer=setInterval(beep,6500)}if(navigator.vibrate)navigator.vibrate([400,200,400,200,800]);} function stop(){ring.classList.remove("open");ring.setAttribute("aria-hidden","true");stopSound();if(ringFocusRelease){const release=ringFocusRelease;ringFocusRelease=null;release();}if(navigator.vibrate)navigator.vibrate(0)}
  $("alarmStop").addEventListener("click",stop);
- function checkAlarm(){if(!alarm?.enabled||ring.classList.contains("open"))return;const now=new Date(),key=now.toDateString()+" "+alarm.time;if(now.getHours().toString().padStart(2,"0")+":"+now.getMinutes().toString().padStart(2,"0")===alarm.time&&lastFired!==key){lastFired=key;ringAlarm()}}\n setInterval(checkAlarm,1000);\n document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkAlarm()});\n window.addEventListener("pageshow",checkAlarm);\n window.addEventListener("focus",checkAlarm);
+ function checkAlarm(){if(!alarm?.enabled||ring.classList.contains("open"))return;const now=new Date(),key=now.toDateString()+" "+alarm.time;if(now.getHours().toString().padStart(2,"0")+":"+now.getMinutes().toString().padStart(2,"0")===alarm.time&&lastFired!==key){lastFired=key;ringAlarm()}}
+ setInterval(checkAlarm,1000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkAlarm()});
+ window.addEventListener("pageshow",checkAlarm);
+ window.addEventListener("focus",checkAlarm);
  document.addEventListener("keydown",e=>{
   if(e.key!=="Escape")return;
   if(modal.classList.contains("open"))hide();

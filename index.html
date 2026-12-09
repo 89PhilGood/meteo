@@ -9255,6 +9255,20 @@ html[data-theme] #weatherCard #globalSettingsBtn:focus-visible .settings-icon {
   }
 }
 
+/* On very short landscape screens, keep the settings button in document flow.
+   A fixed button otherwise covers the last fuel-price rows while the page scrolls. */
+@media screen and (orientation:landscape) and (max-height:340px) and (max-width:1099px) {
+  html.device-mobile body #globalSettingsBtn,
+  html.device-tablet body #globalSettingsBtn,
+  html.device-desktop body #globalSettingsBtn {
+    position:static!important;
+    top:auto!important; right:auto!important; bottom:auto!important; left:auto!important;
+    display:flex!important; align-items:center!important; justify-content:center!important;
+    width:40px!important; min-width:40px!important; height:40px!important; min-height:40px!important;
+    margin:10px max(10px,env(safe-area-inset-right)) 10px auto!important;
+  }
+}
+
 /* Calendar heading stays readable; controls keep their own space. */
 html[class] body .card-calendar .calendar-head {
   display:flex!important; flex-wrap:nowrap!important; align-items:center!important;

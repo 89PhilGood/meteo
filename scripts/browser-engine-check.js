@@ -18,7 +18,7 @@ try{await page.goto(base,{waitUntil:"domcontentloaded",timeout:20000});await pag
 const statusBar=await page.evaluate(()=>{
  const bar=document.querySelector(".bottom-bar"),alert=document.getElementById("airAlertStatus"),updated=document.getElementById("lastUpdateChip");
  if(!bar||!alert)return {missing:true};
- const samples=["🔴 ТРИВОГА","🟡 ЗАГРОЗА","🟢 БЕЗ ТРИВОГИ","⚠ НЕМАЄ ДАНИХ","🟢 НЕТ ТРЕВОГИ","⚠ NO DATA"];
+ const samples=["🔴 ТРИВОГА","🟡 ЗАГРОЗА","🟢 БЕЗ ТРИВОГИ","⚠ НЕМАЄ ДАНИХ","🟢 НЕТ ТРЕВОГИ","⚠ NO DATA","⚠ ТРИВОГА*","⚠ ЗАГРОЗА*","⚠ ДАНІ ЗАСТАРІЛІ"];
  const cases=samples.map(label=>{
   alert.textContent=label;
   const r=alert.getBoundingClientRect(),s=getComputedStyle(alert),range=document.createRange();

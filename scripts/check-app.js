@@ -59,7 +59,7 @@ assert(appleTouchIcon.readUInt32BE(16) === 180 && appleTouchIcon.readUInt32BE(20
 const serviceWorker = fs.readFileSync("service-worker.js", "utf8");
 assert(/meteo-shell-v14/.test(serviceWorker), "Service worker cache version was not updated");
 assert(/return cached \|\| response/.test(serviceWorker), "App assets do not fall back to cache on HTTP errors");
-assert(!/await cache\\.put\\((?:request|cacheKey), response\\.clone\\(\\)\\);/.test(serviceWorker), "Runtime cache quota errors must not discard a successful network response");
+assert((serviceWorker.match(/try \\{ await cache\\.put\\((?:request|cacheKey), response\\.clone\\(\\)\\); \\} catch \\(cacheError\\) \\{\\}/g)||[]).length===3, "Runtime cache writes must be best-effort so quota errors do not discard successful network responses");
 assert(/apple-touch-icon\\.png/.test(serviceWorker), "Apple touch icon is not included in service-worker asset caching");
 assert(/const appShell = await cache.match\(self.registration.scope\)/.test(serviceWorker), "Offline navigation shell fallback is missing");
 assert((serviceWorker.match(/const appShell = await cache.match\(self\.registration\.scope\)/g)||[]).length >= 2, "Offline shell fallback must cover both network failures and HTTP error responses");

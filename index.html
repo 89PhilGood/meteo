@@ -7755,7 +7755,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
  });
  const panel=$("globalSettings");
  let settingsFocusRelease=null;
- $("globalSettingsBtn").addEventListener("click",()=>{panel.classList.add("open");panel.setAttribute("aria-hidden","false");settingsFocusRelease=window.meteoTrapFocus(panel,$("closeGlobalSettings"),$("globalSettingsBtn"))});
+ $("globalSettingsBtn").addEventListener("click",()=>{if(panel.classList.contains("open"))return;panel.classList.add("open");panel.setAttribute("aria-hidden","false");settingsFocusRelease=window.meteoTrapFocus(panel,$("closeGlobalSettings"),$("globalSettingsBtn"))});
  const close=()=>{panel.classList.remove("open");panel.setAttribute("aria-hidden","true");if(settingsFocusRelease){const release=settingsFocusRelease;settingsFocusRelease=null;release();}};
  $("closeGlobalSettings").addEventListener("click",close);
  panel.addEventListener("click",e=>{if(e.target===panel)close()});
@@ -7868,7 +7868,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
   document.getElementById("dailyTitle").textContent=en()?"5-day forecast":r?"Прогноз на 5 дней":"Прогноз на 5 днів";
   open.textContent=en()?"5-day forecast":r?"Прогноз на 5 дней":"Прогноз на 5 днів";
  };
- const show=()=>{updateLabels();modal.classList.add("open");modal.setAttribute("aria-hidden","false");releaseFocus=window.meteoTrapFocus(modal,close,open)};
+ const show=()=>{if(modal.classList.contains("open"))return;updateLabels();modal.classList.add("open");modal.setAttribute("aria-hidden","false");releaseFocus=window.meteoTrapFocus(modal,close,open)};
  const hide=()=>{modal.classList.remove("open");modal.setAttribute("aria-hidden","true");if(releaseFocus){const release=releaseFocus;releaseFocus=null;release();}};
  updateLabels();
  window.addEventListener("meteo-language-change",updateLabels);
@@ -7970,7 +7970,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
   time.value=alarm?.time||"07:00";soundSelect.value=alarm?.sound||"classic";
  }
  window.addEventListener("meteo-language-change",render);
- function show(){render();modal.classList.add("open");modal.setAttribute("aria-hidden","false");alarmFocusRelease=window.meteoTrapFocus(modal,time,card)}
+ function show(){if(modal.classList.contains("open"))return;render();modal.classList.add("open");modal.setAttribute("aria-hidden","false");alarmFocusRelease=window.meteoTrapFocus(modal,time,card)}
  function hide(){modal.classList.remove("open");modal.setAttribute("aria-hidden","true");if(alarmFocusRelease){const release=alarmFocusRelease;alarmFocusRelease=null;release();}}
  function save(){
   try{

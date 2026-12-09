@@ -16,6 +16,29 @@ const profiles=[
 (async()=>{await new Promise(r=>server.listen(0,"127.0.0.1",r));const base="http://127.0.0.1:"+server.address().port+"/",fail=[];let count=0;
 try{for(const e of [{n:"Chromium",t:chromium},{n:"Firefox",t:firefox},{n:"WebKit",t:webkit}]){const b=await e.t.launch({headless:true});try{for(const p of profiles){const c=await b.newContext({viewport:{width:p.w,height:p.h},userAgent:p.ua,serviceWorkers:"block"}),page=await c.newPage(),errs=[];page.on("pageerror",x=>errs.push(x.message));await page.addInitScript(()=>{try{localStorage.setItem("meteoBentoSettings",JSON.stringify({...JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}"),marketView:"rates"}))}catch(_){}});await page.route("**/*",r=>r.request().url().startsWith(base)?r.continue():r.abort());
 try{await page.goto(base,{waitUntil:"domcontentloaded",timeout:20000});await page.waitForTimeout(500);
+await page.evaluate(()=>scrollTo(0,0));
+await page.locator(".card-clock").click({timeout:5000});
+await page.locator("#alarmModal.open").waitFor({state:"visible",timeout:5000});
+const alarmLayout=await page.evaluate(()=>{
+ const modal=document.getElementById("alarmModal"),sheet=modal.querySelector(".alarm-sheet"),time=document.getElementById("alarmTime"),save=document.getElementById("alarmSave"),off=document.getElementById("alarmOff"),close=document.getElementById("alarmClose");
+ const rect=e=>{const r=e.getBoundingClientRect();return{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}};
+ const before={modal:rect(modal),sheet:rect(sheet),time:rect(time),save:rect(save),off:rect(off),close:rect(close),scrollHeight:sheet.scrollHeight,clientHeight:sheet.clientHeight,scrollWidth:sheet.scrollWidth,clientWidth:sheet.clientWidth};
+ sheet.scrollTop=sheet.scrollHeight;
+ const after={scrollTop:sheet.scrollTop,scrollHeight:sheet.scrollHeight,clientHeight:sheet.clientHeight,sheet:rect(sheet),save:rect(save),off:rect(off),close:rect(close),viewportHeight:innerHeight};
+ const buttons=[save,off,close].map(e=>({id:e.id,insideSheet:e.getBoundingClientRect().left>=sheet.getBoundingClientRect().left-1&&e.getBoundingClientRect().right<=sheet.getBoundingClientRect().right+1,width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height}));
+ const textNodes=[...sheet.querySelectorAll(".alarm-kicker,.alarm-time-caption,.alarm-time-hint,.alarm-file-label,.alarm-sound-status,.alarm-note p")].map(e=>{const r=e.getBoundingClientRect();return{className:e.className,scrollWidth:e.scrollWidth,clientWidth:e.clientWidth,scrollHeight:e.scrollHeight,clientHeight:e.clientHeight,rect:{left:r.left,right:r.right,top:r.top,bottom:r.bottom},withinSheet:r.left>=sheet.getBoundingClientRect().left-1&&r.right<=sheet.getBoundingClientRect().right+1}});
+ return{visible:getComputedStyle(modal).display!=="none"&&modal.getAttribute("aria-hidden")==="false",before,after,buttons,textNodes};
+});
+if(!alarmLayout.visible)fail.push(e.n+"/"+p.name+": alarm modal did not become visible");
+if(alarmLayout.before.sheet.width<=0||alarmLayout.before.sheet.left< -1||alarmLayout.before.sheet.right>p.w+1)fail.push(e.n+"/"+p.name+": alarm sheet exceeds viewport horizontally "+JSON.stringify(alarmLayout.before.sheet));
+if(alarmLayout.before.scrollWidth>alarmLayout.before.clientWidth+1)fail.push(e.n+"/"+p.name+": alarm sheet has horizontal overflow "+JSON.stringify(alarmLayout.before));
+if(alarmLayout.before.time.width<=0||alarmLayout.before.save.width<=0||alarmLayout.before.off.width<=0||alarmLayout.before.close.width<=0)fail.push(e.n+"/"+p.name+": alarm controls have zero width");
+if(alarmLayout.buttons.some(x=>!x.insideSheet))fail.push(e.n+"/"+p.name+": alarm action button escapes sheet "+JSON.stringify(alarmLayout.buttons));
+if(alarmLayout.textNodes.some(x=>!x.withinSheet||x.scrollWidth>x.clientWidth+2||x.scrollHeight>x.clientHeight+2))fail.push(e.n+"/"+p.name+": alarm text clips or overflows "+JSON.stringify(alarmLayout.textNodes));
+if(alarmLayout.after.scrollHeight>alarmLayout.after.clientHeight+1&&alarmLayout.after.scrollTop<=0)fail.push(e.n+"/"+p.name+": alarm sheet cannot scroll to its actions");
+if(alarmLayout.after.close.bottom>alarmLayout.after.viewportHeight+1)fail.push(e.n+"/"+p.name+": alarm close action remains below viewport after scrolling "+JSON.stringify(alarmLayout.after));
+await page.locator("#alarmClose").click({timeout:5000});
+await page.locator("#alarmModal.open").waitFor({state:"hidden",timeout:5000});
 const statusBar=await page.evaluate(()=>{
  const bar=document.querySelector(".bottom-bar"),alert=document.getElementById("airAlertStatus"),updated=document.getElementById("lastUpdateChip");
  if(!bar||!alert)return {missing:true};

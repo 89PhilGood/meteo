@@ -64,6 +64,8 @@ assert(/Cached station list \(may be outdated\)/.test(html), "Nearby station sta
 assert(/WEATHER_CACHE_STATUS_KEY = "meteoWeatherUsingCache"/.test(html), "Weather cache status is not persisted across reloads");
 assert(/Cached data • last update: /.test(html) && /Данные из кэша • обновлено: /.test(html) && /Дані з кешу • оновлено: /.test(html), "Weather cached-data status is not clearly localized");
 assert(/renderWeatherUpdated\(updated,usedWeatherCache\)/.test(html), "Weather update renderer does not receive the actual cache state");
+assert(/const setRateNote = \(id,dateText\) =>/.test(html) && /el\.dataset\.cached=usedCache\?"true":"false"/.test(html), "NBU cached-rate state is not disclosed or exposed for styling");
+assert(/en\?"Cached • ":ru\?"Кэш • ":"Кеш • "/.test(html), "NBU cached-rate label is not localized");
 assert(/WEATHER_CACHE_STATUS_KEY\)==="1"/.test(html), "Weather cache status is not restored after reload or language change");
 assert(/Date\.now\(\)-cached\.time<7\*24\*60\*60\*1000/.test(html), "Nearby station fallback cache has no seven-day expiry");
 console.log("DailyHub checks passed:", scriptCount, "scripts;", styleCount, "styles;", ids.length, "unique IDs.");

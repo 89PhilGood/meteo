@@ -7036,7 +7036,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
         const en=getLang()==="en",ru=getLang()==="ru";
         renderCalendar(new Date());
         renderMoonPhase();
-        renderWeatherUpdated(localStorage.getItem(WEATHER_UPDATED_KEY),localStorage.getItem(WEATHER_CACHE_STATUS_KEY)==="1");
+        try{renderWeatherUpdated(localStorage.getItem(WEATHER_UPDATED_KEY),localStorage.getItem(WEATHER_CACHE_STATUS_KEY)==="1");}catch(e){renderWeatherUpdated(null);}
         if(latestWeatherData){
           const en=getLang()==="en",ru=getLang()==="ru";
           const city=en&&/^(київ|kyiv)$/i.test(weatherLocation.name)?"Kyiv":weatherLocation.name;

@@ -134,7 +134,7 @@ assert(!/meteo-weather-location-change",\(\)=>\{[^}]*weatherLocation=loadWeather
 assert(/City selected for this session only: browser storage is unavailable\./.test(html), "Weather city selection does not warn when neither storage record can be saved");
 assert(/City saved, but its backup could not be updated\./.test(html), "Weather city selection does not report backup write failures");
 assert(/const FAV_KEY="meteoFuelFavoriteStations",FAV_BACKUP_KEY="meteoFuelFavoriteStationsBackup"/.test(html), "Favorite fuel stations backup key is missing");
-assert(/return read\(FAV_KEY\)\|\|read\(FAV_BACKUP_KEY\)\|\|\[\]/.test(html), "Favorite fuel stations do not recover from their backup");
+assert(/const getFavorites=\(\)=>\{const read=key=>\{try\{const value=JSON\.parse\(localStorage\.getItem\(key\)\|\|"null"\);if\(!Array\.isArray\(value\)\)return null;const valid=value\.filter\(item=>item&&typeof item==="object"&&item\.id!==undefined&&item\.id!==null\);return value\.length&&!valid\.length\?null:valid/.test(html) && /return read\(FAV_KEY\)\|\|read\(FAV_BACKUP_KEY\)\|\|\[\]/.test(html), "Favorite fuel stations must recover from backup when the primary list is malformed, while preserving an intentionally empty list");
 assert(/id="gsFuelStorageStatus" role="status" aria-live="polite"/.test(html), "Fuel storage failures have no accessible status region");
 assert(/const setFavorites=a=>\{[\s\S]*?return true;[\s\S]*?return false/.test(html), "Favorite station saves do not report storage success or failure");
 assert(/Fuel settings could not be saved\./.test(html) && /Не удалось сохранить настройки топлива\./.test(html), "Fuel settings storage failures are not reported in English and Russian");

@@ -32,7 +32,7 @@ self.addEventListener("fetch", event => {
       try {
         const response = await fetch(new Request(request, { cache: "no-store" }));
         if (response && response.ok) {
-          await cache.put(request, response.clone());
+          try { await cache.put(request, response.clone()); } catch (cacheError) {}
           return response;
         }
         const cached = await cache.match(request, { ignoreSearch: true });
@@ -52,7 +52,7 @@ self.addEventListener("fetch", event => {
       try {
         const response = await fetch(new Request(request, { cache: "no-store" }));
         if (!response || !response.ok) throw new Error("Data feed request failed");
-        await cache.put(cacheKey, response.clone());
+        try { await cache.put(cacheKey, response.clone()); } catch (cacheError) {}
         return response;
       } catch (error) {
         const cached = await cache.match(cacheKey);
@@ -69,7 +69,7 @@ self.addEventListener("fetch", event => {
       const response = await fetch(new Request(request, { cache: "no-store" }));
       if (response && response.ok) {
         const cache = await caches.open(CACHE_NAME);
-        await cache.put(request, response.clone());
+        try { await cache.put(request, response.clone()); } catch (cacheError) {}
         return response;
       }
       const cache = await caches.open(CACHE_NAME);

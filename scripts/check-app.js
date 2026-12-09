@@ -70,6 +70,7 @@ assert(/WEATHER_CACHE_STATUS_KEY = "meteoWeatherUsingCache"/.test(html), "Weathe
 assert(/const ALARM_KEY="meteoAlarm",ALARM_BACKUP_KEY="meteoAlarmBackup"/.test(html), "Alarm backup key is missing");
 assert(/readAlarmRecord\(ALARM_KEY\)\|\|readAlarmRecord\(ALARM_BACKUP_KEY\)/.test(html), "Alarm does not recover a valid backup when the primary record is damaged");
 assert(/typeof value\.enabled==="boolean"/.test(html) && /\^\(\[01\]\\d\|2\[0-3\]\):\[0-5\]\\d\$/.test(html), "Alarm recovery does not validate its enabled state and 24-hour time");
+assert(/\["classic","digital","gentle","sunrise","raindrop","cosmos","custom"\]\.includes\(value\.sound\)/.test(html), "Alarm recovery does not validate the saved sound against supported options");
 assert(/localStorage\.setItem\(ALARM_KEY,serialized\)[\s\S]*?localStorage\.setItem\(ALARM_BACKUP_KEY,serialized\)/.test(html), "Alarm save does not update its separate backup");
 assert(/catch\(e\)\{alarm=lastSavedAlarm\?\{\.\.\.lastSavedAlarm\}:null;render\(\);status\.textContent=msg\(/.test(html), "Alarm save failure does not restore the last saved state and report the error");
 assert(/if\(!window\.indexedDB\)\{reject\(new Error\("IndexedDB unavailable"\)\);return\}/.test(html) && /Could not open audio file/.test(html), "Custom alarm audio does not handle unavailable IndexedDB");

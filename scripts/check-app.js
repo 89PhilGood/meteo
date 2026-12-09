@@ -200,5 +200,6 @@ assert(/\.bottom-bar \.ticker-track\s*\{ display:block!important; \}/.test(html)
 assert(/globalSettingsBtn"\)\.addEventListener\("click",\(\)=>\{if\(panel\.classList\.contains\("open"\)\)return;/.test(html), "Repeated settings-panel open actions must not stack focus traps");
 assert(/const show=\(\)=>\{if\(modal\.classList\.contains\("open"\)\)return;updateLabels\(\);/.test(html), "Repeated weather-modal open actions must not stack focus traps");
 assert(/function show\(\)\{if\(modal\.classList\.contains\("open"\)\)return;render\(\);/.test(html), "Repeated alarm-modal open actions must not stack focus traps");
+assert(/function ringAlarm\(\)\{stopSound\(\);\[\["globalSettings","closeGlobalSettings"\],\["weatherDetailsModal","closeWeatherDetails"\],\["personalDateModal","personalDateClose"\]\]/.test(html), "Alarm ringing must close other modal dialogs and release their focus traps");
 
 console.log("DailyHub checks passed:", scriptCount, "scripts;", styleCount, "styles;", ids.length, "unique IDs.");

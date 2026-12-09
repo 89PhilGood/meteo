@@ -107,6 +107,7 @@ assert(clockSyncSection.includes("secBar.style.animationDelay=") && clockSyncSec
 assert(/window\.requestAnimationFrame\(runAnalogClockFrame\)/.test(html) && /window\.cancelAnimationFrame\(analogFrame\)/.test(html) && /meteo-clock-style-change/.test(html), "Analog clock hands must animate smoothly only while the analog face is active and visible");
 assert(/syncClockSecondBarAnimation\(\)/.test(html) && /document\.addEventListener\("visibilitychange"/.test(html), "Clock progress must resynchronize to wall time after returning from a background tab");
 assert(/window\.addEventListener\("pagehide"/.test(html) && /window\.addEventListener\("pageshow"/.test(html) && /cancelAnimationFrame\(analogFrame\)/.test(html), "Clock animations must stop cleanly before page suspension and restart after page restoration");
+assert(/const reducedMotion=window\.matchMedia\("\(prefers-reduced-motion: reduce\)"\)\.matches/.test(html) && /if\(isAnalog&&reducedMotion\)updateAnalogHands\(new Date\(\)\)/.test(html), "Analog clock must honor reduced-motion preferences without freezing its displayed time");
 
 assert(/id="dailyhub-settings-theme-colors"/.test(html), "Settings gear does not use active theme styling");
 assert(/html\[data-theme\] #globalSettingsBtn[\s\S]*?background:var\(--chip-bg\)!important;[\s\S]*?color:var\(--accent\)!important;/.test(html), "Settings gear colors are not bound to theme variables");

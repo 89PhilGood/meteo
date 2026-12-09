@@ -6101,8 +6101,10 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
         // Forecast sections are optional: a partial hourly/daily response must not hide valid current conditions.
         if(data.hourly!==undefined&&(!data.hourly||typeof data.hourly!=="object"||Array.isArray(data.hourly)))return false;
         if(data.daily!==undefined&&(!data.daily||typeof data.daily!=="object"||Array.isArray(data.daily)))return false;
+        if(data.hourly&&data.hourly.time!==undefined&&(!Array.isArray(data.hourly.time)||data.hourly.time.some(v=>typeof v!=="string"||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v)||!Number.isFinite(Date.parse(v)))))return false;
         if(data.hourly&&data.hourly.precipitation_probability!==undefined&&(!Array.isArray(data.hourly.precipitation_probability)||data.hourly.precipitation_probability.some(v=>v!==null&&(!Number.isFinite(v)||v<0||v>100))))return false;
         if(data.daily&&data.daily.time!==undefined&&(!Array.isArray(data.daily.time)||data.daily.time.some(v=>typeof v!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(v))))return false;
+        if(data.daily&&["temperature_2m_max","temperature_2m_min","weather_code","sunrise","sunset"].some(key=>data.daily[key]!==undefined&&!Array.isArray(data.daily[key])))return false;
         return true;
       }
       function weatherTemp(value){return typeof value==="number"&&Number.isFinite(value)?(value>0?"+":"")+Math.round(value)+"°":"--°";}

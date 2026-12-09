@@ -6482,7 +6482,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
           el.hidden=false;
         };
         const rateNote = (dateText) => {
-          if (!dateText) return en ? "NBU exchange rate" : "Курс НБУ";
+          if (!dateText) return en ? "NBU exchange rate" : ru ? "Курс НБУ" : "Курс НБУ";
           const parts = dateText.split(".");
           const rateDate = parts.length === 3 ? new Date(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0])) : null;
           const today = new Date();
@@ -6490,17 +6490,24 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
           if (rateDate && !Number.isNaN(rateDate.getTime()) && rateDate > today) {
             return (en ? "Effective from " : ru ? "Действует с " : "Діє з ") + parts.slice(0, 2).join(".");
           }
-          return (en ? "NBU rate as of " : "Курс НБУ на ") + dateText;
+          return (en ? "NBU rate as of " : ru ? "Курс НБУ на " : "Курс НБУ на ") + dateText;
+        };
+        const setRateNote = (id,dateText) => {
+          const el=document.getElementById(id);
+          if(!el)return;
+          const cachedPrefix=usedCache?(en?"Cached • ":ru?"Кэш • ":"Кеш • "):"";
+          el.textContent=cachedPrefix+rateNote(dateText);
+          el.dataset.cached=usedCache?"true":"false";
         };
 
         if (usd && typeof usd.rate === "number") {
           document.getElementById("usdRate").textContent = usd.rate.toFixed(2) + (en ? " UAH" : " грн");
-          document.getElementById("usdNote").textContent = rateNote(usd.exchangedate);
+          setRateNote("usdNote",usd.exchangedate);
           renderTrend("usdTrend",usd.rate,previousRates.USD);
         }
         if (eur && typeof eur.rate === "number") {
           document.getElementById("eurRate").textContent = eur.rate.toFixed(2) + (en ? " UAH" : " грн");
-          document.getElementById("eurNote").textContent = rateNote(eur.exchangedate);
+          setRateNote("eurNote",eur.exchangedate);
           renderTrend("eurTrend",eur.rate,previousRates.EUR);
         }
         return usedCache;

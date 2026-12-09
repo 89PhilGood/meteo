@@ -125,6 +125,23 @@ jobs:
               json.dump(out, file, ensure_ascii=False, separators=(",", ":"))
           PY
 
+      - name: Stamp application build version
+        env:
+          BUILD_ID: ${{ github.sha }}
+        run: |
+          python - <<'PY'
+          import os, re
+          path = "index.html"
+          with open(path, encoding="utf-8") as file:
+              html = file.read()
+          pattern = r'(<meta\s+name=["\']meteo-build["\']\s+content=["\'])[^"\']+(["\']\s*/?>)'
+          html, count = re.subn(pattern, lambda match: match.group(1) + os.environ["BUILD_ID"][:12] + match.group(2), html, count=1, flags=re.IGNORECASE)
+          if count != 1:
+              raise SystemExit("Could not stamp meteo-build metadata")
+          with open(path, "w", encoding="utf-8") as file:
+              file.write(html)
+          print("Stamped DailyHub build:", os.environ["BUILD_ID"][:12])
+          PY
       - name: Run application regression checks
         run: npm test
 

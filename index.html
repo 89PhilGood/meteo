@@ -7897,8 +7897,9 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
  async function loadMusic(){try{const db=await dbPromise;customBlob=await new Promise((resolve,reject)=>{const q=db.transaction("audio").objectStore("audio").get("custom");q.onsuccess=()=>resolve(q.result||null);q.onerror=()=>reject(q.error)});if(customBlob){if(customAudioUrl)URL.revokeObjectURL(customAudioUrl);customAudioUrl=URL.createObjectURL(customBlob);customAudio.src=customAudioUrl;customAudio.load()}}catch(e){customBlob=null;soundStatus.textContent=msg("Не вдалося відкрити аудіофайл","Не удалось открыть аудиофайл","Could not open audio file")}}
  async function chooseMusic(file){
   if(!file)return;
-  if(!file.type.startsWith("audio/")){soundStatus.textContent=msg("Потрібен аудіофайл","Нужен аудиофайл","Choose an audio file");return}
-  if(file.size>15*1024*1024){soundStatus.textContent=msg("Файл більший за 15 МБ. Виберіть менший.","Файл больше 15 МБ. Выберите файл поменьше.","File is larger than 15 MB. Choose a smaller file.");musicFile.value="";return}
+  const extension=String(file.name||"").split(".").pop().toLowerCase(),allowedTypes=["audio/mpeg","audio/mp3","audio/mp4","audio/m4a","audio/x-m4a","audio/wav","audio/x-wav","audio/wave","audio/vnd.wave","application/octet-stream"];
+  if(!["mp3","m4a","wav"].includes(extension)||(file.type&&!allowedTypes.includes(file.type.toLowerCase()))){soundStatus.textContent=msg("Підтримуються лише MP3, M4A та WAV","Поддерживаются только MP3, M4A и WAV","Only MP3, M4A and WAV files are supported");musicFile.value="";return}
+  if(file.size===0||file.size>15*1024*1024){soundStatus.textContent=msg("Файл порожній або більший за 15 МБ. Виберіть інший.","Файл пустой или больше 15 МБ. Выберите другой.","File is empty or larger than 15 MB. Choose another file.");musicFile.value="";return}
   try{await storeMusic(file);await loadMusic();alarm={...(alarm||{time:"07:00",enabled:false}),sound:"custom"};soundSelect.value="custom";soundStatus.textContent=msg("Музику завантажено: ","Музыка загружена: ","Audio loaded: ")+file.name;save()}
   catch(e){soundStatus.textContent=msg("Не вдалося зберегти файл у пам’яті браузера","Не удалось сохранить файл в памяти браузера","Could not save the audio file in browser storage")}
  }

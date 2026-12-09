@@ -1,4 +1,4 @@
-const CACHE_NAME = "meteo-shell-v12";
+const CACHE_NAME = "meteo-shell-v13";
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
@@ -25,7 +25,7 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
 
   const dataRequest = url.pathname.endsWith("/fuel-prices.json");
-  const appAsset = /\/(manifest\.webmanifest|favicon\.svg)$/.test(url.pathname);
+  const appAsset = /\/(manifest\.webmanifest|favicon\.svg|apple-touch-icon\.png)$/.test(url.pathname);
   if (appAsset) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);

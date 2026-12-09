@@ -44,9 +44,12 @@ assert(gearHoverRules.length >= 2 && gearHoverRules.every(rule => /outline:\s*2p
 assert(html.includes("0 0 22px color-mix(in srgb,var(--accent) 28%,transparent)!important;"), "Settings gear hover glow is not theme-aware");
 assert(manifest.name === "DailyHub by PhilGood", "PWA manifest name is incorrect");
 assert(manifest.start_url === "./" && manifest.scope === "./", "PWA scope/start URL is incorrect");
+assert(manifest.icons.some(icon => icon.src === "apple-touch-icon.png" && icon.sizes === "180x180" && icon.type === "image/png"), "PWA manifest is missing the 180px Apple touch icon");
+assert(/rel="apple-touch-icon"[^>]*apple-touch-icon\.png/.test(html), "Apple touch icon link is missing");
 const serviceWorker = fs.readFileSync("service-worker.js", "utf8");
-assert(/meteo-shell-v12/.test(serviceWorker), "Service worker cache version was not updated");
+assert(/meteo-shell-v13/.test(serviceWorker), "Service worker cache version was not updated");
 assert(/return cached \|\| response/.test(serviceWorker), "App assets do not fall back to cache on HTTP errors");
+assert(/apple-touch-icon\\.png/.test(serviceWorker), "Apple touch icon is not included in service-worker asset caching");
 assert(/const appShell = await cache.match\(self.registration.scope\)/.test(serviceWorker), "Offline navigation shell fallback is missing");
 assert(/stationDataStale=true/.test(html), "Nearby stations do not preserve a stale cache on network failure");
 assert(/Cached station list \(may be outdated\)/.test(html), "Nearby station stale-cache state is not disclosed");

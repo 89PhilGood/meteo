@@ -77,6 +77,13 @@ assert(/const SETTINGS_KEY="meteoBentoSettings",SETTINGS_BACKUP_KEY="meteoBentoS
 assert(/readSettingsRecord\(SETTINGS_KEY\)\|\|readSettingsRecord\(SETTINGS_BACKUP_KEY\)/.test(html), "Settings loader does not recover from a malformed primary record using its backup");
 assert(/localStorage\.setItem\(SETTINGS_KEY,serialized\)/.test(html) && /try\{localStorage\.setItem\(SETTINGS_BACKUP_KEY,serialized\)\}catch\(e\)\{\}/.test(html), "Settings save does not maintain a separate backup without failing the primary save");
 assert(/readSettingsRecord\(SETTINGS_KEY\)\|\|readSettingsRecord\(SETTINGS_BACKUP_KEY\)\|\|\{\}/.test(html), "Settings save does not preserve valid backup data when the primary record is damaged");
+assert(/WEATHER_LOCATION_KEY="meteoWeatherLocation",WEATHER_LOCATION_BACKUP_KEY="meteoWeatherLocationBackup"/.test(html) && /localStorage\.getItem\(WEATHER_LOCATION_BACKUP_KEY\)/.test(html), "Selected weather city does not recover from its backup");
+assert(/localStorage\.setItem\(WEATHER_LOCATION_KEY,serialized\)/.test(html) && /localStorage\.setItem\(WEATHER_LOCATION_BACKUP_KEY,serialized\)/.test(html), "Selected weather city does not maintain a separate backup");
+assert(/const FAV_KEY="meteoFuelFavoriteStations",FAV_BACKUP_KEY="meteoFuelFavoriteStationsBackup"/.test(html), "Favorite fuel stations backup key is missing");
+assert(/return read\(FAV_KEY\)\|\|read\(FAV_BACKUP_KEY\)\|\|\[\]/.test(html), "Favorite fuel stations do not recover from their backup");
+assert(/localStorage\.setItem\(FAV_KEY,serialized\)[\s\S]*?localStorage\.setItem\(FAV_BACKUP_KEY,serialized\)/.test(html), "Favorite fuel station saves do not update their backup");
+assert(/readSettingsRecord\(SETTINGS_KEY\)\|\|readSettingsRecord\(SETTINGS_KEY\+"Backup"\)\|\|\{\}/.test(html), "Fuel settings module does not recover the main settings backup");
+assert(/localStorage\.setItem\(SETTINGS_KEY\+"Backup",serialized\)/.test(html), "Fuel settings module does not refresh the settings backup");
 assert(/Cached data • last update: /.test(html) && /Данные из кэша • обновлено: /.test(html) && /Дані з кешу • оновлено: /.test(html), "Weather cached-data status is not clearly localized");
 assert(/renderWeatherUpdated\(updated,usedWeatherCache\)/.test(html), "Weather update renderer does not receive the actual cache state");
 assert(/const setRateNote = \(id,dateText\) =>/.test(html) && /el\.dataset\.cached=usedCache\?"true":"false"/.test(html), "NBU cached-rate state is not disclosed or exposed for styling");

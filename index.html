@@ -7636,7 +7636,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   }finally{
    clearTimeout(timeout);
    if(factController===controller)factController=null;
-   if(requestId===factRequestId){lastFactFetchAt=Date.now();writeFactStore();scheduleFactRotation();}
+   if(requestId===factRequestId){writeFactStore();scheduleFactRotation();}
   }
  }
  const showNextFact=()=>{

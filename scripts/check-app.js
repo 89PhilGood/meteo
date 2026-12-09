@@ -143,7 +143,7 @@ assert(/localStorage\.setItem\(WEATHER_LOCATION_KEY,serialized\)/.test(html) && 
 assert(/let primarySaved=false,backupSaved=false/.test(html), "Weather city selection does not track primary and backup storage independently");
 assert(/meteo-weather-location-change",\(\)=>\{weatherRequestId\+\+;if\(weatherController\)weatherController\.abort\(\);refreshAllData\(true\);\}\)/.test(html), "Weather location refresh must preserve the in-memory city when browser storage is unavailable");
 assert(/window\.addEventListener\("offline",showOfflineStatus\)/.test(html), "Losing the network must immediately show an offline status");
-assert(/if\(navigator\.onLine===false\)\{showOfflineStatus\(\);return;\}/.test(html), "Offline refreshes must avoid repeated network requests and preserve cached dashboard data");
+assert(/if\s*\(navigator\.onLine===false\)\{showOfflineStatus\(\);return;\}/.test(html), "Offline refreshes must avoid repeated network requests and preserve cached dashboard data");
 assert(/if\(weatherController\)weatherController\.abort\(\);[\s\S]*?if\(alertController\)alertController\.abort\(\)/.test(html), "Going offline must cancel in-flight weather and air-alert requests");
 assert(/if\(navigator\.onLine===false\)\{showOfflineStatus\(\);return;\}[\s\S]*?const now = new Date\(\)/.test(html), "An in-flight refresh must retain offline status instead of showing a false retry state");
 assert(/Offline • no saved weather data/.test(html) && /Нет интернета • нет сохранённых данных о погоде/.test(html) && /Немає інтернету • немає збережених даних про погоду/.test(html), "Offline status without a previous weather update must be clearly localized");

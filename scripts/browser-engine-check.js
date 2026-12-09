@@ -43,6 +43,20 @@ const alarmPersistence=await (async()=>{
  await page.locator("#alarmSave").click();
  const saved=await page.evaluate(()=>({primary:JSON.parse(localStorage.getItem("meteoAlarm")||"null"),backup:JSON.parse(localStorage.getItem("meteoAlarmBackup")||"null")}));
  await page.locator("#alarmClose").click({timeout:5000});
+await page.locator(".card-clock").focus();
+await page.keyboard.press("Enter");
+await page.locator("#alarmModal.open").waitFor({state:"visible",timeout:5000});
+const keyboardAlarm=await (async()=>{
+ const initial=await page.evaluate(()=>document.activeElement.id);
+ await page.keyboard.press("Shift+Tab");
+ const wrapped=await page.evaluate(()=>document.activeElement.id);
+ await page.keyboard.press("Escape");
+ await page.locator("#alarmModal.open").waitFor({state:"hidden",timeout:5000});
+ const returned=await page.evaluate(()=>document.activeElement.classList.contains("card-clock"));
+ return {initial,wrapped,returned};
+})();
+if(keyboardAlarm.initial!=="alarmTime"||keyboardAlarm.wrapped!=="alarmClose"||!keyboardAlarm.returned)fail.push(e.n+"/"+p.name+": alarm keyboard focus flow is incorrect "+JSON.stringify(keyboardAlarm));
+
  await page.locator(".card-clock").evaluate(el=>el.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,view:window})));
  await page.locator("#alarmModal.open").waitFor({state:"visible",timeout:5000});
  const reopened=await page.evaluate(()=>({time:document.getElementById("alarmTime").value,sound:document.getElementById("alarmSound").value}));

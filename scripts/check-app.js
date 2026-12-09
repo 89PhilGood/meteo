@@ -156,7 +156,7 @@ const bottomBar = html.slice(html.indexOf('<section class="ticker-card bottom-ba
 assert(bottomBar.includes('<div class="bottom-bar__left">') && bottomBar.includes('class="ticker-track"') && bottomBar.includes('class="bottom-bar__meta"'), "Bottom status bar must preserve its left, flexible center, and right metadata zones");
 assert(bottomBar.indexOf('id="lastUpdateChip"') < bottomBar.indexOf('id="globalSettingsBtn"'), "Settings button must immediately follow the last-updated chip in the metadata group");
 assert((html.match(/id="globalSettingsBtn"/g)||[]).length===1 && /class="bottom-bar__settings-btn"/.test(bottomBar), "There must be one settings button inside the bottom metadata group");
-assert(/class="bottom-bar__settings-label">Налаштування<\\/span>/.test(bottomBar), "Settings button must use the same labeled chip treatment as the last-updated status");
+assert(!bottomBar.includes("bottom-bar__settings-label"), "Settings button must remain icon-only");
 assert(/\.bottom-bar__settings-btn,[\\s\\S]*?height:26px!important;[\\s\\S]*?padding:0 9px!important;[\\s\\S]*?border-radius:999px!important;[\\s\\S]*?background:var\\(--chip-bg\\)!important;/.test(html), "Settings button must match the update chip's pill shape, dimensions, and theme surface");
 
 assert(/id="dailyhub-bottom-bar-settings"/.test(html) && /bottom-bar__meta\s*\{[\s\S]*?flex:0 0 auto!important/.test(html), "Bottom metadata group must remain fixed-size and not shrink");

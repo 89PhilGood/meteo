@@ -7686,7 +7686,8 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
  const readFactHistory=()=>{
   try{
    const data=JSON.parse(localStorage.getItem(FACT_HISTORY_KEY)||"[]");
-   return Array.isArray(data)?data.filter(x=>x&&typeof x.id==="string"&&x.id.length>0&&x.id.length<=300&&Number.isFinite(Number(x.at))&&Number(x.at)>0&&Number(x.at)<=Date.now()):[];
+   const cutoff=Date.now()-180*24*60*60*1000;
+   return Array.isArray(data)?data.filter(x=>x&&typeof x.id==="string"&&x.id.length>0&&x.id.length<=300&&Number.isFinite(Number(x.at))&&Number(x.at)>=cutoff&&Number(x.at)<=Date.now()):[];
   }catch(e){return []}
  };
  const saveFactHistory=(fact)=>{

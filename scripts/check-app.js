@@ -9,7 +9,7 @@ const pageVersionCheck = html.slice(html.indexOf("let pageVersionCheckPromise"),
 assert(pageVersionCheck.includes("if (document.hidden || pageVersionCheckPromise) return pageVersionCheckPromise;"), "App version checks must not overlap while one request is pending");
 assert(pageVersionCheck.includes("window.setTimeout(() => controller.abort(), 8000)") && pageVersionCheck.includes("signal:controller.signal"), "App version check requests must have an eight-second abort timeout");
 assert(pageVersionCheck.includes("finally {") && pageVersionCheck.includes("pageVersionCheckPromise = null;") && pageVersionCheck.includes("clearTimeout(timeout);"), "App version check lock and timeout must always be released");
-assert(/html\.match\(\/<meta\\s\+name=/.test(pageVersionCheck), "App version check must continue to parse the build metadata after adding request protection");
+assert(pageVersionCheck.includes('html.match(/<meta\s+name='), "App version check must continue to parse the build metadata after adding request protection");
 if (process.env.GITHUB_SHA) assert(buildMeta[1] === process.env.GITHUB_SHA.slice(0,12), "Application build version does not match the deployed commit");
 const manifest = JSON.parse(fs.readFileSync("manifest.webmanifest", "utf8"));
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);

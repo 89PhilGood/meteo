@@ -5691,23 +5691,26 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
     <div class="fuel-updated" id="fuelUpdated">Источники: Пальне UA и АЗС24</div>
   </section>
 
-  <section class="ticker-card">
-    <a class="alert-status unknown" id="airAlertStatus" href="https://tryvoha.online/" target="_blank" rel="noopener" aria-label="Статус повітряної тривоги">◌ Тривоги: завантаження</a>
-    <div class="ticker-label">LIVE</div>
+  <section class="ticker-card bottom-bar" aria-label="Статус і оновлення">
+    <div class="bottom-bar__left">
+      <a class="alert-status unknown" id="airAlertStatus" href="https://tryvoha.online/" target="_blank" rel="noopener" aria-label="Статус повітряної тривоги">◌ Тривоги: завантаження</a>
+      <div class="ticker-label">LIVE</div>
+    </div>
     <div class="ticker-track"><div id="output" class="custom-message">Дані оновлюються автоматично кожні 30 хвилин.</div></div>
-    <span class="chip muted" id="syncChip">● Автооновлення увімкнено</span>
-    <span class="chip muted" id="lastUpdateChip">Оновлено: --:--</span>
-    <button type="button" class="chip muted" id="refreshNowBtn">↻</button>
-    
+    <div class="bottom-bar__meta">
+      <button type="button" class="chip muted" id="refreshNowBtn" aria-label="Оновити зараз" title="Оновити зараз">↻</button>
+      <span class="chip muted" id="syncChip">● Автооновлення увімкнено</span>
+      <span class="chip muted" id="lastUpdateChip">Оновлено: --:--</span>
+      <button id="globalSettingsBtn" type="button" class="bottom-bar__settings-btn" aria-label="Налаштування" title="Налаштування">
+        <svg class="settings-icon bottom-bar__settings-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
   </section>
 
 </main>
-  <button id="globalSettingsBtn" type="button" aria-label="Открыть настройки" title="Настройки">
-    <svg class="settings-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="3"></circle>
-      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-    </svg>
-  </button>
 
 
 <div id="personalDateModal" aria-hidden="true">
@@ -9443,6 +9446,156 @@ html[class] body .dashboard>.ticker-card {
 }
 </style>
 
+
+<style id="dailyhub-bottom-bar-settings">
+/* Unified status bar: left alert/live, flexible ticker, fixed metadata group. */
+html body .ticker-card.bottom-bar {
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:0!important;
+  min-width:0!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+  padding:6px 10px!important;
+  background:var(--bar-bg,var(--card-bg))!important;
+  border:1px solid var(--bar-border,var(--card-border))!important;
+  color:var(--text-main)!important;
+}
+.bottom-bar__left {
+  display:flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  min-width:0!important;
+  white-space:nowrap!important;
+}
+.bottom-bar__left > * + * { margin-left:6px!important; }
+.bottom-bar__left #airAlertStatus {
+  flex:0 1 auto!important;
+  min-width:0!important;
+  max-width:clamp(88px,18vw,165px)!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+.bottom-bar .ticker-label {
+  flex:0 0 auto!important;
+  margin:0!important;
+  white-space:nowrap!important;
+}
+.bottom-bar .ticker-track {
+  display:block!important;
+  flex:1 1 auto!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:none!important;
+  margin:0 8px!important;
+  overflow:hidden!important;
+  white-space:nowrap!important;
+}
+.bottom-bar__meta {
+  display:flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  min-width:0!important;
+  white-space:nowrap!important;
+}
+.bottom-bar__meta > * {
+  flex:0 0 auto!important;
+  flex-shrink:0!important;
+}
+.bottom-bar__meta > * + * { margin-left:6px!important; }
+.bottom-bar__meta .chip {
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  height:26px!important;
+  min-height:26px!important;
+  padding:0 9px!important;
+  border-radius:999px!important;
+  background:var(--chip-bg)!important;
+  border:1px solid var(--chip-border,var(--card-border))!important;
+  color:var(--text-muted)!important;
+  font-size:11px!important;
+  line-height:1!important;
+  white-space:nowrap!important;
+  box-shadow:none!important;
+}
+.bottom-bar__settings-btn,
+html[data-theme] #globalSettingsBtn {
+  position:static!important;
+  inset:auto!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex:0 0 26px!important;
+  flex-shrink:0!important;
+  width:26px!important;
+  min-width:26px!important;
+  max-width:26px!important;
+  height:26px!important;
+  min-height:26px!important;
+  max-height:26px!important;
+  margin:0!important;
+  padding:0!important;
+  border:1px solid var(--chip-border,var(--card-border))!important;
+  border-radius:999px!important;
+  background:var(--chip-bg)!important;
+  color:var(--text-muted)!important;
+  box-shadow:none!important;
+  cursor:pointer!important;
+  transition:color .18s ease,border-color .18s ease,background-color .18s ease!important;
+  animation:none!important;
+}
+.bottom-bar__settings-icon {
+  display:block!important;
+  width:14px!important;
+  height:14px!important;
+  flex:0 0 14px!important;
+  color:currentColor!important;
+  stroke:currentColor!important;
+  animation:none!important;
+}
+.bottom-bar__settings-btn:hover,
+.bottom-bar__settings-btn:focus-visible,
+html[data-theme] #globalSettingsBtn:hover,
+html[data-theme] #globalSettingsBtn:focus-visible {
+  color:var(--accent)!important;
+  border-color:var(--accent)!important;
+  background:var(--card-bg)!important;
+  box-shadow:none!important;
+  outline:2px solid var(--accent)!important;
+  outline-offset:2px!important;
+}
+.bottom-bar__settings-btn:active { transform:scale(.96)!important; }
+@media screen and (max-width:700px) {
+  html body .ticker-card.bottom-bar { padding:5px 7px!important; }
+  .bottom-bar__left #airAlertStatus { max-width:clamp(76px,27vw,112px)!important; }
+  .bottom-bar .ticker-track { margin-left:6px!important; margin-right:6px!important; }
+  .bottom-bar__meta > * + * { margin-left:5px!important; }
+  .bottom-bar__meta #syncChip,
+  .bottom-bar__meta #refreshNowBtn { display:none!important; }
+  .bottom-bar__meta .chip { height:24px!important; min-height:24px!important; padding:0 7px!important; font-size:10px!important; }
+  .bottom-bar__settings-btn,
+  html[data-theme] #globalSettingsBtn {
+    flex-basis:24px!important; width:24px!important; min-width:24px!important;
+    max-width:24px!important; height:24px!important; min-height:24px!important;
+    max-height:24px!important;
+  }
+  .bottom-bar__settings-icon { width:13px!important; height:13px!important; flex-basis:13px!important; }
+}
+@media screen and (max-width:360px) {
+  .bottom-bar__left #airAlertStatus { max-width:76px!important; }
+  .bottom-bar .ticker-label { font-size:9px!important; }
+  .bottom-bar__meta #lastUpdateChip { max-width:92px!important; overflow:hidden!important; text-overflow:ellipsis!important; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .bottom-bar__settings-btn { transition:none!important; }
+}
+</style>
 </body>
 </html>
 

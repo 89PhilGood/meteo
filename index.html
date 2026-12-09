@@ -7993,8 +7993,11 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
  const readLanguageRecord=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");return value&&typeof value==="object"&&!Array.isArray(value)?value:null}catch(e){return null}};
  const lang=()=>{const primary=readLanguageRecord("meteoBentoSettings"),backup=readLanguageRecord("meteoBentoSettingsBackup"),supported=["uk","ru","en"];return supported.includes(primary?.lang)?primary.lang:supported.includes(backup?.lang)?backup.lang:"uk"};
  const ru=()=>lang()==="ru",en=()=>lang()==="en",msg=(uk,ruText,enText)=>en()?enText:ru()?ruText:uk;
+ const updateCardLabel=()=>card.setAttribute("aria-label",msg("Відкрити будильник","Открыть будильник","Open alarm"));
+ updateCardLabel();
  function render(){
   const r=ru(),e=en(),t=(uk,ruText,enText)=>e?enText:r?ruText:uk,indicator=$("alarmIndicator");
+  updateCardLabel();
   indicator.hidden=!alarm?.enabled;
   indicator.title=alarm?.enabled?t("Будильник увімкнено: ","Будильник включён: ","Alarm enabled: ")+alarm.time:t("Будильник вимкнено","Будильник выключен","Alarm disabled");
   indicator.setAttribute("aria-label",indicator.title);
@@ -8049,7 +8052,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
  musicFile.addEventListener("change",()=>chooseMusic(musicFile.files?.[0]));
  soundSelect.addEventListener("change",()=>{if(soundSelect.value==="custom"&&!customBlob){soundStatus.textContent=msg("Спочатку завантажте власний аудіофайл","Сначала загрузи свой аудиофайл","Upload your audio file first");soundSelect.value=alarm?.sound||"classic";return}alarm={...(alarm||{time:"07:00",enabled:false}),time:time.value||alarm?.time||"07:00",sound:soundSelect.value};save()});
 
- card.setAttribute("tabindex","0");card.setAttribute("role","button");card.setAttribute("aria-label","Открыть будильник");
+ card.setAttribute("tabindex","0");card.setAttribute("role","button");
  card.addEventListener("click",e=>{if(e.target.closest("button,a,input,select"))return;show()});
  card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();show()}});
  $("alarmSave").addEventListener("click",()=>{if(!time.value)return;alarm={time:time.value,enabled:true,sound:soundSelect.value||"classic"};lastFired="";save();});

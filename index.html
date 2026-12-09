@@ -7137,11 +7137,11 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
 (function(){
  const $=id=>document.getElementById(id);
  const defaults={theme:"dark",palette:"cyan",font:"system",scale:1,news:true,facts:true,feed:"tsn",speed:100,lang:"uk",church:true,customText:"",textColor:"",bgColor:"",customBg:"",marketView:"rates",clockStyle:"classic"};
+ const SETTINGS_KEY="meteoBentoSettings",SETTINGS_BACKUP_KEY="meteoBentoSettingsBackup";
+ const readSettingsRecord=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");return value&&typeof value==="object"&&!Array.isArray(value)?value:null}catch(e){return null}};
  let cfg={...defaults};
- try{
-  const stored=JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}");
-  if(stored&&typeof stored==="object"&&!Array.isArray(stored))cfg={...cfg,...stored};
- }catch(e){}
+ const initialSettings=readSettingsRecord(SETTINGS_KEY)||readSettingsRecord(SETTINGS_BACKUP_KEY);
+ if(initialSettings)cfg={...cfg,...initialSettings};
  const oneOf=(value,allowed,fallback)=>allowed.indexOf(value)>=0?value:fallback;
  cfg.theme=oneOf(cfg.theme,["dark","light"],defaults.theme);
  cfg.palette=oneOf(cfg.palette,["cyan","violet","emerald","rose","amber","ocean","mono","lavender","mint","coral","sand"],defaults.palette);
@@ -7161,11 +7161,13 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
  cfg.bgColor=typeof cfg.bgColor==="string"&&/^#[0-9a-f]{6}$/i.test(cfg.bgColor)?cfg.bgColor:"";
  cfg.customBg=typeof cfg.customBg==="string"&&new RegExp("^data:image/(jpeg|png|webp);base64,[a-z0-9+/]+=*$","i").test(cfg.customBg)?cfg.customBg:"";
  const save=()=>{try{
-  const stored=JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}");
-  const latest=stored&&typeof stored==="object"&&!Array.isArray(stored)?stored:{};
+  const latest=readSettingsRecord(SETTINGS_KEY)||readSettingsRecord(SETTINGS_BACKUP_KEY)||{};
   const merged={...latest,...cfg};
   ["fuelType","fuelNetworks"].forEach(key=>{if(Object.prototype.hasOwnProperty.call(latest,key))merged[key]=latest[key];else delete merged[key]});
-  localStorage.setItem("meteoBentoSettings",JSON.stringify(merged));return true
+  const serialized=JSON.stringify(merged);
+  localStorage.setItem(SETTINGS_KEY,serialized);
+  try{localStorage.setItem(SETTINGS_BACKUP_KEY,serialized)}catch(e){}
+  return true
  }catch(e){return false}};
  let appliedLang=cfg.lang;
  const apply=()=>{

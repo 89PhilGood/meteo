@@ -144,4 +144,15 @@ assert(/function ringAlarm\(\)\{stopSound\(\)/.test(html), "A ringing alarm must
 const ipadPortraitWeatherFix=html.slice(html.indexOf('<style id="dailyhub-ipad-portrait-weather-fix">'));
 assert(/@media screen and \(orientation:portrait\) and \(min-width:700px\) and \(max-width:1050px\)/.test(ipadPortraitWeatherFix) && /html\.device-tablet #weatherCard \.weather-primary[\s\S]*?height:auto!important;[\s\S]*?min-height:0!important;/.test(ipadPortraitWeatherFix) && /html\.device-tablet #weatherCard \.weather-layout[\s\S]*?height:auto!important;[\s\S]*?min-height:0!important;/.test(ipadPortraitWeatherFix), "iPad portrait weather content must use intrinsic heights to avoid clipping");
 assert(/@media screen and \(orientation:portrait\) and \(max-width:430px\)[\s\S]*?html\.device-mobile #weatherCard \.weather-city[\s\S]*?white-space:normal!important;[\s\S]*?overflow:visible!important;[\s\S]*?text-overflow:clip!important;/.test(ipadPortraitWeatherFix), "Long weather city names must wrap fully on narrow portrait phones instead of being ellipsized");
+
+const bottomBar = html.slice(html.indexOf('<section class="ticker-card bottom-bar"'), html.indexOf('</section>', html.indexOf('<section class="ticker-card bottom-bar"')) + 10);
+assert(bottomBar.includes('<div class="bottom-bar__left">') && bottomBar.includes('class="ticker-track"') && bottomBar.includes('class="bottom-bar__meta"'), "Bottom status bar must preserve its left, flexible center, and right metadata zones");
+assert(bottomBar.indexOf('id="lastUpdateChip"') < bottomBar.indexOf('id="globalSettingsBtn"'), "Settings button must immediately follow the last-updated chip in the metadata group");
+assert((html.match(/id="globalSettingsBtn"/g)||[]).length===1 && /class="bottom-bar__settings-btn"/.test(bottomBar), "There must be one settings button inside the bottom metadata group");
+assert(/id="dailyhub-bottom-bar-settings"/.test(html) && /bottom-bar__meta\s*\{[\s\S]*?flex:0 0 auto!important/.test(html), "Bottom metadata group must remain fixed-size and not shrink");
+assert(/\.bottom-bar__meta > \* \+ \* \{ margin-left:6px!important; \}/.test(html), "Bottom metadata spacing must use Safari 12-compatible sibling margins");
+assert(/\.bottom-bar__settings-btn:hover,[\s\S]*?color:var\(--accent\)!important;[\s\S]*?border-color:var\(--accent\)!important/.test(html), "Settings hover and keyboard focus must follow the active theme accent");
+assert(/\.bottom-bar__settings-btn,[\s\S]*?background:var\(--chip-bg\)!important;[\s\S]*?color:var\(--text-muted\)!important/.test(html), "Settings button base colors must use theme variables");
+assert(/\.bottom-bar__meta #syncChip,[\s\S]*?display:none!important/.test(html), "Compact screens must prioritize the updated chip and settings button without squeezing the metadata group");
+
 console.log("DailyHub checks passed:", scriptCount, "scripts;", styleCount, "styles;", ids.length, "unique IDs.");

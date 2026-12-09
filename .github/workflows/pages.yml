@@ -154,6 +154,9 @@ jobs:
       - name: Verify landscape layouts on touch devices
         run: npm run test:layout
 
+      - name: Verify all clock styles and motion on phone and tablet layouts
+        run: npm run test:clocks
+
       - name: Verify responsive layouts across browser engines
         run: npm run test:engines
 

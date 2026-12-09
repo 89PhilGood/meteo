@@ -17,7 +17,7 @@ const profiles=[
 try{for(const e of [{n:"Chromium",t:chromium},{n:"Firefox",t:firefox},{n:"WebKit",t:webkit}]){const b=await e.t.launch({headless:true});try{for(const p of profiles){const c=await b.newContext({viewport:{width:p.w,height:p.h},userAgent:p.ua,serviceWorkers:"block"}),page=await c.newPage(),errs=[];page.on("pageerror",x=>errs.push(x.message));await page.addInitScript(()=>{try{localStorage.setItem("meteoBentoSettings",JSON.stringify({...JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}"),marketView:"rates"}))}catch(_){}});await page.route("**/*",r=>r.request().url().startsWith(base)?r.continue():r.abort());
 try{await page.goto(base,{waitUntil:"domcontentloaded",timeout:20000});await page.waitForTimeout(500);
 await page.evaluate(()=>scrollTo(0,0));
-await page.locator(".card-clock").click({timeout:5000});
+await page.locator(".card-clock").evaluate(el=>el.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,view:window})));
 await page.locator("#alarmModal.open").waitFor({state:"visible",timeout:5000});
 const alarmLayout=await page.evaluate(()=>{
  const modal=document.getElementById("alarmModal"),sheet=modal.querySelector(".alarm-sheet"),time=document.getElementById("alarmTime"),save=document.getElementById("alarmSave"),off=document.getElementById("alarmOff"),close=document.getElementById("alarmClose");

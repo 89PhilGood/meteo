@@ -194,4 +194,8 @@ assert(/\.bottom-bar__settings-btn,[\s\S]*?background:var\(--chip-bg\)!important
 assert(/\.bottom-bar__meta #syncChip,[\s\S]*?display:none!important/.test(html), "Compact screens must prioritize the updated chip and settings button without squeezing the metadata group");
 assert(/\.bottom-bar \.ticker-track\s*\{ display:block!important; \}/.test(html) && /\.bottom-bar__meta #lastUpdateChip \{ display:inline-flex!important; \}/.test(html), "Compact portrait rules must keep the news ticker and update-time chip visible");
 
+assert(/globalSettingsBtn"\)\.addEventListener\("click",\(\)=>\{if\(panel\.classList\.contains\("open"\)\)return;/.test(html), "Repeated settings-panel open actions must not stack focus traps");
+assert(/const show=\(\)=>\{if\(modal\.classList\.contains\("open"\)\)return;updateLabels\(\);/.test(html), "Repeated weather-modal open actions must not stack focus traps");
+assert(/function show\(\)\{if\(modal\.classList\.contains\("open"\)\)return;render\(\);/.test(html), "Repeated alarm-modal open actions must not stack focus traps");
+
 console.log("DailyHub checks passed:", scriptCount, "scripts;", styleCount, "styles;", ids.length, "unique IDs.");

@@ -6869,7 +6869,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
         const allHolidays=[];
         holidayYears.forEach(year=>allHolidays.push(...getUkraineHolidays(year)));
         allHolidays.sort((a,b)=>a.date.localeCompare(b.date));
-        const showChurch=(()=>{try{const primary=JSON.parse(localStorage.getItem("meteoBentoSettings")||"null");const backup=JSON.parse(localStorage.getItem("meteoBentoSettingsBackup")||"null");const saved={...(backup&&typeof backup==="object"&&!Array.isArray(backup)?backup:{}),...(primary&&typeof primary==="object"&&!Array.isArray(primary)?primary:{})};return saved.church!==false}catch(e){try{return JSON.parse(localStorage.getItem("meteoBentoSettingsBackup")||"{}").church!==false}catch(err){return true}}})();
+        const showChurch=(()=>{const read=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");return value&&typeof value==="object"&&!Array.isArray(value)?value:null}catch(e){return null}};const primary=read("meteoBentoSettings"),backup=read("meteoBentoSettingsBackup");return typeof primary?.church==="boolean"?primary.church:typeof backup?.church==="boolean"?backup.church:true})();
         const holidays=allHolidays.filter(h=>showChurch||!h.church);
         const holidayMap=new Map();holidays.forEach(h=>{const names=holidayMap.get(h.date)||[];if(!names.includes(h.name))names.push(h.name);holidayMap.set(h.date,names);});
         const keyFor=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");

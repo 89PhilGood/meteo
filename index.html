@@ -7528,8 +7528,9 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
      if(!x||typeof x.text!=="string"||!x.id||seenIds.has(x.id)||historyIds.has(x.id))return false;
      seenIds.add(x.id);return true;
     }).slice(0,30):[];
-    lastFactFetchAt=Number(data.lastFetchAt)||0;
-    lastFactShownAt=Number(data.lastShownAt)||0;
+    const now=Date.now(),savedFetchAt=Number(data.lastFetchAt),savedShownAt=Number(data.lastShownAt);
+    lastFactFetchAt=Number.isFinite(savedFetchAt)&&savedFetchAt>0&&savedFetchAt<=now&&now-savedFetchAt<24*60*60*1000?savedFetchAt:0;
+    lastFactShownAt=Number.isFinite(savedShownAt)&&savedShownAt>0&&savedShownAt<=now&&now-savedShownAt<24*60*60*1000?savedShownAt:0;
    }
   }catch(e){}
   latestFactText=latestFact&&latestFact.lang===wikiLanguage()?latestFact.text:"";

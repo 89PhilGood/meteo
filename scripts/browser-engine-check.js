@@ -117,5 +117,49 @@ if(p.o==="portrait")for(let i=1;i<m.cards.length;i++)if(Math.abs(m.cards[i].l-m.
 if(m.sh>p.h+2){const s=await page.evaluate(()=>{const y=scrollY;scrollTo(0,document.documentElement.scrollHeight);return{before:y,after:scrollY,max:document.documentElement.scrollHeight-innerHeight}});if(s.max>2&&s.after<=s.before)fail.push(e.n+"/"+p.name+": vertical scroll blocked "+JSON.stringify(s))}
 if(errs.length)fail.push(e.n+"/"+p.name+": JS errors "+errs.join(" | "));
 console.log("ENGINE-CHECK",e.n,p.name,p.w+"x"+p.h,"cards="+m.cards.length);
-}catch(x){fail.push(e.n+"/"+p.name+": "+(x.stack||x.message))}finally{await c.close()}}}finally{await b.close()}}}finally{await new Promise(r=>server.close(r))}
+}catch(x){fail.push(e.n+"/"+p.name+": "+(x.stack||x.message))}finally{await c.close()}}}finally{await b.close()}}
+const recoveryBrowser=await chromium.launch({headless:true});
+try{
+ const recoveryContext=await recoveryBrowser.newContext({viewport:{width:1280,height:900},serviceWorkers:"block"});
+ await recoveryContext.addInitScript(()=>{
+  localStorage.setItem("meteoBentoSettings","{corrupted");
+  localStorage.setItem("meteoBentoSettingsBackup",JSON.stringify({theme:"light",palette:"rose",lang:"en",marketView:"rates"}));
+  localStorage.setItem("meteoAlarm","{corrupted");
+  localStorage.setItem("meteoAlarmBackup",JSON.stringify({enabled:true,time:"06:42",sound:"gentle"}));
+ });
+ const recoveryPage=await recoveryContext.newPage(),recoveryErrors=[];
+ recoveryPage.on("pageerror",error=>recoveryErrors.push(error.message));
+ await recoveryPage.route("**/*",r=>r.request().url().startsWith(base)?r.continue():r.abort());
+ await recoveryPage.goto(base,{waitUntil:"domcontentloaded",timeout:20000});
+ await recoveryPage.waitForTimeout(700);
+ const restoredSettings=await recoveryPage.evaluate(()=>({theme:document.documentElement.dataset.theme,lang:document.documentElement.lang||"",backup:localStorage.getItem("meteoBentoSettingsBackup")}));
+ if(restoredSettings.theme!=="light")fail.push("storage-recovery: corrupted primary settings did not fall back to the valid backup "+JSON.stringify(restoredSettings));
+ await recoveryPage.locator(".card-clock").evaluate(el=>el.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,view:window})));
+ await recoveryPage.locator("#alarmModal.open").waitFor({state:"visible",timeout:5000});
+ const restoredAlarm=await recoveryPage.evaluate(()=>({time:document.getElementById("alarmTime").value,sound:document.getElementById("alarmSound").value,enabled:!document.getElementById("alarmIndicator").hidden}));
+ if(restoredAlarm.time!=="06:42"||restoredAlarm.sound!=="gentle"||!restoredAlarm.enabled)fail.push("storage-recovery: corrupted primary alarm did not fall back to the valid backup "+JSON.stringify(restoredAlarm));
+ await recoveryPage.locator("#alarmClose").click();
+ await recoveryContext.setOffline(true);
+ await recoveryPage.waitForFunction(()=>/Offline|Нет интернета|Немає інтернету/.test(document.getElementById("syncChip")?.textContent||""),{timeout:5000}).catch(()=>fail.push("offline-transition: sync status did not change immediately after network loss"));
+ await recoveryContext.setOffline(false);
+ if(recoveryErrors.length)fail.push("storage-recovery: page errors "+recoveryErrors.join(" | "));
+ await recoveryContext.close();
+ const disabledContext=await recoveryBrowser.newContext({viewport:{width:1280,height:900},serviceWorkers:"block"});
+ await disabledContext.addInitScript(()=>{
+  const blocked=()=>{throw new DOMException("Storage disabled","SecurityError")};
+  Object.defineProperty(Storage.prototype,"getItem",{value:blocked});
+  Object.defineProperty(Storage.prototype,"setItem",{value:blocked});
+  Object.defineProperty(Storage.prototype,"removeItem",{value:blocked});
+ });
+ const disabledPage=await disabledContext.newPage(),disabledErrors=[];
+ disabledPage.on("pageerror",error=>disabledErrors.push(error.message));
+ await disabledPage.route("**/*",r=>r.request().url().startsWith(base)?r.continue():r.abort());
+ await disabledPage.goto(base,{waitUntil:"domcontentloaded",timeout:20000});
+ await disabledPage.waitForTimeout(500);
+ const disabledDashboard=await disabledPage.locator(".dashboard").count();
+ if(!disabledDashboard||disabledErrors.length)fail.push("storage-disabled: dashboard failed to initialize when browser storage is blocked "+JSON.stringify({dashboard:disabledDashboard,errors:disabledErrors}));
+ await disabledContext.close();
+ console.log("RECOVERY-CHECK corrupted backups, offline transition and blocked storage");
+}finally{await recoveryBrowser.close()}
+}finally{await new Promise(r=>server.close(r))}
 console.log("Cross-engine viewport checks:",count);if(fail.length){console.error(fail.join("\n"));process.exitCode=1}else console.log("All cross-engine viewport checks passed.")})().catch(e=>{console.error(e);process.exitCode=1;server.close()});

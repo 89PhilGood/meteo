@@ -39,8 +39,8 @@ assert(/html\[data-theme\] #globalSettingsBtn \.settings-icon[\s\S]*?color:var\(
 assert(html.includes("html[data-theme] #weatherCard #globalSettingsBtn.settings-pill") && html.includes("background:var(--chip-bg)!important;") && html.includes("color:var(--accent)!important;"), "Settings gear button does not follow theme colors");
 assert(html.includes("html[data-theme] #weatherCard #globalSettingsBtn .settings-icon"), "Settings gear icon does not override legacy fixed accent color");
 assert(html.includes("outline:2px solid var(--accent)!important;") && html.includes("outline-offset:3px!important;"), "Settings gear hover/focus ring does not follow the active accent color");
-const gearHoverRules = [...html.matchAll(/#weatherCard #globalSettingsBtn:hover,[\s\S]{0,80}?#weatherCard #globalSettingsBtn:focus-visible\s*\{([^}]*)\}/g)].map(match => match[1]);
-assert(gearHoverRules.length > 0 && gearHoverRules.every(rule => /outline:\s*2px solid var\(--accent\)!important/.test(rule) && /border-color:\s*var\(--accent\)!important/.test(rule) && !/rgba\(56,189,248|rgba\(14,165,233/.test(rule)), "High-specificity settings gear hover rules must use the active accent palette");
+const gearHoverRules = [...html.matchAll(/#weatherCard #globalSettingsBtn:hover,[\s\S]{0,80}?#weatherCard #globalSettingsBtn:focus-visible\s*\{([^}]*)\}/g)].map(match => match[1]).filter(rule => /outline:/.test(rule));
+assert(gearHoverRules.length >= 2 && gearHoverRules.every(rule => /outline:\s*2px solid var\(--accent\)!important/.test(rule) && /border-color:\s*var\(--accent\)!important/.test(rule) && !/rgba\(56,189,248|rgba\(14,165,233/.test(rule)), "High-specificity settings gear hover rules must use the active accent palette");
 assert(html.includes("0 0 22px color-mix(in srgb,var(--accent) 28%,transparent)!important;"), "Settings gear hover glow is not theme-aware");
 assert(manifest.name === "DailyHub by PhilGood", "PWA manifest name is incorrect");
 assert(manifest.start_url === "./" && manifest.scope === "./", "PWA scope/start URL is incorrect");

@@ -126,6 +126,6 @@ assert(/newsUsingCache\?newsCachedLabel:""/.test(html), "Cached news headlines a
 assert(/newsUsingCache=true/.test(html) && /newsUsingCache=false/.test(html), "News cache status is not updated on cache fallback and successful refresh");
 assert(/WEATHER_CACHE_STATUS_KEY\)==="1"/.test(html), "Weather cache status is not restored after reload or language change");
 assert(/Date\.now\(\)-cached\.time<7\*24\*60\*60\*1000/.test(html), "Nearby station fallback cache has no seven-day expiry");
-const shortLandscapeFix = html.slice(html.indexOf("max-height:340px"));
-assert(/html\\.device-mobile body #globalSettingsBtn[\\s\\S]*?position:static!important/.test(shortLandscapeFix), "Settings gear must leave fixed positioning on very short landscape screens to avoid covering dashboard content");
+const shortLandscapeFix = html.slice(html.indexOf("On very short landscape screens"));
+assert(/html\.device-mobile body #globalSettingsBtn[\s\S]*?position:static!important/.test(shortLandscapeFix), "Settings gear must leave fixed positioning on very short landscape screens to avoid covering dashboard content");
 console.log("DailyHub checks passed:", scriptCount, "scripts;", styleCount, "styles;", ids.length, "unique IDs.");

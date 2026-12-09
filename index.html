@@ -8058,7 +8058,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
  const fuels={a95:{ru:"А-95",uk:"А-95"},a95plus:{ru:"А-95+",uk:"А-95+"},dp:{ru:"Дизель",uk:"Дизель"},dpplus:{ru:"Дизель+",uk:"Дизель+"},gaz:{ru:"Автогаз",uk:"Автогаз"}};
  let settings={},priceRows=[],stations=[],loaded=false,priceDataStale=false,stationDataStale=false,stationLoading=false,stationRequestId=0,stationController=null,loadingPrices=false,fuelDiagnosticMessage="модуль запускается";
  const readSettingsRecord=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");return value&&typeof value==="object"&&!Array.isArray(value)?value:null}catch(e){return null}};
- const readSettings=()=>({...readSettingsRecord(SETTINGS_KEY+"Backup"),...readSettingsRecord(SETTINGS_KEY)});
+ const readSettings=()=>{const backup=readSettingsRecord(SETTINGS_KEY+"Backup")||{},primary=readSettingsRecord(SETTINGS_KEY)||{},merged={...backup,...primary};if(!fuels[primary.fuelType])merged.fuelType=fuels[backup.fuelType]?backup.fuelType:"a95";const validNetworks=value=>Array.isArray(value)&&value.every(name=>typeof name==="string");if(!validNetworks(primary.fuelNetworks))merged.fuelNetworks=validNetworks(backup.fuelNetworks)?backup.fuelNetworks:undefined;const supportedLanguages=["uk","ru","en"];if(!supportedLanguages.includes(primary.lang))merged.lang=supportedLanguages.includes(backup.lang)?backup.lang:"uk";return merged};
  const fuelStorageStatus=(state)=>{
   const el=$("gsFuelStorageStatus");if(!el)return;
   const en=isEn(),ru=isRu();

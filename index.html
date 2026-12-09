@@ -8329,6 +8329,9 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
     if(!secBar)return;
     const now=new Date();
     const elapsedSeconds=now.getSeconds()+now.getMilliseconds()/1000;
+    const elapsedWholeSeconds=Math.floor(elapsedSeconds);
+    secBar.setAttribute("aria-valuenow",String(elapsedWholeSeconds));
+    secBar.setAttribute("aria-valuetext",elapsedWholeSeconds+" / 60 seconds elapsed");
     if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){
       secBar.style.animation="none";
       secBar.style.transform="scaleX("+(elapsedSeconds/60)+")";

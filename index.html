@@ -6729,7 +6729,9 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
         reader.onload=()=>{
           try{
             const parsed=JSON.parse(String(reader.result||""));
-            const incoming=normalizePersonalDates(Array.isArray(parsed)?parsed:(parsed&&parsed.dates));
+            const legacyArray=Array.isArray(parsed);
+            if(!legacyArray&&(!parsed||parsed.format!=="meteo-personal-dates"||parsed.version!==1||!Array.isArray(parsed.dates)))throw new Error("format");
+            const incoming=normalizePersonalDates(legacyArray?parsed:parsed.dates);
             if(!incoming.length)throw new Error("empty");
             const merged=getPersonalDates(),seen={};
             merged.concat(incoming).forEach(item=>{const key=[item.date,item.title,item.icon,item.repeatYearly,item.countAge].join("|");if(!seen[key])seen[key]=item;});

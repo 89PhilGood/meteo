@@ -32,6 +32,7 @@ assert(/return requestId===alertRequestId&&!sourceStale&&!el\.classList\.contain
 assert(/const regionPayload=Array\.isArray\(payload\)\?payload:\(payload&&Array\.isArray\(payload\.regions\)\?payload\.regions:payload&&Array\.isArray\(payload\.data\)\?payload\.data:\[\]\)/.test(html), "Air alert region loader must reject malformed region payloads without replacing the last valid list");
 assert(/const knownRegion=Array\.isArray\(alertRegions\)\?alertRegions\.find/.test(html), "Air alert fallback must remain safe when the region directory response is malformed");
 assert(/FACT_DISPLAY_INTERVAL=30\*60\*1000/.test(html), "Fact display interval is not 30 minutes");
+assert(/window\.addEventListener\("meteo-language-change",\(\)=>loadNews\(\)\)/.test(html), "News fallback text must refresh when the application language changes");
 assert(/window\.addEventListener\("meteo-language-change",\(\)=>\{[\s\S]*?factController\.abort\(\)[\s\S]*?factRequestId\+\+[\s\S]*?latestFactText=""/.test(html), "Language change must cancel in-flight fact requests and clear stale-language facts");
 assert(/savedFetchAt<=now&&now-savedFetchAt<24\*60\*60\*1000/.test(html) && /savedShownAt<=now&&now-savedShownAt<24\*60\*60\*1000/.test(html), "Persisted fact timestamps are not checked for future or stale values");
 const factFetchSection=html.slice(html.indexOf("async function fetchNewFact(force)"),html.indexOf("const showNextFact="));

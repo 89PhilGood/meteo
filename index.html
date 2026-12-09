@@ -4415,9 +4415,9 @@ html.no-flex-gap .weather-sun-panel .weather-daylight > * + * {margin-left:6px}
 #weatherCard #globalSettingsBtn .settings-label {display:inline!important; white-space:nowrap!important; font-size:12px!important; font-weight:600!important;}
 #weatherCard #globalSettingsBtn:hover,
 #weatherCard #globalSettingsBtn:focus-visible {
-  opacity:1!important; color:#f8fafc!important; background:rgba(26,38,58,.92)!important;
-  border-color:rgba(56,189,248,.5)!important; box-shadow:0 0 14px rgba(56,189,248,.16)!important;
-  outline:2px solid rgba(56,189,248,.55)!important; outline-offset:2px!important;
+  opacity:1!important; color:var(--accent)!important; background:var(--card-bg)!important;
+  border-color:var(--accent)!important; box-shadow:0 0 14px color-mix(in srgb,var(--accent) 24%,transparent)!important;
+  outline:2px solid var(--accent)!important; outline-offset:2px!important;
 }
 #weatherCard #globalSettingsBtn:hover .settings-icon {transform:rotate(45deg)}
 #weatherCard #globalSettingsBtn:active {transform:scale(.97)!important}
@@ -4445,8 +4445,9 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn.settings-pill {
 }
 html[data-theme="light"] #weatherCard #globalSettingsBtn:hover,
 html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
-  background:rgba(255,255,255,.98)!important; color:#172334!important;
-  border-color:rgba(14,165,233,.48)!important;
+  background:var(--card-bg)!important; color:var(--accent)!important;
+  border-color:var(--accent)!important; box-shadow:0 0 14px color-mix(in srgb,var(--accent) 24%,transparent)!important;
+  outline:2px solid var(--accent)!important;
 }
 @media (prefers-reduced-motion:reduce) {
   #weatherCard #globalSettingsBtn.settings-pill,

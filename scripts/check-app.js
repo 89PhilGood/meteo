@@ -41,6 +41,7 @@ assert(/window\.setAlertRegion\s*=\s*slug\s*=>\s*\{[\s\S]*?alertRegionSelection=
 assert(/const key=JSON\.stringify\(\[item\.date,item\.title,item\.icon,item\.repeatYearly,item\.countAge\]\)/.test(html), "Personal-date import deduplication must use an unambiguous composite key");
 assert(!/FACT_DISPLAY_INTERVAL/.test(html), "Facts must not be held on screen by a fixed five-minute timer");
 assert(/const advanceFactAfterPass=\(\)=>/.test(html) && /addEventListener\("animationiteration",\(\)=>\{[\s\S]*?advanceFactAfterPass\(\)/.test(html), "Each fact must advance after exactly one complete ticker pass");
+assert(/const FACT_SILENCE_INTERVAL=60\*1000/.test(html) && /factRotationTimer=setTimeout\(\(\)=>\{[\s\S]*?if\(factQueue\.length\)showNextFact\(\)/.test(html) && /!factRotationTimer/.test(html), "A one-minute silent interval must separate completed facts without early queue display");
 assert(/const newsTitleKey=value=>/.test(html) && /const applyNewsTitles=\(items,feed\)=>/.test(html), "News refresh must preserve the current headline position");
 const newsLoadSection=html.slice(html.indexOf("async function loadNews()"),html.indexOf('window.addEventListener("meteo-language-change",()=>loadNews())'));
 assert(/applyNewsTitles\(titles,feed\)/.test(newsLoadSection) && /applyNewsTitles\(cached\.titles/.test(newsLoadSection) && !/newsTitleIndex=0/.test(newsLoadSection), "Successful and cached RSS refreshes must not reset the headline to the first item");

@@ -110,7 +110,8 @@ assert(/Dates were saved, but the backup could not be updated\./.test(html) && /
 assert(/reportPersonalDatesBackupStatus\(calendarStorageStatus\)/.test(html), "Personal-date add/delete actions do not expose backup failures in the calendar");
 assert(/if\(personalDatesBackupFailed\)personalBackupStatus\.textContent\+=/.test(html), "Personal-date import does not report a successful import with a failed backup refresh");
 assert(/const SETTINGS_KEY="meteoBentoSettings",SETTINGS_BACKUP_KEY="meteoBentoSettingsBackup"/.test(html), "Settings backup key is missing");
-assert(/readSettingsRecord\(SETTINGS_KEY\)\|\|readSettingsRecord\(SETTINGS_BACKUP_KEY\)/.test(html), "Settings loader does not recover from a malformed primary record using its backup");
+assert(/const readAllSettings=\(\)=>\(\{\.\.\.readSettingsRecord\(SETTINGS_BACKUP_KEY\),\.\.\.readSettingsRecord\(SETTINGS_KEY\)\}\)/.test(html) && /const initialSettings=readAllSettings\(\)/.test(html), "Settings loader must merge valid backup fields beneath the primary record so partial primary records do not discard recoverable settings");
+assert(/const latest=readAllSettings\(\)/.test(html), "Settings saves must merge the primary and backup records before writing");
 assert(/localStorage\.setItem\(SETTINGS_KEY,serialized\)/.test(html) && /try\{localStorage\.setItem\(SETTINGS_BACKUP_KEY,serialized\)\}catch\(e\)\{\}/.test(html), "Settings save does not maintain a separate backup without failing the primary save");
 assert(/const saveStatus=\(\)=>/.test(html) && /id="settingsSaveStatus"/.test(html) && /Changes may be lost after reload\./.test(html), "Settings persistence failures are not reported accessibly to the user");
 assert(/readSettingsRecord\(SETTINGS_KEY\)\|\|readSettingsRecord\(SETTINGS_BACKUP_KEY\)\|\|\{\}/.test(html), "Settings save does not preserve valid backup data when the primary record is damaged");

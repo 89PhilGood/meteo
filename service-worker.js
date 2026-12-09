@@ -1,4 +1,4 @@
-const CACHE_NAME = "meteo-shell-v17";
+const CACHE_NAME = "meteo-shell-v18";
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
@@ -52,11 +52,26 @@ self.addEventListener("fetch", event => {
       try {
         const response = await fetch(new Request(request, { cache: "no-store" }));
         if (!response || !response.ok) throw new Error("Data feed request failed");
-        try { await cache.put(cacheKey, response.clone()); } catch (cacheError) {}
+        const storedHeaders = new Headers(response.headers);
+        storedHeaders.set("X-DailyHub-Cached-At", String(Date.now()));
+        const storedResponse = new Response(response.clone().body, {
+          status: response.status,
+          statusText: response.statusText,
+          headers: storedHeaders
+        });
+        try { await cache.put(cacheKey, storedResponse); } catch (cacheError) {}
         return response;
       } catch (error) {
         const cached = await cache.match(cacheKey);
-        if (cached) return cached;
+        if (cached) {
+          const headers = new Headers(cached.headers);
+          headers.set("X-DailyHub-Cache", "stale");
+          return new Response(cached.body, {
+            status: cached.status,
+            statusText: cached.statusText,
+            headers
+          });
+        }
         throw error;
       }
     })());

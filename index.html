@@ -6607,8 +6607,16 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
 
       let refreshQueued = false;
       let refreshRetryTimer = null;
+      function showOfflineStatus(){
+        const en=getLang()==="en",ru=getLang()==="ru";
+        syncChip.className="chip warn";
+        syncChip.textContent=en?"● Offline • saved data":ru?"● Нет интернета • сохранённые данные":"● Немає інтернету • збережені дані";
+        try{renderWeatherUpdated(localStorage.getItem(WEATHER_UPDATED_KEY),true);}catch(e){renderWeatherUpdated(null,true);}
+      }
+      window.addEventListener("offline",showOfflineStatus);
       async function refreshAllData(force = false) {
         if (document.hidden && !force) return;
+        if (navigator.onLine===false){showOfflineStatus();return;}
         if (refreshInProgress) { if (force) refreshQueued = true; return; }
         refreshInProgress = true;
         syncChip.className = "chip warn";

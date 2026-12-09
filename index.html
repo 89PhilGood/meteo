@@ -6315,8 +6315,9 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
           if(!response.ok)throw new Error("HTTP "+response.status);
           const payload=await response.json();
           if(requestId!==alertRegionsLoadId)return;
-          alertRegions=Array.isArray(payload)?payload:(payload.regions||payload.data||[]);
-          if(!Array.isArray(alertRegions)||!alertRegions.length)throw new Error("Empty region directory");
+          const regionPayload=Array.isArray(payload)?payload:(payload&&Array.isArray(payload.regions)?payload.regions:payload&&Array.isArray(payload.data)?payload.data:[]);
+          if(!regionPayload.length)throw new Error("Empty or invalid region directory");
+          alertRegions=regionPayload;
           const ru=getLang()==="ru",en=getLang()==="en";
           const current=selectedAlertRegion();
           select.innerHTML="";
@@ -6348,7 +6349,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
         } catch(error) {
           if(requestId!==alertRegionsLoadId)return;
           const savedRegion=selectedAlertRegion();
-          const knownRegion=alertRegions.find(region=>region&&region.slug===savedRegion);
+          const knownRegion=Array.isArray(alertRegions)?alertRegions.find(region=>region&&region.slug===savedRegion):null;
           const fallbackOption=document.createElement("option");
           fallbackOption.value=savedRegion;
           fallbackOption.textContent=knownRegion?(getLang()==="en"?(knownRegion.name_en||knownRegion.name_uk||knownRegion.name):getLang()==="ru"?(knownRegion.name_ru||knownRegion.name_uk||knownRegion.name):(knownRegion.name_uk||knownRegion.name)):(savedRegion==="kyiv"?(getLang()==="en"?"Kyiv":getLang()==="ru"?"Киев":"Київ"):savedRegion);

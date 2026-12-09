@@ -46,6 +46,7 @@ assert(parseNbuDateText("09.12.2026") && Number.isFinite(parseNbuDateText("09.12
 for (const invalidDate of ["31.02.2026","29.02.2025","00.12.2026","12.13.2026","1.12.2026","12.12.26",""]) assert.strictEqual(parseNbuDateText(invalidDate), null, "NBU date parser accepts invalid date: "+invalidDate);
 assert(/const base=parseNbuDateText\(rateDateText\);[\s\S]*?if\(!base\)return \{\}/.test(html), "Previous NBU rates must reject invalid dates before cache lookup");
 assert(/const rateDate = parseNbuDateText\(dateText\)/.test(html), "NBU rate note must use strict date validation");
+assert(/const stale=\/DATA OUTDATED\|ДАННЫЕ УСТАРЕЛИ\|ДАНІ ЗАСТАРІЛІ\//.test(html) && /Data is outdated; showing the last known alert status/.test(html), "Air-alert compact labels must preserve the stale-data warning");
 assert(!/parts\.slice\(0,\s*2\)\.join\("\."\)/.test(html), "Future-dated NBU rate notes must not reference an undefined parts variable");
 assert(/fuel:currentFuel\(\)/.test(html), "Fuel station query does not include selected fuel");
 assert(/rel="manifest"/.test(html), "PWA manifest link is missing");

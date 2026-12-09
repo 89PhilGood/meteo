@@ -73,6 +73,8 @@ assert(/typeof value\.enabled==="boolean"/.test(html) && /\^\(\[01\]\\d\|2\[0-3\
 assert(/localStorage\.setItem\(ALARM_KEY,serialized\)[\s\S]*?localStorage\.setItem\(ALARM_BACKUP_KEY,serialized\)/.test(html), "Alarm save does not update its separate backup");
 assert(/catch\(e\)\{alarm=lastSavedAlarm\?\{\.\.\.lastSavedAlarm\}:null;render\(\);status\.textContent=msg\(/.test(html), "Alarm save failure does not restore the last saved state and report the error");
 assert(/if\(!window\.indexedDB\)\{reject\(new Error\("IndexedDB unavailable"\)\);return\}/.test(html) && /Could not open audio file/.test(html), "Custom alarm audio does not handle unavailable IndexedDB");
+assert(/req\.onblocked=\(\)=>reject\(new Error\("IndexedDB upgrade blocked"\)\)/.test(html) && /db\.onversionchange=\(\)=>db\.close\(\)/.test(html), "Alarm audio database does not handle blocked upgrades or version changes");
+assert(/tx\.onabort=\(\)=>reject\(tx\.error\|\|new Error\("Audio storage aborted"\)\)/.test(html), "Alarm audio storage does not handle transaction aborts");
 assert(/function stopSound\(\)\{if\(beepTimer\)\{clearInterval\(beepTimer\);beepTimer=null\}/.test(html), "Stopping the alarm does not clear its repeating sound timer");
 assert(/if\(navigator\.vibrate\)navigator\.vibrate\(0\)/.test(html), "Stopping the alarm does not cancel vibration");
 assert(/setInterval\(\(\)=>\{if\(!alarm\?\.enabled\)return;const now=new Date\(\)/.test(html), "Alarm polling does not check its enabled state before ringing");

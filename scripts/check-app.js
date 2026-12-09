@@ -48,10 +48,22 @@ assert(/lastFactFetchAt=Date\.now\(\)/.test(factFetchSection) && !/finally\{[\s\
 assert(/Date\.now\(\)-lastFactShownAt<FACT_DISPLAY_INTERVAL/.test(html), "Fact rotation due check is missing");
 assert(/Number\.isFinite\(Number\(x\.at\)\)&&Number\(x\.at\)>=cutoff&&Number\(x\.at\)<=now/.test(html), "Fact history must reject invalid and future timestamps");
 assert(/isInterestingSummary\(item\)/.test(html), "Wikipedia fact quality filter is missing");
-assert(/return notableSignal\.test\(extract\)/.test(html), "Facts must pass a relevance signal instead of accepting arbitrary random Wikipedia summaries");
-assert(/extract\.length<180/.test(html) && /candidates\.find\(x=>signal\.test\(x\)\)/.test(html), "Facts must have sufficient context and display a sentence containing a concrete interesting detail");
+assert(/factNotableSignal/.test(html) && /return factNotableSignal\.test\(text\)/.test(html), "Facts must pass a concrete relevance signal rather than any arbitrary number");
+assert(/extract\.length<180/.test(html) && /candidates\.find\(x=>factNotableSignal\.test\(x\)/.test(html), "Facts must have sufficient context and display a sentence containing a concrete interesting detail");
 assert(/footballer|politician|actor|singer/.test(html), "Low-value celebrity and political profile topics must be filtered");
 assert(/сайтів знайомств/.test(html), "Localized Wikipedia fact quality filter is missing");
+assert(/isInterestingFactText\(data\.current\.title,data\.current\.text\)/.test(html) && /!isInterestingFactText\(x\.title,x\.text\)/.test(html), "Cached current facts and queued facts must be revalidated by the new filter");
+const factFilterStart=html.indexOf(" const factLowValue=");
+const factFilterEnd=html.indexOf(" const fetchWikipediaSummary=",factFilterStart);
+const factFilter=vm.runInNewContext("(()=>{"+html.slice(factFilterStart,factFilterEnd)+";return {isInterestingSummary,sentenceFromExtract,isInterestingFactText};})()");
+const validAstronomy={title:"Valles Marineris",description:"canyon system on Mars",extract:"Valles Marineris is the largest canyon system in the Solar System. "+("It extends across the Martian surface and contains many connected valleys. ").repeat(4)};
+assert(factFilter.isInterestingSummary(validAstronomy), "A genuinely notable astronomy fact should pass");
+assert(!factFilter.isInterestingSummary({title:"Ordinary Town",description:"settlement",extract:"The town was founded in 1842. "+("It is located in a region with several nearby settlements and has a long municipal history. ").repeat(3)}), "A routine founding year must not qualify as an interesting fact");
+assert(!factFilter.isInterestingSummary({title:"John Example",description:"American politician",extract:"John Example was born in 1980 and later became a public official. "+("He served in several local roles and attended school in the region. ").repeat(3)}), "A numeric date must not let a politician biography pass");
+assert(factFilter.isInterestingFactText("Незвичайне явище","Це найдавніше відоме поселення в регіоні."), "Ukrainian notable markers must work with Unicode word boundaries");
+assert(factFilter.isInterestingFactText("Редкое явление","Это крупнейшая известная пещера в данной области."), "Russian notable markers must work with Unicode word boundaries");
+assert(!factFilter.isInterestingFactText("Обычный город","Город был основан в 1842 году и расположен у реки."), "A cached plain date sentence must be rejected");
+
 const nbuDateHelper=html.match(/function parseNbuDateText\(dateText\) \{[\s\S]*?\n      \}/);
 assert(nbuDateHelper, "NBU date parser is missing");
 const parseNbuDateText=vm.runInNewContext("("+nbuDateHelper[0].replace(/^function parseNbuDateText/, "function")+")");

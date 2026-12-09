@@ -9703,6 +9703,26 @@ html[data-theme] #globalSettingsBtn.bottom-bar__settings-btn .bottom-bar__settin
   }
 }
 
+
+/* Keep the three right-side status controls grouped and evenly spaced,
+   with the whole group aligned to the bar's right inset. */
+html body .ticker-card.bottom-bar .bottom-bar__meta {
+  margin-left:auto!important;
+  margin-right:0!important;
+  justify-content:flex-end!important;
+  column-gap:6px!important;
+}
+html body .ticker-card.bottom-bar .bottom-bar__meta > * {
+  margin-left:0!important;
+}
+html body .ticker-card.bottom-bar #globalSettingsBtn.bottom-bar__settings-btn {
+  margin:0!important;
+}
+@media screen and (max-width:700px) {
+  html body .ticker-card.bottom-bar .bottom-bar__meta {
+    column-gap:5px!important;
+  }
+}
 </style>
 </body>
 </html>

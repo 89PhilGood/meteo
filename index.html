@@ -5698,6 +5698,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
           <circle cx="12" cy="12" r="3"></circle>
           <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
         </svg>
+        <span class="bottom-bar__settings-label">Налаштування</span>
       </button>
     </div>
   </section>
@@ -9526,16 +9527,16 @@ html[data-theme] #globalSettingsBtn {
   display:inline-flex!important;
   align-items:center!important;
   justify-content:center!important;
-  flex:0 0 26px!important;
+  flex:0 0 auto!important;
   flex-shrink:0!important;
-  width:26px!important;
-  min-width:26px!important;
-  max-width:26px!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:none!important;
   height:26px!important;
   min-height:26px!important;
   max-height:26px!important;
   margin:0!important;
-  padding:0!important;
+  padding:0 9px!important;
   border:1px solid var(--chip-border,var(--card-border))!important;
   border-radius:999px!important;
   background:var(--chip-bg)!important;
@@ -9552,7 +9553,15 @@ html[data-theme] #globalSettingsBtn {
   flex:0 0 14px!important;
   color:currentColor!important;
   stroke:currentColor!important;
+  margin-right:6px!important;
   animation:none!important;
+}
+.bottom-bar__settings-label {
+  color:inherit!important;
+  font:inherit!important;
+  font-size:11px!important;
+  line-height:1!important;
+  white-space:nowrap!important;
 }
 .bottom-bar__settings-btn:hover,
 .bottom-bar__settings-btn:focus-visible,
@@ -9579,11 +9588,12 @@ html[data-theme] #globalSettingsBtn:focus-visible {
   .bottom-bar__meta .chip { height:24px!important; min-height:24px!important; padding:0 7px!important; font-size:10px!important; }
   .bottom-bar__settings-btn,
   html[data-theme] #globalSettingsBtn {
-    flex-basis:24px!important; width:24px!important; min-width:24px!important;
-    max-width:24px!important; height:24px!important; min-height:24px!important;
-    max-height:24px!important;
+    flex-basis:auto!important; width:auto!important; min-width:0!important;
+    max-width:none!important; height:24px!important; min-height:24px!important;
+    max-height:24px!important; padding:0 7px!important;
   }
-  .bottom-bar__settings-icon { width:13px!important; height:13px!important; flex-basis:13px!important; }
+  .bottom-bar__settings-icon { width:13px!important; height:13px!important; flex-basis:13px!important; margin-right:5px!important; }
+  .bottom-bar__settings-label { font-size:10px!important; }
 }
 @media screen and (max-width:360px) {
   .bottom-bar__left #airAlertStatus { max-width:76px!important; }
@@ -9618,15 +9628,17 @@ html[data-theme] #globalSettingsBtn:focus-visible {
   }
   .bottom-bar__settings-btn,
   html[data-theme] #globalSettingsBtn {
-    flex-basis:24px!important;
-    width:24px!important;
-    min-width:24px!important;
-    max-width:24px!important;
+    flex-basis:auto!important;
+    width:auto!important;
+    min-width:0!important;
+    max-width:none!important;
     height:24px!important;
     min-height:24px!important;
     max-height:24px!important;
+    padding:0 7px!important;
   }
-  .bottom-bar__settings-icon { width:13px!important;height:13px!important; }
+  .bottom-bar__settings-icon { width:13px!important;height:13px!important;margin-right:5px!important; }
+  .bottom-bar__settings-label { font-size:10px!important; }
 }
 @media (prefers-reduced-motion:reduce) {
   .bottom-bar__settings-btn { transition:none!important; }
@@ -9636,7 +9648,7 @@ html[data-theme] #globalSettingsBtn:focus-visible {
  html.device-tablet body .dashboard>.ticker-card.bottom-bar,html.device-mobile body .dashboard>.ticker-card.bottom-bar {box-sizing:border-box!important;height:38px!important;min-height:38px!important;max-height:38px!important;padding:2px 7px!important;overflow:hidden!important;}
  html.device-tablet body .dashboard>.ticker-card.bottom-bar .bottom-bar__meta,html.device-tablet body .dashboard>.ticker-card.bottom-bar .bottom-bar__left,html.device-tablet body .dashboard>.ticker-card.bottom-bar .ticker-label,html.device-tablet body .dashboard>.ticker-card.bottom-bar .ticker-track,html.device-mobile body .dashboard>.ticker-card.bottom-bar .bottom-bar__meta,html.device-mobile body .dashboard>.ticker-card.bottom-bar .bottom-bar__left,html.device-mobile body .dashboard>.ticker-card.bottom-bar .ticker-label,html.device-mobile body .dashboard>.ticker-card.bottom-bar .ticker-track {max-height:24px!important;}
  html.device-tablet body .dashboard>.ticker-card.bottom-bar .bottom-bar__meta .chip,html.device-mobile body .dashboard>.ticker-card.bottom-bar .bottom-bar__meta .chip {height:24px!important;min-height:24px!important;line-height:22px!important;padding-top:0!important;padding-bottom:0!important;}
- html.device-tablet body .dashboard>.ticker-card.bottom-bar #globalSettingsBtn,html.device-mobile body .dashboard>.ticker-card.bottom-bar #globalSettingsBtn {flex-basis:24px!important;width:24px!important;min-width:24px!important;max-width:24px!important;height:24px!important;min-height:24px!important;max-height:24px!important;}
+ html.device-tablet body .dashboard>.ticker-card.bottom-bar #globalSettingsBtn,html.device-mobile body .dashboard>.ticker-card.bottom-bar #globalSettingsBtn {flex-basis:auto!important;width:auto!important;min-width:0!important;max-width:none!important;height:24px!important;min-height:24px!important;max-height:24px!important;padding:0 7px!important;}
 }
 
 /* Keep the settings control fully tied to the active theme palette.

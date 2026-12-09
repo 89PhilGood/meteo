@@ -14,7 +14,32 @@ const profiles=[
 ];
 (async()=>{await new Promise(r=>server.listen(0,"127.0.0.1",r));const base="http://127.0.0.1:"+server.address().port+"/",fail=[];let count=0;
 try{for(const e of [{n:"Chromium",t:chromium},{n:"Firefox",t:firefox},{n:"WebKit",t:webkit}]){const b=await e.t.launch({headless:true});try{for(const p of profiles){const c=await b.newContext({viewport:{width:p.w,height:p.h},userAgent:p.ua,serviceWorkers:"block"}),page=await c.newPage(),errs=[];page.on("pageerror",x=>errs.push(x.message));await page.addInitScript(()=>{try{localStorage.setItem("meteoBentoSettings",JSON.stringify({...JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}"),marketView:"rates"}))}catch(_){}});await page.route("**/*",r=>r.request().url().startsWith(base)?r.continue():r.abort());
-try{await page.goto(base,{waitUntil:"domcontentloaded",timeout:20000});await page.waitForTimeout(500);const m=await page.evaluate(()=>{const d=document.querySelector(".dashboard"),v=e=>e&&getComputedStyle(e).display!=="none"&&e.getClientRects().length&&!e.classList.contains("market-hidden"),cards=d?[...d.children].filter(v):[],r=cards.map(e=>{const x=e.getBoundingClientRect();return{l:x.left,r:x.right,t:x.top,b:x.bottom,id:e.id||e.className}}),ov=[];for(let i=0;i<r.length;i++)for(let j=i+1;j<r.length;j++)if(Math.min(r[i].r,r[j].r)-Math.max(r[i].l,r[j].l)>1&&Math.min(r[i].b,r[j].b)-Math.max(r[i].t,r[j].t)>1)ov.push([r[i].id,r[j].id]);return{iw:innerWidth,sw:document.documentElement.scrollWidth,bw:document.body.scrollWidth,sh:document.documentElement.scrollHeight,oh:document.documentElement.classList.contains("orientation-portrait")?"portrait":"landscape",cards:r,ov,gear:!!document.getElementById("globalSettingsBtn"),overflow:getComputedStyle(document.documentElement).overflowY}});count++;
+try{await page.goto(base,{waitUntil:"domcontentloaded",timeout:20000});await page.waitForTimeout(500);
+const statusBar=await page.evaluate(()=>{
+ const bar=document.querySelector(".bottom-bar"),alert=document.getElementById("airAlertStatus"),updated=document.getElementById("lastUpdateChip");
+ if(!bar||!alert)return {missing:true};
+ const samples=["🔴 ТРИВОГА","🟡 ЗАГРОЗА","🟢 БЕЗ ТРИВОГИ","⚠ НЕМАЄ ДАНИХ","🟢 НЕТ ТРЕВОГИ","⚠ NO DATA"];
+ const cases=samples.map(label=>{
+  alert.textContent=label;
+  const r=alert.getBoundingClientRect(),s=getComputedStyle(alert),range=document.createRange();
+  range.selectNodeContents(alert);
+  const t=range.getBoundingClientRect();
+  return {label,width:r.width,height:r.height,scrollWidth:alert.scrollWidth,clientWidth:alert.clientWidth,
+   textWithin:r.width>0&&t.left>=r.left-1&&t.right<=r.right+1&&t.top>=r.top-1&&t.bottom<=r.bottom+1,
+   insideBar:r.left>=bar.getBoundingClientRect().left-1&&r.right<=bar.getBoundingClientRect().right+1,
+   fontSize:s.fontSize,paddingLeft:s.paddingLeft,paddingRight:s.paddingRight,borderRadius:s.borderRadius};
+ });
+ const a=getComputedStyle(alert),u=updated&&getComputedStyle(updated);
+ const sameGeometry=!!updated&&updated.getClientRects().length>0&&["height","fontSize","paddingLeft","paddingRight","borderRadius","lineHeight"].every(k=>a[k]===u[k]);
+ return {missing:false,livePresent:!!bar.querySelector(".ticker-label"),sameGeometry,cases};
+});
+if(statusBar.missing)fail.push(e.n+"/"+p.name+": air-alert badge missing");
+else {
+ if(statusBar.livePresent)fail.push(e.n+"/"+p.name+": obsolete LIVE label is still present");
+ for(const item of statusBar.cases)if(item.width<=0||item.scrollWidth>item.clientWidth+1||!item.textWithin||!item.insideBar)fail.push(e.n+"/"+p.name+": alert text does not fit its badge "+JSON.stringify(item));
+ if(statusBar.sameGeometry===false)fail.push(e.n+"/"+p.name+": alert badge geometry differs from Updated chip");
+}
+const m=await page.evaluate(()=>{const d=document.querySelector(".dashboard"),v=e=>e&&getComputedStyle(e).display!=="none"&&e.getClientRects().length&&!e.classList.contains("market-hidden"),cards=d?[...d.children].filter(v):[],r=cards.map(e=>{const x=e.getBoundingClientRect();return{l:x.left,r:x.right,t:x.top,b:x.bottom,id:e.id||e.className}}),ov=[];for(let i=0;i<r.length;i++)for(let j=i+1;j<r.length;j++)if(Math.min(r[i].r,r[j].r)-Math.max(r[i].l,r[j].l)>1&&Math.min(r[i].b,r[j].b)-Math.max(r[i].t,r[j].t)>1)ov.push([r[i].id,r[j].id]);return{iw:innerWidth,sw:document.documentElement.scrollWidth,bw:document.body.scrollWidth,sh:document.documentElement.scrollHeight,oh:document.documentElement.classList.contains("orientation-portrait")?"portrait":"landscape",cards:r,ov,gear:!!document.getElementById("globalSettingsBtn"),overflow:getComputedStyle(document.documentElement).overflowY}});count++;
 if(m.sw>p.w+1||m.bw>p.w+1)fail.push(e.n+"/"+p.name+": horizontal overflow "+JSON.stringify(m));
 if(m.oh!==p.o)fail.push(e.n+"/"+p.name+": wrong orientation "+m.oh);
 if(!m.gear)fail.push(e.n+"/"+p.name+": settings button missing");

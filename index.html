@@ -6240,8 +6240,9 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
           }
         });
         input.value=weatherLocation.name;
-        window.addEventListener("meteo-language-change",()=>{button.textContent=label("Знайти","Найти","Search");input.placeholder=label("Знайти місто…","Найти город…","Search for a city…");});
-        button.textContent=label("Знайти","Найти","Search");input.placeholder=label("Знайти місто…","Найти город…","Search for a city…");
+        const updateSearchLabels=()=>{button.textContent=label("Знайти","Найти","Search");input.placeholder=label("Знайти місто…","Найти город…","Search for a city…");input.setAttribute("aria-label",label("Пошук міста","Поиск города","Search for a city"));};
+        window.addEventListener("meteo-language-change",updateSearchLabels);
+        updateSearchLabels();
       })();
       function renderForecast(data){
         const ru=getLang()==="ru", en=getLang()==="en", hourly=data.hourly||{}, daily=data.daily||{};
@@ -7342,6 +7343,8 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   });
   $("globalSettingsBtn").title=en?"Settings":ru?"Настройки":"Налаштування";
   $("globalSettingsBtn").setAttribute("aria-label",en?"Settings":ru?"Настройки":"Налаштування");
+  $("refreshNowBtn").title=en?"Refresh now":ru?"Обновить сейчас":"Оновити зараз";
+  $("refreshNowBtn").setAttribute("aria-label",en?"Refresh now":ru?"Обновить сейчас":"Оновити зараз");
   $("gsClockStyle").value=cfg.clockStyle||"classic";
   $("gsTheme").value=cfg.theme;$("gsPalette").value=cfg.palette||"cyan";$("gsFont").value=cfg.font;$("gsScale").value=cfg.scale;
   $("gsMarketView").value=cfg.marketView||"rates";

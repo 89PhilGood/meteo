@@ -60,6 +60,8 @@ assert(/gsFuelType"\)\.addEventListener\("change",[\s\S]*?renderFavoriteStations
 assert(/rel="manifest"/.test(html), "PWA manifest link is missing");
 assert(/secBar\.setAttribute\("aria-valuenow",String\(elapsedWholeSeconds\)\)/.test(html), "Clock progress does not expose its current value to assistive technology");
 assert(/secBar\.setAttribute\("aria-valuetext"/.test(html), "Clock progress has no accessible value text");
+assert(/window\.setInterval\(updateClockSecondBar,1000\)/.test(html), "Clock progress accessibility value is not refreshed every second");
+assert(/const language=document\.documentElement\.lang\|\|"uk",wrap=document\.querySelector\("\.clock-progress-wrap"\)/.test(html) && /language==="en"\?"Current minute progress":language==="ru"\?"Прогресс текущей минуты":"Прогрес поточної хвилини"/.test(html) && /secBar\.setAttribute\("aria-label",secondsLabel\)/.test(html), "Clock progress accessible labels must follow the selected interface language");
 assert(/id="dailyhub-settings-theme-colors"/.test(html), "Settings gear does not use active theme styling");
 assert(/html\[data-theme\] #globalSettingsBtn[\s\S]*?background:var\(--chip-bg\)!important;[\s\S]*?color:var\(--accent\)!important;/.test(html), "Settings gear colors are not bound to theme variables");
 assert(/html\[data-theme\] #globalSettingsBtn \.settings-icon[\s\S]*?color:var\(--accent\)!important;/.test(html), "Settings gear icon does not follow the selected accent palette");

@@ -7894,7 +7894,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
  const card=document.querySelector(".card-clock"),modal=$("alarmModal"),ring=$("alarmRinging"),time=$("alarmTime"),status=$("alarmStatus");
  const soundSelect=$("alarmSound"),musicFile=$("alarmMusicFile"),soundStatus=$("alarmSoundStatus"),previewBtn=$("alarmPreview"),customAudio=$("alarmCustomAudio");
  const ALARM_KEY="meteoAlarm",ALARM_BACKUP_KEY="meteoAlarmBackup";
- let alarm=null,lastSavedAlarm=null,lastFired="",audio=null,beepTimer=null,customAudioUrl=null,customBlob=null,alarmFocusRelease=null,ringFocusRelease=null;
+ let alarm=null,lastSavedAlarm=null,lastFired="",audio=null,beepTimer=null,previewTimer=null,customAudioUrl=null,customBlob=null,alarmFocusRelease=null,ringFocusRelease=null;
  const readAlarmRecord=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");return value&&typeof value==="object"&&!Array.isArray(value)&&typeof value.enabled==="boolean"&&typeof value.time==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(value.time)?{...value,sound:["classic","digital","gentle","sunrise","raindrop","cosmos","custom"].includes(value.sound)?value.sound:"classic"}:null}catch(e){return null}};
  alarm=readAlarmRecord(ALARM_KEY)||readAlarmRecord(ALARM_BACKUP_KEY);
  lastSavedAlarm=alarm?{...alarm}:null;
@@ -7960,7 +7960,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
  $("alarmOff").addEventListener("click",()=>{alarm={time:time.value||"07:00",enabled:false,sound:soundSelect.value||alarm?.sound||"classic"};save();});
  $("alarmClose").addEventListener("click",hide);
  modal.addEventListener("click",e=>{if(e.target===modal)hide()});
- function stopSound(){if(beepTimer){clearInterval(beepTimer);beepTimer=null}try{if(audio){audio.close();audio=null}}catch(e){}try{customAudio.loop=false;customAudio.pause();customAudio.currentTime=0}catch(e){}}
+ function stopSound(){if(beepTimer){clearInterval(beepTimer);beepTimer=null}if(previewTimer!==null){clearTimeout(previewTimer);previewTimer=null}try{if(audio){audio.close();audio=null}}catch(e){}try{customAudio.loop=false;customAudio.pause();customAudio.currentTime=0}catch(e){}}
  function beep(){
   try{
    const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
@@ -7990,9 +7990,9 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
   }catch(e){}
  }
  function playSelectedSound(){if(alarm?.sound==="custom"){if(!customAudio.src){soundStatus.textContent=msg("Спочатку завантажте власну музику","Сначала загрузи свою музыку","Upload your audio first");return}try{customAudio.loop=true;customAudio.currentTime=0;const p=customAudio.play();if(p&&p.catch)p.catch(e=>{soundStatus.textContent=msg("Не вдалося відтворити файл. Перевір формат MP3, M4A або WAV.","Не удалось воспроизвести файл. Проверь формат MP3, M4A или WAV.","Could not play this file. Check that it is MP3, M4A or WAV.")})}catch(e){soundStatus.textContent=msg("Не вдалося відтворити файл. Перевір формат аудіо.","Не удалось воспроизвести файл. Проверь формат аудио.","Could not play audio file.")}}else beep()}
- previewBtn.addEventListener("click",()=>{if(alarm?.sound==="custom"){playSelectedSound();setTimeout(()=>{customAudio.pause();customAudio.currentTime=0},5000)}else{beep();setTimeout(()=>{try{audio?.suspend()}catch(e){}},1500)}});
+ previewBtn.addEventListener("click",()=>{stopSound();if(alarm?.sound==="custom"){playSelectedSound();previewTimer=setTimeout(()=>{customAudio.pause();customAudio.currentTime=0;previewTimer=null},5000)}else{beep();const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?6200:1500;previewTimer=setTimeout(()=>{try{audio?.suspend()}catch(e){}previewTimer=null},previewDuration)}});
 
- function ringAlarm(){if(modal.classList.contains("open"))hide();ring.classList.add("open");ring.setAttribute("aria-hidden","false");ringFocusRelease=window.meteoTrapFocus(ring,$("alarmStop"),card);if(alarm?.sound==="custom"){playSelectedSound();}else{beep();beepTimer=setInterval(beep,6500)}if(navigator.vibrate)navigator.vibrate([400,200,400,200,800]);}
+ function ringAlarm(){stopSound();if(modal.classList.contains("open"))hide();ring.classList.add("open");ring.setAttribute("aria-hidden","false");ringFocusRelease=window.meteoTrapFocus(ring,$("alarmStop"),card);if(alarm?.sound==="custom"){playSelectedSound();}else{beep();beepTimer=setInterval(beep,6500)}if(navigator.vibrate)navigator.vibrate([400,200,400,200,800]);}
  function stop(){ring.classList.remove("open");ring.setAttribute("aria-hidden","true");stopSound();if(ringFocusRelease){const release=ringFocusRelease;ringFocusRelease=null;release();}if(navigator.vibrate)navigator.vibrate(0)}
  $("alarmStop").addEventListener("click",stop);
  setInterval(()=>{if(!alarm?.enabled)return;const now=new Date(),key=now.toDateString()+" "+alarm.time;if(now.getHours().toString().padStart(2,"0")+":"+now.getMinutes().toString().padStart(2,"0")===alarm.time&&lastFired!==key){lastFired=key;ringAlarm()}},1000);

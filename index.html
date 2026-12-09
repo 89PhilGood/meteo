@@ -9742,6 +9742,11 @@ html body .ticker-card.bottom-bar {
     padding-right:0!important;
   }
 }
+/* Override legacy fixed-gear clearance padding with matching specificity.
+   The settings gear now lives inside the bar, so no reserved right-side lane is needed. */
+html[class] body .dashboard>.ticker-card.bottom-bar {
+  padding-right:0!important;
+}
 </style>
 </body>
 </html>

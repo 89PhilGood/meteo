@@ -7600,9 +7600,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   void out.offsetWidth;
   out.style.animation="";
  };
- const scheduleFactRotation=()=>{
-  if(factRotationTimer){clearTimeout(factRotationTimer);factRotationTimer=null;}
- };
+ const FACT_SILENCE_INTERVAL=60*1000;
  const renderTicker=()=>{
   const out=$("output");if(!out)return;
   const custom=(cfg.customText||"").trim();
@@ -7618,7 +7616,6 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   out.hidden=!content;
   if(track)track.hidden=!content;
   updateTickerMotion();
-  scheduleFactRotation();
  };
  async function loadNews(){
   const out=$("output"); if(!out)return;
@@ -7788,7 +7785,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
     if(!id||!fingerprint||seenIds.has(id)||seenFingerprints.has(fingerprint))continue;
     const fact={id,qid:item.wikibase_item||"",title,text:factText,lang,updatedAt:Date.now(),url:item.content_urls&&item.content_urls.desktop&&item.content_urls.desktop.page||""};
     seenIds.add(id);seenFingerprints.add(fingerprint);
-    if(!latestFact||!latestFactText){
+    if((!latestFact||!latestFactText)&&!factRotationTimer){
      latestFact=fact;latestFactText=fact.text;lastFactShownAt=Date.now();saveFactHistory(fact);renderTicker();
     }else{
      factQueue.push(fact);added++;
@@ -7804,7 +7801,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   }finally{
    clearTimeout(timeout);
    if(factController===controller)factController=null;
-   if(requestId===factRequestId){writeFactStore();scheduleFactRotation();}
+   if(requestId===factRequestId)writeFactStore();
   }
  }
  const showNextFact=()=>{
@@ -7815,11 +7812,16 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
  };
  const advanceFactAfterPass=()=>{
   if(!latestFactText)return;
-  if(factQueue.length){showNextFact();return;}
-  // A fact is consumed after one complete ticker pass. Never leave it on screen
-  // while waiting for another one, and never restore it after a failed fetch.
+  // One complete pass, then exactly one minute with no fact on screen.
   latestFact=null;latestFactText="";lastFactShownAt=0;
   writeFactStore();renderTicker();
+  if(factRotationTimer)clearTimeout(factRotationTimer);
+  factRotationTimer=setTimeout(()=>{
+   factRotationTimer=null;
+   if(factQueue.length)showNextFact();
+   else if(!factController)fetchNewFact(true);
+  },FACT_SILENCE_INTERVAL);
+  // Refill the queue during the silent minute, but never display early.
   if(!factController)fetchNewFact(true);
  };
  const tickerFactOutput=$("output");

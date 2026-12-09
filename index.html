@@ -6794,7 +6794,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
           }
           try{
             const merged=getPersonalDates(),seen={};
-            merged.concat(incoming).forEach(item=>{const key=[item.date,item.title,item.icon,item.repeatYearly,item.countAge].join("|");if(!seen[key])seen[key]=item;});
+            merged.concat(incoming).forEach(item=>{const key=JSON.stringify([item.date,item.title,item.icon,item.repeatYearly,item.countAge]);if(!seen[key])seen[key]=item;});
             const result=savePersonalDates(Object.keys(seen).map(key=>seen[key]));
             renderCalendar(new Date());
             personalBackupStatus.textContent=en?"Imported "+incoming.length+" date(s). Total saved: "+result.length+".":ru?"Импортировано дат: "+incoming.length+". Всего сохранено: "+result.length+".":"Імпортовано дат: "+incoming.length+". Усього збережено: "+result.length+".";

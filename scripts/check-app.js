@@ -79,7 +79,7 @@ const appleTouchIcon = fs.readFileSync("apple-touch-icon.png");
 assert(appleTouchIcon.length > 100 && appleTouchIcon.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])), "Apple touch icon is not a valid PNG");
 assert(appleTouchIcon.readUInt32BE(16) === 180 && appleTouchIcon.readUInt32BE(20) === 180, "Apple touch icon must be exactly 180x180 pixels");
 const serviceWorker = fs.readFileSync("service-worker.js", "utf8");
-assert(/meteo-shell-v17/.test(serviceWorker), "Service worker cache version was not updated");
+assert(/meteo-shell-v18/.test(serviceWorker), "Service worker cache version was not updated");
 assert(manifest.icons.some(icon => icon.src.split("?")[0] === "favicon-32.png" && icon.sizes === "32x32" && icon.type === "image/png"), "PWA manifest is missing the 32px PNG favicon");
 assert(/rel="icon"[^>]*type="image\/png"[^>]*favicon-32\.png/.test(html), "32px PNG favicon fallback link is missing");
 const favicon32 = fs.readFileSync("favicon-32.png");
@@ -238,13 +238,13 @@ async function testFuelPriceOfflineFallback() {
   const origin = "https://dailyhub.example";
   let fetchHandler = null;
   let matchedKey = null;
-  const cachedPayload = { source: "АЗС24", stale: false, prices: [{ fuel: "a95", network: "Test", avg_uah: "55.00" }] };
+  const cachedPayload = { source: "АЗС24", updated_utc: "2026-12-09T18:00:00+00:00", stale: false, prices: [{ fuel: "a95", network: "Test", avg_uah: "55.00" }] };
   const cache = {
     match: async key => {
       matchedKey = key.url;
       return new Response(JSON.stringify(cachedPayload), {
         status: 200,
-        headers: { "Content-Type": "application/json" }
+        headers: { "Content-Type": "application/json", "X-DailyHub-Cached-At": "1796840000000" }
       });
     },
     put: async () => {}
@@ -273,9 +273,14 @@ async function testFuelPriceOfflineFallback() {
   assert(responsePromise, "Fuel price request was not intercepted by the service worker");
   const response = await responsePromise;
   assert(response && response.ok, "Offline fuel request did not return the cached successful response");
+  assert.strictEqual(response.headers.get("X-DailyHub-Cache"), "stale", "Offline fuel fallback must explicitly mark the cached response as stale");
+  assert.strictEqual(response.headers.get("X-DailyHub-Cached-At"), "1796840000000", "Offline fuel fallback must preserve the original cache timestamp");
   assert.strictEqual(matchedKey, origin + "/fuel-prices.json", "Fuel fallback cache lookup must ignore query parameters");
   const payload = await response.json();
   assert.deepStrictEqual(payload, cachedPayload, "Offline fuel fallback returned unexpected cached data");
+  assert(/response\.headers\.get\("X-DailyHub-Cache"\)==="stale"/.test(html), "Fuel loader must detect stale responses served by the service worker");
+  assert(/priceDataStale=data\.stale===true\|\|servedFromCache/.test(html), "Fuel loader must disclose cached service-worker prices as stale");
+  assert(/Number\.isFinite\(cachedAt\)&&cachedAt>0\?cachedAt/.test(html), "Fuel loader must preserve the original service-worker cache timestamp");
 }
 
 testFuelPriceOfflineFallback().then(() => {

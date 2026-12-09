@@ -66,6 +66,9 @@ assert(/Cached data • last update: /.test(html) && /Данные из кэша
 assert(/renderWeatherUpdated\(updated,usedWeatherCache\)/.test(html), "Weather update renderer does not receive the actual cache state");
 assert(/const setRateNote = \(id,dateText\) =>/.test(html) && /el\.dataset\.cached=usedCache\?"true":"false"/.test(html), "NBU cached-rate state is not disclosed or exposed for styling");
 assert(/en\?"Cached • ":ru\?"Кэш • ":"Кеш • "/.test(html), "NBU cached-rate label is not localized");
+assert(/let latestNewsText="",newsTitles=\[\],newsTitleIndex=0,newsRequestId=0,newsController=null,newsUsingCache=false/.test(html), "News cache status state is missing");
+assert(/newsUsingCache\?newsCachedLabel:""/.test(html), "Cached news headlines are not visibly distinguished from live headlines");
+assert(/newsUsingCache=true/.test(html) && /newsUsingCache=false/.test(html), "News cache status is not updated on cache fallback and successful refresh");
 assert(/WEATHER_CACHE_STATUS_KEY\)==="1"/.test(html), "Weather cache status is not restored after reload or language change");
 assert(/Date\.now\(\)-cached\.time<7\*24\*60\*60\*1000/.test(html), "Nearby station fallback cache has no seven-day expiry");
 console.log("DailyHub checks passed:", scriptCount, "scripts;", styleCount, "styles;", ids.length, "unique IDs.");

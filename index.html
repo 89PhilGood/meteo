@@ -7199,8 +7199,9 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
  const defaults={theme:"dark",palette:"cyan",font:"system",scale:1,news:true,facts:true,feed:"tsn",speed:100,lang:"uk",church:true,customText:"",textColor:"",bgColor:"",customBg:"",marketView:"rates",clockStyle:"classic"};
  const SETTINGS_KEY="meteoBentoSettings",SETTINGS_BACKUP_KEY="meteoBentoSettingsBackup";
  const readSettingsRecord=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");return value&&typeof value==="object"&&!Array.isArray(value)?value:null}catch(e){return null}};
+ const readAllSettings=()=>({...readSettingsRecord(SETTINGS_BACKUP_KEY),...readSettingsRecord(SETTINGS_KEY)});
  let cfg={...defaults};
- const initialSettings=readSettingsRecord(SETTINGS_KEY)||readSettingsRecord(SETTINGS_BACKUP_KEY);
+ const initialSettings=readAllSettings();
  if(initialSettings)cfg={...cfg,...initialSettings};
  const oneOf=(value,allowed,fallback)=>allowed.indexOf(value)>=0?value:fallback;
  cfg.theme=oneOf(cfg.theme,["dark","light"],defaults.theme);
@@ -7232,7 +7233,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   return status;
  };
  const save=()=>{try{
-  const latest=readSettingsRecord(SETTINGS_KEY)||readSettingsRecord(SETTINGS_BACKUP_KEY)||{};
+  const latest=readAllSettings();
   const merged={...latest,...cfg};
   ["fuelType","fuelNetworks"].forEach(key=>{if(Object.prototype.hasOwnProperty.call(latest,key))merged[key]=latest[key];else delete merged[key]});
   const serialized=JSON.stringify(merged);

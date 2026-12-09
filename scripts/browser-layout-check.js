@@ -234,6 +234,28 @@ function overlap(a, b) {
           if (scrollCheck.maxScroll > 2 && !scrollCheck.scrollMoved) {
             failures.push(device.name+"/"+marketView+": portrait page cannot scroll despite overflow "+JSON.stringify(scrollCheck));
           }
+          if (scrollCheck.maxScroll > 2) {
+            await page.evaluate(() => window.scrollTo(0,0));
+            await page.waitForTimeout(60);
+            const touchSession = await context.newCDPSession(page);
+            const x = Math.round(device.width/2);
+            const startY = Math.round(device.height*.78);
+            const endY = Math.round(device.height*.28);
+            const beforeTouch = await page.evaluate(() => window.scrollY);
+            await touchSession.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{id:1,x,y:startY}]});
+            for (let step=1;step<=3;step++) {
+              const y = Math.round(startY+(endY-startY)*step/3);
+              await touchSession.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{id:1,x,y}]});
+              await page.waitForTimeout(35);
+            }
+            await touchSession.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+            await page.waitForTimeout(250);
+            const afterTouch = await page.evaluate(() => window.scrollY);
+            await touchSession.detach();
+            if (afterTouch <= beforeTouch+1) {
+              failures.push(device.name+"/"+marketView+": vertical touch swipe did not scroll the portrait page "+JSON.stringify({beforeTouch,afterTouch,startY,endY}));
+            }
+          }
           if (scrollCheck.htmlOverflowY === "hidden" || scrollCheck.htmlOverflowY === "clip") {
             failures.push(device.name+"/"+marketView+": portrait root blocks vertical scrolling "+JSON.stringify(scrollCheck));
           }
@@ -292,13 +314,19 @@ function overlap(a, b) {
           const illumination=document.querySelector("#moonPhaseIllumination");
           if(!row||!name||!illumination)return null;
           const r=row.getBoundingClientRect(),n=name.getBoundingClientRect(),i=illumination.getBoundingClientRect();
-          return {row:{left:r.left,right:r.right,top:r.top,bottom:r.bottom},name:{left:n.left,right:n.right,top:n.top,bottom:n.bottom,height:n.height,lineHeight:parseFloat(getComputedStyle(name).lineHeight)||0},illumination:{left:i.left,right:i.right,top:i.top,bottom:i.bottom},nameText:name.textContent,illuminationText:illumination.textContent};
+          const nameStyle=getComputedStyle(name);
+          return {row:{left:r.left,right:r.right,top:r.top,bottom:r.bottom},name:{left:n.left,right:n.right,top:n.top,bottom:n.bottom,height:n.height,lineHeight:parseFloat(nameStyle.lineHeight)||0,scrollWidth:name.scrollWidth,clientWidth:name.clientWidth,scrollHeight:name.scrollHeight,clientHeight:name.clientHeight,overflowX:nameStyle.overflowX,overflowY:nameStyle.overflowY,textOverflow:nameStyle.textOverflow,whiteSpace:nameStyle.whiteSpace},illumination:{left:i.left,right:i.right,top:i.top,bottom:i.bottom},nameText:name.textContent,illuminationText:illumination.textContent};
         });
         if(moonBounds) {
           const horizontalOverlap=Math.min(moonBounds.name.right,moonBounds.illumination.right)-Math.max(moonBounds.name.left,moonBounds.illumination.left);
           const verticalOverlap=Math.min(moonBounds.name.bottom,moonBounds.illumination.bottom)-Math.max(moonBounds.name.top,moonBounds.illumination.top);
           if(horizontalOverlap>1 && verticalOverlap>1) failures.push(device.name+"/"+marketView+": moon phase label overlaps illumination "+JSON.stringify(moonBounds));
           if(moonBounds.name.left<moonBounds.row.left-1 || moonBounds.illumination.right>moonBounds.row.right+1) failures.push(device.name+"/"+marketView+": moon phase content escapes row "+JSON.stringify(moonBounds));
+          if(moonBounds.name.textOverflow==="ellipsis" ||
+             (moonBounds.name.scrollWidth>moonBounds.name.clientWidth+1 && !["auto","scroll"].includes(moonBounds.name.overflowX)) ||
+             (moonBounds.name.scrollHeight>moonBounds.name.clientHeight+1 && !["auto","scroll"].includes(moonBounds.name.overflowY))) {
+            failures.push(device.name+"/"+marketView+": moon phase label is clipped instead of fully displayed "+JSON.stringify(moonBounds));
+          }
           if(device.kind==="phone" && moonBounds.name.height > Math.max(14,moonBounds.name.lineHeight*1.8)) failures.push(device.name+"/"+marketView+": moon phase name wraps into too many lines "+JSON.stringify(moonBounds));
         }
         for (const card of metrics.cards) {

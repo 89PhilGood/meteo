@@ -7916,8 +7916,13 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
  function show(){render();modal.classList.add("open");modal.setAttribute("aria-hidden","false");alarmFocusRelease=window.meteoTrapFocus(modal,time,card)}
  function hide(){modal.classList.remove("open");modal.setAttribute("aria-hidden","true");if(alarmFocusRelease){const release=alarmFocusRelease;alarmFocusRelease=null;release();}}
  function save(){
-  try{const serialized=JSON.stringify(alarm);localStorage.setItem(ALARM_KEY,serialized);try{localStorage.setItem(ALARM_BACKUP_KEY,serialized)}catch(e){}lastSavedAlarm=alarm?{...alarm}:null;render();return true}
-  catch(e){alarm=lastSavedAlarm?{...lastSavedAlarm}:null;render();status.textContent=msg("Не вдалося зберегти будильник. Перевірте вільне місце в пам’яті браузера.","Не удалось сохранить будильник. Проверьте свободное место в памяти браузера.","Could not save the alarm. Check available browser storage.");return false}
+  try{
+   const serialized=JSON.stringify(alarm);localStorage.setItem(ALARM_KEY,serialized);
+   let backupSaved=true;try{localStorage.setItem(ALARM_BACKUP_KEY,serialized)}catch(e){backupSaved=false}
+   lastSavedAlarm=alarm?{...alarm}:null;render();
+   if(!backupSaved)status.textContent=msg("Будильник сохранён, но резервную копию обновить не удалось.","Будильник сохранён, но резервную копию обновить не удалось.","Alarm saved, but its backup could not be updated.");
+   return true;
+  }catch(e){alarm=lastSavedAlarm?{...lastSavedAlarm}:null;render();status.textContent=msg("Не вдалося зберегти будильник. Перевірте вільне місце в пам’яті браузера.","Не удалось сохранить будильник. Проверьте свободное место в памяти браузера.","Could not save the alarm. Check available browser storage.");return false}
  }
  const dbPromise=new Promise((resolve,reject)=>{if(!window.indexedDB){reject(new Error("IndexedDB unavailable"));return}const req=indexedDB.open("meteoAlarmMedia",1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains("audio"))req.result.createObjectStore("audio")};req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>db.close();resolve(db)};req.onerror=()=>reject(req.error||new Error("IndexedDB open failed"));req.onblocked=()=>reject(new Error("IndexedDB upgrade blocked"))});
  async function storeMusic(blob){const db=await dbPromise;return new Promise((resolve,reject)=>{let tx;try{tx=db.transaction("audio","readwrite");tx.objectStore("audio").put(blob,"custom")}catch(e){reject(e);return}tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error("Audio storage failed"));tx.onabort=()=>reject(tx.error||new Error("Audio storage aborted"))})}

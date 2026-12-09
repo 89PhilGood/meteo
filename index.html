@@ -6297,7 +6297,9 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
       let alertController = null;
       let alertRegionsLoadId=0,alertRegionsController=null;
       const alertRegionStorageKey = "meteoAlertRegion";
+      let alertRegionSelection=null;
       function selectedAlertRegion() {
+        if(alertRegionSelection!==null)return alertRegionSelection;
         try { return localStorage.getItem(alertRegionStorageKey) || "kyiv"; } catch(e) { return "kyiv"; }
       }
       async function loadAlertRegions() {
@@ -6338,7 +6340,8 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
             });
             select.appendChild(optgroup);
           });
-          if(!alertRegions.some(x=>x.slug===current)){
+          if(!alertRegions.some(x=>x&&x.slug===current)){
+            alertRegionSelection="kyiv";
             select.value="kyiv";
             try{localStorage.setItem(alertRegionStorageKey,"kyiv")}catch(e){}
           }else select.value=current;
@@ -6444,6 +6447,12 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
 
       window.fetchAirAlert = fetchAirAlert;
       window.loadAlertRegions = loadAlertRegions;
+      window.setAlertRegion = slug => {
+        if(typeof slug!=="string"||!slug||!alertRegions.some(region=>region&&region.slug===slug))return false;
+        alertRegionSelection=slug;
+        fetchAirAlert();
+        return true;
+      };
 
       function parseNbuDateText(dateText) {
         if(typeof dateText!=="string")return null;
@@ -7781,7 +7790,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
  $("gsScale").addEventListener("input",e=>{cfg.scale=+e.target.value;save();apply()});
  $("gsNewsOn").addEventListener("change",e=>{cfg.news=e.target.checked;save();renderTicker()});
  $("gsFactsOn").addEventListener("change",e=>{cfg.facts=e.target.checked;save();renderTicker()});
- $("gsAlertRegion").addEventListener("change",e=>{try{localStorage.setItem("meteoAlertRegion",e.target.value)}catch(err){};window.fetchAirAlert()});
+ $("gsAlertRegion").addEventListener("change",e=>{const slug=e.target.value;try{localStorage.setItem("meteoAlertRegion",slug)}catch(err){};if(typeof window.setAlertRegion==="function")window.setAlertRegion(slug)});
  $("gsChurchOn").addEventListener("change",e=>{cfg.church=e.target.checked;save();window.dispatchEvent(new Event("meteo-holidays-settings"))});
  $("gsFeed").addEventListener("change",e=>{cfg.feed=e.target.value;save();loadNews()});
  $("gsSpeed").addEventListener("input",e=>{cfg.speed=+e.target.value;save();renderTicker()});

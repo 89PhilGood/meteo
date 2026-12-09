@@ -18,7 +18,7 @@ const server = http.createServer((req, res) => {
   let pathname;
   try { pathname = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname); }
   catch (_) { res.writeHead(400); res.end(); return; }
-  const relative = pathname === "/" ? "index.html" : pathname.replace(/^\\/+/, "");
+  const relative = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
   const file = path.resolve(root, relative);
   if (!file.startsWith(root + path.sep) && file !== path.join(root, "index.html")) {
     res.writeHead(403); res.end(); return;
@@ -127,7 +127,7 @@ const expected = {
             const scale = () => {
               const transform = getComputedStyle(bar).transform;
               if (!transform || transform === "none") return 0;
-              const match = transform.match(/^matrix\\(([^,]+)/);
+              const match = transform.match(/^matrix\(([^,]+)/);
               return match ? Number(match[1]) : 0;
             };
             const before = scale();

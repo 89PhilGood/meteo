@@ -5824,15 +5824,13 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
       const DEFAULT_WEATHER_LOCATION = {name:"Київ",latitude:50.4501,longitude:30.5234,timezone:"Europe/Kyiv"};
       const WEATHER_LOCATION_KEY="meteoWeatherLocation",WEATHER_LOCATION_BACKUP_KEY="meteoWeatherLocationBackup";
       function loadWeatherLocation(){
-        try{
-          let saved=null;
-          try{saved=JSON.parse(localStorage.getItem(WEATHER_LOCATION_KEY)||"null")}catch(e){}
-          if(!saved){try{saved=JSON.parse(localStorage.getItem(WEATHER_LOCATION_BACKUP_KEY)||"null")}catch(e){}}
-
-          if(saved&&typeof saved.name==="string"&&saved.name.trim()&&Number.isFinite(saved.latitude)&&saved.latitude>=-90&&saved.latitude<=90&&Number.isFinite(saved.longitude)&&saved.longitude>=-180&&saved.longitude<=180){
-            return {name:saved.name.trim().slice(0,100),latitude:saved.latitude,longitude:saved.longitude,timezone:typeof saved.timezone==="string"?saved.timezone:"auto",country:typeof saved.country==="string"?saved.country:""};
-          }
-        }catch(e){}
+        const valid=saved=>saved&&typeof saved.name==="string"&&saved.name.trim()&&Number.isFinite(saved.latitude)&&saved.latitude>=-90&&saved.latitude<=90&&Number.isFinite(saved.longitude)&&saved.longitude>=-180&&saved.longitude<=180;
+        for(const key of [WEATHER_LOCATION_KEY,WEATHER_LOCATION_BACKUP_KEY]){
+          try{
+            const saved=JSON.parse(localStorage.getItem(key)||"null");
+            if(valid(saved))return {name:saved.name.trim().slice(0,100),latitude:saved.latitude,longitude:saved.longitude,timezone:typeof saved.timezone==="string"?saved.timezone:"auto",country:typeof saved.country==="string"?saved.country:""};
+          }catch(e){}
+        }
         return DEFAULT_WEATHER_LOCATION;
       }
       let weatherLocation = loadWeatherLocation();

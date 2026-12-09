@@ -42,7 +42,7 @@ assert(/сайтів знайомств/.test(html), "Localized Wikipedia fact q
 const nbuDateHelper=html.match(/function parseNbuDateText\(dateText\) \{[\s\S]*?\n      \}/);
 assert(nbuDateHelper, "NBU date parser is missing");
 const parseNbuDateText=vm.runInNewContext("("+nbuDateHelper[0].replace(/^function parseNbuDateText/, "function")+")");
-assert(parseNbuDateText("09.12.2026") instanceof Date, "NBU date parser rejects a valid date");
+assert(parseNbuDateText("09.12.2026") && Number.isFinite(parseNbuDateText("09.12.2026").getTime()), "NBU date parser rejects a valid date");
 for (const invalidDate of ["31.02.2026","29.02.2025","00.12.2026","12.13.2026","1.12.2026","12.12.26",""]) assert.strictEqual(parseNbuDateText(invalidDate), null, "NBU date parser accepts invalid date: "+invalidDate);
 assert(/const base=parseNbuDateText\(rateDateText\);[\s\S]*?if\(!base\)return \{\}/.test(html), "Previous NBU rates must reject invalid dates before cache lookup");
 assert(/const rateDate = parseNbuDateText\(dateText\)/.test(html), "NBU rate note must use strict date validation");

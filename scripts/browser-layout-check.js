@@ -95,6 +95,50 @@ function overlap(a, b) {
         await page.goto(base, { waitUntil: "domcontentloaded", timeout: 20000 });
         await page.waitForTimeout(900);
 
+        if (device.name === "iphone-14-portrait" && marketView === "rates") {
+          const gear = await page.$("#globalSettingsBtn");
+          if (!gear) failures.push("theme-palette/gear: settings button is missing");
+          else {
+            await page.hover("#globalSettingsBtn");
+            const paletteChecks = await page.evaluate(async () => {
+              const root = document.documentElement;
+              const button = document.getElementById("globalSettingsBtn");
+              const originalTheme = root.getAttribute("data-theme");
+              const originalPalette = root.getAttribute("data-palette");
+              const palettes = {
+                dark: ["cyan","violet","emerald","rose","amber","ocean","mono"],
+                light: ["cyan","violet","emerald","rose","amber","ocean","mono","lavender","mint","coral","sand"]
+              };
+              const results = [];
+              for (const [theme, names] of Object.entries(palettes)) {
+                for (const palette of names) {
+                  root.dataset.theme = theme;
+                  root.dataset.palette = palette;
+                  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                  const accentProbe = document.createElement("span");
+                  accentProbe.style.color = "var(--accent)";
+                  button.appendChild(accentProbe);
+                  const accent = getComputedStyle(accentProbe).color;
+                  accentProbe.remove();
+                  const style = getComputedStyle(button);
+                  const icon = button.querySelector(".settings-icon");
+                  const iconColor = icon ? getComputedStyle(icon).color : style.color;
+                  if (style.outlineStyle === "none" || parseFloat(style.outlineWidth) < 1.5 ||
+                      style.outlineColor !== accent || style.borderTopColor !== accent ||
+                      style.color !== accent || iconColor !== accent) {
+                    results.push({theme,palette,accent,outline:style.outlineColor,outlineStyle:style.outlineStyle,
+                      outlineWidth:style.outlineWidth,border:style.borderTopColor,color:style.color,iconColor});
+                  }
+                }
+              }
+              if (originalTheme === null) delete root.dataset.theme; else root.setAttribute("data-theme", originalTheme);
+              if (originalPalette === null) delete root.dataset.palette; else root.setAttribute("data-palette", originalPalette);
+              return results;
+            });
+            if (paletteChecks.length) failures.push("theme-palette/gear: hover ring or icon ignores selected accent palette " + JSON.stringify(paletteChecks));
+          }
+        }
+
         const baselinePageHeight = await page.evaluate(() => document.documentElement.scrollHeight);
         await page.evaluate(() => {
           const long = "Очень длинное название города и подробное описание погодных условий для проверки переноса текста на узком экране";

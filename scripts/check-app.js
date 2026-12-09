@@ -134,7 +134,7 @@ assert(/Fuel settings could not be saved\./.test(html) && /Не удалось �
 assert(/if\(!writeSettings\(\)\)\{settings\.fuelNetworks=previous;renderNetworkOptions\(\);\}/.test(html), "Fuel network selection is not rolled back when browser storage rejects the save");
 assert(/if\(!writeSettings\(\)\)\{settings\.fuelType=previous;e\.target\.value=previous;\}/.test(html), "Fuel type selection is not rolled back when browser storage rejects the save");
 assert(/localStorage\.setItem\(FAV_KEY,serialized\)[\s\S]*?localStorage\.setItem\(FAV_BACKUP_KEY,serialized\)/.test(html), "Favorite fuel station saves do not update their backup");
-assert(/readSettingsRecord\(SETTINGS_KEY\)\|\|readSettingsRecord\(SETTINGS_KEY\+"Backup"\)\|\|\{\}/.test(html), "Fuel settings module does not recover the main settings backup");
+assert(/const readSettings=\(\)=>\(\{\.\.\.readSettingsRecord\(SETTINGS_KEY\+"Backup"\),\.\.\.readSettingsRecord\(SETTINGS_KEY\)\}\)/.test(html) && /const latest=readSettings\(\)/.test(html), "Fuel settings module must merge backup fields beneath partial primary settings when reading and saving");
 assert(/localStorage\.setItem\(SETTINGS_KEY\+"Backup",serialized\)/.test(html), "Fuel settings module does not refresh the settings backup");
 assert(/Cached data • last update: /.test(html) && /Данные из кэша • обновлено: /.test(html) && /Дані з кешу • оновлено: /.test(html), "Weather cached-data status is not clearly localized");
 assert(/renderWeatherUpdated\(updated,usedWeatherCache\)/.test(html), "Weather update renderer does not receive the actual cache state");

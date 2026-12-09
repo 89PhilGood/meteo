@@ -7771,7 +7771,13 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
    let attempts=0,added=0;
    while(attempts<24&&factQueue.length<8){
     attempts++;
-    const item=await fetchWikipediaSummary(lang,null,controller.signal);
+    let item;
+    try{
+     item=await fetchWikipediaSummary(lang,null,controller.signal);
+    }catch(error){
+     if(controller.signal.aborted)throw error;
+     continue;
+    }
     if(requestId!==factRequestId)return;
     if(!item||item.type!=="standard"||!item.extract||!isInterestingSummary(item))continue;
     const factText=sentenceFromExtract(item.extract);
@@ -7789,7 +7795,9 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
     }
     writeFactStore();
    }
-   lastFactFetchAt=Date.now();
+   // Start the 15-minute cooldown only after a fact was actually found
+   // or there is already something to display. Empty/failed batches retry soon.
+   lastFactFetchAt=(added>0||!!latestFactText||factQueue.length>0)?Date.now():0;
    if(added)writeFactStore();
   }catch(e){
    if(requestId===factRequestId)console.warn("Interesting facts:",e);

@@ -98,6 +98,11 @@ assert((html.match(/meteoBentoSettingsBackup/g)||[]).length>=5, "Language and ch
 assert(/localStorage\.setItem\(WEATHER_LOCATION_KEY,serialized\)/.test(html) && /localStorage\.setItem\(WEATHER_LOCATION_BACKUP_KEY,serialized\)/.test(html), "Selected weather city does not maintain a separate backup");
 assert(/const FAV_KEY="meteoFuelFavoriteStations",FAV_BACKUP_KEY="meteoFuelFavoriteStationsBackup"/.test(html), "Favorite fuel stations backup key is missing");
 assert(/return read\(FAV_KEY\)\|\|read\(FAV_BACKUP_KEY\)\|\|\[\]/.test(html), "Favorite fuel stations do not recover from their backup");
+assert(/id="gsFuelStorageStatus" role="status" aria-live="polite"/.test(html), "Fuel storage failures have no accessible status region");
+assert(/const setFavorites=a=>\{[\s\S]*?return true;[\s\S]*?return false/.test(html), "Favorite station saves do not report storage success or failure");
+assert(/Fuel settings could not be saved\./.test(html) && /Не удалось сохранить настройки топлива\./.test(html), "Fuel settings storage failures are not reported in English and Russian");
+assert(/if\(!writeSettings\(\)\)\{settings\.fuelNetworks=previous;renderNetworkOptions\(\);\}/.test(html), "Fuel network selection is not rolled back when browser storage rejects the save");
+assert(/if\(!writeSettings\(\)\)\{settings\.fuelType=previous;e\.target\.value=previous;\}/.test(html), "Fuel type selection is not rolled back when browser storage rejects the save");
 assert(/localStorage\.setItem\(FAV_KEY,serialized\)[\s\S]*?localStorage\.setItem\(FAV_BACKUP_KEY,serialized\)/.test(html), "Favorite fuel station saves do not update their backup");
 assert(/readSettingsRecord\(SETTINGS_KEY\)\|\|readSettingsRecord\(SETTINGS_KEY\+"Backup"\)\|\|\{\}/.test(html), "Fuel settings module does not recover the main settings backup");
 assert(/localStorage\.setItem\(SETTINGS_KEY\+"Backup",serialized\)/.test(html), "Fuel settings module does not refresh the settings backup");

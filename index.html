@@ -9753,19 +9753,26 @@ html[class] body .dashboard>.ticker-card.bottom-bar {
   }
 }
 
-/* Mobile portrait: prevent the alert label glyphs from being vertically clipped. */
+/* Mobile portrait: remove the height cap from the alert group and its badge. */
 @media screen and (orientation:portrait) and (max-width:700px) {
+  html body .dashboard>.ticker-card.bottom-bar .bottom-bar__left {
+    height:auto!important;
+    min-height:26px!important;
+    max-height:none!important;
+    overflow:visible!important;
+    align-items:center!important;
+  }
   html body .dashboard>.ticker-card.bottom-bar .bottom-bar__left #airAlertStatus {
     display:inline-flex!important;
     align-items:center!important;
     align-self:center!important;
     box-sizing:border-box!important;
     height:auto!important;
-    min-height:24px!important;
+    min-height:26px!important;
     max-height:none!important;
-    padding:4px 7px!important;
-    line-height:1.35!important;
-    overflow:hidden!important;
+    padding:5px 7px!important;
+    line-height:1.2!important;
+    overflow:visible!important;
     vertical-align:middle!important;
   }
 }

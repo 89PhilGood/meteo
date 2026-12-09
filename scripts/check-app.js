@@ -69,6 +69,10 @@ assert(/function stopSound\(\)\{if\(beepTimer\)\{clearInterval\(beepTimer\);beep
 assert(/if\(navigator\.vibrate\)navigator\.vibrate\(0\)/.test(html), "Stopping the alarm does not cancel vibration");
 assert(/setInterval\(\(\)=>\{if\(!alarm\?\.enabled\)return;const now=new Date\(\)/.test(html), "Alarm polling does not check its enabled state before ringing");
 assert(/try\{renderWeatherUpdated\(localStorage\.getItem\(WEATHER_UPDATED_KEY\),localStorage\.getItem\(WEATHER_CACHE_STATUS_KEY\)==="1"\);\}catch\(e\)\{renderWeatherUpdated\(null\);\}/.test(html), "Weather update language-change handler does not tolerate blocked browser storage");
+assert(/parsed\.format!=="meteo-personal-dates"\|\|parsed\.version!==1\|\|!Array\.isArray\(parsed\.dates\)/.test(html), "Personal-date import does not validate the backup format and version");
+assert(/const legacyArray=Array\.isArray\(parsed\)/.test(html), "Personal-date import no longer recognizes legacy array backups");
+assert(/localStorage\.setItem\(PERSONAL_DATES_KEY,serialized\)/.test(html) && /localStorage\.setItem\(PERSONAL_DATES_BACKUP_KEY,JSON\.stringify\(\{version:1,savedAt:new Date\(\)\.toISOString\(\),dates:clean\}\)\)/.test(html), "Personal-date saves do not update the primary record and independent backup");
+assert(/if\(parsed\.length===0\|\|normalized\.length>0\)return normalized/.test(html), "An intentionally empty personal-date list must remain empty instead of resurrecting deleted dates from backup");
 assert(/Cached data • last update: /.test(html) && /Данные из кэша • обновлено: /.test(html) && /Дані з кешу • оновлено: /.test(html), "Weather cached-data status is not clearly localized");
 assert(/renderWeatherUpdated\(updated,usedWeatherCache\)/.test(html), "Weather update renderer does not receive the actual cache state");
 assert(/const setRateNote = \(id,dateText\) =>/.test(html) && /el\.dataset\.cached=usedCache\?"true":"false"/.test(html), "NBU cached-rate state is not disclosed or exposed for styling");

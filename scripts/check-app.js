@@ -238,6 +238,49 @@ assert(/function stop\(\)\{ring\.classList\.remove\("open"\)[\s\S]*?stopSound\(\
 assert(/function checkAlarm\(\)/.test(alarmScript) && /setInterval\(checkAlarm,1000\)/.test(alarmScript) && /document\.addEventListener\("visibilitychange",[\s\S]*?checkAlarm\(\)/.test(alarmScript) && /window\.addEventListener\("pageshow",checkAlarm\)/.test(alarmScript) && /window\.addEventListener\("focus",checkAlarm\)/.test(alarmScript), "Alarm time must be rechecked when the app returns to the foreground");
 
 
+async function testServiceWorkerCacheIsolation() {
+  let activateHandler = null;
+  let claimed = false;
+  const existingCaches = [
+    "dailyhub-philgood-shell-v18",
+    "dailyhub-philgood-shell-v19",
+    "meteo-shell-v16",
+    "meteo-shell-v17",
+    "meteo-shell-v18",
+    "another-app-cache",
+    "meteo-shell-v99"
+  ];
+  const deletedCaches = [];
+  const context = {
+    self: {
+      registration: { scope: "https://dailyhub.example/" },
+      clients: { claim: async () => { claimed = true; } },
+      addEventListener: (type, handler) => {
+        if (type === "activate") activateHandler = handler;
+      }
+    },
+    caches: {
+      keys: async () => existingCaches,
+      delete: async key => { deletedCaches.push(key); return true; }
+    },
+    Promise
+  };
+  new vm.Script(serviceWorker, { filename: "service-worker-activation.js" }).runInNewContext(context);
+  assert.strictEqual(typeof activateHandler, "function", "Service worker activation handler is missing");
+  let activationPromise = null;
+  activateHandler({ waitUntil: promise => { activationPromise = promise; } });
+  assert(activationPromise, "Service worker activation did not register its cleanup task");
+  await activationPromise;
+  assert.deepStrictEqual(deletedCaches.sort(), [
+    "dailyhub-philgood-shell-v18",
+    "meteo-shell-v16",
+    "meteo-shell-v17",
+    "meteo-shell-v18"
+  ].sort(), "Service worker must delete only its own current namespace predecessors and explicitly known legacy caches");
+  assert(!deletedCaches.includes("another-app-cache") && !deletedCaches.includes("meteo-shell-v99"), "Service worker must preserve unrelated origin-wide caches");
+  assert(claimed, "Service worker must claim its clients after cache cleanup");
+}
+
 async function testFuelPriceOfflineFallback() {
   const origin = "https://dailyhub.example";
   let fetchHandler = null;
@@ -288,7 +331,7 @@ async function testFuelPriceOfflineFallback() {
   assert(/Number\.isFinite\(cachedAt\)&&cachedAt>0\?cachedAt/.test(html), "Fuel loader must preserve the original service-worker cache timestamp");
 }
 
-testFuelPriceOfflineFallback().then(() => {
+testFuelPriceOfflineFallback().then(testServiceWorkerCacheIsolation).then(() => {
   console.log("DailyHub checks passed:", scriptCount, "scripts;", styleCount, "styles;", ids.length, "unique IDs; fuel offline fallback verified.");
 }).catch(error => {
   console.error(error);

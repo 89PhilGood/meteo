@@ -16,6 +16,20 @@ const profiles=[
 (async()=>{await new Promise(r=>server.listen(0,"127.0.0.1",r));const base="http://127.0.0.1:"+server.address().port+"/",fail=[];let count=0;
 try{for(const e of [{n:"Chromium",t:chromium},{n:"Firefox",t:firefox},{n:"WebKit",t:webkit}]){const b=await e.t.launch({headless:true});try{for(const p of profiles){const c=await b.newContext({viewport:{width:p.w,height:p.h},userAgent:p.ua,serviceWorkers:"block"}),page=await c.newPage(),errs=[];page.on("pageerror",x=>errs.push(x.message));await page.addInitScript(()=>{try{localStorage.setItem("meteoBentoSettings",JSON.stringify({...JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}"),marketView:"rates"}))}catch(_){}});await page.route("**/*",r=>r.request().url().startsWith(base)?r.continue():r.abort());
 try{await page.goto(base,{waitUntil:"domcontentloaded",timeout:20000});await page.waitForTimeout(500);
+if(p.name==="iphone-14-portrait"){
+ const unnamed=await page.evaluate(()=>{
+  const visible=el=>{const s=getComputedStyle(el);return s.display!=="none"&&s.visibility!=="hidden"&&el.getClientRects().length>0&&!el.closest("[aria-hidden='true'],[hidden]")};
+  const named=el=>{
+   const labelled=el.getAttribute("aria-labelledby");
+   const labelledText=labelled?labelled.split(/\\s+/).map(id=>document.getElementById(id)?.textContent||"").join(" "):"";
+   const labels=el.labels?[...el.labels].map(x=>x.textContent||"").join(" "):"";
+   const imageAlt=[...el.querySelectorAll("img[alt]")].map(x=>x.alt).join(" ");
+   return [el.getAttribute("aria-label"),labelledText,el.getAttribute("title"),el.innerText,el.value,el.getAttribute("placeholder"),labels,imageAlt].some(x=>String(x||"").trim().length>0);
+  };
+  return [...document.querySelectorAll("button,a[href],input:not([type=hidden]),select,textarea,[role=button]")].filter(el=>visible(el)&&!named(el)).map(el=>({tag:el.tagName,type:el.type||"",id:el.id||"",className:typeof el.className==="string"?el.className:"",html:el.outerHTML.slice(0,240)}));
+ });
+ if(unnamed.length)fail.push(e.n+"/"+p.name+": visible interactive controls lack accessible names "+JSON.stringify(unnamed));
+}
 await page.evaluate(()=>scrollTo(0,0));
 await page.locator(".card-clock").evaluate(el=>el.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,view:window})));
 await page.locator("#alarmModal.open").waitFor({state:"visible",timeout:5000});

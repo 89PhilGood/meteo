@@ -8578,6 +8578,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
     const now=new Date();
     const elapsedSeconds=now.getSeconds()+now.getMilliseconds()/1000;
     const elapsedWholeSeconds=Math.floor(elapsedSeconds);
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)updateAnalogHands(now);
     const language=document.documentElement.lang||"uk",wrap=document.querySelector(".clock-progress-wrap");
     const progressLabel=language==="en"?"Current minute progress":language==="ru"?"Прогресс текущей минуты":"Прогрес поточної хвилини";
     const secondsLabel=language==="en"?"Elapsed seconds in the current minute":language==="ru"?"Прошедшие секунды текущей минуты":"Минулі секунди поточної хвилини";
@@ -8626,12 +8627,15 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
   }
   function runAnalogClockFrame(){
     analogFrame=null;
-    if(document.hidden||!["analog","roman"].includes(document.documentElement.dataset.clockStyle))return;
+    if(document.hidden||window.matchMedia("(prefers-reduced-motion: reduce)").matches||!["analog","roman"].includes(document.documentElement.dataset.clockStyle))return;
     updateAnalogHands(new Date());
     analogFrame=window.requestAnimationFrame(runAnalogClockFrame);
   }
   function syncAnalogClockLoop(){
-    const shouldAnimate=!document.hidden&&["analog","roman"].includes(document.documentElement.dataset.clockStyle);
+    const isAnalog=["analog","roman"].includes(document.documentElement.dataset.clockStyle);
+    const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const shouldAnimate=!document.hidden&&!reducedMotion&&isAnalog;
+    if(isAnalog&&reducedMotion)updateAnalogHands(new Date());
     if(shouldAnimate&&analogFrame===null){updateAnalogHands(new Date());analogFrame=window.requestAnimationFrame(runAnalogClockFrame)}
     else if(!shouldAnimate&&analogFrame!==null){window.cancelAnimationFrame(analogFrame);analogFrame=null}
   }
@@ -8653,8 +8657,8 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
   });
   window.addEventListener("meteo-clock-style-change",syncAnalogClockLoop);
   const reducedMotionQuery=window.matchMedia("(prefers-reduced-motion: reduce)");
-  if(reducedMotionQuery.addEventListener)reducedMotionQuery.addEventListener("change",()=>{syncClockSecondBarAnimation();updateClockSecondBar()});
-  else if(reducedMotionQuery.addListener)reducedMotionQuery.addListener(()=>{syncClockSecondBarAnimation();updateClockSecondBar()});
+  if(reducedMotionQuery.addEventListener)reducedMotionQuery.addEventListener("change",()=>{syncClockSecondBarAnimation();updateClockSecondBar();syncAnalogClockLoop()});
+  else if(reducedMotionQuery.addListener)reducedMotionQuery.addListener(()=>{syncClockSecondBarAnimation();updateClockSecondBar();syncAnalogClockLoop()});
 })();
 </script>
 <!-- Automatic dimming: 23:00-07:00 or after 5 minutes without interaction -->

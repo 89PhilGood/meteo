@@ -223,4 +223,13 @@ assert(!!alarmUxStyle && !/color-mix\(|:is\(/.test(alarmUxStyle), "Alarm UX refr
 assert(!/width:min\(|clamp\(/.test(alarmUxStyle), "Alarm UX refresh must provide legacy Safari-compatible sizing without min() or clamp()");
 assert(/modal\.classList\.contains\("open"\)&&draftTime\?draftTime:alarm\?\.time\|\|"07:00"/.test(html), "Refreshing alarm labels must preserve an in-progress time selection");
 assert(/time:time\.value\|\|alarm\?\.time\|\|"07:00",sound:soundSelect\.value/.test(html) && /time:time\.value\|\|alarm\?\.time\|\|"07:00",sound:"custom"/.test(html), "Changing alarm sound or uploading custom audio must not discard the selected time");
+
+const alarmScript=html.slice(html.lastIndexOf("<script>",html.indexOf("function ringAlarm()")),html.indexOf("</script>",html.indexOf("function ringAlarm()")));
+assert(/indexedDB\.open\("meteoAlarmMedia",1\)/.test(alarmScript) && /createObjectStore\("audio"\)/.test(alarmScript), "Custom alarm audio must use a dedicated IndexedDB object store");
+assert(/objectStore\("audio"\)\.put\(blob,"custom"\)/.test(alarmScript) && /objectStore\("audio"\)\.get\("custom"\)/.test(alarmScript), "Custom alarm audio must be persisted and restored from IndexedDB");
+assert(/URL\.createObjectURL\(customBlob\)/.test(alarmScript) && /customAudio\.src=customAudioUrl/.test(alarmScript), "Restored custom alarm audio must be reconnected to the audio element");
+assert(/file\.size===0\|\|file\.size>15\*1024\*1024/.test(alarmScript) && /\["mp3","m4a","wav"\]/.test(alarmScript), "Custom alarm audio must reject empty, oversized, and unsupported files");
+assert(/now\.getHours\(\)\.toString\(\)\.padStart\(2,"0"\)\+":"\+now\.getMinutes\(\)\.toString\(\)\.padStart\(2,"0"\)===alarm\.time/.test(alarmScript) && /lastFired!==key/.test(alarmScript), "Alarm scheduler must match the selected local minute and suppress duplicate firing within that day");
+assert(/function stop\(\)\{ring\.classList\.remove\("open"\)[\s\S]*?stopSound\(\)/.test(alarmScript) && /clearInterval\(beepTimer\)/.test(alarmScript), "Stopping the ringing alarm must cancel repeated audio playback");
+
 console.log("DailyHub checks passed:", scriptCount, "scripts;", styleCount, "styles;", ids.length, "unique IDs.");

@@ -10736,32 +10736,41 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
   body.clock-only-mode .card-clock .clock-progress-wrap {
     width:min(76vw,560px)!important;max-width:100%!important;margin:0 auto!important;
   }
+  /* Let the selected clock face, not the old dashboard card sizing, own the screen. */
   body.clock-only-mode .card-clock .time-block,
   body.clock-only-mode .card-clock .flip-clock,
   body.clock-only-mode .card-clock .split-clock,
   body.clock-only-mode .card-clock .analog-clock {
-    margin:auto!important;max-width:100%!important;max-height:70vh!important;
+    flex:1 1 auto!important;min-width:0!important;min-height:0!important;
+    width:100%!important;max-width:100%!important;max-height:78vh!important;
+    margin:0 auto!important;display:flex!important;
     justify-content:center!important;align-items:center!important;
   }
-  body.clock-only-mode .card-clock .time-block {width:100%!important}
+  body.clock-only-mode .card-clock .time-block {height:100%!important}
   body.clock-only-mode .card-clock .time-hm {
-    font-size:clamp(88px,19vw,260px)!important;line-height:1!important;
+    font-size:clamp(112px,31vw,420px)!important;line-height:.95!important;
     letter-spacing:-.065em!important;white-space:nowrap!important;
   }
   body.clock-only-mode .card-clock .time-sec {
-    font-size:clamp(24px,4.2vw,56px)!important;line-height:1!important;
+    font-size:clamp(30px,5vw,68px)!important;line-height:1!important;
+  }
+  body.clock-only-mode .card-clock .clock-progress-wrap {
+    width:min(90vw,1100px)!important;max-width:90vw!important;margin:0 auto!important;
   }
   body.clock-only-mode .card-clock .date-line {
-    margin:0 auto!important;font-size:clamp(16px,2.8vw,28px)!important;
+    margin:0 auto!important;font-size:clamp(18px,3.2vw,34px)!important;
     line-height:1.2!important;text-align:center!important;
   }
   body.clock-only-mode .card-clock .flip-digit {
-    width:clamp(50px,10vw,150px)!important;min-width:clamp(50px,10vw,150px)!important;
-    height:clamp(75px,14vw,210px)!important;font-size:clamp(48px,9vw,160px)!important;
+    width:clamp(66px,17vw,230px)!important;min-width:clamp(66px,17vw,230px)!important;
+    height:clamp(100px,24vw,320px)!important;font-size:clamp(64px,16vw,250px)!important;
   }
-  body.clock-only-mode .card-clock .split-number {font-size:clamp(70px,14vw,180px)!important}
+  body.clock-only-mode .card-clock .split-number {
+    font-size:clamp(96px,25vw,340px)!important;line-height:1!important;
+  }
   body.clock-only-mode .card-clock .analog-clock {
-    width:min(68vmin,560px)!important;height:min(68vmin,560px)!important;
+    width:min(86vmin,900px)!important;height:min(86vmin,900px)!important;
+    max-width:90vw!important;max-height:78vh!important;flex:0 1 auto!important;
   }
   /* Air-alert state remains visible even though the dashboard is now just a clock. */
   body.clock-only-mode.air-alert-active::after,

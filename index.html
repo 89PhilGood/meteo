@@ -10688,7 +10688,10 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
     min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;
     background:#000!important;
   }
-  body.clock-only-mode > :not(.dashboard) {display:none!important}
+  /* Keep the alarm dialogs and night-dimming layer alive above the clock. */
+  body.clock-only-mode > :not(.dashboard):not(#alarmModal):not(#alarmRinging):not(#nightDimOverlay) {
+    display:none!important;
+  }
   body.clock-only-mode .dashboard {
     position:fixed!important;inset:0!important;width:100%!important;height:100%!important;
     min-height:0!important;max-width:none!important;margin:0!important;padding:0!important;
@@ -10696,31 +10699,44 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
     animation:none!important;transition:none!important;z-index:1!important;
   }
   body.clock-only-mode .dashboard > :not(.card-clock) {display:none!important}
-  body.clock-only-mode .dashboard::after {display:none!important}
+  /* The clock card keeps its actual widget DOM, selected clock style and live animations. */
   body.clock-only-mode .card-clock {
     position:fixed!important;inset:0!important;width:100%!important;height:100%!important;
     min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
-    margin:0!important;padding:5vw!important;border:0!important;border-radius:0!important;
+    margin:0!important;padding:clamp(18px,5vw,64px)!important;border:0!important;border-radius:0!important;
     display:flex!important;flex-direction:column!important;align-items:center!important;
-    justify-content:center!important;gap:clamp(12px,3vh,28px)!important;overflow:hidden!important;
+    justify-content:center!important;gap:clamp(10px,2.5vh,26px)!important;overflow:hidden!important;
     background:#000!important;box-shadow:none!important;
     -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
-    pointer-events:none!important;cursor:default!important;
+    pointer-events:auto!important;cursor:pointer!important;z-index:2!important;
   }
-  body.clock-only-mode .card-clock .clock-heading,
+  body.clock-only-mode .card-clock .clock-heading {
+    display:flex!important;width:100%!important;justify-content:center!important;
+    flex:0 0 auto!important;margin:0!important;
+  }
   body.clock-only-mode .card-clock .clock-progress-wrap,
-  body.clock-only-mode .card-clock .date-line {display:none!important}
+  body.clock-only-mode .card-clock .date-line {display:block!important}
+  body.clock-only-mode .card-clock .clock-progress-wrap {
+    width:min(76vw,560px)!important;max-width:100%!important;margin:0 auto!important;
+  }
   body.clock-only-mode .card-clock .time-block,
   body.clock-only-mode .card-clock .flip-clock,
   body.clock-only-mode .card-clock .split-clock,
   body.clock-only-mode .card-clock .analog-clock {
-    margin:auto!important;max-width:100%!important;max-height:100%!important;
+    margin:auto!important;max-width:100%!important;max-height:70vh!important;
     justify-content:center!important;align-items:center!important;
   }
   body.clock-only-mode .card-clock .time-block {width:100%!important}
   body.clock-only-mode .card-clock .time-hm {
-    font-size:clamp(96px,20vw,260px)!important;line-height:1!important;
+    font-size:clamp(88px,19vw,260px)!important;line-height:1!important;
     letter-spacing:-.065em!important;white-space:nowrap!important;
+  }
+  body.clock-only-mode .card-clock .time-sec {
+    font-size:clamp(24px,4.2vw,56px)!important;line-height:1!important;
+  }
+  body.clock-only-mode .card-clock .date-line {
+    margin:0 auto!important;font-size:clamp(16px,2.8vw,28px)!important;
+    line-height:1.2!important;text-align:center!important;
   }
   body.clock-only-mode .card-clock .flip-digit {
     width:clamp(50px,10vw,150px)!important;min-width:clamp(50px,10vw,150px)!important;
@@ -10728,23 +10744,40 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
   }
   body.clock-only-mode .card-clock .split-number {font-size:clamp(70px,14vw,180px)!important}
   body.clock-only-mode .card-clock .analog-clock {
-    width:72vmin!important;height:72vmin!important;max-width:560px!important;max-height:560px!important;
+    width:min(68vmin,560px)!important;height:min(68vmin,560px)!important;
   }
+  /* Air-alert state remains visible even though the dashboard is now just a clock. */
+  body.clock-only-mode.air-alert-active::after,
+  body.clock-only-mode.air-alert-yellow::after {
+    content:""!important;display:block!important;position:fixed!important;
+    inset:7px!important;z-index:10001!important;pointer-events:none!important;
+    border:3px solid transparent!important;border-radius:18px!important;opacity:1!important;
+  }
+  body.clock-only-mode.air-alert-active::after {
+    border-color:rgba(248,65,65,.98)!important;
+    animation:dashboardAlertPulse 2s ease-in-out infinite!important;
+  }
+  body.clock-only-mode.air-alert-yellow::after {
+    border-color:rgba(245,158,11,.98)!important;
+    animation:dashboardYellowPulse 2s ease-in-out infinite!important;
+  }
+  body.clock-only-mode #alarmModal,
+  body.clock-only-mode #alarmRinging {display:flex!important;z-index:10010!important}
   @media(prefers-reduced-motion:reduce) {
     body.clock-only-mode .card-clock {transition:none!important;animation:none!important}
+    body.clock-only-mode.air-alert-active::after,
+    body.clock-only-mode.air-alert-yellow::after {animation:none!important}
   }
 </style>
 <script id="three-finger-clock-only-gesture">
 (function(){
-  var active=false, tracking=false, consumed=false, startDistance=0, threshold=88;
+  var active=false,tracking=false,consumed=false,startDistance=0,threshold=88;
   function distanceOfThree(touches){
     var total=0,count=0;
-    for(var i=0;i<3;i++){
-      for(var j=i+1;j<3;j++){
-        var dx=touches[i].clientX-touches[j].clientX;
-        var dy=touches[i].clientY-touches[j].clientY;
-        total+=Math.sqrt(dx*dx+dy*dy);count++;
-      }
+    for(var i=0;i<3;i++)for(var j=i+1;j<3;j++){
+      var dx=touches[i].clientX-touches[j].clientX;
+      var dy=touches[i].clientY-touches[j].clientY;
+      total+=Math.sqrt(dx*dx+dy*dy);count++;
     }
     return count?total/count:0;
   }
@@ -10753,9 +10786,7 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
     document.body.classList.toggle("clock-only-mode",enabled);
     document.documentElement.classList.toggle("clock-only-mode",enabled);
   }
-  function reset(){
-    tracking=false;consumed=false;startDistance=0;
-  }
+  function reset(){tracking=false;consumed=false;startDistance=0;}
   window.addEventListener("touchstart",function(e){
     if(consumed)return;
     if(!e.touches||e.touches.length!==3){tracking=false;return;}

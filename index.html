@@ -7302,8 +7302,8 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   ["fuelType","fuelNetworks"].forEach(key=>{if(Object.prototype.hasOwnProperty.call(latest,key))merged[key]=latest[key];else delete merged[key]});
   const serialized=JSON.stringify(merged);
   localStorage.setItem(SETTINGS_KEY,serialized);
-  try{localStorage.setItem(SETTINGS_BACKUP_KEY,serialized)}catch(e){}
-  const status=saveStatus();if(status)status.textContent="";
+  let backupSaved=true;try{localStorage.setItem(SETTINGS_BACKUP_KEY,serialized)}catch(e){backupSaved=false}
+  const status=saveStatus();if(status)status.textContent=backupSaved?"":cfg.lang==="en"?"Settings saved, but the backup could not be updated.":cfg.lang==="ru"?"Настройки сохранены, но резервную копию обновить не удалось.":"Налаштування збережено, але резервну копію не вдалося оновити.";
   return true
  }catch(e){
   const status=saveStatus();

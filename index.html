@@ -10743,9 +10743,10 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
   body.clock-only-mode .card-clock .analog-clock {
     flex:1 1 auto!important;min-width:0!important;min-height:0!important;
     width:100%!important;max-width:100%!important;max-height:78vh!important;
-    margin:0 auto!important;display:flex!important;
+    margin:0 auto!important;
     justify-content:center!important;align-items:center!important;
   }
+  /* Do not force display on every clock variant: the clock-style controller hides all but the selected one. */
   body.clock-only-mode .card-clock .time-block {height:100%!important}
   body.clock-only-mode .card-clock .time-hm {
     font-size:clamp(112px,31vw,420px)!important;line-height:.95!important;

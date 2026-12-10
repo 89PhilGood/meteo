@@ -5,6 +5,11 @@ const assert = require("assert");
 const html = fs.readFileSync("index.html", "utf8");
 const buildMeta = html.match(/<meta\s+name=["\']meteo-build["\']\s+content=["\']([^"\']+)["\']/i);
 assert(buildMeta && buildMeta[1], "Application build version metadata is missing");
+assert(/<style id="dailyhub-legacy-ipad-landscape-balance">/.test(html), "Legacy iPad landscape layout profile is missing");
+const legacyIpadLayout = html.slice(html.indexOf('<style id="dailyhub-legacy-ipad-landscape-balance">'));
+assert(legacyIpadLayout.includes("min-width:900px") && legacyIpadLayout.includes("max-width:1099px") && legacyIpadLayout.includes("min-height:650px"), "Legacy iPad landscape profile must target 4:3 tablet viewports");
+assert(legacyIpadLayout.includes(".card-clock .flip-digit") && legacyIpadLayout.includes(".card-weather .weather-sun-panel") && legacyIpadLayout.includes(".card-finance .rate-main"), "Legacy iPad layout must balance clock, weather, and currency content");
+
 const pageVersionCheck = html.slice(html.indexOf("let pageVersionCheckPromise"), html.indexOf("navigator.serviceWorker.register"));
 assert(pageVersionCheck.includes("if (document.hidden || pageVersionCheckPromise) return pageVersionCheckPromise;"), "App version checks must not overlap while one request is pending");
 assert(pageVersionCheck.includes("window.setTimeout(() => controller.abort(), 8000)") && pageVersionCheck.includes("signal:controller.signal"), "App version check requests must have an eight-second abort timeout");

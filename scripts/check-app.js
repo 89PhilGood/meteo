@@ -290,7 +290,7 @@ assert(/function checkAlarm\(\)/.test(alarmScript) && /setInterval\(checkAlarm,1
 
 function testAlarmSchedulerBehavior() {
   const start = alarmScript.indexOf("function checkAlarm()");
-  const end = alarmScript.indexOf("\\n setInterval(checkAlarm,1000)", start);
+  const end = alarmScript.indexOf("\n setInterval(checkAlarm,1000)", start);
   assert(start >= 0 && end > start, "Alarm scheduler function could not be isolated for behavioral testing");
   const schedulerSource = alarmScript.slice(start, end).trim();
   let currentTime = new Date("2026-12-10T07:29:59");

@@ -10403,6 +10403,77 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
 }
 </style>
 
+
+<style id="ipad-mini-weather-layout-fix">
+@media screen and (min-width:951px) and (max-width:1099px) and (orientation:landscape) {
+ html.device-tablet .card-weather {
+   display:flex!important;flex-direction:column!important;justify-content:stretch!important;
+   gap:12px!important;padding:18px!important;
+ }
+ html.device-tablet .card-weather .weather-head {display:flex!important;flex:0 0 auto!important;min-height:0!important}
+ html.device-tablet .card-weather .weather-head .section-label {font-size:15px!important;letter-spacing:.16em!important}
+ html.device-tablet .card-weather .weather-layout {
+   display:grid!important;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)!important;
+   align-items:stretch!important;gap:14px!important;width:100%!important;height:auto!important;
+   min-height:0!important;flex:1 1 auto!important;
+ }
+ html.device-tablet .card-weather .weather-primary {
+   display:flex!important;flex-direction:column!important;justify-content:center!important;
+   align-items:flex-start!important;gap:18px!important;min-height:0!important;height:auto!important;
+   min-width:0!important;transform:none!important;
+ }
+ html.device-tablet .card-weather .weather-city {
+   font-size:17px!important;line-height:1.3!important;letter-spacing:.1em!important;
+   white-space:normal!important;margin-bottom:10px!important;
+ }
+ html.device-tablet .card-weather .weather-main {display:flex!important;align-items:center!important;gap:12px!important}
+ html.device-tablet .card-weather .weather-temp-main {font-size:clamp(66px,9vh,92px)!important;line-height:1!important}
+ html.device-tablet .card-weather .weather-icon {
+   width:64px!important;height:64px!important;font-size:50px!important;border-radius:16px!important;
+ }
+ html.device-tablet .card-weather .weather-condition-row {
+   display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+   gap:7px!important;padding:0!important;
+ }
+ html.device-tablet .card-weather .weather-condition {font-size:18px!important;line-height:1.3!important;white-space:normal!important}
+ html.device-tablet .card-weather .weather-updated {font-size:12px!important;line-height:1.3!important;white-space:normal!important}
+ html.device-tablet .card-weather .weather-sun-panel {
+   display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+   grid-template-rows:repeat(2,minmax(0,1fr))!important;align-content:stretch!important;
+   align-items:stretch!important;justify-content:stretch!important;gap:10px!important;
+   min-width:0!important;min-height:0!important;height:100%!important;padding:12px!important;
+   border-radius:15px!important;overflow:hidden!important;
+ }
+ html.device-tablet .card-weather .weather-sun-item,
+ html.device-tablet .card-weather .weather-daylight {
+   display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+   justify-content:center!important;gap:8px!important;min-width:0!important;min-height:0!important;
+   padding:12px!important;border:1px solid var(--card-border)!important;border-radius:12px!important;
+   background:rgba(148,163,184,.08)!important;white-space:normal!important;
+ }
+ html.device-tablet .card-weather .weather-sun-label,
+ html.device-tablet .card-weather .weather-daylight #daylightLabel {
+   font-size:14px!important;line-height:1.25!important;white-space:normal!important;letter-spacing:0!important;
+ }
+ html.device-tablet .card-weather .weather-sun-item strong,
+ html.device-tablet .card-weather .weather-daylight strong {
+   font-size:clamp(19px,2.3vh,25px)!important;line-height:1.2!important;white-space:nowrap!important;
+ }
+ html.device-tablet .card-weather .weather-moon-item {
+   grid-column:1/-1!important;display:grid!important;
+   grid-template-columns:auto minmax(0,1fr) auto!important;align-items:center!important;
+   flex-direction:initial!important;gap:10px!important;
+ }
+ html.device-tablet .card-weather .weather-moon-icon {font-size:27px!important}
+ html.device-tablet .card-weather .weather-moon-item #moonPhaseName {
+   font-size:14px!important;line-height:1.25!important;white-space:normal!important;
+ }
+ html.device-tablet .card-weather .weather-moon-item #moonPhaseIllumination {
+   font-size:17px!important;white-space:nowrap!important;
+ }
+}
+</style>
+
 </body>
 </html>
 

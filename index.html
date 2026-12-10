@@ -10598,6 +10598,41 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
 }
 </style>
 
+
+<style id="ipad-air-alert-viewport-frame">
+/* Keep the alert frame visible on legacy iPad Safari even when the dashboard is clipped. */
+@media screen and (min-width:768px) and (max-width:1099px) and (orientation:landscape) {
+  html.device-tablet body.air-alert-active::after,
+  html.device-tablet body.air-alert-yellow::after {
+    content:""!important;
+    display:block!important;
+    position:fixed!important;
+    inset:7px!important;
+    z-index:10001!important;
+    box-sizing:border-box!important;
+    border:3px solid transparent!important;
+    border-radius:18px!important;
+    opacity:1!important;
+    pointer-events:none!important;
+  }
+  html.device-tablet body.air-alert-active::after {
+    border-color:rgba(248,65,65,.98)!important;
+    animation:dashboardAlertPulse 2s ease-in-out infinite!important;
+  }
+  html.device-tablet body.air-alert-yellow::after {
+    border-color:rgba(245,158,11,.98)!important;
+    animation:dashboardYellowPulse 2s ease-in-out infinite!important;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  html.device-tablet body.air-alert-active::after,
+  html.device-tablet body.air-alert-yellow::after {
+    animation:none!important;
+    box-shadow:none!important;
+  }
+}
+</style>
+
 </body>
 </html>
 

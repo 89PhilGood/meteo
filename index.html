@@ -7602,6 +7602,27 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   out.style.animation="";
  };
  const FACT_SILENCE_INTERVAL=60*1000;
+ let factPassFallbackTimer=null,factPassFallbackKey="";
+ const reducedMotionQuery=window.matchMedia?window.matchMedia("(prefers-reduced-motion: reduce)"):null;
+ const syncFactPassFallback=()=>{
+  const out=$("output");
+  const active=!!(cfg.facts&&latestFactText&&!(cfg.customText||"").trim()&&out&&!out.hidden);
+  const reduced=!!(reducedMotionQuery&&reducedMotionQuery.matches);
+  if(!active||!reduced){
+   if(factPassFallbackTimer!==null)clearTimeout(factPassFallbackTimer);
+   factPassFallbackTimer=null;factPassFallbackKey="";
+   return;
+  }
+  const key=factFingerprint(latestFactText);
+  if(factPassFallbackTimer!==null&&factPassFallbackKey===key)return;
+  if(factPassFallbackTimer!==null)clearTimeout(factPassFallbackTimer);
+  const duration=parseFloat(out.style.getPropertyValue("--ticker-duration"))||18;
+  factPassFallbackKey=key;
+  factPassFallbackTimer=setTimeout(()=>{
+   factPassFallbackTimer=null;factPassFallbackKey="";
+   advanceFactAfterPass();
+  },Math.max(1000,duration*1000));
+ };
  const renderTicker=()=>{
   const out=$("output");if(!out)return;
   const custom=(cfg.customText||"").trim();
@@ -7617,6 +7638,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   out.hidden=!content;
   if(track)track.hidden=!content;
   updateTickerMotion();
+  syncFactPassFallback();
  };
  async function loadNews(){
   const out=$("output"); if(!out)return;
@@ -7825,6 +7847,11 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   // Refill the queue during the silent minute, but never display early.
   if(!factController)fetchNewFact(true);
  };
+ if(reducedMotionQuery){
+  const onReducedMotionChange=()=>syncFactPassFallback();
+  if(typeof reducedMotionQuery.addEventListener==="function")reducedMotionQuery.addEventListener("change",onReducedMotionChange);
+  else if(typeof reducedMotionQuery.addListener==="function")reducedMotionQuery.addListener(onReducedMotionChange);
+ }
  const tickerFactOutput=$("output");
  if(tickerFactOutput)tickerFactOutput.addEventListener("animationiteration",()=>{
   if(!cfg.facts||(cfg.customText||"").trim()||tickerFactOutput.hidden)return;

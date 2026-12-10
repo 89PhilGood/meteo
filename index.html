@@ -10633,6 +10633,54 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
 }
 </style>
 
+
+<style id="ipad-clock-distance-readability">
+/* Larger, optically centered clock for iPad landscape without exceeding its card. */
+@media screen and (min-width:951px) and (max-width:1099px) and (orientation:landscape) {
+  html.device-tablet body .card-clock {
+    display:flex!important;flex-direction:column!important;
+    align-items:center!important;justify-content:center!important;
+    text-align:center!important;gap:7px!important;
+    min-width:0!important;min-height:0!important;overflow:hidden!important;
+  }
+  html.device-tablet body .card-clock .clock-heading {
+    width:100%!important;justify-content:center!important;
+    margin:0 0 7px!important;flex:0 0 auto!important;
+  }
+  html.device-tablet body .card-clock .time-block,
+  html.device-tablet body .card-clock .flip-clock,
+  html.device-tablet body .card-clock .split-clock {
+    width:100%!important;max-width:100%!important;
+    justify-content:center!important;align-items:center!important;
+    margin:0 auto!important;gap:7px!important;flex:0 0 auto!important;
+  }
+  html.device-tablet body .card-clock .time-hm {
+    font-size:clamp(96px,12vh,124px)!important;
+    line-height:.98!important;letter-spacing:-.06em!important;white-space:nowrap!important;
+  }
+  html.device-tablet body .card-clock .time-sec {
+    font-size:clamp(28px,4vh,36px)!important;line-height:1!important;
+  }
+  html.device-tablet body .card-clock .clock-progress-wrap {
+    width:78%!important;max-width:400px!important;margin:9px auto 0!important;
+  }
+  html.device-tablet body .card-clock .clock-bar-track {height:7px!important;}
+  html.device-tablet body .card-clock .date-line {
+    margin:9px auto 0!important;font-size:clamp(16px,2.6vh,21px)!important;
+    line-height:1.2!important;text-align:center!important;max-width:100%!important;
+  }
+  html.device-tablet body .card-clock .analog-clock {
+    width:clamp(190px,26vh,230px)!important;height:clamp(190px,26vh,230px)!important;
+    max-width:100%!important;max-height:100%!important;
+  }
+  html.device-tablet body .card-clock .flip-digit {
+    width:clamp(54px,6vw,72px)!important;min-width:clamp(54px,6vw,72px)!important;
+    height:clamp(78px,10vh,96px)!important;font-size:clamp(48px,5.8vw,64px)!important;
+  }
+  html.device-tablet body .card-clock .split-number {font-size:clamp(60px,7vh,78px)!important;}
+}
+</style>
+
 </body>
 </html>
 

@@ -10095,6 +10095,216 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
   }
 }
 </style>
+
+<style id="dailyhub-legacy-ipad-landscape-balance">
+/* Real 4:3 legacy iPads (including iPad mini 1/2) in landscape. */
+@media screen and (orientation:landscape) and (min-width:900px) and (max-width:1099px) and (min-height:650px) and (max-height:850px) {
+  html.device-tablet body {
+    padding:8px!important;
+    height:100vh!important;
+    min-height:0!important;
+    overflow:hidden!important;
+  }
+  html.device-tablet body .dashboard {
+    box-sizing:border-box!important;
+    width:100%!important;
+    height:calc(100vh - 16px)!important;
+    min-height:0!important;
+    max-height:none!important;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    grid-template-rows:minmax(0,1fr) minmax(0,1fr) 38px!important;
+    gap:8px!important;
+    align-content:stretch!important;
+  }
+  html.device-tablet body .dashboard>.card {
+    min-height:0!important;
+    padding:14px!important;
+    justify-content:center!important;
+    border-radius:18px!important;
+  }
+  html.device-tablet body .card-clock {
+    align-items:center!important;
+    text-align:center!important;
+    gap:8px!important;
+  }
+  html.device-tablet body .card-clock .clock-heading {
+    width:100%!important;
+    margin:0 0 8px!important;
+    padding-bottom:7px!important;
+  }
+  html.device-tablet body .card-clock .time-block,
+  html.device-tablet body .card-clock .flip-clock,
+  html.device-tablet body .card-clock .split-clock {
+    justify-content:center!important;
+    align-items:center!important;
+    width:100%!important;
+    margin:6px auto!important;
+  }
+  html.device-tablet body .card-clock .time-hm {
+    font-size:clamp(58px,7vw,78px)!important;
+    line-height:1!important;
+  }
+  html.device-tablet body .card-clock .flip-digit {
+    min-width:clamp(42px,5.2vw,58px)!important;
+    font-size:clamp(42px,5.2vw,58px)!important;
+  }
+  html.device-tablet body .card-clock .clock-progress-wrap {
+    width:76%!important;
+    max-width:360px!important;
+    margin:5px auto 0!important;
+  }
+  html.device-tablet body .card-clock .date-line {
+    margin:7px auto 0!important;
+    text-align:center!important;
+    font-size:clamp(14px,1.65vw,18px)!important;
+  }
+  html.device-tablet body .card-weather {
+    justify-content:center!important;
+    gap:10px!important;
+  }
+  html.device-tablet body .card-weather .weather-layout {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    grid-template-rows:minmax(0,1fr)!important;
+    align-items:center!important;
+    gap:12px!important;
+    width:100%!important;
+    height:100%!important;
+    min-height:0!important;
+  }
+  html.device-tablet body .card-weather .weather-primary {
+    display:flex!important;
+    flex-direction:column!important;
+    justify-content:center!important;
+    align-items:center!important;
+    gap:18px!important;
+    height:100%!important;
+    min-height:0!important;
+    text-align:center!important;
+  }
+  html.device-tablet body .card-weather .weather-city {
+    font-size:clamp(12px,1.35vw,16px)!important;
+  }
+  html.device-tablet body .card-weather .weather-main {
+    justify-content:center!important;
+  }
+  html.device-tablet body .card-weather .weather-temp-main {
+    font-size:clamp(48px,5.7vw,68px)!important;
+  }
+  html.device-tablet body .card-weather .weather-icon {
+    width:42px!important;
+    height:42px!important;
+    font-size:32px!important;
+  }
+  html.device-tablet body .card-weather .weather-condition-row {
+    align-items:center!important;
+    text-align:center!important;
+  }
+  html.device-tablet body .card-weather .weather-condition {
+    font-size:14px!important;
+  }
+  html.device-tablet body .card-weather .weather-updated {
+    font-size:11px!important;
+  }
+  html.device-tablet body .card-weather .weather-sun-panel {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    grid-template-rows:auto auto!important;
+    align-content:center!important;
+    justify-content:stretch!important;
+    gap:9px!important;
+    padding:12px!important;
+    min-height:0!important;
+  }
+  html.device-tablet body .card-weather .weather-sun-item,
+  html.device-tablet body .card-weather .weather-daylight {
+    min-width:0!important;
+    padding:9px!important;
+    justify-content:center!important;
+    gap:6px!important;
+    flex-direction:column!important;
+    text-align:center!important;
+  }
+  html.device-tablet body .card-weather .weather-sun-label,
+  html.device-tablet body .card-weather .weather-daylight {
+    font-size:12px!important;
+  }
+  html.device-tablet body .card-weather .weather-sun-item strong,
+  html.device-tablet body .card-weather .weather-daylight strong {
+    font-size:17px!important;
+  }
+  html.device-tablet body .card-weather .weather-daylight {
+    grid-column:1!important;
+    grid-row:2!important;
+  }
+  html.device-tablet body .card-weather .weather-moon-item {
+    grid-column:2!important;
+    grid-row:2!important;
+    display:grid!important;
+    grid-template-columns:22px minmax(0,1fr)!important;
+    grid-template-rows:auto auto!important;
+    text-align:left!important;
+  }
+  html.device-tablet body .card-weather .weather-moon-item #moonPhaseIllumination {
+    grid-column:2!important;
+    grid-row:2!important;
+    justify-self:start!important;
+    font-size:12px!important;
+  }
+  html.device-tablet body .card-calendar {
+    justify-content:flex-start!important;
+    gap:7px!important;
+  }
+  html.device-tablet body .card-calendar .week-grid {
+    flex:1 1 auto!important;
+    min-height:0!important;
+    align-content:stretch!important;
+  }
+  html.device-tablet body .card-calendar .day-cell {
+    min-height:0!important;
+    padding:7px 3px!important;
+  }
+  html.device-tablet body .card-finance {
+    align-items:stretch!important;
+    justify-content:center!important;
+    gap:18px!important;
+  }
+  html.device-tablet body .card-finance>.section-label {
+    text-align:center!important;
+    font-size:14px!important;
+  }
+  html.device-tablet body .card-finance .rates-grid {
+    width:100%!important;
+    align-items:center!important;
+    gap:12px!important;
+  }
+  html.device-tablet body .card-finance .rates-grid>div {
+    min-width:0!important;
+    text-align:center!important;
+  }
+  html.device-tablet body .card-finance .rate-caption {
+    justify-content:center!important;
+    font-size:14px!important;
+  }
+  html.device-tablet body .card-finance .rate-value-row {
+    justify-content:center!important;
+  }
+  html.device-tablet body .card-finance .rate-main {
+    font-size:clamp(28px,3.3vw,38px)!important;
+  }
+  html.device-tablet body .card-finance .sub-line {
+    margin-top:6px!important;
+    font-size:12px!important;
+    text-align:center!important;
+  }
+  html.device-tablet body .dashboard>.ticker-card.bottom-bar {
+    height:38px!important;
+    min-height:38px!important;
+    max-height:38px!important;
+    padding:3px 9px!important;
+  }
+}
+</style>
 </body>
 </html>
 

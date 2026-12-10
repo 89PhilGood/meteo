@@ -288,6 +288,40 @@ assert(/function stop\(\)\{ring\.classList\.remove\("open"\)[\s\S]*?stopSound\(\
 assert(/function checkAlarm\(\)/.test(alarmScript) && /setInterval\(checkAlarm,1000\)/.test(alarmScript) && /document\.addEventListener\("visibilitychange",[\s\S]*?checkAlarm\(\)/.test(alarmScript) && /window\.addEventListener\("pageshow",checkAlarm\)/.test(alarmScript) && /window\.addEventListener\("focus",checkAlarm\)/.test(alarmScript), "Alarm time must be rechecked when the app returns to the foreground");
 
 
+function testAlarmSchedulerBehavior() {
+  const start = alarmScript.indexOf("function checkAlarm()");
+  const end = alarmScript.indexOf("\\n setInterval(checkAlarm,1000)", start);
+  assert(start >= 0 && end > start, "Alarm scheduler function could not be isolated for behavioral testing");
+  const schedulerSource = alarmScript.slice(start, end).trim();
+  let currentTime = new Date("2026-12-10T07:29:59");
+  let fired = 0;
+  class FakeDate { constructor() { return new Date(currentTime.getTime()); } }
+  const context = {
+    alarm: { enabled: true, time: "07:30" },
+    ring: { classList: { contains: () => false } },
+    lastFired: "",
+    ringAlarm: () => { fired += 1; },
+    Date: FakeDate
+  };
+  const checkAlarm = vm.runInNewContext("(" + schedulerSource + ")", context);
+  checkAlarm();
+  assert.strictEqual(fired, 0, "Alarm fired before its selected minute");
+  currentTime = new Date("2026-12-10T07:30:00");
+  checkAlarm();
+  assert.strictEqual(fired, 1, "Alarm did not fire at the selected local minute");
+  checkAlarm();
+  checkAlarm();
+  assert.strictEqual(fired, 1, "Alarm fired more than once during the same minute");
+  currentTime = new Date("2026-12-11T07:30:00");
+  checkAlarm();
+  assert.strictEqual(fired, 2, "Daily alarm did not become eligible on the following day");
+  context.alarm.enabled = false;
+  currentTime = new Date("2026-12-12T07:30:00");
+  checkAlarm();
+  assert.strictEqual(fired, 2, "Disabled alarm fired");
+}
+
+
 async function testServiceWorkerCacheIsolation() {
   let activateHandler = null;
   let claimed = false;
@@ -381,6 +415,7 @@ async function testFuelPriceOfflineFallback() {
   assert(/Number\.isFinite\(cachedAt\)&&cachedAt>0\?cachedAt/.test(html), "Fuel loader must preserve the original service-worker cache timestamp");
 }
 
+testAlarmSchedulerBehavior();
 testFuelPriceOfflineFallback().then(testServiceWorkerCacheIsolation).then(() => {
   console.log("DailyHub checks passed:", scriptCount, "scripts;", styleCount, "styles;", ids.length, "unique IDs; fuel offline fallback verified.");
 }).catch(error => {

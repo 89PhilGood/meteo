@@ -42,6 +42,7 @@ assert(/const key=JSON\.stringify\(\[item\.date,item\.title,item\.icon,item\.rep
 assert(!/FACT_DISPLAY_INTERVAL/.test(html), "Facts must not be held on screen by a fixed five-minute timer");
 assert(/const advanceFactAfterPass=\(\)=>/.test(html) && /addEventListener\("animationiteration",\(\)=>\{[\s\S]*?advanceFactAfterPass\(\)/.test(html), "Each fact must advance after exactly one complete ticker pass");
 assert(/const FACT_SILENCE_INTERVAL=60\*1000/.test(html) && /factRotationTimer=setTimeout\(\(\)=>\{[\s\S]*?if\(factQueue\.length\)showNextFact\(\)/.test(html) && /!factRotationTimer/.test(html), "A one-minute silent interval must separate completed facts without early queue display");
+assert(/const syncFactPassFallback=\(\)=>/.test(html) && /reducedMotionQuery\.matches/.test(html) && /advanceFactAfterPass\(\)/.test(html) && /syncFactPassFallback\(\)/.test(html), "Fact rotation must continue with a timed static pass when reduced motion disables ticker animation");
 assert(/const newsTitleKey=value=>/.test(html) && /const applyNewsTitles=\(items,feed\)=>/.test(html), "News refresh must preserve the current headline position");
 const newsLoadSection=html.slice(html.indexOf("async function loadNews()"),html.indexOf('window.addEventListener("meteo-language-change",()=>loadNews())'));
 assert(/applyNewsTitles\(titles,feed\)/.test(newsLoadSection) && /applyNewsTitles\(cached\.titles/.test(newsLoadSection) && !/newsTitleIndex=0/.test(newsLoadSection), "Successful and cached RSS refreshes must not reset the headline to the first item");

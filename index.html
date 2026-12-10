@@ -10761,8 +10761,11 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
     border-color:rgba(245,158,11,.98)!important;
     animation:dashboardYellowPulse 2s ease-in-out infinite!important;
   }
-  body.clock-only-mode #alarmModal,
-  body.clock-only-mode #alarmRinging {display:flex!important;z-index:10010!important}
+  /* Keep both alarm layers closed unless their controller adds .open. */
+  body.clock-only-mode #alarmModal:not(.open),
+  body.clock-only-mode #alarmRinging:not(.open) {display:none!important}
+  body.clock-only-mode #alarmModal.open,
+  body.clock-only-mode #alarmRinging.open {display:flex!important;z-index:10010!important}
   @media(prefers-reduced-motion:reduce) {
     body.clock-only-mode .card-clock {transition:none!important;animation:none!important}
     body.clock-only-mode.air-alert-active::after,

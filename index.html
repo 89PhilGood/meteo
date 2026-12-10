@@ -6620,6 +6620,8 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
       window.addEventListener("offline",showOfflineStatus);
       async function refreshAllData(force = false) {
         if (document.hidden && !force) return;
+        // Clock-only mode keeps the alert poll alive, but pauses weather/rates traffic.
+        if (document.body.classList.contains("clock-only-mode")) return;
         if (navigator.onLine===false){showOfflineStatus();return;}
         if (refreshInProgress) { if (force) refreshQueued = true; return; }
         refreshInProgress = true;
@@ -7573,7 +7575,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   return true;
  };
  const showNextNewsTitle=()=>{
-  if(!newsTitles.length)return;
+  if(document.body.classList.contains("clock-only-mode")||!newsTitles.length)return;
   newsTitleIndex=(newsTitleIndex+1)%newsTitles.length;
   latestNewsText=newsTitles[newsTitleIndex];
   renderTicker();
@@ -7641,6 +7643,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   syncFactPassFallback();
  };
  async function loadNews(){
+  if(document.body.classList.contains("clock-only-mode"))return;
   const out=$("output"); if(!out)return;
   const requestId=++newsRequestId,feed=cfg.feed,lang=cfg.lang,url=feeds[feed]||feeds.tsn;
   if(newsController)newsController.abort();
@@ -7771,6 +7774,7 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   }catch(e){return null}
  };
  async function fetchNewFact(force){
+  if(document.body.classList.contains("clock-only-mode"))return;
   const lang=wikiLanguage();
   if(factController)return;
   if(!force&&lastFactFetchAt&&Date.now()-lastFactFetchAt<FACT_FETCH_INTERVAL)return;
@@ -7874,6 +7878,19 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   latestFact=null;latestFactText="";lastFactShownAt=0;factQueue=[];
   writeFactStore();renderTicker();
   fetchNewFact(true);
+ });
+ window.addEventListener("dailyhub-clock-mode-change",()=>{
+  const clockOnly=document.body.classList.contains("clock-only-mode");
+  if(clockOnly){
+   if(newsController){newsRequestId++;newsController.abort();newsController=null;}
+   if(factController){factRequestId++;factController.abort();factController=null;}
+   if(factRotationTimer){clearTimeout(factRotationTimer);factRotationTimer=null;}
+   if(factPassFallbackTimer!==null){clearTimeout(factPassFallbackTimer);factPassFallbackTimer=null;factPassFallbackKey="";}
+  }else{
+   renderTicker();
+   loadNews();
+   fetchNewFact(false);
+  }
  });
  const panel=$("globalSettings");
  let settingsFocusRelease=null;
@@ -10788,6 +10805,7 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
     active=enabled;
     document.body.classList.toggle("clock-only-mode",enabled);
     document.documentElement.classList.toggle("clock-only-mode",enabled);
+    window.dispatchEvent(new Event("dailyhub-clock-mode-change"));
   }
   function reset(){tracking=false;consumed=false;startDistance=0;}
   window.addEventListener("touchstart",function(e){

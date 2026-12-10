@@ -10681,6 +10681,110 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
 }
 </style>
 
+
+<style id="three-finger-clock-only-mode">
+  body.clock-only-mode {
+    position:fixed!important;inset:0!important;width:100%!important;height:100%!important;
+    min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;
+    background:#000!important;
+  }
+  body.clock-only-mode > :not(.dashboard) {display:none!important}
+  body.clock-only-mode .dashboard {
+    position:fixed!important;inset:0!important;width:100%!important;height:100%!important;
+    min-height:0!important;max-width:none!important;margin:0!important;padding:0!important;
+    display:block!important;overflow:hidden!important;transform:none!important;
+    animation:none!important;transition:none!important;z-index:1!important;
+  }
+  body.clock-only-mode .dashboard > :not(.card-clock) {display:none!important}
+  body.clock-only-mode .dashboard::after {display:none!important}
+  body.clock-only-mode .card-clock {
+    position:fixed!important;inset:0!important;width:100%!important;height:100%!important;
+    min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+    margin:0!important;padding:5vw!important;border:0!important;border-radius:0!important;
+    display:flex!important;flex-direction:column!important;align-items:center!important;
+    justify-content:center!important;gap:clamp(12px,3vh,28px)!important;overflow:hidden!important;
+    background:#000!important;box-shadow:none!important;
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+    pointer-events:none!important;cursor:default!important;
+  }
+  body.clock-only-mode .card-clock .clock-heading,
+  body.clock-only-mode .card-clock .clock-progress-wrap,
+  body.clock-only-mode .card-clock .date-line {display:none!important}
+  body.clock-only-mode .card-clock .time-block,
+  body.clock-only-mode .card-clock .flip-clock,
+  body.clock-only-mode .card-clock .split-clock,
+  body.clock-only-mode .card-clock .analog-clock {
+    margin:auto!important;max-width:100%!important;max-height:100%!important;
+    justify-content:center!important;align-items:center!important;
+  }
+  body.clock-only-mode .card-clock .time-block {width:100%!important}
+  body.clock-only-mode .card-clock .time-hm {
+    font-size:clamp(96px,20vw,260px)!important;line-height:1!important;
+    letter-spacing:-.065em!important;white-space:nowrap!important;
+  }
+  body.clock-only-mode .card-clock .flip-digit {
+    width:clamp(50px,10vw,150px)!important;min-width:clamp(50px,10vw,150px)!important;
+    height:clamp(75px,14vw,210px)!important;font-size:clamp(48px,9vw,160px)!important;
+  }
+  body.clock-only-mode .card-clock .split-number {font-size:clamp(70px,14vw,180px)!important}
+  body.clock-only-mode .card-clock .analog-clock {
+    width:72vmin!important;height:72vmin!important;max-width:560px!important;max-height:560px!important;
+  }
+  @media(prefers-reduced-motion:reduce) {
+    body.clock-only-mode .card-clock {transition:none!important;animation:none!important}
+  }
+</style>
+<script id="three-finger-clock-only-gesture">
+(function(){
+  var active=false, tracking=false, consumed=false, startDistance=0, threshold=88;
+  function distanceOfThree(touches){
+    var total=0,count=0;
+    for(var i=0;i<3;i++){
+      for(var j=i+1;j<3;j++){
+        var dx=touches[i].clientX-touches[j].clientX;
+        var dy=touches[i].clientY-touches[j].clientY;
+        total+=Math.sqrt(dx*dx+dy*dy);count++;
+      }
+    }
+    return count?total/count:0;
+  }
+  function setMode(enabled){
+    active=enabled;
+    document.body.classList.toggle("clock-only-mode",enabled);
+    document.documentElement.classList.toggle("clock-only-mode",enabled);
+  }
+  function reset(){
+    tracking=false;consumed=false;startDistance=0;
+  }
+  window.addEventListener("touchstart",function(e){
+    if(consumed)return;
+    if(!e.touches||e.touches.length!==3){tracking=false;return;}
+    tracking=true;startDistance=distanceOfThree(e.touches);
+    if(e.cancelable)e.preventDefault();
+  },{capture:true,passive:false});
+  window.addEventListener("touchmove",function(e){
+    if(!tracking||consumed)return;
+    if(!e.touches||e.touches.length!==3){tracking=false;return;}
+    if(e.cancelable)e.preventDefault();
+    var delta=distanceOfThree(e.touches)-startDistance;
+    if((!active&&delta>=threshold)||(active&&delta<=-threshold)){
+      consumed=true;tracking=false;setMode(!active);
+    }
+  },{capture:true,passive:false});
+  window.addEventListener("touchend",function(e){
+    if(!e.touches||e.touches.length===0)reset();
+    else if(e.touches.length!==3)tracking=false;
+  },{capture:true,passive:true});
+  window.addEventListener("touchcancel",reset,{capture:true,passive:true});
+  window.addEventListener("gesturestart",function(e){
+    if(tracking&&e.cancelable)e.preventDefault();
+  },{capture:true,passive:false});
+  window.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&active)setMode(false);
+  });
+})();
+</script>
+
 </body>
 </html>
 

@@ -11138,6 +11138,38 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
     width:min(78vmin,82vw,78vh)!important;height:min(78vmin,82vw,78vh)!important;
     max-width:none!important;max-height:none!important;
   }
+
+</style>
+
+<style id="ipad-weather-icon-final-spacing">
+/* Final override: later tablet styles used to reset the earlier spacing fix. */
+@media screen and (min-width:768px) and (max-width:1100px) {
+  body #weatherCard .weather-main {
+    display:flex!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    column-gap:0!important;
+    gap:0!important;
+    overflow:visible!important;
+  }
+  body #weatherCard .weather-main > .weather-temp-main {
+    flex:0 1 auto!important;
+    min-width:0!important;
+    white-space:nowrap!important;
+  }
+  body #weatherCard .weather-main > .weather-icon {
+    flex:0 0 56px!important;
+    width:56px!important;
+    min-width:56px!important;
+    height:56px!important;
+    box-sizing:border-box!important;
+    margin:0 0 0 24px!important;
+    font-size:36px!important;
+    position:relative!important;
+    z-index:2!important;
+  }
+}
 </style>
 <script id="three-finger-clock-only-gesture">
 (function(){

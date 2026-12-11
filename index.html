@@ -481,7 +481,7 @@
 
     .clock-progress-wrap{width:82%;max-width:268px;margin:9px auto 0;}
     .clock-bar-track{width:100%;height:5px;border-radius:9999px;background-color:#16283d;overflow:hidden;}
-    .clock-bar-fill{height:100%;width:100%;border-radius:9999px;background:linear-gradient(90deg,#0ea5e9 0%,#38bdf8 70%,#7dd3fc 100%);box-shadow:0 0 9px rgba(56,189,248,.62);transform:scaleX(0);transform-origin:left center;animation:clockMinuteFlow 60s linear infinite;will-change:transform;}
+    .clock-bar-fill{height:100%;width:100%;border-radius:9999px;background:linear-gradient(90deg,#0ea5e9 0%,#38bdf8 70%,#7dd3fc 100%);box-shadow:0 0 9px rgba(56,189,248,.62);transform:scaleX(0);transform-origin:left center;animation:none!important;will-change:transform;}
     @keyframes clockMinuteFlow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
     .clock-bar-ticks{display:flex;justify-content:space-between;margin-top:5px;}
     .clock-bar-ticks .tick{display:block;width:1px;height:4px;background-color:rgba(148,163,184,.32);}
@@ -5742,6 +5742,50 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   }
 </style>
 
+
+<style id="classic-studio-clock-fit-and-smooth-progress">
+/* Keep digital clock faces inside the clock card on narrow and legacy screens. */
+html[data-clock-style="classic"] .card-clock .time-block,
+html[data-clock-style="studio"] .card-clock .time-block {
+  display:flex!important;width:100%!important;max-width:100%!important;
+  min-width:0!important;flex-wrap:nowrap!important;justify-content:center!important;
+  align-items:baseline!important;gap:clamp(3px,.65vw,8px)!important;
+  overflow:hidden!important;box-sizing:border-box!important;
+}
+html[data-clock-style="classic"] .card-clock .time-hm {
+  flex:0 1 auto!important;min-width:0!important;max-width:100%!important;
+  font-size:clamp(42px,10vw,104px)!important;
+  letter-spacing:-.065em!important;line-height:.98!important;white-space:nowrap!important;
+}
+html[data-clock-style="studio"] .card-clock .time-hm {
+  flex:0 1 auto!important;min-width:0!important;max-width:100%!important;
+  font-size:clamp(42px,8vw,92px)!important;
+  letter-spacing:-.065em!important;line-height:.98!important;white-space:nowrap!important;
+}
+html[data-clock-style="classic"] .card-clock .time-sec,
+html[data-clock-style="studio"] .card-clock .time-sec {
+  flex:0 0 auto!important;font-size:clamp(16px,3vw,28px)!important;
+  line-height:1!important;white-space:nowrap!important;
+}
+html[data-clock-style="classic"] .card-clock .clock-progress-wrap,
+html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  margin:9px 0 0!important;overflow:hidden!important;
+}
+@media(max-width:600px) {
+  html[data-clock-style="classic"] .card-clock .time-hm {font-size:clamp(42px,13vw,66px)!important}
+  html[data-clock-style="studio"] .card-clock .time-hm {font-size:clamp(42px,12vw,64px)!important}
+  html[data-clock-style="classic"] .card-clock .time-sec,
+  html[data-clock-style="studio"] .card-clock .time-sec {font-size:clamp(15px,4vw,20px)!important}
+}
+@media(min-width:768px) and (max-width:1099px) {
+  html[data-clock-style="classic"] .card-clock .time-hm {font-size:clamp(58px,8vw,88px)!important}
+  html[data-clock-style="studio"] .card-clock .time-hm {font-size:clamp(54px,7vw,82px)!important}
+}
+@media(prefers-reduced-motion:reduce) {
+  .clock-bar-fill {animation:none!important}
+}
+</style>
 </head>
 <body class="weather-snow">
   <div class="weather-layer" id="weatherLayer" aria-hidden="true">
@@ -8766,7 +8810,8 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
     const now=new Date();
     const elapsedSeconds=now.getSeconds()+now.getMilliseconds()/1000;
     const elapsedWholeSeconds=Math.floor(elapsedSeconds);
-    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)updateAnalogHands(now);
+    const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(reduced)updateAnalogHands(now);
     const language=document.documentElement.lang||"uk",wrap=document.querySelector(".clock-progress-wrap");
     const progressLabel=language==="en"?"Current minute progress":language==="ru"?"Прогресс текущей минуты":"Прогрес поточної хвилини";
     const secondsLabel=language==="en"?"Elapsed seconds in the current minute":language==="ru"?"Прошедшие секунды текущей минуты":"Минулі секунди поточної хвилини";
@@ -8775,30 +8820,29 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
     secBar.setAttribute("aria-label",secondsLabel);
     secBar.setAttribute("aria-valuenow",String(elapsedWholeSeconds));
     secBar.setAttribute("aria-valuetext",valueText);
-    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){
-      secBar.style.animation="none";
-      secBar.style.transform="scaleX("+(elapsedSeconds/60)+")";
-      return;
-    }
-    secBar.style.transform="";
+    secBar.style.transform="scaleX("+(elapsedSeconds/60)+")";
   }
-  function syncClockSecondBarAnimation(){
+  let clockBarFrame=null;
+  function renderClockSecondBarFrame(){
+    clockBarFrame=null;
     const secBar=document.getElementById("clockSecBar");
-    if(!secBar)return;
+    if(!secBar||document.hidden||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
     const now=new Date();
     const elapsedSeconds=now.getSeconds()+now.getMilliseconds()/1000;
-    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){
-      secBar.style.animation="none";
-      secBar.style.transform="scaleX("+(elapsedSeconds/60)+")";
-      return;
-    }
-    // Align the compositor animation once, not every second.
+    secBar.style.transform="scaleX("+(elapsedSeconds/60)+")";
+    clockBarFrame=window.requestAnimationFrame(renderClockSecondBarFrame);
+  }
+  function syncClockSecondBarAnimation(){
+    if(clockBarFrame!==null){window.cancelAnimationFrame(clockBarFrame);clockBarFrame=null}
+    const secBar=document.getElementById("clockSecBar");
+    if(!secBar)return;
     secBar.style.animation="none";
-    secBar.style.transform="scaleX(0)";
-    void secBar.offsetWidth;
-    secBar.style.animation="";
-    secBar.style.animationDelay="-"+elapsedSeconds+"s";
-    secBar.style.transform="";
+    const now=new Date();
+    const elapsedSeconds=now.getSeconds()+now.getMilliseconds()/1000;
+    secBar.style.transform="scaleX("+(elapsedSeconds/60)+")";
+    if(!document.hidden&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+      clockBarFrame=window.requestAnimationFrame(renderClockSecondBarFrame);
+    }
   }
   let analogFrame=null;
   function updateAnalogHands(now){

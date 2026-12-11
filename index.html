@@ -5742,6 +5742,52 @@ html[data-theme="light"] #weatherCard #globalSettingsBtn:focus-visible {
   }
 </style>
 
+<style id="clock-only-exclusive-face-visibility">
+/* The fullscreen layout has higher specificity than the normal style selectors.
+   Re-assert one and only one selected face while clock-only mode is active. */
+html.clock-only-mode[data-clock-style="classic"] body.clock-only-mode .card-clock .time-block,
+html.clock-only-mode[data-clock-style="studio"] body.clock-only-mode .card-clock .time-block,
+html.clock-only-mode[data-clock-style="minimal"] body.clock-only-mode .card-clock .time-block {
+  display:flex!important;
+}
+html.clock-only-mode[data-clock-style="classic"] body.clock-only-mode .card-clock .flip-clock,
+html.clock-only-mode[data-clock-style="classic"] body.clock-only-mode .card-clock .split-clock,
+html.clock-only-mode[data-clock-style="classic"] body.clock-only-mode .card-clock .analog-clock,
+html.clock-only-mode[data-clock-style="studio"] body.clock-only-mode .card-clock .flip-clock,
+html.clock-only-mode[data-clock-style="studio"] body.clock-only-mode .card-clock .split-clock,
+html.clock-only-mode[data-clock-style="studio"] body.clock-only-mode .card-clock .analog-clock,
+html.clock-only-mode[data-clock-style="minimal"] body.clock-only-mode .card-clock .flip-clock,
+html.clock-only-mode[data-clock-style="minimal"] body.clock-only-mode .card-clock .split-clock,
+html.clock-only-mode[data-clock-style="minimal"] body.clock-only-mode .card-clock .analog-clock,
+html.clock-only-mode[data-clock-style="flip"] body.clock-only-mode .card-clock .time-block,
+html.clock-only-mode[data-clock-style="flip"] body.clock-only-mode .card-clock .split-clock,
+html.clock-only-mode[data-clock-style="flip"] body.clock-only-mode .card-clock .analog-clock,
+html.clock-only-mode[data-clock-style="split"] body.clock-only-mode .card-clock .time-block,
+html.clock-only-mode[data-clock-style="split"] body.clock-only-mode .card-clock .flip-clock,
+html.clock-only-mode[data-clock-style="split"] body.clock-only-mode .card-clock .analog-clock,
+html.clock-only-mode[data-clock-style="analog"] body.clock-only-mode .card-clock .time-block,
+html.clock-only-mode[data-clock-style="analog"] body.clock-only-mode .card-clock .flip-clock,
+html.clock-only-mode[data-clock-style="analog"] body.clock-only-mode .card-clock .split-clock,
+html.clock-only-mode[data-clock-style="roman"] body.clock-only-mode .card-clock .time-block,
+html.clock-only-mode[data-clock-style="roman"] body.clock-only-mode .card-clock .flip-clock,
+html.clock-only-mode[data-clock-style="roman"] body.clock-only-mode .card-clock .split-clock {
+  display:none!important;
+}
+html.clock-only-mode[data-clock-style="flip"] body.clock-only-mode .card-clock .flip-clock,
+html.clock-only-mode[data-clock-style="split"] body.clock-only-mode .card-clock .split-clock,
+html.clock-only-mode[data-clock-style="analog"] body.clock-only-mode .card-clock .analog-clock,
+html.clock-only-mode[data-clock-style="roman"] body.clock-only-mode .card-clock .analog-clock {
+  display:flex!important;
+}
+html.clock-only-mode[data-clock-style="flip"] body.clock-only-mode .card-clock .flip-clock,
+html.clock-only-mode[data-clock-style="split"] body.clock-only-mode .card-clock .split-clock {
+  display:flex!important;
+}
+html.clock-only-mode[data-clock-style="analog"] body.clock-only-mode .card-clock .analog-clock,
+html.clock-only-mode[data-clock-style="roman"] body.clock-only-mode .card-clock .analog-clock {
+  display:block!important;
+}
+</style>
 
 <style id="classic-studio-clock-fit-and-smooth-progress">
 /* Keep digital clock faces inside the clock card on narrow and legacy screens. */

@@ -8353,7 +8353,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
  const CACHE_KEY="meteoFuelStationsCache";
  const API="https://20.com.ua/api/v1/stations/bbox";
  const fuels={a95:{ru:"А-95",uk:"А-95"},a95plus:{ru:"А-95+",uk:"А-95+"},dp:{ru:"Дизель",uk:"Дизель"},dpplus:{ru:"Дизель+",uk:"Дизель+"},gaz:{ru:"Автогаз",uk:"Автогаз"}};
- let settings={},priceRows=[],stations=[],loaded=false,priceDataStale=false,stationDataStale=false,stationLoading=false,stationRequestId=0,stationController=null,loadingPrices=false,pricesRefreshQueued=false,fuelDiagnosticMessage="модуль запускается";
+ let settings={},priceRows=[],stations=[],loaded=false,priceDataStale=false,stationDataStale=false,stationLoading=false,stationRequestId=0,stationController=null,priceController=null,loadingPrices=false,pricesRefreshQueued=false,fuelDiagnosticMessage="модуль запускается";
  const readSettingsRecord=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");return value&&typeof value==="object"&&!Array.isArray(value)?value:null}catch(e){return null}};
  const readSettings=()=>{const backup=readSettingsRecord(SETTINGS_KEY+"Backup")||{},primary=readSettingsRecord(SETTINGS_KEY)||{},merged={...backup,...primary};if(!fuels[primary.fuelType])merged.fuelType=fuels[backup.fuelType]?backup.fuelType:"a95";const validNetworks=value=>Array.isArray(value)&&value.every(name=>typeof name==="string");if(!validNetworks(primary.fuelNetworks))merged.fuelNetworks=validNetworks(backup.fuelNetworks)?backup.fuelNetworks:undefined;const supportedLanguages=["uk","ru","en"];if(!supportedLanguages.includes(primary.lang))merged.lang=supportedLanguages.includes(backup.lang)?backup.lang:"uk";return merged};
  const fuelStorageStatus=(state)=>{
@@ -8537,6 +8537,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
   }
  }
  async function loadPrices(){
+  if(document.body.classList.contains("clock-only-mode"))return;
   if(loadingPrices){pricesRefreshQueued=true;fuelDiagnostic("загрузка уже выполняется; повторное обновление поставлено в очередь");return}
   loadingPrices=true;
   fuelDiagnostic("запуск загрузчика…");
@@ -8545,7 +8546,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
    for(let attempt=0;attempt<3;attempt++){
     let controller=null,timer=null;
     try{
-     controller=new AbortController();
+     controller=new AbortController();priceController=controller;
      let appPath=location.pathname;
      if(!appPath.endsWith("/")){
       const leaf=appPath.slice(appPath.lastIndexOf("/")+1);
@@ -8589,10 +8590,12 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
      return;
     }catch(e){
      lastError=e&&e.name==="AbortError"?new Error("Fuel data request timed out"):e;
+     if(document.body.classList.contains("clock-only-mode"))return;
      fuelDiagnostic("ошибка, попытка "+(attempt+1)+"/3: "+(lastError?.message||String(lastError)));
      if(attempt<2)await new Promise(resolve=>setTimeout(resolve,900*(attempt+1)));
     }finally{
      if(timer)clearTimeout(timer);
+     if(priceController===controller)priceController=null;
     }
    }
    let cached=null;
@@ -8632,6 +8635,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
   return [];
  }
  async function loadStations(force=false){
+  if(document.body.classList.contains("clock-only-mode"))return;
   if(stationLoading&&!force)return;const loc=weatherLoc();
   if(!force){try{
    const c=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");
@@ -8700,7 +8704,16 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
  loadStations();
  setInterval(loadPrices,5*60*1000);setInterval(()=>loadStations(true),30*60*1000);
   window.addEventListener("online",()=>{loadPrices();loadStations(true)});
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden){loadPrices();loadStations()}});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!document.body.classList.contains("clock-only-mode")){loadPrices();loadStations()}});
+  window.addEventListener("dailyhub-clock-mode-change",()=>{
+   if(document.body.classList.contains("clock-only-mode")){
+    pricesRefreshQueued=false;
+    if(priceController)priceController.abort();
+    if(stationController){stationRequestId++;stationController.abort();stationController=null;stationLoading=false;}
+   }else{
+    loadPrices();loadStations();
+   }
+  });
 })();
 </script>
 

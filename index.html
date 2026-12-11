@@ -5832,6 +5832,31 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
   .clock-bar-fill {animation:none!important}
 }
 </style>
+
+<style id="ipad-weather-icon-temperature-spacing">
+/* Keep the snow/rain emoji clear of the temperature and its Celsius mark on iPad. */
+@media screen and (min-width:768px) and (max-width:1050px) {
+  html.device-tablet body .card-weather .weather-main {
+    column-gap:18px!important;
+    gap:18px!important;
+  }
+  html.device-tablet body .card-weather .weather-temp-main {
+    flex:0 0 auto!important;
+    position:relative!important;
+    z-index:1!important;
+  }
+  html.device-tablet body .card-weather .weather-icon {
+    flex:0 0 56px!important;
+    width:56px!important;
+    min-width:56px!important;
+    height:56px!important;
+    margin-left:0!important;
+    font-size:36px!important;
+    box-sizing:border-box!important;
+  }
+}
+</style>
+
 </head>
 <body class="weather-snow">
   <div class="weather-layer" id="weatherLayer" aria-hidden="true">

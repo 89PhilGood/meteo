@@ -34,7 +34,8 @@ const devices = [
   { name: "iphone-14-portrait", width: 390, height: 844, ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" },
   { name: "iphone-14-landscape", width: 844, height: 390, ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" },
   { name: "iphone-se-portrait", width: 375, height: 667, ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" },
-  { name: "ipad-air-landscape", width: 1180, height: 820, ua: "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" }
+  { name: "ipad-air-landscape", width: 1180, height: 820, ua: "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" },
+  { name: "ipad-mini-2-landscape", width: 1024, height: 768, ua: "Mozilla/5.0 (iPad; CPU OS 12_5_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/12.1.2 Mobile/15E148 Safari/604.1" }
 ];
 const styles = ["classic", "flip", "analog", "roman", "split", "studio", "minimal"];
 const expected = {
@@ -148,7 +149,118 @@ const expected = {
           if (movement.before === movement.after) failures.push(device.name + "/" + style + ": analog second hand did not move between animation frames " + JSON.stringify(movement));
         }
 
+        const clockOnly = await page.evaluate(async () => {
+          const points = scale => {
+            const base = [{x:0,y:0},{x:100,y:0},{x:50,y:86}];
+            return base.map(point => ({
+              clientX: 200 + (point.x - 50) * scale,
+              clientY: 200 + (point.y - 29) * scale
+            }));
+          };
+          const dispatchTouches = (type, touches) => {
+            const event = new Event(type, { bubbles:true, cancelable:true });
+            Object.defineProperty(event, "touches", { value:touches });
+            window.dispatchEvent(event);
+          };
+          const gesture = (from, to) => {
+            dispatchTouches("touchstart", points(from));
+            dispatchTouches("touchmove", points(to));
+            dispatchTouches("touchend", []);
+          };
+          const visible = selector => {
+            const element = document.querySelector(selector);
+            if (!element) return false;
+            const style = getComputedStyle(element);
+            return style.display !== "none" && style.visibility !== "hidden" && element.getClientRects().length > 0;
+          };
+          const faces = {
+            classic:".card-clock .time-block", studio:".card-clock .time-block",
+            minimal:".card-clock .time-block", flip:".card-clock .flip-clock",
+            split:".card-clock .split-clock", analog:".card-clock .analog-clock",
+            roman:".card-clock .analog-clock"
+          };
+          const faceSelectors = [".card-clock .time-block",".card-clock .flip-clock",".card-clock .split-clock",".card-clock .analog-clock"];
+          const snapshot = () => {
+            const card = document.querySelector(".card-clock");
+            const r = card.getBoundingClientRect();
+            const selected = document.querySelector(faces[document.documentElement.dataset.clockStyle]);
+            const face = selected.getBoundingClientRect();
+            const hm = document.getElementById("clockHM");
+            const flipDigit = document.querySelector(".flip-digit");
+            const splitNumber = document.querySelector(".split-number");
+            const analog = document.querySelector(".analog-clock");
+            return {
+              mode:document.body.classList.contains("clock-only-mode") &&
+                document.documentElement.classList.contains("clock-only-mode"),
+              card:{left:r.left,top:r.top,width:r.width,height:r.height},
+              visibleFaces:faceSelectors.filter(visible).length,
+              selectedVisible:visible(faces[document.documentElement.dataset.clockStyle]),
+              face:{left:face.left,top:face.top,right:face.right,bottom:face.bottom,width:face.width,height:face.height},
+              selectedFontSize:document.documentElement.dataset.clockStyle==="flip"
+                ?parseFloat(getComputedStyle(flipDigit).fontSize)
+                :document.documentElement.dataset.clockStyle==="split"
+                  ?parseFloat(getComputedStyle(splitNumber).fontSize)
+                  :document.documentElement.dataset.clockStyle==="analog"||document.documentElement.dataset.clockStyle==="roman"
+                    ?analog.getBoundingClientRect().width
+                    :parseFloat(getComputedStyle(hm).fontSize)
+            };
+          };
+          gesture(1,2.5);
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          const expanded = snapshot();
+
+          document.body.classList.add("air-alert-active");
+          const alertBorder = getComputedStyle(document.body,"::after").borderTopWidth;
+          document.body.classList.remove("air-alert-active");
+
+          const alarmModal = document.getElementById("alarmModal");
+          alarmModal.classList.add("open");
+          const alarmOpenDisplay = getComputedStyle(alarmModal).display;
+          alarmModal.classList.remove("open");
+          const alarmClosedDisplay = getComputedStyle(alarmModal).display;
+
+          const alarmRinging = document.getElementById("alarmRinging");
+          alarmRinging.classList.add("open");
+          const ringingOpenDisplay = getComputedStyle(alarmRinging).display;
+          alarmRinging.classList.remove("open");
+          const ringingClosedDisplay = getComputedStyle(alarmRinging).display;
+
+          gesture(2.5,1);
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          const restored = {
+            mode:document.body.classList.contains("clock-only-mode"),
+            rootMode:document.documentElement.classList.contains("clock-only-mode")
+          };
+          return {expanded,restored,alertBorder,alarmOpenDisplay,alarmClosedDisplay,ringingOpenDisplay,ringingClosedDisplay};
+        });
+        const full = clockOnly.expanded;
+        if (!full.mode) failures.push(device.name + "/" + style + ": three-finger spread did not enable clock-only mode " + JSON.stringify(clockOnly));
+        if (clockOnly.restored.mode || clockOnly.restored.rootMode) failures.push(device.name + "/" + style + ": three-finger pinch did not restore the dashboard " + JSON.stringify(clockOnly.restored));
+        if (full.visibleFaces !== 1 || !full.selectedVisible) failures.push(device.name + "/" + style + ": full-screen mode must show exactly the selected clock face " + JSON.stringify(full));
+        if (Math.abs(full.card.left) > 1 || Math.abs(full.card.top) > 1 || full.card.width < device.width - 2 || full.card.height < device.height - 2) failures.push(device.name + "/" + style + ": clock card does not cover the full viewport " + JSON.stringify(full.card));
+        if (full.face.left < -2 || full.face.top < -2 || full.face.right > device.width + 2 || full.face.bottom > device.height + 2) failures.push(device.name + "/" + style + ": selected clock face is clipped " + JSON.stringify(full.face));
+        if (full.selectedFontSize < 64) failures.push(device.name + "/" + style + ": selected clock face is not enlarged in full-screen mode " + JSON.stringify(full));
+        if (clockOnly.alertBorder !== "3px") failures.push(device.name + "/" + style + ": air-alert frame is missing in clock-only mode " + JSON.stringify(clockOnly));
+        if (clockOnly.alarmOpenDisplay === "none" || clockOnly.alarmClosedDisplay !== "none") failures.push(device.name + "/" + style + ": alarm setup dialog does not open and close correctly in clock-only mode " + JSON.stringify(clockOnly));
+        if (clockOnly.ringingOpenDisplay === "none" || clockOnly.ringingClosedDisplay !== "none") failures.push(device.name + "/" + style + ": ringing alarm dialog does not open and close correctly in clock-only mode " + JSON.stringify(clockOnly));
         if (pageErrors.length) failures.push(device.name + "/" + style + ": JavaScript errors " + pageErrors.join(" | "));
+        const fullScreenFile = path.join(screenshotDir, "clock-only-" + device.name + "-" + style + ".png");
+        await page.evaluate(() => {
+          const base = [{x:0,y:0},{x:100,y:0},{x:50,y:86}];
+          const touches = base.map(point => ({clientX:200+(point.x-50)*2.5,clientY:200+(point.y-29)*2.5}));
+          const event = new Event("touchstart",{bubbles:true,cancelable:true});
+          Object.defineProperty(event,"touches",{value:touches});
+          window.dispatchEvent(event);
+          const move = new Event("touchmove",{bubbles:true,cancelable:true});
+          Object.defineProperty(move,"touches",{value:touches});
+          window.dispatchEvent(move);
+          const end = new Event("touchend",{bubbles:true,cancelable:true});
+          Object.defineProperty(end,"touches",{value:[]});
+          window.dispatchEvent(end);
+        });
+        await page.screenshot({ path: fullScreenFile, fullPage: true });
+        screenshots++;
+
         const file = path.join(screenshotDir, "clock-" + device.name + "-" + style + ".png");
         await page.screenshot({ path: file, fullPage: true });
         screenshots++;

@@ -120,7 +120,7 @@ const expected = {
         if (layout.card.left < -1 || layout.card.right > device.width + 1 || layout.card.width <= 0) failures.push(device.name + "/" + style + ": clock card is outside viewport " + JSON.stringify(layout.card));
         if (layout.cardScrollWidth > layout.cardClientWidth + 2) failures.push(device.name + "/" + style + ": horizontal overflow in clock card " + layout.cardScrollWidth + "/" + layout.cardClientWidth);
         if (layout.timeOverflow || layout.dateOverflow) failures.push(device.name + "/" + style + ": clock text overflows its layout " + JSON.stringify(layout));
-        if (want.bar && (layout.barAnimation !== "clockMinuteFlow" || layout.barDuration !== "60s")) failures.push(device.name + "/" + style + ": seconds bar does not use the continuous 60-second animation " + JSON.stringify(layout));
+        if (want.bar && layout.barAnimation !== "none") failures.push(device.name + "/" + style + ": seconds bar must be driven by the frame-synced clock loop, not a competing CSS animation " + JSON.stringify(layout));
 
         if (want.bar) {
           const movement = await page.evaluate(async () => {

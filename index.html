@@ -6307,9 +6307,10 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
           document.body.classList.add("weather-" + validMode);
           clearParticles();
           const compactEffects = window.matchMedia("(max-width:1050px)").matches;
-          if (validMode === "rain") spawnParticles("rain", compactEffects ? 8 : 28);
-          else if (validMode === "snow") spawnParticles("snow", compactEffects ? 10 : 30);
-          else if (validMode === "storm") spawnParticles("rain", compactEffects ? 10 : 32);
+          const legacyTabletEffects = document.documentElement.classList.contains("device-tablet") && compactEffects;
+          if (validMode === "rain") spawnParticles("rain", legacyTabletEffects ? 5 : compactEffects ? 8 : 28);
+          else if (validMode === "snow") spawnParticles("snow", legacyTabletEffects ? 6 : compactEffects ? 10 : 30);
+          else if (validMode === "storm") spawnParticles("rain", legacyTabletEffects ? 6 : compactEffects ? 10 : 32);
           currentMode = validMode;
         }
         weatherEmojiEl.textContent = ICONS[validMode] || "✨";
@@ -11316,5 +11317,18 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
     height:3px!important;
     flex-basis:3px!important;
   }
+}
+</style>
+
+<style id="dailyhub-legacy-ipad-performance-profile">
+@media screen and (min-width:768px) and (max-width:1050px) {
+  html.device-tablet body .weather-atmosphere,
+  html.device-tablet body .sun-glow,
+  html.device-tablet body .moon-glow,
+  html.device-tablet body .cloud { animation:none!important; transition:none!important; filter:none!important; }
+  html.device-tablet body .particle { will-change:auto!important; }
+  html.device-tablet body .particle.snow { text-shadow:none!important; filter:none!important; }
+  html.device-tablet body .particle.rain { box-shadow:none!important; }
+  html.device-tablet body .card-weather .weather-icon { will-change:auto!important; }
 }
 </style>

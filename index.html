@@ -10790,7 +10790,7 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
   }
   body.clock-only-mode .card-clock .time-hm {
     width:auto!important;max-width:96vw!important;
-    font-size:clamp(112px, min(34vw, 52vh), 420px)!important;
+    font-size:clamp(112px,34vw,420px)!important;
   }
   body.clock-only-mode .card-clock .flip-clock {
     flex:0 1 auto!important;width:96vw!important;max-width:1100px!important;
@@ -10807,7 +10807,7 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
   }
   body.clock-only-mode .card-clock .split-unit {padding:clamp(8px,2vw,24px)!important}
   body.clock-only-mode .card-clock .split-number {
-    font-size:clamp(100px, min(25vw, 38vh), 340px)!important;
+    font-size:clamp(100px,25vw,340px)!important;
   }
   body.clock-only-mode .card-clock .analog-clock {
     width:min(78vmin,82vw,78vh)!important;height:min(78vmin,82vw,78vh)!important;
@@ -10840,7 +10840,12 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
   }
   /* Give clock-only sizing higher specificity than compact-device dashboard rules. */
   html.clock-only-mode body.clock-only-mode .card-clock .time-hm {
-    font-size:clamp(112px,min(34vw,52vh),420px)!important;
+    font-size:clamp(112px,34vw,420px)!important;
+  }
+  @media screen and (orientation:landscape) {
+    html.clock-only-mode body.clock-only-mode .card-clock .time-hm {
+      font-size:clamp(112px,52vh,420px)!important;
+    }
   }
   html.clock-only-mode body.clock-only-mode .card-clock .flip-clock,
   html.clock-only-mode body.clock-only-mode .card-clock .split-clock {
@@ -10852,7 +10857,7 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
     font-size:clamp(64px,15vw,240px)!important;
   }
   html.clock-only-mode body.clock-only-mode .card-clock .split-number {
-    font-size:clamp(100px,min(25vw,38vh),340px)!important;
+    font-size:clamp(100px,25vw,340px)!important;
   }
   html.clock-only-mode body.clock-only-mode .card-clock .analog-clock {
     width:min(78vmin,82vw,78vh)!important;height:min(78vmin,82vw,78vh)!important;

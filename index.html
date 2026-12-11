@@ -11228,3 +11228,96 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
 
 <!-- retry Pages deploy after artifact metadata API failure -->
 <!-- redeploy after duplicate Pages artifact retry -->
+
+<style id="ipad-mini-landscape-weather-calendar-fit-v2">
+/* iPad mini 2 landscape: keep the weather icon in its own column and fit
+   the complete dynamically-sized calendar grid inside the card. */
+@media screen and (min-width:768px) and (max-width:1099px) and (orientation:landscape) {
+  html.device-tablet body #weatherCard .weather-main {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) 52px!important;
+    align-items:center!important;
+    column-gap:14px!important;
+    width:100%!important;
+    min-width:0!important;
+    overflow:visible!important;
+  }
+  html.device-tablet body #weatherCard .weather-main > .weather-temp-main {
+    display:block!important;
+    min-width:0!important;
+    width:auto!important;
+    font-size:clamp(54px,7.2vh,68px)!important;
+    line-height:1!important;
+    letter-spacing:-.055em!important;
+    white-space:nowrap!important;
+    overflow:visible!important;
+  }
+  html.device-tablet body #weatherCard .weather-main > .weather-icon {
+    display:flex!important;
+    position:static!important;
+    flex:none!important;
+    width:52px!important;
+    min-width:52px!important;
+    max-width:52px!important;
+    height:52px!important;
+    margin:0!important;
+    font-size:37px!important;
+    box-sizing:border-box!important;
+    z-index:1!important;
+  }
+
+  html.device-tablet body .card-calendar {
+    display:flex!important;
+    flex-direction:column!important;
+    justify-content:flex-start!important;
+    min-height:0!important;
+    overflow:hidden!important;
+    gap:4px!important;
+    padding:12px!important;
+  }
+  html.device-tablet body .card-calendar .calendar-head {
+    flex:0 0 auto!important;
+    margin:0 0 3px!important;
+    min-height:0!important;
+  }
+  html.device-tablet body .card-calendar .week-grid {
+    display:grid!important;
+    grid-template-columns:repeat(7,minmax(0,1fr))!important;
+    grid-auto-rows:minmax(0,1fr)!important;
+    flex:1 1 0!important;
+    width:100%!important;
+    height:0!important;
+    min-height:0!important;
+    max-height:100%!important;
+    align-content:stretch!important;
+    gap:3px!important;
+    margin:0!important;
+    overflow:hidden!important;
+  }
+  html.device-tablet body .card-calendar .day-cell,
+  html.device-tablet body .card-calendar .month-weekday {
+    min-height:0!important;
+    height:auto!important;
+    padding:2px!important;
+    box-sizing:border-box!important;
+  }
+  html.device-tablet body .card-calendar .day-num {
+    font-size:clamp(15px,2.2vh,18px)!important;
+    line-height:1.05!important;
+  }
+  html.device-tablet body .card-calendar .day-name {
+    font-size:11px!important;
+    line-height:1.1!important;
+  }
+  html.device-tablet body .card-calendar .calendar-day-indicators {
+    bottom:2px!important;
+    min-height:3px!important;
+    gap:2px!important;
+  }
+  html.device-tablet body .card-calendar .calendar-day-dot {
+    width:3px!important;
+    height:3px!important;
+    flex-basis:3px!important;
+  }
+}
+</style>

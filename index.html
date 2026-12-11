@@ -10838,6 +10838,26 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
     body.clock-only-mode.air-alert-active::after,
     body.clock-only-mode.air-alert-yellow::after {animation:none!important}
   }
+  /* Give clock-only sizing higher specificity than compact-device dashboard rules. */
+  html.clock-only-mode body.clock-only-mode .card-clock .time-hm {
+    font-size:clamp(112px,min(34vw,52vh),420px)!important;
+  }
+  html.clock-only-mode body.clock-only-mode .card-clock .flip-clock,
+  html.clock-only-mode body.clock-only-mode .card-clock .split-clock {
+    width:100%!important;max-width:100%!important;box-sizing:border-box!important;
+  }
+  html.clock-only-mode body.clock-only-mode .card-clock .flip-digit {
+    width:clamp(66px,16vw,220px)!important;min-width:0!important;
+    height:clamp(100px,24vh,300px)!important;
+    font-size:clamp(64px,15vw,240px)!important;
+  }
+  html.clock-only-mode body.clock-only-mode .card-clock .split-number {
+    font-size:clamp(100px,min(25vw,38vh),340px)!important;
+  }
+  html.clock-only-mode body.clock-only-mode .card-clock .analog-clock {
+    width:min(78vmin,82vw,78vh)!important;height:min(78vmin,82vw,78vh)!important;
+    max-width:none!important;max-height:none!important;
+  }
 </style>
 <script id="three-finger-clock-only-gesture">
 (function(){

@@ -247,16 +247,15 @@ const expected = {
         const fullScreenFile = path.join(screenshotDir, "clock-only-" + device.name + "-" + style + ".png");
         await page.evaluate(() => {
           const base = [{x:0,y:0},{x:100,y:0},{x:50,y:86}];
-          const touches = base.map(point => ({clientX:200+(point.x-50)*2.5,clientY:200+(point.y-29)*2.5}));
-          const event = new Event("touchstart",{bubbles:true,cancelable:true});
-          Object.defineProperty(event,"touches",{value:touches});
-          window.dispatchEvent(event);
-          const move = new Event("touchmove",{bubbles:true,cancelable:true});
-          Object.defineProperty(move,"touches",{value:touches});
-          window.dispatchEvent(move);
-          const end = new Event("touchend",{bubbles:true,cancelable:true});
-          Object.defineProperty(end,"touches",{value:[]});
-          window.dispatchEvent(end);
+          const dispatch = (type,scale) => {
+            const touches = base.map(point => ({clientX:200+(point.x-50)*scale,clientY:200+(point.y-29)*scale}));
+            const event = new Event(type,{bubbles:true,cancelable:true});
+            Object.defineProperty(event,"touches",{value:type==="touchend"?[]:touches});
+            window.dispatchEvent(event);
+          };
+          dispatch("touchstart",1);
+          dispatch("touchmove",2.5);
+          dispatch("touchend",2.5);
         });
         await page.screenshot({ path: fullScreenFile, fullPage: true });
         screenshots++;

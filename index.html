@@ -3448,6 +3448,33 @@ html.tv-mode .card-weather #weatherUpdated {display:none!important}
   html.tv-mode .card-fuel .fuel-sub {font-size:clamp(10px,1.05vw,13px)!important}
 }
 
+
+@media (max-width:1000px) and (max-height:600px) {
+  html.tv-mode .dashboard > .card {padding:8px!important;border-radius:12px!important;}
+  html.tv-mode .card-clock .time-hm {font-size:clamp(42px,5.5vw,56px)!important;line-height:1!important;}
+  html.tv-mode .card-clock .clock-progress-wrap {display:none!important;}
+  html.tv-mode .card-clock .date-line {font-size:10px!important;margin:0!important;}
+  html.tv-mode .card-weather .weather-layout {display:flex!important;align-items:center!important;justify-content:center!important;min-height:0!important;height:100%!important;gap:0!important;}
+  html.tv-mode .card-weather .weather-primary {display:flex!important;align-items:center!important;justify-content:center!important;min-height:0!important;height:auto!important;gap:0!important;}
+  html.tv-mode .card-weather .weather-primary > div:first-child {display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;width:auto!important;}
+  html.tv-mode .card-weather .weather-city,
+  html.tv-mode .card-weather .weather-condition-row,
+  html.tv-mode .card-weather .weather-sun-panel {display:none!important;}
+  html.tv-mode .card-weather .weather-temp-main {font-size:clamp(42px,5.5vw,56px)!important;line-height:1!important;}
+  html.tv-mode .card-weather .weather-icon {font-size:clamp(30px,4vw,40px)!important;}
+  html.tv-mode .card-calendar {padding:8px!important;gap:2px!important;}
+  html.tv-mode .card-calendar .calendar-head {margin-bottom:3px!important;gap:4px!important;}
+  html.tv-mode .card-calendar .calendar-heading {font-size:12px!important;line-height:1!important;}
+  html.tv-mode .card-calendar .calendar-week-number,
+  html.tv-mode .card-calendar #calendarAddDate {font-size:9px!important;padding:2px 4px!important;min-height:0!important;}
+  html.tv-mode .card-calendar .week-grid {gap:2px!important;margin:0!important;min-height:0!important;overflow:hidden!important;grid-auto-rows:minmax(0,1fr)!important;}
+  html.tv-mode .card-calendar .day-cell {min-height:0!important;height:auto!important;padding:1px!important;gap:0!important;border-radius:4px!important;}
+  html.tv-mode .card-calendar .day-name {font-size:8px!important;line-height:1!important;}
+  html.tv-mode .card-calendar .day-num {font-size:12px!important;line-height:1!important;}
+  html.tv-mode .card-calendar .calendar-day-indicators,
+  html.tv-mode .card-calendar .holiday-next {display:none!important;}
+  html.tv-mode .card-fuel .fuel-network-row:nth-child(n+2) {display:none!important;}
+}
 </style>
   <script>
     (function(){

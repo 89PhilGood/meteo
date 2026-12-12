@@ -8146,7 +8146,7 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
        });
        return {status:"fulfilled",items:languageFilteredItems};
      }catch(error){
-       if(key==="kyiv"&&!controller.signal.aborted){
+       if(key==="kyiv"&&lang==="uk"&&!controller.signal.aborted){
         try{return {status:"fulfilled",items:await fetchKyivRssFallback(source.url,controller.signal)}}
         catch(fallbackError){return {status:"rejected",error:fallbackError};}
        }

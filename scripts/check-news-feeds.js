@@ -15,13 +15,13 @@ const languageMarkers = {
 
 function classifyHeadlineLanguage(value) {
   const title = String(value || "").toLocaleLowerCase("uk");
-  const words = title.match(/[\\p{L}]+/gu) || [];
+  const words = title.match(/[\p{L}]+/gu) || [];
   const ukWords = languageMarkers.uk.filter(marker => marker.includes(" ") ? title.includes(marker) : words.includes(marker)).length;
   const ruWords = languageMarkers.ru.filter(marker => marker.includes(" ") ? title.includes(marker) : words.includes(marker)).length;
   const ukLetters = (title.match(/[іїєґ]/g) || []).length;
   const ruLetters = (title.match(/[ыэъё]/g) || []).length;
-  if (ukWords >= 2 || (ukWords >= 1 && ukLetters >= 1) || ukLetters >= 2) return "uk";
-  if (ruWords >= 2 || (ruWords >= 1 && ruLetters >= 1) || ruLetters >= 2) return "ru";
+  if (ukWords >= 1 || ukLetters >= 2) return "uk";
+  if (ruWords >= 1 || ruLetters >= 2) return "ru";
   return "undetermined";
 }
 

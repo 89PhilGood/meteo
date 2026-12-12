@@ -6232,7 +6232,7 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
   <label class="setting-row"><span>Показывать новости</span><input id="gsNewsOn" type="checkbox" checked></label>
   <label class="setting-row"><span>Показывать интересные факты</span><input id="gsFactsOn" type="checkbox" checked></label>
   <p class="settings-note" id="gsFactsNote">Новые факты загружаются по мере необходимости, следующий появляется каждые 5 минут. Язык зависит от языка приложения.</p>
-  <label class="setting-row"><span>Источники новостей</span><select id="gsFeed"><option value="all">Все источники</option><option value="suspilne">Суспільне</option><option value="pravda">Українская правда</option><option value="ukrinform">Укрінформ</option><option value="rbc">РБК-Україна</option><option value="kyiv">КМДА · Київ</option><option value="bbc">BBC Україна</option><option value="verge">The Verge</option></select></label>
+  <label class="setting-row"><span>Источники новостей</span><select id="gsFeed"><option value="all">Все источники</option><option value="suspilne">Суспільне</option><option value="pravda">Українская правда</option><option value="ukrinform">Укрінформ</option><option value="rbc">РБК-Україна</option><option value="kyiv">КМДА · Київ</option><option value="bbc">BBC Україна</option></select></label>
   <label class="setting-row"><span>Скорость строки</span><input id="gsSpeed" type="range" min="30" max="180" step="10"></label>
   <label class="setting-row"><span id="gsCustomTextLabel">Свой текст в строке</span><textarea id="gsCustomText" rows="2" maxlength="240" placeholder="Введите свой текст…"></textarea></label>
   <p class="settings-note" id="gsCustomTextNote">Текст сохранится на этом устройстве и будет показываться неподвижно вместо новостей.</p>
@@ -7957,9 +7957,9 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
   }[cfg.lang];
   $("gsClockStyle").querySelectorAll("option").forEach((opt,i)=>{if(clockStyles[i])opt.textContent=clockStyles[i];});
   const feedLabels={
-   uk:["Усі джерела","Суспільне","Українська правда","Укрінформ","РБК-Україна","КМДА · Київ","BBC Україна","The Verge"],
-   ru:["Все источники","Суспільне","Украинская правда","Укринформ","РБК-Украина","КГГА · Киев","BBC Украина","The Verge"],
-   en:["All sources","Suspilne","Ukrainska Pravda","Ukrinform","RBC-Ukraine","Kyiv City","BBC News Ukraine","The Verge"]
+   uk:["Усі джерела","Суспільне · Новини","Українська правда","Укрінформ","РБК-Україна","КМДА · Київ","BBC Україна"],
+   ru:["Все источники","Суспільне · Новости","Украинская правда","Укринформ","РБК-Украина","КГГА · Киев","BBC Украина"],
+   en:["All sources","Suspilne News","Ukrainska Pravda","Ukrinform","RBC-Ukraine","Kyiv City","BBC News Ukraine"]
   }[cfg.lang];
   $("gsFeed").querySelectorAll("option").forEach((opt,i)=>{if(feedLabels[i])opt.textContent=feedLabels[i];});
   if(languageChanged){if(window.loadAlertRegions)window.loadAlertRegions();else if(window.fetchAirAlert)window.fetchAirAlert();}
@@ -7969,13 +7969,12 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
   updateTickerMotion();
  };
  const feeds={
-   suspilne:{name:"Суспільне",url:"https://suspilne.media/rss/news.xml"},
+   suspilne:{name:"Суспільне",url:"https://suspilne.media/rss/all.rss"},
    pravda:{name:"Українська правда",url:"https://www.pravda.com.ua/rss/view_news/"},
-   ukrinform:{name:"Укрінформ",url:"https://www.ukrinform.ua/rss/main.xml"},
+   ukrinform:{name:"Укрінформ",url:"https://www.ukrinform.ua/rss/block-lastnews"},
    rbc:{name:"РБК-Україна",url:"https://www.rbc.ua/static/rss/all.ukr.rss.xml"},
    kyiv:{name:"КМДА",url:"https://kyivcity.gov.ua/rss/"},
    bbc:{name:"BBC Україна",url:"https://feeds.bbci.co.uk/ukrainian/rss.xml"},
-   verge:{name:"The Verge",url:"https://www.theverge.com/rss/index.xml"}
   };
   let latestNewsText="",newsTitles=[],newsTitleIndex=0,newsRequestId=0,newsController=null,newsUsingCache=false,newsActiveFeed="";
   const newsTitleKey=value=>String(value||"").toLocaleLowerCase().replace(/[«»„“”"\u0027.,!?…:;()\[\]{}]/g,"").replace(/\s+/g," ").trim();

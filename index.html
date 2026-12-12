@@ -7819,7 +7819,7 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
     const key=el.dataset.baseText||(el.dataset.baseText=el.textContent.trim());if(staticText[key])el.textContent=staticText[key];
    });
    $("gsCustomText").placeholder="Enter your text…";
-   $("gsFeed").options[0].text="All sources";$("gsFeed").options[1].text="Suspilne";$("gsFeed").options[2].text="Ukrainska Pravda";$("gsFeed").options[3].text="Ukrinform";$("gsFeed").options[4].text="RBC-Ukraine";$("gsFeed").options[5].text="Kyiv City";$("gsFeed").options[6].text="BBC News Ukraine";
+   $("gsFeed").options[0].text="All sources";$("gsFeed").options[1].text="Суспільне · Новини";$("gsFeed").options[2].text="Ukrainska Pravda";$("gsFeed").options[3].text="Ukrinform";$("gsFeed").options[4].text="RBC-Ukraine";$("gsFeed").options[5].text="Kyiv City";$("gsFeed").options[6].text="BBC News Ukraine";
    $("gsFuelType").options[2].text="Diesel";$("gsFuelType").options[3].text="Diesel+";$("gsFuelType").options[4].text="Autogas";
    $("gsAlertRegion").setAttribute("aria-label","City or region");
    $("weatherCard").setAttribute("aria-label","Open detailed forecast");
@@ -7959,7 +7959,7 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
   const feedLabels={
    uk:["Усі джерела","Суспільне · Новини","Українська правда","Укрінформ","РБК-Україна","КМДА · Київ","BBC Україна"],
    ru:["Все источники","Суспільне · Новости","Украинская правда","Укринформ","РБК-Украина","КГГА · Киев","BBC Украина"],
-   en:["All sources","Suspilne News","Ukrainska Pravda","Ukrinform","RBC-Ukraine","Kyiv City","BBC News Ukraine"]
+   en:["All sources","Суспільне · Новини","Ukrainska Pravda","Ukrinform","RBC-Ukraine","Kyiv City","BBC News Ukraine"]
   }[cfg.lang];
   $("gsFeed").querySelectorAll("option").forEach((opt,i)=>{if(feedLabels[i])opt.textContent=feedLabels[i];});
   if(languageChanged){if(window.loadAlertRegions)window.loadAlertRegions();else if(window.fetchAirAlert)window.fetchAirAlert();}

@@ -6049,6 +6049,49 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
 }
 </style>
 
+<style id="dailyhub-tv-world-clock">
+/* TV-only world clock: compact, readable and hidden on phones/tablets. */
+html.tv-mode .dashboard {
+  grid-template-rows:minmax(0,1fr) minmax(0,1fr) clamp(76px,7vh,132px)!important;
+}
+html.tv-mode .dashboard > .tv-world-clock {
+  display:flex!important;grid-column:1 / span 4!important;grid-row:3!important;
+  flex-direction:column!important;justify-content:center!important;gap:clamp(5px,.45vw,14px)!important;
+  padding:clamp(10px,.75vw,28px)!important;min-width:0!important;overflow:hidden!important;
+}
+html.tv-mode .dashboard > .ticker-card.bottom-bar {
+  grid-column:5 / -1!important;grid-row:3!important;min-width:0!important;
+  height:100%!important;min-height:0!important;max-height:none!important;
+}
+html.tv-mode .tv-world-clock__title {
+  color:var(--text-muted);font-size:clamp(11px,.65vw,22px)!important;
+  font-weight:800;letter-spacing:.14em;line-height:1.1;
+}
+html.tv-mode .tv-world-clock__cities {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,.8vw,24px);
+  min-width:0;align-items:center;
+}
+html.tv-mode .tv-world-clock__city {display:flex;flex-direction:column;min-width:0;gap:2px;}
+html.tv-mode .tv-world-clock__city span {
+  color:var(--text-muted);font-size:clamp(10px,.58vw,19px)!important;
+  font-weight:750;letter-spacing:.08em;white-space:nowrap;
+}
+html.tv-mode .tv-world-clock__city strong {
+  color:var(--text-main);font-size:clamp(22px,1.55vw,52px)!important;
+  font-variant-numeric:tabular-nums;line-height:1.05;white-space:nowrap;
+}
+html.tv-mode .tv-world-clock__city small {
+  color:var(--text-muted);font-size:clamp(9px,.48vw,16px)!important;white-space:nowrap;
+}
+@media(max-width:1100px) {
+  html.tv-mode .dashboard {
+    grid-template-rows:repeat(2,minmax(0,1fr)) 62px 54px!important;
+  }
+  html.tv-mode .dashboard > .tv-world-clock {grid-column:1 / -1!important;grid-row:3!important;}
+  html.tv-mode .dashboard > .ticker-card.bottom-bar {grid-column:1 / -1!important;grid-row:4!important;}
+}
+</style>
+
 </head>
 <body class="weather-snow">
   <div class="weather-layer" id="weatherLayer" aria-hidden="true">
@@ -6169,6 +6212,15 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
     <div class="fuel-favorite-list" id="fuelFavoriteList"></div>
     <div class="fuel-network-list" id="fuelNetworkList"><div class="fuel-sub">Загрузка цен…</div></div>
     <div class="fuel-updated" id="fuelUpdated">Источники: Пальне UA и АЗС24</div>
+  </section>
+
+  <section class="card tv-world-clock" id="tvWorldClock" aria-label="Мировое время">
+    <div class="tv-world-clock__title">МИРОВОЕ ВРЕМЯ</div>
+    <div class="tv-world-clock__cities">
+      <div class="tv-world-clock__city"><span>КИЕВ</span><strong data-tv-time="Europe/Kyiv">--:--</strong><small data-tv-date="Europe/Kyiv">---</small></div>
+      <div class="tv-world-clock__city"><span>ЛОНДОН</span><strong data-tv-time="Europe/London">--:--</strong><small data-tv-date="Europe/London">---</small></div>
+      <div class="tv-world-clock__city"><span>НЬЮ-ЙОРК</span><strong data-tv-time="America/New_York">--:--</strong><small data-tv-date="America/New_York">---</small></div>
+    </div>
   </section>
 
   <section class="ticker-card bottom-bar" aria-label="Статус і оновлення">
@@ -11657,6 +11709,27 @@ html.tv-mode button,html.tv-mode [role="button"],html.tv-mode [onclick]{
 }
 </style>
 
+<script id="dailyhub-tv-world-clock-script">
+(function(){
+  function updateWorldClock(){
+    var nodes=document.querySelectorAll("[data-tv-time]");
+    nodes.forEach(function(node){
+      var zone=node.getAttribute("data-tv-time");
+      try{
+        node.textContent=new Intl.DateTimeFormat("ru-RU",{timeZone:zone,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date());
+      }catch(error){node.textContent="--:--";}
+    });
+    document.querySelectorAll("[data-tv-date]").forEach(function(node){
+      var zone=node.getAttribute("data-tv-date");
+      try{
+        node.textContent=new Intl.DateTimeFormat("ru-RU",{timeZone:zone,day:"2-digit",month:"short"}).format(new Date());
+      }catch(error){node.textContent="";}
+    });
+  }
+  updateWorldClock();
+  window.setInterval(updateWorldClock,30000);
+})();
+</script>
 </body>
 </html>
 

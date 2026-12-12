@@ -6231,7 +6231,7 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
   <h3>Новости и бегущая строка</h3>
   <label class="setting-row"><span>Показывать новости</span><input id="gsNewsOn" type="checkbox" checked></label>
   <label class="setting-row"><span>Показывать интересные факты</span><input id="gsFactsOn" type="checkbox" checked></label>
-  <p class="settings-note" id="gsFactsNote">Новые факты загружаются каждые 15 минут, следующий появляется каждые 30 минут. Язык зависит от языка приложения.</p>
+  <p class="settings-note" id="gsFactsNote">Новые факты загружаются по мере необходимости, следующий появляется каждые 5 минут. Язык зависит от языка приложения.</p>
   <label class="setting-row"><span>Источник новостей</span><select id="gsFeed"><option value="tsn">ТСН</option><option value="pravda">Українська правда</option></select></label>
   <label class="setting-row"><span>Скорость строки</span><input id="gsSpeed" type="range" min="30" max="180" step="10"></label>
   <label class="setting-row"><span id="gsCustomTextLabel">Свой текст в строке</span><textarea id="gsCustomText" rows="2" maxlength="240" placeholder="Введите свой текст…"></textarea></label>
@@ -7906,7 +7906,7 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
    "Копировать JSON":{uk:"Копіювати JSON",ru:"Копировать JSON",en:"Copy JSON"},
    "Показывать новости":{uk:"Показувати новини",ru:"Показывать новости",en:"Show news"},
    "Показывать интересные факты":{uk:"Показувати цікаві факти",ru:"Показывать интересные факты",en:"Show interesting facts"},
-   "Новые факты загружаются каждые 15 минут, следующий появляется каждые 30 минут. Язык зависит от языка приложения.":{uk:"Нові факти завантажуються кожні 15 хвилин, наступний з’являється кожні 30 хвилин. Мова залежить від мови застосунку.",ru:"Новые факты загружаются каждые 15 минут, следующий появляется каждые 30 минут. Язык зависит от языка приложения.",en:"New facts are fetched every 15 minutes; the next one appears every 30 minutes. Language follows the app setting."},
+   "Новые факты загружаются каждые 15 минут, следующий появляется каждые 30 минут. Язык зависит от языка приложения.":{uk:"Нові факти завантажуються за потреби, наступний з’являється кожні 5 хвилин. Мова залежить від мови застосунку.",ru:"Новые факты загружаются каждые 15 минут, следующий появляется каждые 30 минут. Язык зависит от языка приложения.",en:"New facts are fetched as needed; the next one appears every 5 minutes. Language follows the app setting."},
    "Источник новостей":{uk:"Джерело новин",ru:"Источник новостей",en:"News source"},
    "Скорость строки":{uk:"Швидкість рядка",ru:"Скорость строки",en:"Ticker speed"},
    "Свой текст в строке":{uk:"Власний текст у рядку",ru:"Свой текст в строке",en:"Custom ticker text"},
@@ -8022,7 +8022,7 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
   void out.offsetWidth;
   out.style.animation="";
  };
- const FACT_SILENCE_INTERVAL=60*1000;
+ const FACT_DISPLAY_INTERVAL=5*60*1000;
  let factPassFallbackTimer=null,factPassFallbackKey="";
  const reducedMotionQuery=window.matchMedia?window.matchMedia("(prefers-reduced-motion: reduce)"):null;
  const syncFactPassFallback=()=>{
@@ -8258,7 +8258,9 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
  };
  const advanceFactAfterPass=()=>{
   if(!latestFactText)return;
-  // One complete pass, then exactly one minute with no fact on screen.
+  // Keep a full ticker pass, then wait only for the remainder of the five-minute display interval.
+  const elapsedSinceShown=lastFactShownAt?Date.now()-lastFactShownAt:0;
+  const remainingDisplayInterval=Math.max(1000,FACT_DISPLAY_INTERVAL-elapsedSinceShown);
   latestFact=null;latestFactText="";lastFactShownAt=0;
   writeFactStore();renderTicker();
   if(factRotationTimer)clearTimeout(factRotationTimer);
@@ -8266,7 +8268,7 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
    factRotationTimer=null;
    if(factQueue.length)showNextFact();
    else if(!factController)fetchNewFact(true);
-  },FACT_SILENCE_INTERVAL);
+  },remainingDisplayInterval);
   // Refill the queue during the silent minute, but never display early.
   if(!factController)fetchNewFact(true);
  };

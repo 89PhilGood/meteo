@@ -11627,15 +11627,18 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
     return false;
   }
   document.addEventListener("keydown",function(e){
-    var key=e.key,dir=({ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"})[key];
+    var key=e.key||"",code=e.keyCode||e.which||0;
+    var directions={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"};
+    var dir=directions[key]||({19:"up",20:"down",21:"left",22:"right"})[code];
     var target=e.target,tag=(target&&target.tagName||"").toLowerCase();
-    var editing=tag==="input"||tag==="textarea"||tag==="select"||target.isContentEditable;
+    var editing=tag==="input"||tag==="textarea"||tag==="select"||(target&&target.isContentEditable);
     if(dir&&!editing){
       if(move(dir)){e.preventDefault();e.stopPropagation();}
       return;
     }
-    if((key==="Enter"||key===" "||e.keyCode===23||e.keyCode===66)&&target&&target.matches&&target.matches('[role="button"],[onclick]')&&!/^(button|a|input|select|textarea)$/.test(tag)){
-      e.preventDefault();target.click();
+    var activate=key==="Enter"||key===" "||key==="Spacebar"||code===23||code===66||code===62;
+    if(activate&&target&&target.matches&&target.matches('[role="button"],[onclick]')&&!/^(button|a,input|select|textarea)$/.test(tag)){
+      e.preventDefault();e.stopPropagation();target.click();
     }
   },true);
   prepare();

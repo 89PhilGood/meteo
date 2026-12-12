@@ -1,0 +1,34 @@
+name: DailyHub RSS health monitor
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 4 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  monitor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Configure Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "20"
+
+      - name: Check configured RSS sources
+        run: node scripts/check-news-feeds.js
+
+      - name: Publish monitoring report
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: dailyhub-rss-health-report
+          path: news-monitor-report/report.json
+          if-no-files-found: ignore
+          retention-days: 30

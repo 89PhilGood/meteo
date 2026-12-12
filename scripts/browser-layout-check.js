@@ -376,7 +376,9 @@ function overlap(a, b) {
           const a=label.getBoundingClientRect(),r=row.getBoundingClientRect(),p=primary.getBoundingClientRect(),b=sun.getBoundingClientRect();
           return {label:{left:a.left,right:a.right,top:a.top,bottom:a.bottom},row:{left:r.left,right:r.right,width:r.width},primary:{left:p.left,right:p.right,width:p.width},sun:{left:b.left,right:b.right}};
         });
-        if(expectedOrientation === "landscape" && weatherUpdatedBounds && (weatherUpdatedBounds.row.width < weatherUpdatedBounds.primary.width*0.85 ||
+        const weatherUpdateLabelVisible = weatherUpdatedBounds &&
+          weatherUpdatedBounds.label.right > weatherUpdatedBounds.label.left;
+        if(expectedOrientation === "landscape" && weatherUpdateLabelVisible && (weatherUpdatedBounds.row.width < weatherUpdatedBounds.primary.width*0.85 ||
           weatherUpdatedBounds.label.left < weatherUpdatedBounds.primary.left-1 ||
           weatherUpdatedBounds.label.right > weatherUpdatedBounds.primary.right+1 ||
           (weatherUpdatedBounds.label.left < weatherUpdatedBounds.sun.right-1 && weatherUpdatedBounds.label.right > weatherUpdatedBounds.sun.left+1))) {

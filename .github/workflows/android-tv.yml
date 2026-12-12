@@ -53,6 +53,9 @@ jobs:
         run: gradle --no-daemon test lintDebug assembleDebug assembleRelease
 
       - name: Install and launch on Android emulator
+        id: android-emulator-smoke
+        timeout-minutes: 10
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -93,7 +96,7 @@ jobs:
           retention-days: 30
 
       - name: Publish signed GitHub release
-        if: ${{ env.HAS_SIGNING == 'true' && inputs.publish_release == true }}
+        if: ${{ env.HAS_SIGNING == 'true' && inputs.publish_release == true && steps.android-emulator-smoke.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -108,7 +111,14 @@ jobs:
 
       - name: Publish build summary
         if: always()
+        env:
+          EMULATOR_SMOKE: ${{ steps.android-emulator-smoke.outcome }}
         run: |
+          if [ "$EMULATOR_SMOKE" = "success" ]; then
+            echo "Android emulator smoke test: passed" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "WARNING: Android emulator smoke test did not pass; signed release publishing is blocked." >> "$GITHUB_STEP_SUMMARY"
+          fi
           if [ "$HAS_SIGNING" = "true" ]; then
             echo "## DailyHub Android: signed release APK built" >> "$GITHUB_STEP_SUMMARY"
           else

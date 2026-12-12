@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
+import android.os.Handler;
+import android.content.pm.PackageManager;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
@@ -24,11 +26,23 @@ public final class MainActivity extends Activity {
     private WebView webView;
     private FrameLayout root;
     private LinearLayout errorPanel;
+    private final Handler mainHandler = new Handler();
+    private boolean isAndroidTv;
+    private boolean pageLoaded;
+    private final Runnable loadTimeout = () -> { if (!pageLoaded) showLoadError(); };
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        enterImmersiveMode();
+        isAndroidTv = getPackageManager().hasSystemFeature(PackageManager.FEATURE_LEANBACK);
+        if (isAndroidTv) {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
+            enterImmersiveMode();
+        } else {
+            setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR);
+            getWindow().setStatusBarColor(Color.rgb(9, 13, 20));
+            getWindow().setNavigationBarColor(Color.rgb(9, 13, 20));
+        }
 
         root = new FrameLayout(this);
         webView = createWebView();
@@ -42,9 +56,9 @@ public final class MainActivity extends Activity {
         errorPanel.setVisibility(View.GONE);
         setContentView(root);
 
-        if (state == null) webView.loadUrl(HOME_URL);
+        if (state == null) loadHome();
         else {
-            if (webView.restoreState(state) == null) webView.loadUrl(HOME_URL);
+            if (webView.restoreState(state) == null) loadHome();
         }
         webView.requestFocus();
     }
@@ -59,6 +73,8 @@ public final class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
+        settings.setJavaScriptCanOpenWindowsAutomatically(false);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setMediaPlaybackRequiresUserGesture(true);
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
@@ -70,11 +86,17 @@ public final class MainActivity extends Activity {
         view.setWebViewClient(new WebViewClient() {
             @Override public void onPageStarted(WebView v, String url, android.graphics.Bitmap favicon) {
                 errorPanel.setVisibility(View.GONE);
+                pageLoaded = false;
+                mainHandler.removeCallbacks(loadTimeout);
+                mainHandler.postDelayed(loadTimeout, 30000);
             }
 
             @Override public void onPageFinished(WebView v, String url) {
                 errorPanel.setVisibility(View.GONE);
+                pageLoaded = true;
+                mainHandler.removeCallbacks(loadTimeout);
                 v.requestFocus();
+                if (isAndroidTv) v.evaluateJavascript("(function(){window.dispatchEvent(new Event('dailyhub-tv-focus-request'));})();", null);
             }
 
             @Override public void onReceivedError(WebView v, WebResourceRequest request, WebResourceError error) {
@@ -83,7 +105,7 @@ public final class MainActivity extends Activity {
 
             @Override public void onReceivedHttpError(WebView v, WebResourceRequest request,
                                                        android.webkit.WebResourceResponse response) {
-                if (request.isForMainFrame() && response.getStatusCode() >= 500) showLoadError();
+                if (request.isForMainFrame() && response.getStatusCode() >= 400) showLoadError();
             }
         });
         view.setWebChromeClient(new WebChromeClient());
@@ -122,7 +144,7 @@ public final class MainActivity extends Activity {
         retry.setFocusable(true);
         retry.setOnClickListener(v -> {
             errorPanel.setVisibility(View.GONE);
-            webView.loadUrl(HOME_URL);
+            loadHome();
             webView.requestFocus();
         });
         LinearLayout.LayoutParams buttonParams = new LinearLayout.LayoutParams(
@@ -132,7 +154,16 @@ public final class MainActivity extends Activity {
         return panel;
     }
 
+    private void loadHome() {
+        pageLoaded = false;
+        mainHandler.removeCallbacks(loadTimeout);
+        mainHandler.postDelayed(loadTimeout, 30000);
+        webView.loadUrl(HOME_URL);
+    }
+
     private void showLoadError() {
+        pageLoaded = false;
+        mainHandler.removeCallbacks(loadTimeout);
         if (errorPanel != null) errorPanel.setVisibility(View.VISIBLE);
         if (errorPanel != null && errorPanel.getChildCount() > 2) errorPanel.getChildAt(2).requestFocus();
     }
@@ -149,12 +180,12 @@ public final class MainActivity extends Activity {
 
     @Override public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) enterImmersiveMode();
+        if (hasFocus && isAndroidTv) enterImmersiveMode();
     }
 
     @Override public boolean dispatchKeyEvent(KeyEvent event) {
         if (event.getAction() == KeyEvent.ACTION_DOWN && event.getKeyCode() == KeyEvent.KEYCODE_MENU) {
-            if (webView != null) webView.reload();
+            if (webView != null) { pageLoaded = false; webView.reload(); }
             return true;
         }
         return super.dispatchKeyEvent(event);
@@ -177,6 +208,7 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        mainHandler.removeCallbacks(loadTimeout);
         if (webView != null) { webView.destroy(); webView = null; }
         super.onDestroy();
     }

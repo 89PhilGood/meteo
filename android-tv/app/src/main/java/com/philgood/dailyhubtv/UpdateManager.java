@@ -90,7 +90,7 @@ public final class UpdateManager {
         if (destroyed) return;
         IntentFilter filter = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
         if (Build.VERSION.SDK_INT >= 33) {
-            activity.registerReceiver(downloadReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+            activity.registerReceiver(downloadReceiver, filter, Context.RECEIVER_EXPORTED);
         } else {
             activity.registerReceiver(downloadReceiver, filter);
         }

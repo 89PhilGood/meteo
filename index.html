@@ -251,10 +251,11 @@
     }
     body.weather-none .weather-layer { opacity:0; }
     @media(prefers-reduced-motion:reduce) {
-      .weather-layer,.weather-atmosphere,.fog-bank,
-      .weather-atmosphere::before,.weather-atmosphere::after {
+      .weather-layer,.weather-atmosphere,.fog-bank,.sun-glow,.moon-glow,.cloud,
+      .weather-atmosphere::before,.weather-atmosphere::after,.lightning-flash {
         transition:none!important;animation:none!important;
       }
+      .weather-layer .particle {display:none!important;animation:none!important;}
     }
 
     .sun-glow {

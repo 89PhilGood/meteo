@@ -9091,6 +9091,11 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
       max(7px, env(safe-area-inset-left)) !important;
   }
 
+  /* iPhone landscape: keep the clock card's top border fully inside the viewport. */
+  html.device-mobile body {
+    padding-top: max(9px, env(safe-area-inset-top)) !important;
+  }
+
   html.device-mobile .dashboard,
   html.device-tablet .dashboard {
     display: grid !important;

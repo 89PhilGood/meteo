@@ -384,6 +384,29 @@ function overlap(a, b) {
           (weatherUpdatedBounds.label.left < weatherUpdatedBounds.sun.right-1 && weatherUpdatedBounds.label.right > weatherUpdatedBounds.sun.left+1))) {
           failures.push(device.name+"/"+marketView+": weather update label escapes primary column "+JSON.stringify(weatherUpdatedBounds));
         }
+        if (device.kind === "tv") {
+          const weatherTextBounds = await page.evaluate(() => {
+            const primary = document.querySelector(".weather-primary");
+            if (!primary) return null;
+            const p = primary.getBoundingClientRect();
+            const read = (selector) => {
+              const el = document.querySelector(selector);
+              if (!el) return null;
+              const r = el.getBoundingClientRect(), style = getComputedStyle(el);
+              if (style.display === "none" || style.visibility === "hidden" || r.width <= 0) return null;
+              return {left:r.left,right:r.right};
+            };
+            return {primary:{left:p.left,right:p.right},city:read(".weather-city"),condition:read(".weather-condition")};
+          });
+          if (weatherTextBounds) {
+            for (const field of ["city","condition"]) {
+              const bounds = weatherTextBounds[field], primary = weatherTextBounds.primary;
+              if (bounds && (bounds.left < primary.left - 1 || bounds.right > primary.right + 1)) {
+                failures.push(device.name+"/"+marketView+": weather "+field+" escapes primary column "+JSON.stringify(weatherTextBounds));
+              }
+            }
+          }
+        }
         const moonBounds = await page.evaluate(() => {
           const row=document.querySelector("#weatherMoonPhase");
           const name=document.querySelector("#moonPhaseName");

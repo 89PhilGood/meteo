@@ -174,7 +174,17 @@ try{
  await swPage.route("**/*",r=>r.request().url().startsWith(base)?r.continue():r.abort());
  await swPage.goto(base,{waitUntil:"domcontentloaded",timeout:20000});
  await swPage.waitForFunction(()=>!!navigator.serviceWorker.controller,{timeout:15000}).catch(()=>fail.push("service-worker: app shell was not controlled after registration"));
- const swCache=await swPage.evaluate(async()=>({controller:!!navigator.serviceWorker.controller,keys:await caches.keys(),scope:(await navigator.serviceWorker.getRegistration())?.scope||""}));
+ let swCache=null;
+ for(let attempt=0;attempt<3&&!swCache;attempt++){
+  try{
+   await swPage.waitForLoadState("domcontentloaded",{timeout:5000}).catch(()=>{});
+   swCache=await swPage.evaluate(async()=>({controller:!!navigator.serviceWorker.controller,keys:await caches.keys(),scope:(await navigator.serviceWorker.getRegistration())?.scope||""}));
+  }catch(error){
+   if(!/Execution context was destroyed|most likely because of a navigation|Cannot find context/i.test(error.message))throw error;
+   await swPage.waitForLoadState("domcontentloaded",{timeout:5000}).catch(()=>{});
+  }
+ }
+ if(!swCache)fail.push("service-worker: page kept navigating while checking shell cache");
  if(!swCache.controller||!swCache.keys.some(key=>key.startsWith("dailyhub-philgood-shell-")))fail.push("service-worker: shell cache or controller missing "+JSON.stringify(swCache));
  await swContext.setOffline(true);
  await swPage.reload({waitUntil:"domcontentloaded",timeout:15000}).catch(error=>fail.push("service-worker: cached app shell failed to load after offline reload "+error.message));

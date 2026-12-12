@@ -7958,8 +7958,8 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
   $("gsClockStyle").querySelectorAll("option").forEach((opt,i)=>{if(clockStyles[i])opt.textContent=clockStyles[i];});
   const feedLabels={
    uk:["Усі джерела","Суспільне · Новини","Українська правда","Укрінформ","РБК-Україна","КМДА · Київ","BBC Україна"],
-   ru:["Все источники","Суспільне · Новости","Украинская правда","Укринформ","РБК-Украина","КГГА · Киев","BBC Украина"],
-   en:["All sources","Суспільне · Новини","Ukrainska Pravda","Ukrinform","RBC-Ukraine","Kyiv City","BBC News Ukraine"]
+   ru:["Все источники","BBC Русская служба","DW Русский","Радио Свобода","Meduza","Настоящее Время","The Moscow Times"],
+   en:["All sources","BBC World","DW News","The Guardian","Kyiv Independent","Al Jazeera English","France 24"]
   }[cfg.lang];
   $("gsFeed").querySelectorAll("option").forEach((opt,i)=>{if(feedLabels[i])opt.textContent=feedLabels[i];});
   if(languageChanged){if(window.loadAlertRegions)window.loadAlertRegions();else if(window.fetchAirAlert)window.fetchAirAlert();}
@@ -7968,14 +7968,33 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
    window.dispatchEvent(new Event("meteo-holidays-settings"));
   updateTickerMotion();
  };
- const feeds={
+ const feedsByLanguage={
+  uk:{
    suspilne:{name:"Суспільне",url:"https://suspilne.media/rss/all.rss"},
    pravda:{name:"Українська правда",url:"https://www.pravda.com.ua/rss/view_news/"},
    ukrinform:{name:"Укрінформ",url:"https://www.ukrinform.ua/rss/block-lastnews"},
    rbc:{name:"РБК-Україна",url:"https://www.rbc.ua/static/rss/all.ukr.rss.xml"},
    kyiv:{name:"КМДА",url:"https://kyivcity.gov.ua/rss/"},
-   bbc:{name:"BBC Україна",url:"https://feeds.bbci.co.uk/ukrainian/rss.xml"},
-  };
+   bbc:{name:"BBC Україна",url:"https://feeds.bbci.co.uk/ukrainian/rss.xml"}
+  },
+  ru:{
+   suspilne:{name:"BBC Русская служба",url:"https://feeds.bbci.co.uk/russian/rss.xml"},
+   pravda:{name:"DW Русский",url:"https://rss.dw.com/xml/rss-ru-all"},
+   ukrinform:{name:"Радио Свобода",url:"https://www.svoboda.org/api/zrqiteuuir"},
+   rbc:{name:"Meduza",url:"https://meduza.io/rss/all"},
+   kyiv:{name:"Настоящее Время",url:"https://www.currenttime.tv/api/zrqiteuuir"},
+   bbc:{name:"The Moscow Times",url:"https://www.themoscowtimes.com/rss/news"}
+  },
+  en:{
+   suspilne:{name:"BBC World",url:"https://feeds.bbci.co.uk/news/world/rss.xml"},
+   pravda:{name:"DW News",url:"https://rss.dw.com/xml/rss-en-all"},
+   ukrinform:{name:"The Guardian",url:"https://www.theguardian.com/world/rss"},
+   rbc:{name:"Kyiv Independent",url:"https://kyivindependent.com/feed/"},
+   kyiv:{name:"Al Jazeera English",url:"https://www.aljazeera.com/xml/rss/all.xml"},
+   bbc:{name:"France 24",url:"https://www.france24.com/en/rss"}
+  }
+ };
+ const feeds=feedsByLanguage[cfg.lang]||feedsByLanguage.uk;
   let latestNewsText="",newsTitles=[],newsTitleIndex=0,newsRequestId=0,newsController=null,newsUsingCache=false,newsActiveFeed="";
   const newsTitleKey=value=>String(value||"").toLocaleLowerCase().replace(/[«»„“”"\u0027.,!?…:;()\[\]{}]/g,"").replace(/\s+/g," ").trim();
   const cleanNewsTitles=(items)=>{
@@ -8007,8 +8026,8 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
    renderTicker();
   };
   try{
-   const cached=JSON.parse(localStorage.getItem("dailyhubNewsCacheV2")||"null");
-   if(cached&&cached.feed===cfg.feed&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<12*60*60*1000){
+   const cached=JSON.parse(localStorage.getItem("dailyhubNewsCacheV3")||"null");
+   if(cached&&cached.feed===cfg.feed&&cached.lang===cfg.lang&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<12*60*60*1000){
     newsTitles=cleanNewsTitles(Array.isArray(cached.titles)?cached.titles:(typeof cached.text==="string"?cached.text.split(" • "):[]));
     if(newsTitles.length){newsTitleIndex=0;latestNewsText=newsTitles[0];newsActiveFeed=cfg.feed;newsUsingCache=true;}
    }
@@ -8117,9 +8136,13 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
       if(data.status==="error"||!Array.isArray(data.items))throw new Error(key+" RSS invalid");
       const items=data.items.map(item=>({title:item.title||"",pubDate:item.pubDate||""}));
        const languageFilteredItems=items.filter(item=>{
-        const letters=String(item.title||"").match(/[A-Za-zА-Яа-яІіЇїЄєҐґ]/g)||[];
-        const cyrillic=String(item.title||"").match(/[А-Яа-яІіЇїЄєҐґ]/g)||[];
-        return letters.length>0&&cyrillic.length/letters.length>=0.45;
+        const title=String(item.title||"");
+        const letters=title.match(/[A-Za-zА-Яа-яІіЇїЄєҐґ]/g)||[];
+        const cyrillic=title.match(/[А-Яа-яІіЇїЄєҐґ]/g)||[];
+        const latin=title.match(/[A-Za-z]/g)||[];
+        if(!letters.length)return false;
+        if(lang==="en")return latin.length/letters.length>=0.65;
+        return cyrillic.length/letters.length>=0.45;
        });
        return {status:"fulfilled",items:languageFilteredItems};
      }catch(error){
@@ -8147,11 +8170,11 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
     if(!titles.length)throw new Error("No fresh RSS headlines");
     if(!applyNewsTitles(titles,feed))throw new Error("RSS пустой");
     newsUsingCache=false;
-    try{localStorage.setItem("dailyhubNewsCacheV2",JSON.stringify({savedAt:Date.now(),feed,titles:newsTitles}))}catch(e){}
+    try{localStorage.setItem("dailyhubNewsCacheV3",JSON.stringify({savedAt:Date.now(),feed,lang,titles:newsTitles}))}catch(e){}
    }catch(e){
     if(requestId!==newsRequestId)return;
-    let cached=null;try{cached=JSON.parse(localStorage.getItem("dailyhubNewsCacheV2")||"null")}catch(err){}
-    if(cached&&cached.feed===feed&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<12*60*60*1000){
+    let cached=null;try{cached=JSON.parse(localStorage.getItem("dailyhubNewsCacheV3")||"null")}catch(err){}
+    if(cached&&cached.feed===feed&&cached.lang===lang&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<12*60*60*1000){
      if(applyNewsTitles(cached.titles|| (typeof cached.text==="string"?cached.text.split(" • "):[]),feed)){newsUsingCache=true;}
     }else{
      newsUsingCache=false;

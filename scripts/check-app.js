@@ -11,6 +11,7 @@ assert(legacyFallbackStart >= 0 && legacyFlexboxFallback.includes("@supports not
 assert(/<select id="gsPalette">\s*<option value="cyan">[\s\S]*?<option value="mono">[\s\S]*?<\/select>/.test(html), "Palette selector must expose only the six distinct canonical color schemes");
 assert(html.includes('id="dailyhub-distinct-palette-system-v1"') && ["cyan","violet","emerald","coral","sand","mono"].every(key => html.includes('data-palette="'+key+'"')), "Every canonical palette must define a distinct color system");
 assert(html.includes('paletteAliases={ocean:"cyan",lavender:"violet",mint:"emerald",rose:"coral",amber:"sand"}'), "Legacy duplicate palette settings must migrate to canonical palettes");
+assert(html.includes('classList.toggle("has-custom-background",!!(cfg.customBg||cfg.bgColor))') && html.includes('body:not(.has-custom-background)'), "Custom photo and custom solid backgrounds must remain available after palette styling");
 assert(/<style id="dailyhub-legacy-ipad-landscape-balance">/.test(html), "Legacy iPad landscape layout profile is missing");
 const legacyIpadLayout = html.slice(html.indexOf('<style id="dailyhub-legacy-ipad-landscape-balance">'));
 assert(legacyIpadLayout.includes("min-width:900px") && legacyIpadLayout.includes("max-width:1099px") && legacyIpadLayout.includes("min-height:650px"), "Legacy iPad landscape profile must target 4:3 tablet viewports");

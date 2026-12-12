@@ -1,30 +1,61 @@
 package com.philgood.dailyhubtv;
 
 import android.app.Activity;
+import android.graphics.Color;
+import android.graphics.Typeface;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Button;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 public final class MainActivity extends Activity {
     private static final String HOME_URL = "https://89philgood.github.io/meteo/?tv=1";
     private WebView webView;
+    private FrameLayout root;
+    private LinearLayout errorPanel;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         enterImmersiveMode();
 
-        webView = new WebView(this);
-        webView.setFocusable(true);
-        webView.setFocusableInTouchMode(true);
-        webView.setBackgroundColor(0xFF090D14);
-        WebSettings settings = webView.getSettings();
+        root = new FrameLayout(this);
+        webView = createWebView();
+        root.addView(webView, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
+        errorPanel = createErrorPanel();
+        root.addView(errorPanel, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
+        errorPanel.setVisibility(View.GONE);
+        setContentView(root);
+
+        if (state == null) webView.loadUrl(HOME_URL);
+        else {
+            if (webView.restoreState(state) == null) webView.loadUrl(HOME_URL);
+        }
+        webView.requestFocus();
+    }
+
+    private WebView createWebView() {
+        WebView view = new WebView(this);
+        view.setFocusable(true);
+        view.setFocusableInTouchMode(true);
+        view.setBackgroundColor(Color.rgb(9, 13, 20));
+
+        WebSettings settings = view.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
@@ -33,18 +64,77 @@ public final class MainActivity extends Activity {
         settings.setUseWideViewPort(true);
         settings.setSupportZoom(false);
         settings.setBuiltInZoomControls(false);
-        webView.setWebViewClient(new WebViewClient());
-        webView.setWebChromeClient(new WebChromeClient());
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
 
-        FrameLayout root = new FrameLayout(this);
-        root.addView(webView, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT));
-        setContentView(root);
+        view.setWebViewClient(new WebViewClient() {
+            @Override public void onPageStarted(WebView v, String url, android.graphics.Bitmap favicon) {
+                errorPanel.setVisibility(View.GONE);
+            }
 
-        if (state == null) webView.loadUrl(HOME_URL);
-        else webView.restoreState(state);
-        webView.requestFocus();
+            @Override public void onPageFinished(WebView v, String url) {
+                errorPanel.setVisibility(View.GONE);
+                v.requestFocus();
+            }
+
+            @Override public void onReceivedError(WebView v, WebResourceRequest request, WebResourceError error) {
+                if (request.isForMainFrame()) showLoadError();
+            }
+
+            @Override public void onReceivedHttpError(WebView v, WebResourceRequest request,
+                                                       android.webkit.WebResourceResponse response) {
+                if (request.isForMainFrame() && response.getStatusCode() >= 500) showLoadError();
+            }
+        });
+        view.setWebChromeClient(new WebChromeClient());
+        return view;
+    }
+
+    private LinearLayout createErrorPanel() {
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setGravity(Gravity.CENTER);
+        panel.setPadding(64, 48, 64, 48);
+        panel.setBackgroundColor(Color.rgb(9, 13, 20));
+
+        TextView title = new TextView(this);
+        title.setText("DailyHub временно недоступен");
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(28);
+        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        title.setGravity(Gravity.CENTER);
+        panel.addView(title, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        TextView detail = new TextView(this);
+        detail.setText("Проверьте подключение к интернету и повторите загрузку.");
+        detail.setTextColor(Color.LTGRAY);
+        detail.setTextSize(18);
+        detail.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams detailParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        detailParams.topMargin = 18;
+        panel.addView(detail, detailParams);
+
+        Button retry = new Button(this);
+        retry.setText("Повторить");
+        retry.setTextSize(18);
+        retry.setFocusable(true);
+        retry.setOnClickListener(v -> {
+            errorPanel.setVisibility(View.GONE);
+            webView.loadUrl(HOME_URL);
+            webView.requestFocus();
+        });
+        LinearLayout.LayoutParams buttonParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        buttonParams.topMargin = 28;
+        panel.addView(retry, buttonParams);
+        return panel;
+    }
+
+    private void showLoadError() {
+        if (errorPanel != null) errorPanel.setVisibility(View.VISIBLE);
+        if (errorPanel != null && errorPanel.getChildCount() > 2) errorPanel.getChildAt(2).requestFocus();
     }
 
     private void enterImmersiveMode() {
@@ -76,8 +166,14 @@ public final class MainActivity extends Activity {
     }
 
     @Override public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) webView.goBack();
-        else super.onBackPressed();
+        if (errorPanel != null && errorPanel.getVisibility() == View.VISIBLE) {
+            errorPanel.setVisibility(View.GONE);
+            if (webView != null) webView.requestFocus();
+        } else if (webView != null && webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            super.onBackPressed();
+        }
     }
 
     @Override protected void onDestroy() {

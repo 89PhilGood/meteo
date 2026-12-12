@@ -8007,7 +8007,7 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
    renderTicker();
   };
   try{
-   const cached=JSON.parse(localStorage.getItem("meteoNewsCache")||"null");
+   const cached=JSON.parse(localStorage.getItem("dailyhubNewsCacheV2")||"null");
    if(cached&&cached.feed===cfg.feed&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<12*60*60*1000){
     newsTitles=cleanNewsTitles(Array.isArray(cached.titles)?cached.titles:(typeof cached.text==="string"?cached.text.split(" • "):[]));
     if(newsTitles.length){newsTitleIndex=0;latestNewsText=newsTitles[0];newsActiveFeed=cfg.feed;newsUsingCache=true;}
@@ -8107,10 +8107,10 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
     if(!titles.length)throw new Error("No fresh RSS headlines");
     if(!applyNewsTitles(titles,feed))throw new Error("RSS пустой");
     newsUsingCache=false;
-    try{localStorage.setItem("meteoNewsCache",JSON.stringify({savedAt:Date.now(),feed,titles:newsTitles}))}catch(e){}
+    try{localStorage.setItem("dailyhubNewsCacheV2",JSON.stringify({savedAt:Date.now(),feed,titles:newsTitles}))}catch(e){}
    }catch(e){
     if(requestId!==newsRequestId)return;
-    let cached=null;try{cached=JSON.parse(localStorage.getItem("meteoNewsCache")||"null")}catch(err){}
+    let cached=null;try{cached=JSON.parse(localStorage.getItem("dailyhubNewsCacheV2")||"null")}catch(err){}
     if(cached&&cached.feed===feed&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<12*60*60*1000){
      if(applyNewsTitles(cached.titles|| (typeof cached.text==="string"?cached.text.split(" • "):[]),feed)){newsUsingCache=true;}
     }else{

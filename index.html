@@ -251,7 +251,10 @@
     }
     body.weather-none .weather-layer { opacity:0; }
     @media(prefers-reduced-motion:reduce) {
-      .weather-layer,.weather-atmosphere { transition:none!important;animation:none!important; }
+      .weather-layer,.weather-atmosphere,.fog-bank,
+      .weather-atmosphere::before,.weather-atmosphere::after {
+        transition:none!important;animation:none!important;
+      }
     }
 
     .sun-glow {
@@ -11484,9 +11487,12 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
 <style id="dailyhub-legacy-ipad-performance-profile">
 @media screen and (min-width:768px) and (max-width:1050px) {
   html.device-tablet body .weather-atmosphere,
+  html.device-tablet body .weather-atmosphere::before,
+  html.device-tablet body .weather-atmosphere::after,
   html.device-tablet body .sun-glow,
   html.device-tablet body .moon-glow,
-  html.device-tablet body .cloud { animation:none!important; transition:none!important; filter:none!important; }
+  html.device-tablet body .cloud,
+  html.device-tablet body .fog-bank { animation:none!important; transition:none!important; filter:none!important; }
   html.device-tablet body .particle { will-change:auto!important; }
   html.device-tablet body .particle.snow { text-shadow:none!important; filter:none!important; }
   html.device-tablet body .particle.rain { box-shadow:none!important; }

@@ -7751,6 +7751,7 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
   document.documentElement.style.setProperty("--text-main",cfg.textColor||"");
   document.documentElement.style.setProperty("--bg-color",cfg.bgColor||"");
   document.body.style.backgroundColor=cfg.bgColor||"";
+  document.body.classList.toggle("has-custom-background",!!(cfg.customBg||cfg.bgColor));
   document.body.style.backgroundImage=cfg.customBg?'linear-gradient(rgba(0,0,0,.16),rgba(0,0,0,.16)),url("'+cfg.customBg+'")':"";
   document.body.style.backgroundPosition="center";
   document.body.style.backgroundSize="cover";
@@ -11596,7 +11597,7 @@ html[data-theme="light"][data-palette="emerald"]{--bg-color:#eaf5ee;--card-bg:#f
 html[data-theme="light"][data-palette="coral"]{--bg-color:#fff0eb;--card-bg:#fff;--card-border:rgba(189,78,55,.22);--chip-bg:#f9ded5;--accent:#bd4e37;--light-input:#fff8f5;--light-soft:#f9ded5;--light-fuel:#fff8f5;--light-fuel-brand:#f7e5de;--light-fuel-border:#efd1c7;--palette-page:linear-gradient(145deg,#fffaf8 0%,#fff0eb 58%,#f8dcd2 100%)}
 html[data-theme="light"][data-palette="sand"]{--bg-color:#f6f0e3;--card-bg:#fff;--card-border:rgba(134,97,42,.23);--chip-bg:#eae0c9;--accent:#86612a;--light-input:#fcfaf5;--light-soft:#eae0c9;--light-fuel:#fbf8f0;--light-fuel-brand:#eee6d5;--light-fuel-border:#e2d6bc;--palette-page:linear-gradient(145deg,#fcfaf5 0%,#f6f0e3 58%,#e9dfc9 100%)}
 html[data-theme="light"][data-palette="mono"]{--bg-color:#edf0f4;--card-bg:#fff;--card-border:rgba(71,85,105,.20);--chip-bg:#dfe4eb;--accent:#475569;--light-input:#f8f9fb;--light-soft:#dfe4eb;--light-fuel:#f7f8fa;--light-fuel-brand:#e9edf1;--light-fuel-border:#d7dde5;--palette-page:linear-gradient(145deg,#fafbfd 0%,#edf0f4 58%,#dfe4eb 100%)}
-html[data-theme] body{background:var(--palette-page,var(--bg-color))!important;background-color:var(--bg-color)!important}
+html[data-theme] body:not(.has-custom-background){background:var(--palette-page,var(--bg-color))!important;background-color:var(--bg-color)!important}
 html[data-theme] .card,html[data-theme] .ticker-card{background:var(--card-bg)!important;border-color:var(--card-border)!important}
 html[data-theme] .chip,html[data-theme] .weather-pill,html[data-theme] .weather-quick span,html[data-theme] .holiday-next{background:var(--chip-bg)!important;border-color:var(--card-border)!important}
 html[data-theme] #globalSettings .settings-sheet,html[data-theme] #globalSettings .settings-top,html[data-theme] .weather-settings,html[data-theme] .weather-modal-sheet,html[data-theme] .personal-date-sheet,html[data-theme] .alarm-sheet{background:var(--card-bg)!important;border-color:var(--card-border)!important}

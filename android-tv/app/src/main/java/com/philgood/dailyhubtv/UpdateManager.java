@@ -1,6 +1,7 @@
 package com.philgood.dailyhubtv;
 
 import android.app.Activity;
+import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.app.DownloadManager;
 import android.content.BroadcastReceiver;
@@ -84,6 +85,7 @@ public final class UpdateManager {
         this.downloadManager = (DownloadManager) activity.getSystemService(Context.DOWNLOAD_SERVICE);
     }
 
+    @SuppressLint("UnspecifiedRegisterReceiverFlag")
     public void start() {
         if (destroyed) return;
         IntentFilter filter = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);

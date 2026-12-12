@@ -193,7 +193,7 @@ public final class UpdateManager {
             request.setMimeType(APK_MIME);
             request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
             request.setDestinationInExternalFilesDir(activity, Environment.DIRECTORY_DOWNLOADS,
-                    "dailyhub-update.apk");
+                    "dailyhub-update-" + version + ".apk");
             downloadId = downloadManager.enqueue(request);
             showToast("Обновление загружается");
         } catch (Exception error) {

@@ -198,6 +198,53 @@ jobs:
                   errors.append("Google News: " + str(exc))
                   print("Google News fallback unavailable:", str(exc))
 
+          # Google News can return old indexed pages and mixed-language digests.
+          # Keep only recent, predominantly Ukrainian headlines before publishing.
+          import email.utils, re
+          cutoff = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=48)
+          future_limit = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=1)
+          publisher_suffixes = (
+              "Офіційний портал КМДА", "Портал Києва", "Печерська районна в місті Києві державна адміністрація",
+              "Солом'янська районна в місті Києві державна адміністрація",
+              "Подільська районна в місті Києві державна адміністрація",
+              "Голосіївська районна в місті Києві державна адміністрація",
+              "Шевченківська районна в місті Києві державна адміністрація",
+              "Департамент культури", "Департамент соціальної та ветеранської політики"
+          )
+          filtered = []
+          seen = set()
+          for item in items:
+              title = re.sub(r"\\s+", " ", str(item.get("title") or "")).strip()
+              raw_date = str(item.get("pubDate") or "").strip()
+              try:
+                  published = email.utils.parsedate_to_datetime(raw_date)
+                  if published.tzinfo is None:
+                      published = published.replace(tzinfo=datetime.timezone.utc)
+                  published = published.astimezone(datetime.timezone.utc)
+              except Exception:
+                  continue
+              if published < cutoff or published > future_limit:
+                  continue
+              # Drop English-only or predominantly English items in the Ukrainian city feed.
+              letters = re.findall(r"[A-Za-zА-Яа-яІіЇїЄєҐґ]", title)
+              cyrillic = re.findall(r"[А-Яа-яІіЇїЄєҐґ]", title)
+              if not letters or len(cyrillic) / len(letters) < 0.45:
+                  continue
+              title = re.sub(r"\\s*\\|\\s*Kyiv\\. Highlights of the week.*$", "", title, flags=re.IGNORECASE).strip()
+              for suffix in publisher_suffixes:
+                  ending = " - " + suffix
+                  if title.endswith(ending):
+                      title = title[:-len(ending)].strip()
+                      break
+              key = re.sub(r"[^0-9a-zа-яіїєґ]+", "", title.casefold())
+              if len(title) < 18 or not key or key in seen:
+                  continue
+              seen.add(key)
+              filtered.append({"title": title, "pubDate": published.strftime("%a, %d %b %Y %H:%M:%S GMT")})
+          filtered.sort(key=lambda x: email.utils.parsedate_to_datetime(x["pubDate"]), reverse=True)
+          items = filtered[:40]
+          print("Kyiv news quality filter: published", len(items), "fresh Ukrainian headlines from source results")
+
           if items:
               out = {"source": "КМДА", "updated_utc": now, "stale": False, "items": items}
           else:

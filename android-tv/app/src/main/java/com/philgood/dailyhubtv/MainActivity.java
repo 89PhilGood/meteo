@@ -28,6 +28,7 @@ public final class MainActivity extends Activity {
     private WebView webView;
     private FrameLayout root;
     private LinearLayout errorPanel;
+    private UpdateManager updateManager;
     private final Handler mainHandler = new Handler();
     private boolean isAndroidTv;
     private boolean pageLoaded;
@@ -70,6 +71,8 @@ public final class MainActivity extends Activity {
                 FrameLayout.LayoutParams.MATCH_PARENT));
         errorPanel.setVisibility(View.GONE);
         setContentView(root);
+        updateManager = new UpdateManager(this);
+        updateManager.start();
 
         if (state == null) loadHome();
         else {
@@ -210,6 +213,11 @@ public final class MainActivity extends Activity {
         return super.dispatchKeyEvent(event);
     }
 
+    @Override protected void onResume() {
+        super.onResume();
+        if (updateManager != null) updateManager.onResume();
+    }
+
     @Override protected void onSaveInstanceState(Bundle outState) {
         if (webView != null) webView.saveState(outState);
         super.onSaveInstanceState(outState);
@@ -227,6 +235,7 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        if (updateManager != null) { updateManager.destroy(); updateManager = null; }
         mainHandler.removeCallbacks(loadTimeout);
         if (webView != null) { webView.destroy(); webView = null; }
         super.onDestroy();

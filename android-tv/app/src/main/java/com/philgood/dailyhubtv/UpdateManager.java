@@ -41,6 +41,7 @@ public final class UpdateManager {
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final ExecutorService networkExecutor = Executors.newSingleThreadExecutor();
     private final DownloadManager downloadManager;
+    private final android.content.SharedPreferences preferences;
     private long downloadId = -1L;
     private Uri pendingInstallUri;
     private boolean receiverRegistered;
@@ -83,6 +84,8 @@ public final class UpdateManager {
     public UpdateManager(Activity activity) {
         this.activity = activity;
         this.downloadManager = (DownloadManager) activity.getSystemService(Context.DOWNLOAD_SERVICE);
+        this.preferences = activity.getSharedPreferences("dailyhub_updates", Context.MODE_PRIVATE);
+        this.downloadId = preferences.getLong("download_id", -1L);
     }
 
     @SuppressLint("UnspecifiedRegisterReceiverFlag")
@@ -100,7 +103,25 @@ public final class UpdateManager {
     }
 
     public void onResume() {
-        if (pendingInstallUri != null && !destroyed) installPendingUpdate(false);
+        if (destroyed) return;
+        if (pendingInstallUri == null && downloadId >= 0L && downloadManager != null) {
+            DownloadManager.Query query = new DownloadManager.Query().setFilterById(downloadId);
+            try (Cursor cursor = downloadManager.query(query)) {
+                if (cursor != null && cursor.moveToFirst()) {
+                    int status = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
+                    if (status == DownloadManager.STATUS_SUCCESSFUL) {
+                        pendingInstallUri = downloadManager.getUriForDownloadedFile(downloadId);
+                    } else if (status == DownloadManager.STATUS_FAILED) {
+                        downloadId = -1L;
+                        preferences.edit().remove("download_id").apply();
+                        showToast("Не удалось загрузить обновление");
+                    }
+                }
+            } catch (Exception ignored) {
+                // A transient DownloadManager query failure must not interrupt the dashboard.
+            }
+        }
+        if (pendingInstallUri != null) installPendingUpdate(false);
     }
 
     private void checkForUpdates() {
@@ -195,6 +216,7 @@ public final class UpdateManager {
             request.setDestinationInExternalFilesDir(activity, Environment.DIRECTORY_DOWNLOADS,
                     "dailyhub-update-" + version + ".apk");
             downloadId = downloadManager.enqueue(request);
+            preferences.edit().putLong("download_id", downloadId).apply();
             showToast("Обновление загружается");
         } catch (Exception error) {
             showToast("Не удалось начать загрузку обновления");
@@ -226,6 +248,8 @@ public final class UpdateManager {
             installIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             activity.startActivity(installIntent);
             pendingInstallUri = null;
+            downloadId = -1L;
+            preferences.edit().remove("download_id").apply();
         } catch (Exception error) {
             showToast("Не удалось открыть установщик Android");
         }

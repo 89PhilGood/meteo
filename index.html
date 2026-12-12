@@ -165,6 +165,41 @@
       transition:opacity 1.5s ease,background 1.5s ease;
       animation:weatherAtmosphereDrift 26s ease-in-out infinite alternate;
     }
+    .weather-atmosphere::before,.weather-atmosphere::after {
+      content:"";position:absolute;inset:0;pointer-events:none;
+      opacity:0;transition:opacity 1.8s ease,transform 2s ease;
+    }
+    .weather-atmosphere::before {
+      background:radial-gradient(ellipse at 16% 76%,rgba(125,195,235,.16),transparent 52%);
+    }
+    body.atmosphere-temp-freezing .weather-atmosphere::before {
+      opacity:.9;background:radial-gradient(ellipse at 14% 76%,rgba(105,190,255,.22),transparent 54%);
+    }
+    body.atmosphere-temp-cold .weather-atmosphere::before {
+      opacity:.72;background:radial-gradient(ellipse at 14% 76%,rgba(125,190,230,.16),transparent 54%);
+    }
+    body.atmosphere-temp-mild .weather-atmosphere::before {
+      opacity:.48;background:radial-gradient(ellipse at 84% 76%,rgba(115,190,160,.11),transparent 52%);
+    }
+    body.atmosphere-temp-warm .weather-atmosphere::before {
+      opacity:.72;background:radial-gradient(ellipse at 86% 12%,rgba(255,190,105,.18),transparent 48%);
+    }
+    body.atmosphere-temp-hot .weather-atmosphere::before {
+      opacity:.88;background:radial-gradient(ellipse at 86% 12%,rgba(255,145,75,.23),transparent 50%);
+    }
+    .weather-atmosphere::after {
+      background:linear-gradient(145deg,rgba(25,45,95,.10),transparent 62%);
+    }
+    body.atmosphere-time-dawn .weather-atmosphere::after {
+      opacity:.78;background:radial-gradient(ellipse at 78% 12%,rgba(255,174,133,.24),transparent 48%),linear-gradient(145deg,rgba(130,105,170,.08),transparent 65%);
+    }
+    body.atmosphere-time-day .weather-atmosphere::after { opacity:.12; }
+    body.atmosphere-time-dusk .weather-atmosphere::after {
+      opacity:.82;background:radial-gradient(ellipse at 86% 12%,rgba(255,145,115,.22),transparent 48%),radial-gradient(ellipse at 18% 86%,rgba(125,95,180,.16),transparent 52%);
+    }
+    body.atmosphere-time-night .weather-atmosphere::after {
+      opacity:.78;background:linear-gradient(145deg,rgba(12,25,70,.20),rgba(48,35,105,.10));
+    }
     body.weather-clear .weather-atmosphere {
       opacity:.9;
       background:
@@ -247,6 +282,21 @@
     .cloud:before,.cloud:after {
       content:"";position:absolute;background:inherit;border-radius:50%;
     }
+    .fog-bank {
+      position:absolute;left:-15%;width:130%;height:25%;display:none;pointer-events:none;
+      border-radius:50%;
+      background:radial-gradient(ellipse at 50% 50%,rgba(205,220,232,.17) 0%,rgba(170,195,215,.10) 38%,transparent 72%);
+      opacity:0;
+    }
+    .fog-bank.fog-a {top:25%;animation:fogDrift 34s ease-in-out infinite alternate}
+    .fog-bank.fog-b {top:54%;opacity:0;transform:translateX(4%);animation:fogDrift 46s ease-in-out -13s infinite alternate}
+    body.weather-fog .fog-bank {display:block;opacity:.72}
+    body.weather-fog .fog-bank.fog-b {opacity:.48}
+    body.weather-fog .weather-atmosphere {
+      opacity:.88;background:
+        radial-gradient(ellipse at 50% 38%,rgba(185,205,220,.20),transparent 56%),
+        linear-gradient(145deg,rgba(95,125,155,.15),rgba(20,35,60,.08));
+    }
     .cloud.c1 {top:13%;left:-200px;width:190px;height:52px;animation:cloudDrift 46s linear infinite}
     .cloud.c1:before {width:78px;height:78px;top:-34px;left:24px}
     .cloud.c1:after {width:62px;height:62px;top:-22px;left:88px}
@@ -298,6 +348,14 @@
     body.weather-partly .sun-glow,
     body.weather-partly .cloud.c1 { display: block; }
     body.weather-night .moon-glow { display: block; }
+    body.atmosphere-time-night.weather-clear .moon-glow,
+    body.atmosphere-time-night.weather-partly .moon-glow,
+    body.atmosphere-time-night.weather-clouds .moon-glow { display:block;opacity:.58; }
+    body.atmosphere-time-night .sun-glow { display:none!important; }
+    body.atmosphere-time-dawn.weather-clear .sun-glow,
+    body.atmosphere-time-dawn.weather-partly .sun-glow,
+    body.atmosphere-time-dusk.weather-clear .sun-glow,
+    body.atmosphere-time-dusk.weather-partly .sun-glow { display:block;opacity:.72; }
     /* Движущиеся облака показываем только при облачном небе.
        Для переменной облачности оставляем один небольшой облачный слой. */
     body.weather-clouds .cloud { display: block; }
@@ -310,6 +368,10 @@
     @keyframes cloudDrift {
       0% { transform: translateX(0); }
       100% { transform: translateX(calc(100vw + 340px)); }
+    }
+    @keyframes fogDrift {
+      0% { transform:translate3d(-2%,0,0) scale(1); }
+      100% { transform:translate3d(2%,5px,0) scale(1.04); }
     }
     @keyframes rainFall {
       0% { transform: translate3d(0, -24px, 0); opacity: 0; }
@@ -5896,6 +5958,8 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
     <div class="moon-glow"></div>
     <div class="cloud c1"></div>
     <div class="cloud c2"></div>
+    <div class="fog-bank fog-a"></div>
+    <div class="fog-bank fog-b"></div>
   </div>
   <div class="lightning-flash" aria-hidden="true"></div>
 
@@ -6127,7 +6191,7 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
     <div class="controls-bar">
       <select id="weatherModeSelect" aria-label="Режим погоди">
         <option value="auto">🔄 Авто за погодою</option><option value="snow">❄️ Сніг</option><option value="rain">🌧️ Дощ</option>
-        <option value="clear">☀️ Ясно</option><option value="partly">⛅ Мінлива хмарність</option><option value="clouds">☁️ Хмарно</option>
+        <option value="clear">☀️ Ясно</option><option value="partly">⛅ Мінлива хмарність</option><option value="clouds">☁️ Хмарно</option><option value="fog">🌫️ Туман</option>
         <option value="storm">⛈️ Гроза</option><option value="night">🌙 Ніч</option><option value="none">Без анімації</option>
       </select>
       <button type="button" class="mini-btn" id="toggleOledBtn">OLED Shift: активний</button>
@@ -6168,12 +6232,13 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
       const syncChip = document.getElementById("syncChip");
       const lastUpdateChip = document.getElementById("lastUpdateChip");
 
-      const WEATHER_MODES = ["clear", "night", "partly", "clouds", "rain", "snow", "storm", "none"];
+      const WEATHER_MODES = ["clear", "night", "partly", "clouds", "fog", "rain", "snow", "storm", "none"];
       const ICONS = {
         clear: "☀️",
         night: "🌙",
         partly: "⛅",
         clouds: "☁️",
+        fog: "🌫️",
         rain: "🌧️",
         snow: "❄️",
         storm: "⛈️",
@@ -6320,9 +6385,31 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
           code === 61 || code === 63 || code === 65 || code === 66 || code === 67 ||          code === 80 || code === 81 || code === 82
         ) return "rain";
         if (code === 1 || code === 2) return isDay === 0 ? "night" : "partly";
-        if (code === 3 || code === 45 || code === 48) return "clouds";
+        if (code === 45 || code === 48) return "fog";
+        if (code === 3) return "clouds";
         if (code === 0) return isDay === 0 ? "night" : "clear";
         return isDay === 0 ? "night" : "partly";
+      }
+
+      function updateWeatherAtmosphere(current,daily) {
+        current=current||{};
+        daily=daily||{};
+        const temperature=Number(current.temperature_2m);
+        const tempBand=!Number.isFinite(temperature)?"mild":
+          temperature<=0?"freezing":temperature<10?"cold":temperature<24?"mild":temperature<31?"warm":"hot";
+        const nowMinutes=parseIsoTimeToMinutes(current.time);
+        const sunriseMinutes=parseIsoTimeToMinutes(Array.isArray(daily.sunrise)?daily.sunrise[0]:null);
+        const sunsetMinutes=parseIsoTimeToMinutes(Array.isArray(daily.sunset)?daily.sunset[0]:null);
+        let dayPhase=current.is_day===0?"night":"day";
+        if(nowMinutes!==null&&sunriseMinutes!==null&&sunsetMinutes!==null){
+          if(Math.abs(nowMinutes-sunriseMinutes)<=55)dayPhase="dawn";
+          else if(Math.abs(nowMinutes-sunsetMinutes)<=55)dayPhase="dusk";
+          else dayPhase=nowMinutes>sunriseMinutes&&nowMinutes<sunsetMinutes?"day":"night";
+        }
+        const classes=["atmosphere-temp-freezing","atmosphere-temp-cold","atmosphere-temp-mild","atmosphere-temp-warm","atmosphere-temp-hot",
+          "atmosphere-time-dawn","atmosphere-time-day","atmosphere-time-dusk","atmosphere-time-night"];
+        document.body.classList.remove(...classes);
+        document.body.classList.add("atmosphere-temp-"+tempBand,"atmosphere-time-"+dayPhase);
       }
 
       function mapWeatherCodeToText(code) {
@@ -6576,6 +6663,7 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
         }
         latestWeatherData=data;
         const current=data.current||{},ru=getLang()==="ru",en=getLang()==="en";
+        updateWeatherAtmosphere(current,data.daily||{});
         const temp=weatherTemp(current.temperature_2m)+"C",code=current.weather_code,desc=mapWeatherCodeToText(code);
         autoDetectedMode=mapWeatherCodeToMode(code,current.is_day);
         if(!isManualWeatherMode)applyWeatherMode(autoDetectedMode);
@@ -7631,7 +7719,7 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
     const v=opt.value;
     if(opt.parentElement.id==="gsTheme") opt.textContent=en?(v==="dark"?"Dark":"Light"):ru?(v==="dark"?"Тёмная":"Светлая"):(v==="dark"?"Темна":"Світла");
     if(opt.parentElement.id==="gsFont") opt.textContent=en?({system:"System",monospace:"Monospace"}[v]||opt.textContent):ru?({system:"Системный",monospace:"Моноширинный"}[v]||opt.textContent):({system:"Системний",monospace:"Моноширинний"}[v]||opt.textContent);
-    if(opt.parentElement.id==="weatherModeSelect") opt.textContent=(en?{auto:"🔄 Automatic",snow:"❄️ Snow",rain:"🌧️ Rain",clear:"☀️ Clear",partly:"⛅ Partly cloudy",clouds:"☁️ Cloudy",storm:"⛈️ Thunderstorm",night:"🌙 Night",none:"No animation"}:ru?{auto:"🔄 Авто по погоде",snow:"❄️ Снег",rain:"🌧️ Дождь",clear:"☀️ Ясно",partly:"⛅ Переменная облачность",clouds:"☁️ Облачно",storm:"⛈️ Гроза",night:"🌙 Ночь",none:"Без анимации"}:{auto:"🔄 Авто за погодою",snow:"❄️ Сніг",rain:"🌧️ Дощ",clear:"☀️ Ясно",partly:"⛅ Мінлива хмарність",clouds:"☁️ Хмарно",storm:"⛈️ Гроза",night:"🌙 Ніч",none:"Без анімації"})[v]||opt.textContent;
+    if(opt.parentElement.id==="weatherModeSelect") opt.textContent=(en?{auto:"🔄 Automatic",snow:"❄️ Snow",rain:"🌧️ Rain",clear:"☀️ Clear",partly:"⛅ Partly cloudy",clouds:"☁️ Cloudy",fog:"🌫️ Fog",storm:"⛈️ Thunderstorm",night:"🌙 Night",none:"No animation"}:ru?{auto:"🔄 Авто по погоде",snow:"❄️ Снег",rain:"🌧️ Дождь",clear:"☀️ Ясно",partly:"⛅ Переменная облачность",clouds:"☁️ Облачно",fog:"🌫️ Туман",storm:"⛈️ Гроза",night:"🌙 Ночь",none:"Без анимации"}:{auto:"🔄 Авто за погодою",snow:"❄️ Сніг",rain:"🌧️ Дощ",clear:"☀️ Ясно",partly:"⛅ Мінлива хмарність",clouds:"☁️ Хмарно",fog:"🌫️ Туман",storm:"⛈️ Гроза",night:"🌙 Ніч",none:"Без анімації"})[v]||opt.textContent;
   });
   $("globalSettingsBtn").title=en?"Settings":ru?"Настройки":"Налаштування";
   $("globalSettingsBtn").setAttribute("aria-label",en?"Settings":ru?"Настройки":"Налаштування");

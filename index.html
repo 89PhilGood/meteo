@@ -11644,10 +11644,22 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
       if(!el.hasAttribute("tabindex"))el.setAttribute("tabindex","0");
     });
   }
+  function focusInitial(){
+    var items=candidates();
+    if(!items.length)return false;
+    var current=document.activeElement;
+    if(items.indexOf(current)>=0)return true;
+    var preferred=items.find(function(el){
+      return !!el.closest(".dashboard")&&!el.closest("#globalSettings")&&
+        !el.closest(".settings-sheet")&&!el.closest(".weather-modal-sheet");
+    });
+    (preferred||items[0]).focus({preventScroll:true});
+    return true;
+  }
   function move(direction){
     var items=candidates(),current=document.activeElement;
     if(!items.length)return false;
-    if(items.indexOf(current)<0){items[0].focus();return true;}
+    if(items.indexOf(current)<0){focusInitial();return true;}
     var a=current.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;
     var best=null,bestScore=Infinity;
     items.forEach(function(el){
@@ -11681,7 +11693,14 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
   },true);
   prepare();
   if(window.MutationObserver)new MutationObserver(prepare).observe(document.body,{childList:true,subtree:true});
-  window.addEventListener("load",function(){prepare();});
+  window.addEventListener("load",function(){
+    prepare();
+    window.requestAnimationFrame(function(){focusInitial();});
+  });
+  window.addEventListener("dailyhub-tv-focus-request",function(){
+    prepare();
+    window.requestAnimationFrame(function(){focusInitial();});
+  });
 })();
 </script>
 <style id="dailyhub-tv-focus-style">

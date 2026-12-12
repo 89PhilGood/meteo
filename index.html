@@ -8694,7 +8694,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
   }
  }
  async function loadPrices(){
-  if(document.hidden||document.body.classList.contains("clock-only-mode"))return;
+  if(settings.marketView!=="fuel"||document.hidden||document.body.classList.contains("clock-only-mode"))return;
   if(loadingPrices){pricesRefreshQueued=true;fuelDiagnostic("загрузка уже выполняется; повторное обновление поставлено в очередь");return}
   loadingPrices=true;
   fuelDiagnostic("запуск загрузчика…");
@@ -8747,7 +8747,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
      return;
     }catch(e){
      lastError=e&&e.name==="AbortError"?new Error("Fuel data request timed out"):e;
-     if(document.body.classList.contains("clock-only-mode"))return;
+     if(document.body.classList.contains("clock-only-mode")||settings.marketView!=="fuel")return;
      fuelDiagnostic("ошибка, попытка "+(attempt+1)+"/3: "+(lastError?.message||String(lastError)));
      if(attempt<2)await new Promise(resolve=>setTimeout(resolve,900*(attempt+1)));
     }finally{
@@ -8792,7 +8792,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
   return [];
  }
  async function loadStations(force=false){
-  if(document.hidden||document.body.classList.contains("clock-only-mode"))return;
+  if(settings.marketView!=="fuel"||document.hidden||document.body.classList.contains("clock-only-mode"))return;
   if(stationLoading&&!force)return;const loc=weatherLoc();
   if(!force){try{
    const c=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");
@@ -8847,21 +8847,31 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
  $("gsFuelType").addEventListener("change",e=>{const previous=currentFuel();settings.fuelType=e.target.value;if(!writeSettings()){settings.fuelType=previous;e.target.value=previous;}stations=stations.map(st=>({...st,price:stationPrice(st),priceFuel:currentFuel()}));renderPrices();renderFavoriteStations();loadStations(true)});
  window.addEventListener("meteo-language-change",updateLabels);
  $("gsLang").addEventListener("change",()=>setTimeout(updateLabels,0));
- $("gsMarketView").addEventListener("change",()=>setTimeout(()=>{$("fuelSettingsGroup").classList.toggle("market-hidden",readSettings().marketView!=="fuel")},0));
+ $("gsMarketView").addEventListener("change",()=>setTimeout(()=>{
+  settings=readSettings();
+  const showFuel=settings.marketView==="fuel";
+  $("fuelSettingsGroup").classList.toggle("market-hidden",!showFuel);
+  if(showFuel){loadPrices();loadStations();}
+  else{
+   pricesRefreshQueued=false;
+   if(priceController)priceController.abort();
+   if(stationController){stationRequestId++;stationController.abort();stationController=null;stationLoading=false;}
+  }
+ },0));
  $("gsFuelFindStations").addEventListener("click",()=>loadStations(true));
  $("gsFuelStationSearch").addEventListener("input",renderStationPicker);
  window.addEventListener("meteo-weather-location-change",()=>{stations=[];stationDataStale=false;loadStations(true)});
- // Start prices before optional UI localization/rendering.
- loadPrices();
+ // Load fuel data only when the fuel panel is selected.
+ if(settings.marketView==="fuel")loadPrices();
  try{updateLabels()}catch(error){
   console.error("Fuel widget initialization:",error);
   const box=$("fuelNetworkList");
   if(box)box.textContent=(isEn()?"Fuel widget UI error: ":isRu()?"Ошибка интерфейса топлива: ":"Помилка інтерфейсу пального: ")+(error&&error.message?error.message:"unknown error");
  }
- loadStations();
+ if(settings.marketView==="fuel")loadStations();
  setInterval(loadPrices,5*60*1000);setInterval(()=>loadStations(true),30*60*1000);
-  window.addEventListener("online",()=>{loadPrices();loadStations(true)});
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!document.body.classList.contains("clock-only-mode")){loadPrices();loadStations()}});
+  window.addEventListener("online",()=>{if(settings.marketView==="fuel"){loadPrices();loadStations(true)}});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!document.body.classList.contains("clock-only-mode")&&settings.marketView==="fuel"){loadPrices();loadStations()}});
   window.addEventListener("dailyhub-clock-mode-change",()=>{
    if(document.body.classList.contains("clock-only-mode")){
     pricesRefreshQueued=false;

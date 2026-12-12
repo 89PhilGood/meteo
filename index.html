@@ -6232,7 +6232,7 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
   <label class="setting-row"><span>Показывать новости</span><input id="gsNewsOn" type="checkbox" checked></label>
   <label class="setting-row"><span>Показывать интересные факты</span><input id="gsFactsOn" type="checkbox" checked></label>
   <p class="settings-note" id="gsFactsNote">Новые факты загружаются по мере необходимости, следующий появляется каждые 5 минут. Язык зависит от языка приложения.</p>
-  <label class="setting-row"><span>Источник новостей</span><select id="gsFeed"><option value="tsn">ТСН</option><option value="pravda">Українська правда</option></select></label>
+  <label class="setting-row"><span>Источники новостей</span><select id="gsFeed"><option value="all">Все источники</option><option value="suspilne">Суспільне</option><option value="pravda">Українская правда</option><option value="ukrinform">Укрінформ</option><option value="rbc">РБК-Україна</option><option value="kyiv">КМДА · Київ</option><option value="bbc">BBC Україна</option><option value="verge">The Verge</option></select></label>
   <label class="setting-row"><span>Скорость строки</span><input id="gsSpeed" type="range" min="30" max="180" step="10"></label>
   <label class="setting-row"><span id="gsCustomTextLabel">Свой текст в строке</span><textarea id="gsCustomText" rows="2" maxlength="240" placeholder="Введите свой текст…"></textarea></label>
   <p class="settings-note" id="gsCustomTextNote">Текст сохранится на этом устройстве и будет показываться неподвижно вместо новостей.</p>
@@ -7678,7 +7678,7 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
 <script>
 (function(){
  const $=id=>document.getElementById(id);
- const defaults={theme:"dark",palette:"cyan",font:"system",scale:1,news:true,facts:true,feed:"tsn",speed:100,lang:"uk",church:true,customText:"",textColor:"",bgColor:"",customBg:"",marketView:"rates",clockStyle:"classic"};
+ const defaults={theme:"dark",palette:"cyan",font:"system",scale:1,news:true,facts:true,feed:"all",speed:100,lang:"uk",church:true,customText:"",textColor:"",bgColor:"",customBg:"",marketView:"rates",clockStyle:"classic"};
  const SETTINGS_KEY="meteoBentoSettings",SETTINGS_BACKUP_KEY="meteoBentoSettingsBackup";
  const readSettingsRecord=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");return value&&typeof value==="object"&&!Array.isArray(value)?value:null}catch(e){return null}};
  const readAllSettings=()=>{const backup=readSettingsRecord(SETTINGS_BACKUP_KEY)||{},primary=readSettingsRecord(SETTINGS_KEY)||{},merged={...backup,...primary},choose=(key,valid)=>{if(valid(primary[key]))merged[key]=primary[key];else if(valid(backup[key]))merged[key]=backup[key];else delete merged[key]};choose("theme",v=>["dark","light"].includes(v));choose("palette",v=>["cyan","violet","emerald","rose","amber","ocean","mono","lavender","mint","coral","sand","burgundy","turquoise","orchid","olive","copper"].includes(v));choose("lang",v=>["uk","ru","en"].includes(v));choose("feed",v=>["tsn","pravda"].includes(v));choose("marketView",v=>["rates","fuel"].includes(v));choose("font",v=>["system","Arial, sans-serif","Verdana, sans-serif","Georgia, serif","monospace"].includes(v));choose("clockStyle",v=>["classic","flip","analog","roman","split","studio","minimal","neon","orbit","hybrid","dial-digital"].includes(v));choose("scale",v=>v!==null&&v!==""&&Number.isFinite(Number(v)));choose("speed",v=>v!==null&&v!==""&&Number.isFinite(Number(v)));["news","facts","church"].forEach(key=>choose(key,v=>typeof v==="boolean"));choose("customText",v=>typeof v==="string");["textColor","bgColor"].forEach(key=>choose(key,v=>typeof v==="string"&&(v===""||/^#[0-9a-f]{6}$/i.test(v))));choose("customBg",v=>typeof v==="string"&&(v===""||new RegExp("^data:image/(jpeg|png|webp);base64,[a-z0-9+/]+=*$","i").test(v)));return merged};
@@ -7691,7 +7691,7 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
  cfg.palette=paletteAliases[cfg.palette]||cfg.palette;
  cfg.palette=oneOf(cfg.palette,["cyan","violet","emerald","coral","sand","mono","burgundy","turquoise","orchid","olive","copper"],defaults.palette);
  cfg.lang=oneOf(cfg.lang,["uk","ru","en"],defaults.lang);
- cfg.feed=oneOf(cfg.feed,["tsn","pravda"],defaults.feed);
+ cfg.feed=oneOf(cfg.feed,["all","suspilne","pravda","ukrinform","rbc","kyiv","bbc","verge"],defaults.feed);
  cfg.marketView=oneOf(cfg.marketView,["rates","fuel"],defaults.marketView);
  cfg.font=oneOf(cfg.font,["system","Arial, sans-serif","Verdana, sans-serif","Georgia, serif","monospace"],defaults.font);
  cfg.clockStyle=oneOf(cfg.clockStyle,["classic","flip","analog","roman","split","studio","minimal","neon","orbit","hybrid","dial-digital"],defaults.clockStyle);
@@ -7819,7 +7819,7 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
     const key=el.dataset.baseText||(el.dataset.baseText=el.textContent.trim());if(staticText[key])el.textContent=staticText[key];
    });
    $("gsCustomText").placeholder="Enter your text…";
-   $("gsFeed").options[0].text="TSN";$("gsFeed").options[1].text="Ukrainska Pravda";
+   $("gsFeed").options[0].text="All sources";$("gsFeed").options[1].text="Suspilne";$("gsFeed").options[2].text="Ukrainska Pravda";$("gsFeed").options[3].text="Ukrinform";$("gsFeed").options[4].text="RBC-Ukraine";$("gsFeed").options[5].text="Kyiv City";$("gsFeed").options[6].text="BBC News Ukraine";$("gsFeed").options[7].text="The Verge";
    $("gsFuelType").options[2].text="Diesel";$("gsFuelType").options[3].text="Diesel+";$("gsFuelType").options[4].text="Autogas";
    $("gsAlertRegion").setAttribute("aria-label","City or region");
    $("weatherCard").setAttribute("aria-label","Open detailed forecast");
@@ -7968,61 +7968,69 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
    window.dispatchEvent(new Event("meteo-holidays-settings"));
   updateTickerMotion();
  };
- const feeds={tsn:"https://tsn.ua/rss/full.rss",pravda:"https://www.pravda.com.ua/rss/"};
- let latestNewsText="",newsTitles=[],newsTitleIndex=0,newsRequestId=0,newsController=null,newsUsingCache=false,newsActiveFeed="";
- const newsTitleKey=value=>String(value||"").toLocaleLowerCase().replace(/[«»„“”"\u0027.,!?…:;()\[\]{}]/g,"").replace(/\s+/g," ").trim();
- const cleanNewsTitles=(items)=>{
-  const seen=new Set(),result=[];
-  for(const item of items||[]){
-   const title=String(typeof item==="string"?item:item&&item.title||"").replace(/\s+/g," ").trim();
-   const key=newsTitleKey(title);
-   if(title.length<18||!key||seen.has(key))continue;
-   seen.add(key);result.push(title);
-   if(result.length>=18)break;
-  }
-  return result;
- };
- const applyNewsTitles=(items,feed)=>{
-  const titles=cleanNewsTitles(items),currentKey=newsTitleKey(latestNewsText);
-  if(!titles.length)return false;
-  const previousIndex=newsTitleIndex;
-  const currentIndex=newsActiveFeed===feed&&currentKey?titles.findIndex(title=>newsTitleKey(title)===currentKey):-1;
-  newsTitles=titles;
-  newsTitleIndex=currentIndex>=0?currentIndex:Math.min(previousIndex,titles.length-1);
-  latestNewsText=newsTitles[newsTitleIndex];
-  newsActiveFeed=feed;
-  return true;
- };
- const showNextNewsTitle=()=>{
-  if(!cfg.news||document.hidden||document.body.classList.contains("clock-only-mode")||!newsTitles.length)return;
-  newsTitleIndex=(newsTitleIndex+1)%newsTitles.length;
-  latestNewsText=newsTitles[newsTitleIndex];
-  renderTicker();
- };
- try{
-  const cached=JSON.parse(localStorage.getItem("meteoNewsCache")||"null");
-  if(cached&&cached.feed===cfg.feed&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<12*60*60*1000){
-   newsTitles=cleanNewsTitles(Array.isArray(cached.titles)?cached.titles:(typeof cached.text==="string"?cached.text.split(" • "):[]));
-   if(newsTitles.length){newsTitleIndex=0;latestNewsText=newsTitles[0];newsActiveFeed=cfg.feed;newsUsingCache=true;}
-  }
- }catch(e){}
- const tickerPixelsPerSecond=()=>Math.max(30,Math.min(180,Number(cfg.speed)||100));
- const updateTickerMotion=()=>{
-  const out=$("output");
-  const track=out&&out.closest(".ticker-track");
-  if(!out||!track)return;
-  const width=track.clientWidth;
-  const textWidth=out.scrollWidth||out.getBoundingClientRect().width;
-  if(!width||!textWidth)return;
-  const duration=Math.max(1,(width+textWidth)/tickerPixelsPerSecond());
-  out.style.setProperty("--ticker-start",width+"px");
-  out.style.setProperty("--ticker-end",-textWidth+"px");
-  out.style.setProperty("--ticker-duration",duration+"s");
-  out.style.animation="none";
-  void out.offsetWidth;
-  out.style.animation="";
- };
- const FACT_DISPLAY_INTERVAL=5*60*1000;
+ const feeds={
+   suspilne:{name:"Суспільне",url:"https://suspilne.media/rss/all.rss"},
+   pravda:{name:"Українська правда",url:"https://www.pravda.com.ua/rss/view_news/"},
+   ukrinform:{name:"Укрінформ",url:"https://www.ukrinform.ua/rss/rubric-polytics"},
+   rbc:{name:"РБК-Україна",url:"https://www.rbc.ua/static/rss/all.ukr.rss.xml"},
+   kyiv:{name:"КМДА",url:"https://kyivcity.gov.ua/rss/"},
+   bbc:{name:"BBC Україна",url:"https://feeds.bbci.co.uk/ukrainian/rss.xml"},
+   verge:{name:"The Verge",url:"https://www.theverge.com/rss/index.xml"}
+  };
+  let latestNewsText="",newsTitles=[],newsTitleIndex=0,newsRequestId=0,newsController=null,newsUsingCache=false,newsActiveFeed="";
+  const newsTitleKey=value=>String(value||"").toLocaleLowerCase().replace(/[«»„“”"\u0027.,!?…:;()\[\]{}]/g,"").replace(/\s+/g," ").trim();
+  const cleanNewsTitles=(items)=>{
+   const seen=new Set(),result=[];
+   for(const item of items||[]){
+    const title=String(typeof item==="string"?item:item&&item.title||"").replace(/\s+/g," ").trim();
+    const key=newsTitleKey(title);
+    if(title.length<18||!key||seen.has(key))continue;
+    seen.add(key);result.push(title);
+    if(result.length>=36)break;
+   }
+   return result;
+  };
+  const applyNewsTitles=(items,feed)=>{
+   const titles=cleanNewsTitles(items),currentKey=newsTitleKey(latestNewsText);
+   if(!titles.length)return false;
+   const previousIndex=newsTitleIndex;
+   const currentIndex=newsActiveFeed===feed&&currentKey?titles.findIndex(title=>newsTitleKey(title)===currentKey):-1;
+   newsTitles=titles;
+   newsTitleIndex=currentIndex>=0?currentIndex:Math.min(previousIndex,titles.length-1);
+   latestNewsText=newsTitles[newsTitleIndex];
+   newsActiveFeed=feed;
+   return true;
+  };
+  const showNextNewsTitle=()=>{
+   if(!cfg.news||document.hidden||document.body.classList.contains("clock-only-mode")||!newsTitles.length)return;
+   newsTitleIndex=(newsTitleIndex+1)%newsTitles.length;
+   latestNewsText=newsTitles[newsTitleIndex];
+   renderTicker();
+  };
+  try{
+   const cached=JSON.parse(localStorage.getItem("meteoNewsCache")||"null");
+   if(cached&&cached.feed===cfg.feed&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<12*60*60*1000){
+    newsTitles=cleanNewsTitles(Array.isArray(cached.titles)?cached.titles:(typeof cached.text==="string"?cached.text.split(" • "):[]));
+    if(newsTitles.length){newsTitleIndex=0;latestNewsText=newsTitles[0];newsActiveFeed=cfg.feed;newsUsingCache=true;}
+   }
+  }catch(e){}
+  const tickerPixelsPerSecond=()=>Math.max(30,Math.min(180,Number(cfg.speed)||100));
+  const updateTickerMotion=()=>{
+   const out=$("output");
+   const track=out&&out.closest(".ticker-track");
+   if(!out||!track)return;
+   const width=track.clientWidth;
+   const textWidth=out.scrollWidth||out.getBoundingClientRect().width;
+   if(!width||!textWidth)return;
+   const duration=Math.max(1,(width+textWidth)/tickerPixelsPerSecond());
+   out.style.setProperty("--ticker-start",width+"px");
+   out.style.setProperty("--ticker-end",-textWidth+"px");
+   out.style.setProperty("--ticker-duration",duration+"s");
+   out.style.animation="none";
+   void out.offsetWidth;
+   out.style.animation="";
+  };
+  const FACT_DISPLAY_INTERVAL=5*60*1000;
  let factPassFallbackTimer=null,factPassFallbackKey="";
  const reducedMotionQuery=window.matchMedia?window.matchMedia("(prefers-reduced-motion: reduce)"):null;
  const syncFactPassFallback=()=>{
@@ -8062,39 +8070,61 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
   syncFactPassFallback();
  };
  async function loadNews(){
-  if(!cfg.news||document.hidden||document.body.classList.contains("clock-only-mode"))return;
-  const out=$("output"); if(!out)return;
-  const requestId=++newsRequestId,feed=cfg.feed,lang=cfg.lang,url=feeds[feed]||feeds.tsn;
-  if(newsController)newsController.abort();
-  const controller=new AbortController();newsController=controller;
-  let requestTimeout=null;
-  renderTicker();
-  try{
-   requestTimeout=setTimeout(()=>controller.abort(),12000);
-   const r=await fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(url),{cache:"no-store",signal:controller.signal});
-   if(!r.ok)throw new Error("RSS proxy "+r.status);
-   const data=await r.json();
-   const titles=cleanNewsTitles(data.items||[]);
-   if(!titles.length)throw new Error("RSS пустой");
-   if(requestId!==newsRequestId)return;
-   if(!applyNewsTitles(titles,feed))throw new Error("RSS пустой");newsUsingCache=false;
-   try{localStorage.setItem("meteoNewsCache",JSON.stringify({savedAt:Date.now(),feed,titles:newsTitles}))}catch(e){}
-  }catch(e){
-   if(requestId!==newsRequestId)return;
-   let cached=null;try{cached=JSON.parse(localStorage.getItem("meteoNewsCache")||"null")}catch(err){}
-   if(cached&&cached.feed===feed&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<12*60*60*1000){
-    newsTitles=cleanNewsTitles(Array.isArray(cached.titles)?cached.titles:(typeof cached.text==="string"?cached.text.split(" • "):[]));
-    if(applyNewsTitles(cached.titles|| (typeof cached.text==="string"?cached.text.split(" • "):[]),feed)){newsUsingCache=true;}
+   if(!cfg.news||document.hidden||document.body.classList.contains("clock-only-mode"))return;
+   const out=$("output"); if(!out)return;
+   const requestId=++newsRequestId,feed=cfg.feed,lang=cfg.lang;
+   const selected=feed==="all"?Object.keys(feeds):[feed];
+   if(newsController)newsController.abort();
+   const controller=new AbortController();newsController=controller;
+   let requestTimeout=null;
+   renderTicker();
+   try{
+    requestTimeout=setTimeout(()=>controller.abort(),18000);
+    const results=await Promise.allSettled(selected.map(async key=>{
+     const source=feeds[key];
+     const url="https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(source.url);
+     const response=await fetch(url,{cache:"no-store",signal:controller.signal});
+     if(!response.ok)throw new Error(key+" RSS proxy "+response.status);
+     const data=await response.json();
+     if(data.status==="error"||!Array.isArray(data.items))throw new Error(key+" RSS invalid");
+     return data.items.map(item=>({title:item.title||"",pubDate:item.pubDate||""}));
+    }));
+    if(requestId!==newsRequestId)return;
+    const now=Date.now(),seen=new Set(),combined=[];
+    results.forEach(result=>{
+     if(result.status!=="fulfilled")return;
+     result.value.forEach(item=>{
+      const title=String(item.title||"").replace(/\s+/g," ").trim(),key=newsTitleKey(title);
+      if(title.length<18||!key||seen.has(key))return;
+      const published=Date.parse(item.pubDate);
+      if(Number.isFinite(published)&&(published>now+60*60*1000||now-published>48*60*60*1000))return;
+      seen.add(key);combined.push({title,published:Number.isFinite(published)?published:0});
+     });
+    });
+    combined.sort((a,b)=>b.published-a.published);
+    const titles=cleanNewsTitles(combined.map(item=>item.title));
+    if(!titles.length)throw new Error("No fresh RSS headlines");
+    if(!applyNewsTitles(titles,feed))throw new Error("RSS пустой");
+    newsUsingCache=false;
+    try{localStorage.setItem("meteoNewsCache",JSON.stringify({savedAt:Date.now(),feed,titles:newsTitles}))}catch(e){}
+   }catch(e){
+    if(requestId!==newsRequestId)return;
+    let cached=null;try{cached=JSON.parse(localStorage.getItem("meteoNewsCache")||"null")}catch(err){}
+    if(cached&&cached.feed===feed&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<12*60*60*1000){
+     if(applyNewsTitles(cached.titles|| (typeof cached.text==="string"?cached.text.split(" • "):[]),feed)){newsUsingCache=true;}
+    }else{
+     newsUsingCache=false;
+     const fallback=lang==="en"?"News temporarily unavailable":lang==="ru"?"Новости временно недоступны":"Новини тимчасово недоступні";
+     latestNewsText=fallback+" • "+(feed==="all"?"DailyHub News":(feeds[feed]&&feeds[feed].name||"RSS"));
+    }
+    console.warn("News ticker:",e);
+   }finally{
+    if(requestTimeout)clearTimeout(requestTimeout);
+    if(newsController===controller)newsController=null;
    }
-   else{newsUsingCache=false;latestNewsText=(lang==="en"?"News temporarily unavailable • ":lang==="ru"?"Новости временно недоступны • ":"Новини тимчасово недоступні • ")+(feed==="tsn"?"TSN":lang==="en"?"Ukrainska Pravda":"Українська правда");}
-   console.warn("News ticker:",e);
-  }finally{
-   if(requestTimeout)clearTimeout(requestTimeout);
-   if(newsController===controller)newsController=null;
+   if(requestId===newsRequestId)renderTicker();
   }
-  if(requestId===newsRequestId)renderTicker();
- }
- window.addEventListener("meteo-language-change",()=>loadNews());
+  window.addEventListener("meteo-language-change",()=>loadNews());
  const FACT_CACHE_KEY="dailyHubFactsCacheV1";
  const FACT_HISTORY_KEY="dailyHubFactsHistoryV1";
  const FACT_FETCH_INTERVAL=15*60*1000;

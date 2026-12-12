@@ -76,9 +76,11 @@ const expected = {
           try { saved = JSON.parse(localStorage.getItem("meteoBentoSettings") || "{}"); } catch (_) {}
           localStorage.setItem("meteoBentoSettings", JSON.stringify({ ...saved, clockStyle, marketView: "rates", lang: "ru" }));
           window.__dailyhubClockBarRafRequests=0;
+          window.__dailyhubAnalogRafRequests=0;
           const nativeRaf=window.requestAnimationFrame.bind(window);
           window.requestAnimationFrame=callback=>{
             if(callback&&callback.name==="renderClockSecondBarFrame")window.__dailyhubClockBarRafRequests++;
+            if(callback&&callback.name==="runAnalogClockFrame")window.__dailyhubAnalogRafRequests++;
             return nativeRaf(callback);
           };
         }, style);
@@ -136,6 +138,31 @@ const expected = {
         if (want.bar && layout.barAnimation !== "none") failures.push(device.name + "/" + style + ": seconds bar must be driven by the frame-synced clock loop, not a competing CSS animation " + JSON.stringify(layout));
         const initialBarRaf=await page.evaluate(()=>window.__dailyhubClockBarRafRequests||0);
         if((initialBarRaf>0)!==want.bar) failures.push(device.name+"/"+style+": hidden/visible seconds bar RAF state is incorrect "+JSON.stringify({requests:initialBarRaf,expectedVisible:want.bar}));
+
+        const lifecycle=await page.evaluate(async()=>{
+          const bar=window.__dailyhubClockBarRafRequests||0;
+          const analog=window.__dailyhubAnalogRafRequests||0;
+          const setHidden=value=>{
+            Object.defineProperty(document,"hidden",{configurable:true,value});
+            document.dispatchEvent(new Event("visibilitychange"));
+          };
+          setHidden(true);
+          await new Promise(resolve=>setTimeout(resolve,100));
+          const hiddenBar=window.__dailyhubClockBarRafRequests||0;
+          const hiddenAnalog=window.__dailyhubAnalogRafRequests||0;
+          setHidden(false);
+          await new Promise(resolve=>setTimeout(resolve,100));
+          return {
+            barBefore:bar,analogBefore:analog,
+            barPaused:hiddenBar===bar,analogPaused:hiddenAnalog===analog,
+            barResumed:(window.__dailyhubClockBarRafRequests||0)>hiddenBar,
+            analogResumed:(window.__dailyhubAnalogRafRequests||0)>hiddenAnalog
+          };
+        });
+        if(want.bar&&!lifecycle.barPaused)failures.push(device.name+"/"+style+": seconds bar kept requesting frames while the page was hidden "+JSON.stringify(lifecycle));
+        if(want.analog&&!lifecycle.analogPaused)failures.push(device.name+"/"+style+": analog clock kept requesting frames while the page was hidden "+JSON.stringify(lifecycle));
+        if(want.bar&&!lifecycle.barResumed)failures.push(device.name+"/"+style+": seconds bar did not resume after the page became visible "+JSON.stringify(lifecycle));
+        if(want.analog&&!lifecycle.analogResumed)failures.push(device.name+"/"+style+": analog clock did not resume after the page became visible "+JSON.stringify(lifecycle));
 
         if (want.bar) {
           const movement = await page.evaluate(async () => {

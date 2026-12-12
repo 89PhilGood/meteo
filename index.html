@@ -7996,6 +7996,18 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
  };
  let feeds=feedsByLanguage[cfg.lang]||feedsByLanguage.uk;
   let latestNewsText="",newsTitles=[],newsTitleIndex=0,newsRequestId=0,newsController=null,newsUsingCache=false,newsActiveFeed="";
+  const newsCacheKey=(lang,feed)=>"dailyhubNewsCacheV4:"+lang+":"+feed;
+  const readNewsCache=(lang,feed)=>{
+   let cached=null;
+   try{
+    cached=JSON.parse(localStorage.getItem(newsCacheKey(lang,feed))||"null");
+    if(!cached){
+     const legacy=JSON.parse(localStorage.getItem("dailyhubNewsCacheV3")||"null");
+     if(legacy&&legacy.lang===lang&&legacy.feed===feed){cached=legacy;localStorage.setItem(newsCacheKey(lang,feed),JSON.stringify(legacy));}
+    }
+   }catch(e){}
+   return cached;
+  };
   const newsTitleKey=value=>String(value||"").toLocaleLowerCase().replace(/[«»„“”"\u0027.,!?…:;()\[\]{}]/g,"").replace(/\s+/g," ").trim();
   const cleanNewsTitles=(items)=>{
    const seen=new Set(),result=[];
@@ -8026,7 +8038,7 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
    renderTicker();
   };
   try{
-   const cached=JSON.parse(localStorage.getItem("dailyhubNewsCacheV3")||"null");
+   const cached=readNewsCache(cfg.lang,cfg.feed);
    if(cached&&cached.feed===cfg.feed&&cached.lang===cfg.lang&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<12*60*60*1000){
     newsTitles=cleanNewsTitles(Array.isArray(cached.titles)?cached.titles:(typeof cached.text==="string"?cached.text.split(" • "):[]));
     if(newsTitles.length){newsTitleIndex=0;latestNewsText=newsTitles[0];newsActiveFeed=cfg.feed;newsUsingCache=true;}
@@ -8170,10 +8182,10 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
     if(!titles.length)throw new Error("No fresh RSS headlines");
     if(!applyNewsTitles(titles,feed))throw new Error("RSS пустой");
     newsUsingCache=false;
-    try{localStorage.setItem("dailyhubNewsCacheV3",JSON.stringify({savedAt:Date.now(),feed,lang,titles:newsTitles}))}catch(e){}
+    try{localStorage.setItem(newsCacheKey(lang,feed),JSON.stringify({savedAt:Date.now(),feed,lang,titles:newsTitles}))}catch(e){}
    }catch(e){
     if(requestId!==newsRequestId)return;
-    let cached=null;try{cached=JSON.parse(localStorage.getItem("dailyhubNewsCacheV3")||"null")}catch(err){}
+    let cached=readNewsCache(lang,feed);
     if(cached&&cached.feed===feed&&cached.lang===lang&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<12*60*60*1000){
      if(applyNewsTitles(cached.titles|| (typeof cached.text==="string"?cached.text.split(" • "):[]),feed)){newsUsingCache=true;}
     }else{
@@ -8188,7 +8200,7 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
    }
    if(requestId===newsRequestId)renderTicker();
   }
-  window.addEventListener("meteo-language-change",()=>{feeds=feedsByLanguage[cfg.lang]||feedsByLanguage.uk;newsTitles=[];newsTitleIndex=0;latestNewsText="";newsActiveFeed="";newsUsingCache=false;try{const cached=JSON.parse(localStorage.getItem("dailyhubNewsCacheV3")||"null");if(cached&&cached.feed===cfg.feed&&cached.lang===cfg.lang&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<12*60*60*1000){newsTitles=cleanNewsTitles(cached.titles||[]);if(newsTitles.length){newsTitleIndex=0;latestNewsText=newsTitles[0];newsActiveFeed=cfg.feed;newsUsingCache=true;}}}catch(e){}renderTicker();loadNews();});
+  window.addEventListener("meteo-language-change",()=>{feeds=feedsByLanguage[cfg.lang]||feedsByLanguage.uk;newsTitles=[];newsTitleIndex=0;latestNewsText="";newsActiveFeed="";newsUsingCache=false;try{const cached=readNewsCache(cfg.lang,cfg.feed);if(cached&&cached.feed===cfg.feed&&cached.lang===cfg.lang&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<12*60*60*1000){newsTitles=cleanNewsTitles(cached.titles||[]);if(newsTitles.length){newsTitleIndex=0;latestNewsText=newsTitles[0];newsActiveFeed=cfg.feed;newsUsingCache=true;}}}catch(e){}renderTicker();loadNews();});
  const FACT_CACHE_KEY="dailyHubFactsCacheV1";
  const FACT_HISTORY_KEY="dailyHubFactsHistoryV1";
  const FACT_FETCH_INTERVAL=15*60*1000;

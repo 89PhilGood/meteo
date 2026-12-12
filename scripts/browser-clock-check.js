@@ -96,11 +96,16 @@ const expected = {
           const barStyle = bar ? getComputedStyle(bar) : null;
           const date = document.getElementById("dateText");
           const time = document.getElementById("clockHM");
+          const timeBlock = document.querySelector(".card-clock .time-block");
+          const timeRect = time.getBoundingClientRect();
+          const timeBlockRect = timeBlock.getBoundingClientRect();
           return {
             clockStyle: document.documentElement.dataset.clockStyle,
             card: rect(card),
             cardScrollWidth: card.scrollWidth,
             cardClientWidth: card.clientWidth,
+            timeText: rect(time),
+            timeContainer: rect(timeBlock),
             time: visible(".card-clock .time-block"),
             flip: visible(".card-clock .flip-clock"),
             analog: visible(".card-clock .analog-clock"),
@@ -108,7 +113,7 @@ const expected = {
             bar: visible(".card-clock .clock-progress-wrap"),
             barAnimation: barStyle && barStyle.animationName,
             barDuration: barStyle && barStyle.animationDuration,
-            timeOverflow: visible(".card-clock .time-block") && time.scrollWidth > time.clientWidth + 2,
+            timeOverflow: visible(".card-clock .time-block") && (timeRect.left < timeBlockRect.left - 1 || timeRect.right > timeBlockRect.right + 1),
             dateOverflow: date.scrollWidth > date.clientWidth + 2,
             hands: ["analogHour", "analogMinute", "analogSecond"].map(id => document.getElementById(id)?.getAttribute("transform") || ""),
             reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches

@@ -1,6 +1,12 @@
 name: DailyHub RSS health monitor
 
 on:
+  push:
+    branches: ["main"]
+    paths:
+      - "scripts/check-news-feeds.js"
+      - ".github/workflows/news-monitor.yml"
+      - "index.html"
   workflow_dispatch:
   schedule:
     - cron: "41 4 * * *"

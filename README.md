@@ -8,7 +8,7 @@
 🕒 Стильные часы и дополнительные инструменты
 
 Открыть приложение:
-DailyHub by PhilGood
+DailyHub by PhilGood  https://89philgood.github.io/meteo
 
 Создано с вниманием к деталям.
 © PhilGood

@@ -55,7 +55,11 @@ const devices = [
   { name: "very-short-landscape", width: 568, height: 240, kind: "phone", fitViewport: true, ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" },
   { name: "desktop-laptop", width: 1366, height: 768, kind: "desktop", orientation: "landscape", fitViewport: true, ua: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" },
   { name: "desktop-full-hd", width: 1920, height: 1080, kind: "desktop", orientation: "landscape", fitViewport: true, ua: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" },
-  { name: "desktop-compact", width: 1280, height: 800, kind: "desktop", orientation: "landscape", fitViewport: true, ua: "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15" }
+  { name: "desktop-compact", width: 1280, height: 800, kind: "desktop", orientation: "landscape", fitViewport: true, ua: "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15" },
+  { name: "android-tv-compact-540p", width: 960, height: 540, kind: "tv", orientation: "landscape", fitViewport: true, query: "?tv=1", ua: "Mozilla/5.0 (Linux; Android 14; Google TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" },
+  { name: "android-tv-720p", width: 1280, height: 720, kind: "tv", orientation: "landscape", fitViewport: true, query: "?tv=1", ua: "Mozilla/5.0 (Linux; Android 14; Google TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" },
+  { name: "android-tv-full-hd", width: 1920, height: 1080, kind: "tv", orientation: "landscape", fitViewport: true, query: "?tv=1", ua: "Mozilla/5.0 (Linux; Android 14; Google TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" },
+  { name: "android-tv-4k", width: 3840, height: 2160, kind: "tv", orientation: "landscape", fitViewport: true, query: "?tv=1", ua: "Mozilla/5.0 (Linux; Android 14; Google TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" }
 ];
 
 function overlap(a, b) {
@@ -95,7 +99,7 @@ function overlap(a, b) {
           return route.abort();
         });
 
-        await page.goto(base, { waitUntil: "domcontentloaded", timeout: 20000 });
+        await page.goto(base + (device.query || ""), { waitUntil: "domcontentloaded", timeout: 20000 });
         await page.waitForTimeout(900);
 
         if (device.name === "iphone-14-portrait" && marketView === "rates") {
@@ -235,6 +239,27 @@ function overlap(a, b) {
         const expectedClass = device.kind === "phone" ? "device-mobile" : device.kind === "desktop" ? "device-desktop" : "device-tablet";
         if (!metrics.htmlClasses.includes(expectedClass)) failures.push(device.name+"/"+marketView+": wrong device class "+metrics.htmlClasses);
         const expectedOrientation = device.orientation || "landscape";
+        if (device.kind === "tv") {
+          if (!metrics.htmlClasses.includes("tv-mode")) failures.push(device.name+"/"+marketView+": TV mode class is missing");
+          const tvCheck = await page.evaluate(() => {
+            const selectors = [".card-clock", ".card-weather", ".card-calendar", "#financeCard", "#fuelCard", ".ticker-card"];
+            const missing = selectors.filter(selector => {
+              const el = document.querySelector(selector);
+              if (!el) return true;
+              const rect = el.getBoundingClientRect(), style = getComputedStyle(el);
+              return rect.width <= 0 || rect.height <= 0 || style.display === "none" || style.visibility === "hidden";
+            });
+            window.dispatchEvent(new Event("dailyhub-tv-focus-request"));
+            const focused = document.activeElement;
+            return {
+              missing,
+              initialFocus: !!focused && focused !== document.body &&
+                !!focused.closest(".dashboard") && focused.getBoundingClientRect().width > 0
+            };
+          });
+          if (tvCheck.missing.length) failures.push(device.name+"/"+marketView+": TV cards hidden or missing "+tvCheck.missing.join(", "));
+          if (!tvCheck.initialFocus) failures.push(device.name+"/"+marketView+": remote-control initial focus was not assigned");
+        }
         if (!metrics.htmlClasses.includes("orientation-"+expectedOrientation)) failures.push(device.name+"/"+marketView+": "+expectedOrientation+" class missing");
         if (metrics.htmlWidth > device.width + 1 || metrics.bodyWidth > device.width + 1) failures.push(device.name+"/"+marketView+": horizontal overflow "+metrics.htmlWidth+"/"+metrics.bodyWidth+" > "+device.width);
         if (device.fitViewport && expectedOrientation === "landscape" && device.height > 340 && metrics.baselinePageHeight > device.height + 2) failures.push(device.name+"/"+marketView+": default dashboard exceeds one-screen height "+metrics.baselinePageHeight+" > "+device.height);

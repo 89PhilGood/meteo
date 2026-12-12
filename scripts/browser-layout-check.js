@@ -236,7 +236,7 @@ function overlap(a, b) {
           };
         }, baselinePageHeight);
 
-        const expectedClass = device.kind === "phone" ? "device-mobile" : device.kind === "desktop" ? "device-desktop" : "device-tablet";
+        const expectedClass = device.kind === "phone" ? "device-mobile" : device.kind === "desktop" ? "device-desktop" : device.kind === "tv" ? "device-tv" : "device-tablet";
         if (!metrics.htmlClasses.includes(expectedClass)) failures.push(device.name+"/"+marketView+": wrong device class "+metrics.htmlClasses);
         const expectedOrientation = device.orientation || "landscape";
         if (device.kind === "tv") {

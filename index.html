@@ -5857,6 +5857,31 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
 }
 </style>
 
+
+<style id="dailyhub-desktop-weather-update-fit">
+@media screen and (min-width:1100px) {
+  html.device-desktop .card-weather .weather-condition-row {
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    box-sizing:border-box;
+  }
+  html.device-desktop .card-weather .weather-condition {
+    flex:1 1 auto;
+    min-width:0;
+    overflow-wrap:anywhere;
+  }
+  html.device-desktop .card-weather .weather-updated {
+    flex:0 1 42%;
+    min-width:0;
+    max-width:45%;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    text-align:right;
+    box-sizing:border-box;
+  }
+}
+</style>
 </head>
 <body class="weather-snow">
   <div class="weather-layer" id="weatherLayer" aria-hidden="true">

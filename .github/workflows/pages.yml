@@ -151,10 +151,10 @@ jobs:
       - name: Install Chromium for responsive layout tests
         run: npx playwright install --with-deps chromium firefox webkit
 
-      - name: Verify landscape layouts on touch devices
+      - name: Verify responsive layouts on phones, tablets and desktops
         run: npm run test:layout
 
-      - name: Verify all clock styles and motion on phone and tablet layouts
+      - name: Verify all clock styles and motion on phones, tablets and desktops
         run: npm run test:clocks
 
       - name: Verify responsive layouts across browser engines

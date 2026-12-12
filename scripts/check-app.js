@@ -39,7 +39,7 @@ assert(/body\.atmosphere-temp-freezing \.weather-atmosphere::before/.test(html) 
 assert(/body\.atmosphere-time-dawn \.weather-atmosphere::after/.test(html) && /body\.atmosphere-time-night \.weather-atmosphere::after/.test(html), "Time-of-day atmosphere lighting styles are missing");
 assert(/class="fog-bank fog-a"/.test(html) && /body\.weather-fog \.fog-bank/.test(html), "Dedicated layered fog visuals are missing");
 assert(/prefers-reduced-motion:reduce[\s\S]*?\.fog-bank[\s\S]*?weather-atmosphere::before[\s\S]*?weather-atmosphere::after/.test(html), "Fog and atmospheric overlays must respect reduced-motion preferences");
-assert(/device-tablet body \\.fog-bank/.test(html) && /device-tablet body \\.weather-atmosphere::before/.test(html), "Legacy iPad profile must disable decorative fog and overlay animation work");
+assert(/html\.device-tablet body \.fog-bank/.test(html) && /html\.device-tablet body \.weather-atmosphere::before/.test(html), "Legacy iPad profile must disable decorative fog and overlay animation work");
 assert(/fog:"🌫️ Fog"/.test(html) && /fog:"🌫️ Туман"/.test(html) && /fog:"🌫️ Туман"/.test(html), "Fog mode must be localized in all supported interface languages");
 assert(/user-scalable=no/.test(html), "The requested zoom restriction was changed");
 assert(/landscape-all-devices-no-clipping/.test(html), "Landscape layout protection is missing");

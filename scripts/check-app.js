@@ -5,7 +5,7 @@ const assert = require("assert");
 const html = fs.readFileSync("index.html", "utf8");
 const buildMeta = html.match(/<meta\s+name=["\']meteo-build["\']\s+content=["\']([^"\']+)["\']/i);
 assert(buildMeta && buildMeta[1], "Application build version metadata is missing");
-assert(/<style id="legacy-no-grid-layout-fallback">[\\s\\S]*?@supports not \\(display:grid\\)[\\s\\S]*?display:flex!important[\\s\\S]*?ticker-card[\\s\\S]*?orientation:portrait/.test(html), "Legacy iOS Safari must have a Flexbox dashboard fallback when CSS Grid is unavailable");
+const legacyFlexboxFallback = html.slice(html.indexOf('<style id="legacy-no-grid-layout-fallback">'), html.indexOf("</style>", html.indexOf('<style id="legacy-no-grid-layout-fallback">')));\nassert(legacyFlexboxFallback.includes("@supports not (display:grid)") && legacyFlexboxFallback.includes(".dashboard") && legacyFlexboxFallback.includes("display:flex!important") && legacyFlexboxFallback.includes(".dashboard > .ticker-card") && legacyFlexboxFallback.includes("orientation:portrait"), "Legacy iOS Safari must have a Flexbox dashboard fallback when CSS Grid is unavailable");
 assert(/<style id="dailyhub-legacy-ipad-landscape-balance">/.test(html), "Legacy iPad landscape layout profile is missing");
 const legacyIpadLayout = html.slice(html.indexOf('<style id="dailyhub-legacy-ipad-landscape-balance">'));
 assert(legacyIpadLayout.includes("min-width:900px") && legacyIpadLayout.includes("max-width:1099px") && legacyIpadLayout.includes("min-height:650px"), "Legacy iPad landscape profile must target 4:3 tablet viewports");

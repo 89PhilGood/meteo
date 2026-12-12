@@ -8116,7 +8116,11 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
       const data=await response.json();
       if(data.status==="error"||!Array.isArray(data.items))throw new Error(key+" RSS invalid");
       const items=data.items.map(item=>({title:item.title||"",pubDate:item.pubDate||""}));
-       const languageFilteredItems=key==="suspilne"?items.filter(item=>/[А-Яа-яІіЇїЄєҐґ]/.test(item.title)):items;
+       const languageFilteredItems=items.filter(item=>{
+        const letters=String(item.title||"").match(/[A-Za-zА-Яа-яІіЇїЄєҐґ]/g)||[];
+        const cyrillic=String(item.title||"").match(/[А-Яа-яІіЇїЄєҐґ]/g)||[];
+        return letters.length>0&&cyrillic.length/letters.length>=0.45;
+       });
        return {status:"fulfilled",items:languageFilteredItems};
      }catch(error){
        if(key==="kyiv"&&!controller.signal.aborted){
@@ -8134,8 +8138,8 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
       const title=String(item.title||"").replace(/\s+/g," ").trim(),key=newsTitleKey(title);
       if(title.length<18||!key||seen.has(key))return;
       const published=Date.parse(item.pubDate);
-      if(Number.isFinite(published)&&(published>now+60*60*1000||now-published>48*60*60*1000))return;
-      seen.add(key);combined.push({title,published:Number.isFinite(published)?published:0});
+      if(!Number.isFinite(published)||published>now+60*60*1000||now-published>48*60*60*1000)return;
+      seen.add(key);combined.push({title,published});
      });
     });
     combined.sort((a,b)=>b.published-a.published);

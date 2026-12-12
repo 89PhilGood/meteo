@@ -9115,11 +9115,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
     overflow: hidden !important;
   }
 
-  /* Mobile-only override: the whole grid starts 4px lower and gives up 4px of height. */
-  html.device-mobile .dashboard {
-    margin-top: 4px !important;
-    height: calc(100% - 4px) !important;
-  }
+  /* The final layout rules below are authoritative; offset is applied in the final override. */
 
   html.device-mobile .dashboard > .card,
   html.device-tablet .dashboard > .card {
@@ -11392,3 +11388,15 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
 }
 </style>
 <!-- DailyHub: subtle vertical optical correction for iPhone portrait clock -->
+<style id="dailyhub-iphone-landscape-final-grid-offset">
+@media screen and (orientation:landscape) and (min-width:320px) and (max-width:900px) {
+  html.device-mobile body .dashboard {
+    position:relative!important;
+    top:6px!important;
+    margin-top:0!important;
+    height:calc(100% - 6px)!important;
+    max-height:calc(100% - 6px)!important;
+    box-sizing:border-box!important;
+  }
+}
+</style>

@@ -11588,6 +11588,72 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
 })();
 </script>
 
+
+<script id="dailyhub-tv-remote-navigation">
+(function(){
+  if(!document.documentElement.classList.contains("tv-mode"))return;
+  var selector='button,a[href],input:not([type="hidden"]),select,textarea,[role="button"],[onclick],[tabindex]:not([tabindex="-1"])';
+  function visible(el){
+    if(!el||el.disabled||el.getAttribute("aria-hidden")==="true")return false;
+    var r=el.getBoundingClientRect(),s=window.getComputedStyle(el);
+    return r.width>0&&r.height>0&&s.display!=="none"&&s.visibility!=="hidden";
+  }
+  function candidates(){
+    return Array.prototype.slice.call(document.querySelectorAll(selector)).filter(visible);
+  }
+  function prepare(){
+    document.querySelectorAll("[onclick],[role='button']").forEach(function(el){
+      if(!el.hasAttribute("tabindex"))el.setAttribute("tabindex","0");
+    });
+  }
+  function move(direction){
+    var items=candidates(),current=document.activeElement;
+    if(!items.length)return false;
+    if(items.indexOf(current)<0){items[0].focus();return true;}
+    var a=current.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;
+    var best=null,bestScore=Infinity;
+    items.forEach(function(el){
+      if(el===current)return;
+      var r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+      var dx=x-ax,dy=y-ay,primary,secondary;
+      if(direction==="right"){if(dx<=4)return;primary=dx;secondary=Math.abs(dy);}
+      else if(direction==="left"){if(dx>=-4)return;primary=-dx;secondary=Math.abs(dy);}
+      else if(direction==="down"){if(dy<=4)return;primary=dy;secondary=Math.abs(dx);}
+      else {if(dy>=-4)return;primary=-dy;secondary=Math.abs(dx);}
+      var score=primary+secondary*1.65;
+      if(score<bestScore){bestScore=score;best=el;}
+    });
+    if(best){best.focus({preventScroll:true});return true;}
+    return false;
+  }
+  document.addEventListener("keydown",function(e){
+    var key=e.key,dir=({ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"})[key];
+    var target=e.target,tag=(target&&target.tagName||"").toLowerCase();
+    var editing=tag==="input"||tag==="textarea"||tag==="select"||target.isContentEditable;
+    if(dir&&!editing){
+      if(move(dir)){e.preventDefault();e.stopPropagation();}
+      return;
+    }
+    if((key==="Enter"||key===" "||e.keyCode===23||e.keyCode===66)&&target&&target.matches&&target.matches('[role="button"],[onclick]')&&!/^(button|a|input|select|textarea)$/.test(tag)){
+      e.preventDefault();target.click();
+    }
+  },true);
+  prepare();
+  if(window.MutationObserver)new MutationObserver(prepare).observe(document.body,{childList:true,subtree:true});
+  window.addEventListener("load",function(){prepare();});
+})();
+</script>
+<style id="dailyhub-tv-focus-style">
+html.tv-mode :focus-visible{
+ outline:3px solid #f5b82e!important;
+ outline-offset:5px!important;
+ box-shadow:0 0 0 5px rgba(245,184,46,.22)!important;
+}
+html.tv-mode button,html.tv-mode [role="button"],html.tv-mode [onclick]{
+ cursor:pointer;
+}
+</style>
+
 </body>
 </html>
 

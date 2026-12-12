@@ -20,7 +20,7 @@ The debug APK is for testing. The release APK is unsigned until the permanent si
 
 ## One-time release signing
 
-1. Run `./create-signing-key.ps1` in PowerShell. It creates `dailyhub-release.jks` and copies its Base64 representation to the clipboard.
+1. Run `.\\create-signing-key.ps1` in PowerShell. It creates `dailyhub-release.jks` and copies its Base64 representation to the clipboard.
 2. In GitHub, open **Settings → Secrets and variables → Actions** for this repository.
 3. Add these repository secrets:
    - `ANDROID_KEYSTORE_BASE64`: the clipboard contents.

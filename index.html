@@ -8101,6 +8101,15 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
     const results=await Promise.all(selected.map(async key=>{
      try{
       const source=feeds[key];
+      if(key==="kyiv"){
+       try{
+        const snapshotResponse=await fetch("./kyiv-news.json?ts="+Date.now(),{cache:"no-store",signal:controller.signal});
+        if(snapshotResponse.ok){
+         const snapshot=await snapshotResponse.json();
+         if(Array.isArray(snapshot.items)&&snapshot.items.length)return {status:"fulfilled",items:snapshot.items};
+        }
+       }catch(snapshotError){}
+      }
       const url="https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(source.url);
       const response=await fetch(url,{cache:"no-store",signal:controller.signal});
       if(!response.ok)throw new Error(key+" RSS proxy "+response.status);

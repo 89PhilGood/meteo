@@ -11,19 +11,19 @@
   "theme_color": "#05070d",
   "icons": [
     {
-      "src": "favicon-32.png?v=2",
+      "src": "favicon-32.png?v=3",
       "sizes": "32x32",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "apple-touch-icon.png?v=3",
+      "src": "apple-touch-icon.png?v=4",
       "sizes": "180x180",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "favicon.svg",
+      "src": "favicon.svg?v=6",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"

@@ -59,7 +59,7 @@ assert(/lastFactFetchAt=\(added>0\|\|!!latestFactText\|\|factQueue\.length>0\)\?
 assert(/Number\.isFinite\(Number\(x\.at\)\)&&Number\(x\.at\)>=cutoff&&Number\(x\.at\)<=Date\.now\(\)/.test(html), "Fact history must reject expired, invalid, and future timestamps");
 assert(/cutoff=Date\.now\(\)-180\*24\*60\*60\*1000/.test(html.slice(html.indexOf("const readFactHistory="),html.indexOf("const factLowValue="))), "Fact history must expire entries older than 180 days");
 assert(/JSON\.stringify\(history\)/.test(html) && !/JSON\.stringify\(history\.slice\(-1200\)\)/.test(html), "Fact history writes must retain every displayed fact that is still within the 180-day window");
-assert(/if\(!cfg\.facts&&latestFactText\)/.test(html) && /if\(cfg\.facts&&!latestFactText\)/.test(html), "Disabling and re-enabling facts must not replay the current fact");
+assert(/if\(!cfg\.facts\)\{[\s\S]*if\(latestFactText\)\{latestFact=null;latestFactText="";lastFactShownAt=0;writeFactStore\(\);\}/.test(html) && /if\(cfg\.facts&&!latestFactText\)/.test(html), "Disabling and re-enabling facts must clear the current fact and resume from the remaining queue");
 assert(/latestFact=null;latestFactText="";lastFactShownAt=0;/.test(html) && /cached current fact has already had its one display/.test(html), "A cached fact must be consumed on app startup instead of being replayed");
 assert(/isInterestingSummary\(item\)/.test(html), "Wikipedia fact quality filter is missing");
 assert(/factNotableSignal/.test(html) && /return factNotableSignal\.test\(text\)/.test(html), "Facts must pass a concrete relevance signal rather than any arbitrary number");

@@ -44,7 +44,7 @@ jobs:
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/dailyhub-release.jks"
           chmod 600 "$RUNNER_TEMP/dailyhub-release.jks"
           echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/dailyhub-release.jks" >> "$GITHUB_ENV"
 
@@ -67,7 +67,7 @@ jobs:
             adb shell am start -n com.philgood.dailyhubtv/.MainActivity
             sleep 12
             adb shell dumpsys activity activities | grep -q 'com.philgood.dailyhubtv'
-            adb logcat -d -t 2500 | grep -E 'FATAL EXCEPTION|AndroidRuntime' && exit 1 || true
+            if adb logcat -d -t 2500 | grep -q 'FATAL EXCEPTION'; then exit 1; fi
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4

@@ -5954,6 +5954,54 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
   }
 }
 </style>
+
+<style id="legacy-no-grid-layout-fallback">
+/* iOS 9 Safari has no CSS Grid. Keep the dashboard usable on first-generation iPad mini. */
+@supports not (display:grid) {
+  @media screen and (orientation:landscape) and (min-width:701px) {
+    .dashboard {
+      display:flex!important;
+      flex-direction:row!important;
+      flex-wrap:wrap!important;
+      align-content:stretch!important;
+      gap:0!important;
+      height:auto!important;
+      min-height:calc(100vh - 16px)!important;
+    }
+    .dashboard > .card {
+      flex:0 0 calc(50% - 10px)!important;
+      width:calc(50% - 10px)!important;
+      min-width:0!important;
+      min-height:300px!important;
+      margin:0 5px 10px!important;
+      box-sizing:border-box!important;
+    }
+    .dashboard > .ticker-card {
+      flex-basis:calc(100% - 10px)!important;
+      width:calc(100% - 10px)!important;
+      min-height:52px!important;
+    }
+  }
+  @media screen and (orientation:portrait), (max-width:700px) {
+    .dashboard {
+      display:flex!important;
+      flex-direction:column!important;
+      flex-wrap:nowrap!important;
+      height:auto!important;
+      min-height:calc(100vh - 16px)!important;
+      gap:0!important;
+    }
+    .dashboard > .card {
+      flex:0 0 auto!important;
+      width:100%!important;
+      min-width:0!important;
+      margin:0 0 10px!important;
+      box-sizing:border-box!important;
+    }
+  }
+}
+</style>
+
 </head>
 <body class="weather-snow">
   <div class="weather-layer" id="weatherLayer" aria-hidden="true">

@@ -6663,6 +6663,7 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
       }
 
       async function fetchAirAlert() {
+        if(document.hidden)return;
         const el=document.getElementById("airAlertStatus");
         if(!el)return;
         const ru=getLang()==="ru", en=getLang()==="en";

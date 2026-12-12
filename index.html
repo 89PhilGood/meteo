@@ -7495,7 +7495,7 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
       if(dashboard)dashboard.style.animation=oledEnabled?"oledShift 28s ease-in-out infinite alternate":"none";
       updateOledButton();
       tick();
-      setInterval(tick, 60 * 1000);
+      setInterval(() => { if (!document.hidden) tick(); }, 60 * 1000);
       refreshAllData(true);
       setInterval(() => { if (!document.hidden) refreshAllData(true); }, REFRESH_INTERVAL_MS);
       setInterval(fetchAirAlert, 60 * 1000);
@@ -7887,7 +7887,7 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
   syncFactPassFallback();
  };
  async function loadNews(){
-  if(document.body.classList.contains("clock-only-mode"))return;
+  if(document.hidden||document.body.classList.contains("clock-only-mode"))return;
   const out=$("output"); if(!out)return;
   const requestId=++newsRequestId,feed=cfg.feed,lang=cfg.lang,url=feeds[feed]||feeds.tsn;
   if(newsController)newsController.abort();
@@ -8018,7 +8018,7 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
   }catch(e){return null}
  };
  async function fetchNewFact(force){
-  if(document.body.classList.contains("clock-only-mode"))return;
+  if(document.hidden||document.body.classList.contains("clock-only-mode"))return;
   const lang=wikiLanguage();
   if(factController)return;
   if(!force&&lastFactFetchAt&&Date.now()-lastFactFetchAt<FACT_FETCH_INTERVAL)return;
@@ -8198,7 +8198,8 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
   let refreshing = false;
   let swRegistration = null;
   const updateServiceWorker = async () => {
-    try { if (swRegistration) await swRegistration.update(); } catch (e) { /* Retry on the next check. */ }
+    if (document.hidden) return;
+    try { if (swRegistration) await swRegistration.update(); } catch (e) { /* Retry on the next visible check. */ }
   };
   let pageVersionCheckPromise = null;
   const checkPageVersion = async () => {
@@ -8650,7 +8651,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
   }
  }
  async function loadPrices(){
-  if(document.body.classList.contains("clock-only-mode"))return;
+  if(document.hidden||document.body.classList.contains("clock-only-mode"))return;
   if(loadingPrices){pricesRefreshQueued=true;fuelDiagnostic("загрузка уже выполняется; повторное обновление поставлено в очередь");return}
   loadingPrices=true;
   fuelDiagnostic("запуск загрузчика…");
@@ -8748,7 +8749,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
   return [];
  }
  async function loadStations(force=false){
-  if(document.body.classList.contains("clock-only-mode"))return;
+  if(document.hidden||document.body.classList.contains("clock-only-mode"))return;
   if(stationLoading&&!force)return;const loc=weatherLoc();
   if(!force){try{
    const c=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");
@@ -8837,6 +8838,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
 (function(){
   let lastCalendarDate="";
   function updateDashboardClock(){
+    if(document.hidden)return;
     const now=new Date();
     const hm=document.getElementById("clockHM");
     const hourText=String(now.getHours()).padStart(2,"0");
@@ -8874,6 +8876,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
     }
   }
   function updateClockSecondBar(){
+    if(document.hidden)return;
     const secBar=document.getElementById("clockSecBar");
     if(!secBar)return;
     const now=new Date();
@@ -8944,8 +8947,8 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
   updateClockSecondBar();
   syncClockSecondBarAnimation();
   syncAnalogClockLoop();
-  window.setInterval(updateDashboardClock,250);
-  window.setInterval(updateClockSecondBar,1000);
+  window.setInterval(()=>{if(!document.hidden)updateDashboardClock()},250);
+  window.setInterval(()=>{if(!document.hidden)updateClockSecondBar()},1000);
   document.addEventListener("visibilitychange",()=>{
     if(!document.hidden){updateDashboardClock();updateClockSecondBar();syncClockSecondBarAnimation()}
     syncAnalogClockLoop();

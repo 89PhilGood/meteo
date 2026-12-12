@@ -7982,8 +7982,8 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
    pravda:{name:"DW Русский",url:"https://rss.dw.com/xml/rss-ru-all"},
    ukrinform:{name:"Радио Свобода",url:"https://www.svoboda.org/api/zrqiteuuir"},
    rbc:{name:"Meduza",url:"https://meduza.io/rss/all"},
-   kyiv:{name:"Настоящее Время",url:"https://www.currenttime.tv/api/zrqiteuuir"},
-   bbc:{name:"The Moscow Times",url:"https://www.themoscowtimes.com/rss/news"}
+   kyiv:{name:"Настоящее Время",url:"https://www.currenttime.tv/api/"},
+   bbc:{name:"Новая газета Европа",url:"https://novayagazeta.eu/feed/rss"}
   },
   en:{
    suspilne:{name:"BBC World",url:"https://feeds.bbci.co.uk/news/world/rss.xml"},
@@ -8120,7 +8120,7 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
     const results=await Promise.all(selected.map(async key=>{
      try{
       const source=feeds[key];
-      if(key==="kyiv"){
+      if(key==="kyiv"&&lang==="uk"){
        try{
         const snapshotResponse=await fetch("./kyiv-news.json?ts="+Date.now(),{cache:"no-store",signal:controller.signal});
         if(snapshotResponse.ok){

@@ -3419,6 +3419,21 @@ html.tv-mode button, html.tv-mode input, html.tv-mode select {font-size:clamp(18
 html.tv-mode .weather-layer {opacity:.58}
 html.tv-mode .card-weather .weather-updated,
 html.tv-mode .card-weather #weatherUpdated {display:none!important}
+html.tv-mode .card-weather .weather-primary {min-width:0!important;overflow:hidden!important;}
+html.tv-mode .card-weather .weather-city,
+html.tv-mode .card-weather .weather-condition {
+  display:block!important;
+  min-width:0!important;
+  max-width:100%!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  word-break:break-word!important;
+}
+html.tv-mode .card-weather .weather-condition-row {
+  width:100%!important;
+  min-width:0!important;
+  overflow:hidden!important;
+}
 @media (max-width:1100px) {
   /* Compact TV browser viewports still show every dashboard card. */
   html.tv-mode .dashboard {

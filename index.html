@@ -7959,7 +7959,7 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
   const feedLabels={
    uk:["Усі джерела","Суспільне · Новини","Українська правда","Укрінформ","РБК-Україна","КМДА · Київ","BBC Україна"],
    ru:["Все источники","BBC Русская служба","DW Русский","Радио Свобода","Meduza","Настоящее Время","Новая газета Европа"],
-   en:["All sources","BBC World","DW News","The Guardian","Kyiv Independent","Al Jazeera English","France 24"]
+   en:["All sources","BBC World","DW News","The Guardian","Kyiv Independent","Al Jazeera English","NPR News"]
   }[cfg.lang];
   $("gsFeed").querySelectorAll("option").forEach((opt,i)=>{if(feedLabels[i])opt.textContent=feedLabels[i];});
   if(languageChanged){if(window.loadAlertRegions)window.loadAlertRegions();else if(window.fetchAirAlert)window.fetchAirAlert();}
@@ -7987,11 +7987,11 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
   },
   en:{
    suspilne:{name:"BBC World",url:"https://feeds.bbci.co.uk/news/world/rss.xml"},
-   pravda:{name:"DW News",url:"https://rss.dw.com/xml/rss-en-all"},
+   pravda:{name:"DW News",url:"https://rss.dw.com/rdf/rss-en-all"},
    ukrinform:{name:"The Guardian",url:"https://www.theguardian.com/world/rss"},
    rbc:{name:"Kyiv Independent",url:"https://kyivindependent.com/news-archive/rss/"},
    kyiv:{name:"Al Jazeera English",url:"https://www.aljazeera.com/xml/rss/all.xml"},
-   bbc:{name:"France 24",url:"https://www.france24.com/en/rss"}
+   bbc:{name:"NPR News",url:"https://feeds.npr.org/1001/rss.xml"}
   }
  };
  let feeds=feedsByLanguage[cfg.lang]||feedsByLanguage.uk;

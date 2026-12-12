@@ -33,7 +33,8 @@ public final class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        isAndroidTv = getPackageManager().hasSystemFeature(PackageManager.FEATURE_LEANBACK);
+        isAndroidTv = getPackageManager().hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+                || getPackageManager().hasSystemFeature(PackageManager.FEATURE_TELEVISION);
         if (isAndroidTv) {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);

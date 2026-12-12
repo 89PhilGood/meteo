@@ -3490,6 +3490,30 @@ html.tv-mode .card-weather .weather-condition-row {
   html.tv-mode .card-calendar .holiday-next {display:none!important;}
   html.tv-mode .card-fuel .fuel-network-row:nth-child(n+2) {display:none!important;}
 }
+
+@media (min-width:3000px) and (min-height:1600px) {
+  html.tv-mode .card-clock .time-hm {font-size:clamp(150px,6vw,220px)!important;line-height:1!important;}
+  html.tv-mode .card-clock .date-line {font-size:clamp(26px,1.1vw,38px)!important;}
+  html.tv-mode .card-weather .weather-city {font-size:clamp(24px,1vw,36px)!important;}
+  html.tv-mode .card-weather .weather-condition {font-size:clamp(22px,.9vw,32px)!important;line-height:1.25!important;}
+  html.tv-mode .card-weather .weather-temp-main {font-size:clamp(110px,4vw,160px)!important;}
+  html.tv-mode .card-weather .weather-icon {font-size:clamp(80px,3vw,120px)!important;}
+  html.tv-mode .card-weather .weather-sun-panel,
+  html.tv-mode .card-weather .weather-sun-panel * {font-size:clamp(20px,.8vw,28px)!important;}
+  html.tv-mode .card-calendar .calendar-heading {font-size:clamp(28px,1.1vw,42px)!important;}
+  html.tv-mode .card-calendar .day-name {font-size:clamp(18px,.65vw,24px)!important;}
+  html.tv-mode .card-calendar .day-num {font-size:clamp(40px,1.4vw,58px)!important;line-height:1.1!important;}
+  html.tv-mode .card-calendar .day-cell {padding:12px!important;}
+  html.tv-mode .card-finance .section-label {font-size:clamp(24px,.9vw,34px)!important;}
+  html.tv-mode .card-finance .rate-value {font-size:clamp(40px,1.35vw,54px)!important;}
+  html.tv-mode .card-finance .rate-label {font-size:clamp(22px,.75vw,30px)!important;}
+  html.tv-mode .card-fuel .section-label {font-size:clamp(24px,.9vw,34px)!important;}
+  html.tv-mode .card-fuel .fuel-network-row {font-size:clamp(22px,.8vw,30px)!important;}
+  html.tv-mode .card-fuel .fuel-favorites-heading,
+  html.tv-mode .card-fuel .fuel-updated,
+  html.tv-mode .card-fuel .fuel-sub {font-size:clamp(18px,.65vw,24px)!important;}
+  html.tv-mode .ticker-card {font-size:clamp(20px,.7vw,28px)!important;}
+}
 </style>
   <script>
     (function(){

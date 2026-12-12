@@ -8,8 +8,8 @@ assert(buildMeta && buildMeta[1], "Application build version metadata is missing
 const legacyFallbackStart = html.indexOf('<style id="legacy-no-grid-layout-fallback">');
 const legacyFlexboxFallback = html.slice(legacyFallbackStart, html.indexOf("</style>", legacyFallbackStart));
 assert(legacyFallbackStart >= 0 && legacyFlexboxFallback.includes("@supports not (display:grid)") && legacyFlexboxFallback.includes(".dashboard") && legacyFlexboxFallback.includes("display:flex!important") && legacyFlexboxFallback.includes(".dashboard > .ticker-card") && legacyFlexboxFallback.includes("orientation:portrait"), "Legacy iOS Safari must have a Flexbox dashboard fallback when CSS Grid is unavailable");
-assert(/<select id="gsPalette">\s*<option value="cyan">[\s\S]*?<option value="mono">[\s\S]*?<\/select>/.test(html), "Palette selector must expose only the six distinct canonical color schemes");
-assert(html.includes('id="dailyhub-distinct-palette-system-v1"') && ["cyan","violet","emerald","coral","sand","mono"].every(key => html.includes('data-palette="'+key+'"')), "Every canonical palette must define a distinct color system");
+assert(/<select id="gsPalette">[\s\S]*?<option value="copper">Медь<\/option>[\s\S]*?<\/select>/.test(html), "Palette selector must expose all eleven distinct canonical color schemes");
+assert(html.includes('id="dailyhub-distinct-palette-system-v1"') && ["cyan","violet","emerald","coral","sand","mono","burgundy","turquoise","orchid","olive","copper"].every(key => html.includes('data-palette="'+key+'"')), "Every canonical palette must define a distinct color system");
 assert(html.includes('paletteAliases={ocean:"cyan",lavender:"violet",mint:"emerald",rose:"coral",amber:"sand"}'), "Legacy duplicate palette settings must migrate to canonical palettes");
 assert(html.includes('classList.toggle("has-custom-background",!!(cfg.customBg||cfg.bgColor))') && html.includes('body:not(.has-custom-background)'), "Custom photo and custom solid backgrounds must remain available after palette styling");
 assert(/<style id="dailyhub-legacy-ipad-landscape-balance">/.test(html), "Legacy iPad landscape layout profile is missing");

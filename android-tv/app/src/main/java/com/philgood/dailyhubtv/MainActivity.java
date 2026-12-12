@@ -121,7 +121,7 @@ public final class MainActivity extends Activity {
             }
 
             @Override public void onReceivedError(WebView v, WebResourceRequest request, WebResourceError error) {
-                if (request.isForMainFrame()) showLoadError();
+                if (request.isForMainFrame()) { mainFrameHttpError = true; showLoadError(); }
             }
 
             @Override public void onReceivedHttpError(WebView v, WebResourceRequest request,

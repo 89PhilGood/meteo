@@ -75,6 +75,12 @@ const expected = {
           let saved = {};
           try { saved = JSON.parse(localStorage.getItem("meteoBentoSettings") || "{}"); } catch (_) {}
           localStorage.setItem("meteoBentoSettings", JSON.stringify({ ...saved, clockStyle, marketView: "rates", lang: "ru" }));
+          window.__dailyhubClockBarRafRequests=0;
+          const nativeRaf=window.requestAnimationFrame.bind(window);
+          window.requestAnimationFrame=callback=>{
+            if(callback&&callback.name==="renderClockSecondBarFrame")window.__dailyhubClockBarRafRequests++;
+            return nativeRaf(callback);
+          };
         }, style);
         await page.route("**/*", route => route.request().url().startsWith(base) ? route.continue() : route.abort());
         await page.goto(base, { waitUntil: "domcontentloaded", timeout: 20000 });
@@ -128,6 +134,8 @@ const expected = {
         if (layout.cardScrollWidth > layout.cardClientWidth + 2) failures.push(device.name + "/" + style + ": horizontal overflow in clock card " + layout.cardScrollWidth + "/" + layout.cardClientWidth);
         if (layout.timeOverflow || layout.dateOverflow) failures.push(device.name + "/" + style + ": clock text overflows its layout " + JSON.stringify(layout));
         if (want.bar && layout.barAnimation !== "none") failures.push(device.name + "/" + style + ": seconds bar must be driven by the frame-synced clock loop, not a competing CSS animation " + JSON.stringify(layout));
+        const initialBarRaf=await page.evaluate(()=>window.__dailyhubClockBarRafRequests||0);
+        if((initialBarRaf>0)!==want.bar) failures.push(device.name+"/"+style+": hidden/visible seconds bar RAF state is incorrect "+JSON.stringify({requests:initialBarRaf,expectedVisible:want.bar}));
 
         if (want.bar) {
           const movement = await page.evaluate(async () => {
@@ -215,6 +223,7 @@ const expected = {
           gesture(1,2.5);
           await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
           const expanded = snapshot();
+          const barRafInClockOnly=window.__dailyhubClockBarRafRequests||0;
 
           document.body.classList.add("air-alert-active");
           const alertBorder = getComputedStyle(document.body,"::after").borderTopWidth;
@@ -238,7 +247,8 @@ const expected = {
             mode:document.body.classList.contains("clock-only-mode"),
             rootMode:document.documentElement.classList.contains("clock-only-mode")
           };
-          return {expanded,restored,alertBorder,alarmOpenDisplay,alarmClosedDisplay,ringingOpenDisplay,ringingClosedDisplay};
+          const barRafAfterRestore=window.__dailyhubClockBarRafRequests||0;
+          return {expanded,restored,alertBorder,alarmOpenDisplay,alarmClosedDisplay,ringingOpenDisplay,ringingClosedDisplay,barRafInClockOnly,barRafAfterRestore};
         });
         const full = clockOnly.expanded;
         if (!full.mode) failures.push(device.name + "/" + style + ": three-finger spread did not enable clock-only mode " + JSON.stringify(clockOnly));
@@ -250,6 +260,8 @@ const expected = {
         if (clockOnly.alertBorder !== "3px") failures.push(device.name + "/" + style + ": air-alert frame is missing in clock-only mode " + JSON.stringify(clockOnly));
         if (clockOnly.alarmOpenDisplay === "none" || clockOnly.alarmClosedDisplay !== "none") failures.push(device.name + "/" + style + ": alarm setup dialog does not open and close correctly in clock-only mode " + JSON.stringify(clockOnly));
         if (clockOnly.ringingOpenDisplay === "none" || clockOnly.ringingClosedDisplay !== "none") failures.push(device.name + "/" + style + ": ringing alarm dialog does not open and close correctly in clock-only mode " + JSON.stringify(clockOnly));
+        if(clockOnly.barRafInClockOnly<=initialBarRaf) failures.push(device.name+"/"+style+": visible seconds bar did not resume in clock-only mode "+JSON.stringify(clockOnly));
+        if(!want.bar&&clockOnly.barRafAfterRestore>clockOnly.barRafInClockOnly+1) failures.push(device.name+"/"+style+": hidden seconds bar kept requesting animation frames after leaving clock-only mode "+JSON.stringify(clockOnly));
         if (pageErrors.length) failures.push(device.name + "/" + style + ": JavaScript errors " + pageErrors.join(" | "));
         const fullScreenFile = path.join(screenshotDir, "clock-only-" + device.name + "-" + style + ".png");
         await page.evaluate(() => {

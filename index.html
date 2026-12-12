@@ -8927,10 +8927,17 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
     secBar.style.transform="scaleX("+(elapsedSeconds/60)+")";
   }
   let clockBarFrame=null;
+  function isClockSecondBarVisible(secBar){
+    if(!secBar)return false;
+    const wrap=secBar.closest?secBar.closest(".clock-progress-wrap"):document.querySelector(".clock-progress-wrap");
+    if(!wrap)return false;
+    const style=window.getComputedStyle(wrap);
+    return style.display!=="none"&&style.visibility!=="hidden"&&wrap.getClientRects().length>0;
+  }
   function renderClockSecondBarFrame(){
     clockBarFrame=null;
     const secBar=document.getElementById("clockSecBar");
-    if(!secBar||document.hidden||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    if(!secBar||!isClockSecondBarVisible(secBar)||document.hidden||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
     const now=new Date();
     const elapsedSeconds=now.getSeconds()+now.getMilliseconds()/1000;
     secBar.style.transform="scaleX("+(elapsedSeconds/60)+")";
@@ -8944,7 +8951,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
     const now=new Date();
     const elapsedSeconds=now.getSeconds()+now.getMilliseconds()/1000;
     secBar.style.transform="scaleX("+(elapsedSeconds/60)+")";
-    if(!document.hidden&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    if(isClockSecondBarVisible(secBar)&&!document.hidden&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
       clockBarFrame=window.requestAnimationFrame(renderClockSecondBarFrame);
     }
   }
@@ -8991,7 +8998,8 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
   window.addEventListener("pageshow",()=>{
     updateDashboardClock();updateClockSecondBar();syncClockSecondBarAnimation();syncAnalogClockLoop();
   });
-  window.addEventListener("meteo-clock-style-change",syncAnalogClockLoop);
+  window.addEventListener("meteo-clock-style-change",()=>{syncClockSecondBarAnimation();syncAnalogClockLoop()});
+  window.addEventListener("dailyhub-clock-mode-change",syncClockSecondBarAnimation);
   const reducedMotionQuery=window.matchMedia("(prefers-reduced-motion: reduce)");
   if(reducedMotionQuery.addEventListener)reducedMotionQuery.addEventListener("change",()=>{syncClockSecondBarAnimation();updateClockSecondBar();syncAnalogClockLoop()});
   else if(reducedMotionQuery.addListener)reducedMotionQuery.addListener(()=>{syncClockSecondBarAnimation();updateClockSecondBar();syncAnalogClockLoop()});

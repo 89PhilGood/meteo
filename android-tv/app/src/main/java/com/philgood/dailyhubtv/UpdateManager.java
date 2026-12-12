@@ -105,10 +105,6 @@ public final class UpdateManager {
 
     private void checkForUpdates() {
         if (destroyed) return;
-        long lastCheck = activity.getSharedPreferences("dailyhub_updates", Context.MODE_PRIVATE)
-                .getLong("last_successful_check", 0L);
-        if (System.currentTimeMillis() - lastCheck < CHECK_INTERVAL_MS) return;
-
         networkExecutor.execute(() -> {
             HttpURLConnection connection = null;
             try {

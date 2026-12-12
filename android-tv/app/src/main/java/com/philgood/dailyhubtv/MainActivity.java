@@ -22,7 +22,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 public final class MainActivity extends Activity {
-    private static final String HOME_URL = "https://89philgood.github.io/meteo/?tv=1";
+    private static final String BASE_URL = "https://89philgood.github.io/meteo/";
     private WebView webView;
     private FrameLayout root;
     private LinearLayout errorPanel;
@@ -154,11 +154,15 @@ public final class MainActivity extends Activity {
         return panel;
     }
 
+    private String homeUrl() {
+        return BASE_URL + (isAndroidTv ? "?tv=1" : "?app=android");
+    }
+
     private void loadHome() {
         pageLoaded = false;
         mainHandler.removeCallbacks(loadTimeout);
         mainHandler.postDelayed(loadTimeout, 30000);
-        webView.loadUrl(HOME_URL);
+        webView.loadUrl(homeUrl());
     }
 
     private void showLoadError() {

@@ -8027,8 +8027,8 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
  const reducedMotionQuery=window.matchMedia?window.matchMedia("(prefers-reduced-motion: reduce)"):null;
  const syncFactPassFallback=()=>{
   const out=$("output");
-  const active=!!(!document.hidden&&cfg.facts&&latestFactText&&!(cfg.customText||"").trim()&&out&&!out.hidden);
-  const reduced=!!(reducedMotionQuery&&reducedMotionQuery.matches);
+  const active=!!(!document.hidden&&cfg.facts&&latestFactText&&out&&!out.hidden);
+  const reduced=!!((reducedMotionQuery&&reducedMotionQuery.matches)||(cfg.customText||"").trim());
   if(!active||!reduced){
    if(factPassFallbackTimer!==null)clearTimeout(factPassFallbackTimer);
    factPassFallbackTimer=null;factPassFallbackKey="";
@@ -8051,7 +8051,7 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
   const newsCachedLabel=cfg.lang==="en"?"Cached news • ":cfg.lang==="ru"?"Кеш новостей • ":"Кеш новин • ";
   const news=newsText?(newsUsingCache?newsCachedLabel:"")+newsText:"";
   const fact=(cfg.facts&&latestFactText)?latestFactText.trim():"";
-  const content=custom||[news,fact].filter(Boolean).join("   •   ");
+  const content=[custom||news,fact].filter(Boolean).join("   •   ");
   const ticker=document.querySelector(".ticker-card");
   const track=out.closest(".ticker-track");
   if(ticker)ticker.classList.toggle("custom-static-mode",!!custom);

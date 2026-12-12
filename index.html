@@ -5860,6 +5860,12 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
 
 <style id="dailyhub-desktop-weather-update-fit">
 @media screen and (min-width:1100px) {
+  html.device-desktop .card-weather .weather-primary {
+    grid-template-columns:minmax(0,1fr);
+  }
+  html.device-desktop .card-weather .weather-primary > * {
+    min-width:0;
+  }
   html.device-desktop .card-weather .weather-condition-row {
     width:100%;
     min-width:0;

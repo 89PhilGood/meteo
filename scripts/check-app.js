@@ -109,6 +109,10 @@ assert(/const language=document\.documentElement\.lang\|\|"uk",wrap=document\.qu
 const clockBarSection=html.slice(html.indexOf("function updateClockSecondBar()"),html.indexOf("function syncClockSecondBarAnimation()"));
 assert(!/animationDelay/.test(clockBarSection), "Clock progress must not retime its running animation on every one-second accessibility update");
 assert(/const showNextNewsTitle=\(\)=>\{\s*if\(document\.hidden\|\|document\.body\.classList\.contains\("clock-only-mode"\)\|\|!newsTitles\.length\)return;/.test(html), "News ticker must not rerender while the app is in the background");
+assert(/async function loadNews\(\)\{\s*if\(!cfg\.news\|\|document\.hidden/.test(html) && /const showNextNewsTitle=\(\)=>\{\s*if\(!cfg\.news\|\|document\.hidden/.test(html), "Disabled news must not poll RSS or rotate headlines");
+assert(/async function fetchNewFact\(force\)\{\s*if\(!cfg\.facts\|\|document\.hidden/.test(html), "Disabled facts must not request Wikipedia summaries");
+assert(/if\(cfg\.news\)loadNews\(\);[\s\S]*newsRequestId\+\+;if\(newsController\)\{newsController\.abort\(\)/.test(html), "Disabling news must abort an in-flight RSS request and re-enabling must refresh it");
+assert(/if\(!cfg\.facts\)\{\s*factRequestId\+\+;[\s\S]*factController\.abort\(\)[\s\S]*clearTimeout\(factRotationTimer\)/.test(html), "Disabling facts must abort Wikipedia requests and clear fact rotation timers");
 assert(/function updateDim\(\)\{\s*if\(document\.hidden\)return;/.test(html) && /document\.addEventListener\("visibilitychange",\(\)=>\{if\(!document\.hidden\)updateDim\(\)\}\)/.test(html), "Automatic dimming must pause in the background and resynchronize when visible");
 
 const clockSyncSection=html.slice(html.indexOf("function syncClockSecondBarAnimation()"),html.indexOf("let analogFrame=null"));

@@ -7851,7 +7851,7 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
   return true;
  };
  const showNextNewsTitle=()=>{
-  if(document.hidden||document.body.classList.contains("clock-only-mode")||!newsTitles.length)return;
+  if(!cfg.news||document.hidden||document.body.classList.contains("clock-only-mode")||!newsTitles.length)return;
   newsTitleIndex=(newsTitleIndex+1)%newsTitles.length;
   latestNewsText=newsTitles[newsTitleIndex];
   renderTicker();
@@ -7919,7 +7919,7 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
   syncFactPassFallback();
  };
  async function loadNews(){
-  if(document.hidden||document.body.classList.contains("clock-only-mode"))return;
+  if(!cfg.news||document.hidden||document.body.classList.contains("clock-only-mode"))return;
   const out=$("output"); if(!out)return;
   const requestId=++newsRequestId,feed=cfg.feed,lang=cfg.lang,url=feeds[feed]||feeds.tsn;
   if(newsController)newsController.abort();
@@ -8050,7 +8050,7 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
   }catch(e){return null}
  };
  async function fetchNewFact(force){
-  if(document.hidden||document.body.classList.contains("clock-only-mode"))return;
+  if(!cfg.facts||document.hidden||document.body.classList.contains("clock-only-mode"))return;
   const lang=wikiLanguage();
   if(factController)return;
   if(!force&&lastFactFetchAt&&Date.now()-lastFactFetchAt<FACT_FETCH_INTERVAL)return;
@@ -8204,10 +8204,21 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
  $("gsResetAppearance").addEventListener("click",()=>{cfg.textColor="";cfg.bgColor="";cfg.customBg="";save();$("gsCustomBgFile").value="";apply()});
  $("gsFont").addEventListener("change",e=>{cfg.font=e.target.value;save();apply()});
  $("gsScale").addEventListener("input",e=>{cfg.scale=+e.target.value;save();apply()});
- $("gsNewsOn").addEventListener("change",e=>{cfg.news=e.target.checked;save();renderTicker()});
+ $("gsNewsOn").addEventListener("change",e=>{
+  cfg.news=e.target.checked;save();
+  if(cfg.news)loadNews();
+  else{newsRequestId++;if(newsController){newsController.abort();newsController=null;}}
+  renderTicker();
+ });
  $("gsFactsOn").addEventListener("change",e=>{
   cfg.facts=e.target.checked;save();
-  if(!cfg.facts&&latestFactText){latestFact=null;latestFactText="";lastFactShownAt=0;writeFactStore();}
+  if(!cfg.facts){
+   factRequestId++;
+   if(factController){factController.abort();factController=null;}
+   if(factRotationTimer){clearTimeout(factRotationTimer);factRotationTimer=null;}
+   if(factPassFallbackTimer!==null){clearTimeout(factPassFallbackTimer);factPassFallbackTimer=null;factPassFallbackKey="";}
+   if(latestFactText){latestFact=null;latestFactText="";lastFactShownAt=0;writeFactStore();}
+  }
   if(cfg.facts&&!latestFactText){if(factQueue.length)showNextFact();else fetchNewFact(true);}
   renderTicker();
  });

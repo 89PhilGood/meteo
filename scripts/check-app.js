@@ -467,8 +467,75 @@ async function testFuelPriceOfflineFallback() {
   assert(/Number\.isFinite\(cachedAt\)&&cachedAt>0\?cachedAt/.test(html), "Fuel loader must preserve the original service-worker cache timestamp");
 }
 
+
+
+async function testServiceWorkerOfflineNavigationAndAssets() {
+  const origin = "https://dailyhub.example";
+  const shellUrl = origin + "/";
+  const shell = new Response("<!doctype html><title>DailyHub cached shell</title>", {
+    status: 200, headers: { "Content-Type": "text/html; charset=utf-8" }
+  });
+  const icon = new Response("cached-icon", { status: 200, headers: { "Content-Type": "image/png" } });
+  let fetchHandler = null;
+  let networkMode = "offline";
+  const cache = {
+    match: async (key) => {
+      const url = typeof key === "string" ? key : key.url;
+      if (url === shellUrl) return shell.clone();
+      if (url === origin + "/") return shell.clone();
+      if (url === origin + "/favicon-32.png") return icon.clone();
+      return null;
+    },
+    put: async () => {}
+  };
+  const context = {
+    self: {
+      location: { origin },
+      registration: { scope: shellUrl },
+      addEventListener: (type, handler) => {
+        if (type === "fetch") fetchHandler = handler;
+      }
+    },
+    caches: { open: async () => cache },
+    fetch: async () => {
+      if (networkMode === "offline") throw new Error("Simulated offline network");
+      if (networkMode === "http-error") return new Response("Not found", { status: 404 });
+      return new Response("<!doctype html><title>DailyHub live</title>", { status: 200 });
+    },
+    Request, Response, Headers, URL
+  };
+  new vm.Script(serviceWorker, { filename: "service-worker-offline-navigation.js" }).runInNewContext(context);
+  assert.strictEqual(typeof fetchHandler, "function", "Service worker fetch handler is missing");
+
+  const request = { method: "GET", url: shellUrl, mode: "navigate" };
+  let responsePromise = null;
+  fetchHandler({ request, respondWith: promise => { responsePromise = promise; } });
+  assert(responsePromise, "Navigation request was not intercepted");
+  let response = await responsePromise;
+  assert.strictEqual(response.status, 200, "Offline navigation did not return the cached app shell");
+  assert((await response.text()).includes("DailyHub cached shell"), "Offline navigation returned the wrong cached document");
+
+  networkMode = "http-error";
+  responsePromise = null;
+  fetchHandler({ request, respondWith: promise => { responsePromise = promise; } });
+  response = await responsePromise;
+  assert.strictEqual(response.status, 200, "HTTP error navigation did not fall back to the cached app shell");
+  assert((await response.text()).includes("DailyHub cached shell"), "HTTP error fallback returned the wrong cached document");
+
+  networkMode = "offline";
+  responsePromise = null;
+  fetchHandler({
+    request: { method: "GET", url: origin + "/favicon-32.png", mode: "no-cors" },
+    respondWith: promise => { responsePromise = promise; }
+  });
+  assert(responsePromise, "Static app asset was not intercepted");
+  response = await responsePromise;
+  assert.strictEqual(response.status, 200, "Offline static asset did not fall back to cache");
+  assert.strictEqual(await response.text(), "cached-icon", "Offline static asset fallback returned the wrong cached asset");
+}
+
 testAlarmSchedulerBehavior();
-testFuelPriceOfflineFallback().then(testServiceWorkerCacheIsolation).then(() => {
+testFuelPriceOfflineFallback().then(testServiceWorkerCacheIsolation).then(testServiceWorkerOfflineNavigationAndAssets).then(() => {
   console.log("DailyHub checks passed:", scriptCount, "scripts;", styleCount, "styles;", ids.length, "unique IDs; fuel offline fallback verified.");
 }).catch(error => {
   console.error(error);

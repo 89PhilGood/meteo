@@ -71,7 +71,7 @@ assert(/const knownRegion=Array\.isArray\(alertRegions\)\?alertRegions\.find/.te
 assert(/let alertRegionSelection=null/.test(html) && /if\(alertRegionSelection!==null\)return alertRegionSelection/.test(html), "Selected air-alert region must remain available in memory when browser storage is unavailable");
 assert(/window\.setAlertRegion\s*=\s*slug\s*=>\s*\{[\s\S]*?alertRegionSelection=slug;[\s\S]*?fetchAirAlert\(\)/.test(html) && /if\(typeof window\.setAlertRegion==="function"\)window\.setAlertRegion\(slug\)/.test(html), "Changing the air-alert region must refresh from the in-memory selection even when localStorage writes fail");
 assert(/const key=JSON\.stringify\(\[item\.date,item\.title,item\.icon,item\.repeatYearly,item\.countAge\]\)/.test(html), "Personal-date import deduplication must use an unambiguous composite key");
-assert(!/FACT_DISPLAY_INTERVAL/.test(html), "Facts must not be held on screen by a fixed five-minute timer");
+assert(/const FACT_DISPLAY_INTERVAL=5\*60\*1000/.test(html), "Fact display interval must be configured to five minutes");
 assert(/const content=\[custom\|\|news,fact\]\.filter\(Boolean\)\.join\("   •   "\)/.test(html), "Custom ticker text must not suppress interesting facts");
 assert(/const active=!!\(!document\.hidden&&cfg\.facts&&latestFactText&&out&&!out\.hidden\)/.test(html) && /const reduced=!!\(\(reducedMotionQuery&&reducedMotionQuery\.matches\)\|\|\(cfg\.customText\|\|""\)\.trim\(\)\)/.test(html), "Facts must continue rotating when custom static ticker text is enabled");
 assert(/const advanceFactAfterPass=\(\)=>/.test(html) && /addEventListener\("animationiteration",\(\)=>\{[\s\S]*?advanceFactAfterPass\(\)/.test(html), "Each fact must advance after exactly one complete ticker pass");

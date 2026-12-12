@@ -43,21 +43,23 @@
         window.matchMedia("(pointer: coarse)").matches);
       var hasTouch = ("ontouchstart" in window) || touchPoints > 0 || coarsePointer;
 
+      var isTvMode = new URLSearchParams(window.location.search).get("tv") === "1" ||
+        /Android TV|GoogleTV|AFT[A-Z]/i.test(ua);
       var ipadLike = /iPad/i.test(ua) ||
         (platform === "MacIntel" && touchPoints > 1);
       var phoneLike = /iPhone|iPod|Android.*Mobile|Windows Phone/i.test(ua);
-      var deviceType = "desktop";
+      var deviceType = isTvMode ? "tv" : "desktop";
 
-      if (phoneLike || (hasTouch && minSide <= 600)) {
-        deviceType = "mobile";
-      } else if (ipadLike || (/Android/i.test(ua) && !phoneLike) ||
-                 (hasTouch && width <= 1200)) {
-        deviceType = "tablet";
+      if (!isTvMode) {
+        if (phoneLike || (hasTouch && minSide <= 600)) {
+          deviceType = "mobile";
+        } else if (ipadLike || (/Android/i.test(ua) && !phoneLike) ||
+                   (hasTouch && width <= 1200)) {
+          deviceType = "tablet";
+        }
       }
 
       var isLandscape = width > height;
-      var isTvMode = new URLSearchParams(window.location.search).get("tv") === "1" ||
-        /Android TV|GoogleTV|AFT[A-Z]/i.test(ua);
       root.classList.toggle("tv-mode", isTvMode);
       if (body) body.classList.toggle("tv-mode", isTvMode);
       var isPwa = !!(window.matchMedia &&
@@ -67,6 +69,7 @@
       root.classList.toggle("device-mobile", deviceType === "mobile");
       root.classList.toggle("device-tablet", deviceType === "tablet");
       root.classList.toggle("device-desktop", deviceType === "desktop");
+      root.classList.toggle("device-tv", deviceType === "tv");
       root.classList.toggle("orientation-landscape", isLandscape);
       root.classList.toggle("orientation-portrait", !isLandscape);
       root.classList.toggle("is-pwa", isPwa);
@@ -75,6 +78,7 @@
         body.classList.toggle("device-mobile", deviceType === "mobile");
         body.classList.toggle("device-tablet", deviceType === "tablet");
         body.classList.toggle("device-desktop", deviceType === "desktop");
+        body.classList.toggle("device-tv", deviceType === "tv");
         body.classList.toggle("orientation-landscape", isLandscape);
         body.classList.toggle("orientation-portrait", !isLandscape);
         body.classList.toggle("is-pwa", isPwa);

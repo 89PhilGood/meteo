@@ -9091,9 +9091,10 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
       max(7px, env(safe-area-inset-left)) !important;
   }
 
-  /* iPhone landscape: keep the clock card's top border fully inside the viewport. */
-  html.device-mobile body {
-    padding-top: max(9px, env(safe-area-inset-top)) !important;
+  /* Move the complete iPhone landscape dashboard grid down, not its contents. */
+  html.device-mobile .dashboard {
+    margin-top: 4px !important;
+    height: calc(100% - 4px) !important;
   }
 
   html.device-mobile .dashboard,
@@ -9112,6 +9113,12 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
     align-content: stretch !important;
     gap: 7px !important;
     overflow: hidden !important;
+  }
+
+  /* Mobile-only override: the whole grid starts 4px lower and gives up 4px of height. */
+  html.device-mobile .dashboard {
+    margin-top: 4px !important;
+    height: calc(100% - 4px) !important;
   }
 
   html.device-mobile .dashboard > .card,

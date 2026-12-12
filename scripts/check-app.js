@@ -262,6 +262,9 @@ const ipadPortraitWeatherFix=html.slice(html.indexOf('<style id="dailyhub-ipad-p
 assert(/@media screen and \(orientation:portrait\) and \(min-width:700px\) and \(max-width:1050px\)/.test(ipadPortraitWeatherFix) && /html\.device-tablet #weatherCard \.weather-primary[\s\S]*?height:auto!important;[\s\S]*?min-height:0!important;/.test(ipadPortraitWeatherFix) && /html\.device-tablet #weatherCard \.weather-layout[\s\S]*?height:auto!important;[\s\S]*?min-height:0!important;/.test(ipadPortraitWeatherFix), "iPad portrait weather content must use intrinsic heights to avoid clipping");
 assert(/@media screen and \(orientation:portrait\) and \(max-width:430px\)[\s\S]*?html\.device-mobile #weatherCard \.weather-city[\s\S]*?white-space:normal!important;[\s\S]*?overflow:visible!important;[\s\S]*?text-overflow:clip!important;/.test(ipadPortraitWeatherFix), "Long weather city names must wrap fully on narrow portrait phones instead of being ellipsized");
 
+assert(/const active=!!\(!document\.hidden&&cfg\.facts&&latestFactText/.test(html), "Reduced-motion fact rotation must not keep a timeout active while the page is hidden");
+assert(/document\.addEventListener\("visibilitychange",\(\)=>\{syncFactPassFallback\(\);if\(!document\.hidden\)/.test(html), "Reduced-motion fact rotation must resynchronize when the page becomes visible again");
+
 const bottomBar = html.slice(html.indexOf('<section class="ticker-card bottom-bar"'), html.indexOf('</section>', html.indexOf('<section class="ticker-card bottom-bar"')) + 10);
 assert(bottomBar.includes('<div class="bottom-bar__left">') && bottomBar.includes('class="ticker-track"') && bottomBar.includes('class="bottom-bar__meta"'), "Bottom status bar must preserve its left, flexible center, and right metadata zones");
 assert(bottomBar.indexOf('id="lastUpdateChip"') < bottomBar.indexOf('id="globalSettingsBtn"'), "Settings button must immediately follow the last-updated chip in the metadata group");

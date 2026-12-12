@@ -214,7 +214,7 @@ jobs:
           filtered = []
           seen = set()
           for item in items:
-              title = re.sub(r"\\s+", " ", str(item.get("title") or "")).strip()
+              title = re.sub(r"\s+", " ", str(item.get("title") or "")).strip()
               raw_date = str(item.get("pubDate") or "").strip()
               try:
                   published = email.utils.parsedate_to_datetime(raw_date)
@@ -230,7 +230,7 @@ jobs:
               cyrillic = re.findall(r"[А-Яа-яІіЇїЄєҐґ]", title)
               if not letters or len(cyrillic) / len(letters) < 0.45:
                   continue
-              title = re.sub(r"\\s*\\|\\s*Kyiv\\. Highlights of the week.*$", "", title, flags=re.IGNORECASE).strip()
+              title = re.sub(r"\s*\|\s*Kyiv\. Highlights of the week.*$", "", title, flags=re.IGNORECASE).strip()
               for suffix in publisher_suffixes:
                   ending = " - " + suffix
                   if title.endswith(ending):

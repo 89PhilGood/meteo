@@ -7956,12 +7956,12 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
    en:["Classic · Classic","Flip · Flip clock","Analog · Arabic numerals","Roman · Roman numerals","Split · Split digits","Studio · Modern panel","Minimal · Minimal"]
   }[cfg.lang];
   $("gsClockStyle").querySelectorAll("option").forEach((opt,i)=>{if(clockStyles[i])opt.textContent=clockStyles[i];});
-  const feeds={
-   uk:["ТСН","Українська правда"],
-   ru:["ТСН","Украинская правда"],
-   en:["TSN","Ukrainska Pravda"]
+  const feedLabels={
+   uk:["Усі джерела","Суспільне","Українська правда","Укрінформ","РБК-Україна","КМДА · Київ","BBC Україна","The Verge"],
+   ru:["Все источники","Суспільне","Украинская правда","Укринформ","РБК-Украина","КГГА · Киев","BBC Украина","The Verge"],
+   en:["All sources","Suspilne","Ukrainska Pravda","Ukrinform","RBC-Ukraine","Kyiv City","BBC News Ukraine","The Verge"]
   }[cfg.lang];
-  $("gsFeed").querySelectorAll("option").forEach((opt,i)=>{if(feeds[i])opt.textContent=feeds[i];});
+  $("gsFeed").querySelectorAll("option").forEach((opt,i)=>{if(feedLabels[i])opt.textContent=feedLabels[i];});
   if(languageChanged){if(window.loadAlertRegions)window.loadAlertRegions();else if(window.fetchAirAlert)window.fetchAirAlert();}
    renderTicker();
    window.dispatchEvent(new Event("meteo-language-change"));
@@ -7969,9 +7969,9 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
   updateTickerMotion();
  };
  const feeds={
-   suspilne:{name:"Суспільне",url:"https://suspilne.media/rss/all.rss"},
+   suspilne:{name:"Суспільне",url:"https://suspilne.media/rss/news.xml"},
    pravda:{name:"Українська правда",url:"https://www.pravda.com.ua/rss/view_news/"},
-   ukrinform:{name:"Укрінформ",url:"https://www.ukrinform.ua/rss/rubric-polytics"},
+   ukrinform:{name:"Укрінформ",url:"https://www.ukrinform.ua/rss/main.xml"},
    rbc:{name:"РБК-Україна",url:"https://www.rbc.ua/static/rss/all.ukr.rss.xml"},
    kyiv:{name:"КМДА",url:"https://kyivcity.gov.ua/rss/"},
    bbc:{name:"BBC Україна",url:"https://feeds.bbci.co.uk/ukrainian/rss.xml"},

@@ -2,6 +2,12 @@ name: Build and verify DailyHub for Android
 
 on:
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: Publish a signed v1.1.0 GitHub release after all checks pass
+        required: false
+        default: false
+        type: boolean
   push:
     paths:
       - 'android-tv/**'
@@ -9,7 +15,7 @@ on:
       - '.github/workflows/android-tv.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   verify-and-build:
@@ -85,6 +91,20 @@ jobs:
           path: android-tv/app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish signed GitHub release
+        if: ${{ env.HAS_SIGNING == 'true' && inputs.publish_release == true }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p release
+          cp android-tv/app/build/outputs/apk/release/app-release.apk release/DailyHub-Android.apk
+          cd release
+          sha256sum DailyHub-Android.apk > SHA256SUMS.txt
+          gh release create v1.1.0 DailyHub-Android.apk SHA256SUMS.txt \
+            --title "DailyHub 1.1.0" \
+            --notes "DailyHub by PhilGood for Android 6.0+, Android TV and Google TV. Includes adaptive phone and TV layouts, daily update checks and user-confirmed APK installation." \
+            --target "$GITHUB_SHA" --latest
 
       - name: Publish build summary
         if: always()

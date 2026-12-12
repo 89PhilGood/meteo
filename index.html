@@ -6397,8 +6397,8 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
       function updateWeatherAtmosphere(current,daily) {
         current=current||{};
         daily=daily||{};
-        const temperature=Number(current.temperature_2m);
-        const tempBand=!Number.isFinite(temperature)?"mild":
+        const temperature=typeof current.temperature_2m==="number"&&Number.isFinite(current.temperature_2m)?current.temperature_2m:null;
+        const tempBand=temperature===null?"mild":
           temperature<=0?"freezing":temperature<10?"cold":temperature<24?"mild":temperature<31?"warm":"hot";
         const nowMinutes=parseIsoTimeToMinutes(current.time);
         const sunriseMinutes=parseIsoTimeToMinutes(Array.isArray(daily.sunrise)?daily.sunrise[0]:null);
@@ -6481,13 +6481,13 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
       };
 
       function parseIsoTimeToMinutes(isoStr) {
-        if (!isoStr || typeof isoStr !== "string" || !isoStr.includes("T")) return null;
-        const timePart = isoStr.split("T")[1];
-        const parts = timePart.split(":");
-        if (parts.length < 2) return null;
-        const h = parseInt(parts[0], 10);
-        const m = parseInt(parts[1], 10);
-        if (Number.isNaN(h) || Number.isNaN(m)) return null;
+        if (typeof isoStr !== "string" || !isoStr.trim()) return null;
+        const timePart = isoStr.trim().includes("T") ? isoStr.trim().split("T").pop() : isoStr.trim();
+        const match = timePart.match(/^(\\d{1,2}):(\\d{2})(?::\\d{2}(?:\\.\\d+)?)?(?:Z|[+-]\\d{2}:?\\d{2})?$/i);
+        if (!match) return null;
+        const h = Number(match[1]);
+        const m = Number(match[2]);
+        if (h > 23 || m > 59) return null;
         return h * 60 + m;
       }
 

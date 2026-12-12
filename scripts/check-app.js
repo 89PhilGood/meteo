@@ -33,7 +33,15 @@ for (const match of html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) postcs
 assert(styleCount >= 5, "Expected application styles to be present");
 assert(/const WEATHER_MODES = \["clear", "night", "partly", "clouds", "fog", "rain", "snow", "storm", "none"\]/.test(html), "Weather mode list must include the dedicated fog atmosphere");
 assert(/if \(code === 45 \|\| code === 48\) return "fog";/.test(html), "Fog weather codes must not be rendered as generic clouds");
-assert(/function updateWeatherAtmosphere\(current,daily\)/.test(html) && /temperature<=0\?"freezing":temperature<10\?"cold":temperature<24\?"mild":temperature<31\?"warm":"hot"/.test(html), "Atmosphere must derive a temperature band from live weather data");
+assert(/function updateWeatherAtmosphere\\(current,daily\\)/.test(html) && /temperature===null\?"mild":/.test(html) && /temperature<=0\\?"freezing":temperature<10\\?"cold":temperature<24\\?"mild":temperature<31\\?"warm":"hot"/.test(html), "Atmosphere must derive a temperature band from valid live weather data and handle missing values");
+const timeParserSource = (html.match(/function parseIsoTimeToMinutes\\(isoStr\\)\\s*\\{[\\s\\S]*?\\n      \\}/) || [])[0];
+assert(timeParserSource, "Solar time parser is missing");
+const parseSolarTime = vm.runInNewContext("(" + timeParserSource + ")");
+assert.strictEqual(parseSolarTime("2026-12-12T07:05"), 425, "Solar time parser must read local ISO timestamps");
+assert.strictEqual(parseSolarTime("07:05"), 425, "Solar time parser must accept time-only values");
+assert.strictEqual(parseSolarTime("2026-12-12T07:05:30+02:00"), 425, "Solar time parser must retain local wall time with seconds and timezone");
+assert.strictEqual(parseSolarTime("25:61"), null, "Solar time parser must reject out-of-range values");
+assert.strictEqual(parseSolarTime(null), null, "Solar time parser must safely handle missing values");
 assert(/Math\.abs\(nowMinutes-sunriseMinutes\)<=55\)dayPhase="dawn"/.test(html) && /Math\.abs\(nowMinutes-sunsetMinutes\)<=55\)dayPhase="dusk"/.test(html), "Atmosphere must distinguish sunrise and sunset transitions using the selected location's solar times");
 assert(/body\.atmosphere-temp-freezing \.weather-atmosphere::before/.test(html) && /body\.atmosphere-temp-hot \.weather-atmosphere::before/.test(html), "Temperature atmosphere lighting styles are missing");
 assert(/body\.atmosphere-time-dawn \.weather-atmosphere::after/.test(html) && /body\.atmosphere-time-night \.weather-atmosphere::after/.test(html), "Time-of-day atmosphere lighting styles are missing");

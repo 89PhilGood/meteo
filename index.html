@@ -7820,7 +7820,7 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
   return true;
  };
  const showNextNewsTitle=()=>{
-  if(document.body.classList.contains("clock-only-mode")||!newsTitles.length)return;
+  if(document.hidden||document.body.classList.contains("clock-only-mode")||!newsTitles.length)return;
   newsTitleIndex=(newsTitleIndex+1)%newsTitles.length;
   latestNewsText=newsTitles[newsTitleIndex];
   renderTicker();
@@ -8973,6 +8973,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
   let lastActivity=Date.now();
   let lastPointerMove=0;
   function updateDim(){
+    if(document.hidden)return;
     const now=new Date();
     const hour=now.getHours();
     const night=hour>=23||hour<7;

@@ -11368,3 +11368,15 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
   html.device-tablet body .card-weather .weather-icon { will-change:auto!important; }
 }
 </style>
+
+<style id="iphone-portrait-clock-optical-centering">
+/* On narrow portrait screens, move the complete clock composition down slightly.
+   Asymmetric vertical padding shifts its visual center without changing card height,
+   type sizes, progress animation, or tablet/desktop layouts. */
+@media screen and (max-width:600px) and (orientation:portrait) {
+  html.device-mobile body .card-clock {
+    padding:20px 14px 8px!important;
+  }
+}
+</style>
+<!-- DailyHub: subtle vertical optical correction for iPhone portrait clock -->

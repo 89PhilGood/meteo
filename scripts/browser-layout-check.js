@@ -81,7 +81,7 @@ function overlap(a, b) {
           viewport: { width: device.width, height: device.height },
           deviceScaleFactor: 1,
           isMobile: device.kind === "phone" || device.kind === "tablet",
-          hasTouch: device.kind !== "desktop",
+          hasTouch: device.kind === "phone" || device.kind === "tablet",
           userAgent: device.ua,
           serviceWorkers: "block"
         });

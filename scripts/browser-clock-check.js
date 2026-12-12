@@ -35,7 +35,9 @@ const devices = [
   { name: "iphone-14-landscape", width: 844, height: 390, ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" },
   { name: "iphone-se-portrait", width: 375, height: 667, ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" },
   { name: "ipad-air-landscape", width: 1180, height: 820, ua: "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" },
-  { name: "ipad-mini-2-landscape", width: 1024, height: 768, ua: "Mozilla/5.0 (iPad; CPU OS 12_5_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/12.1.2 Mobile/15E148 Safari/604.1" }
+  { name: "ipad-mini-2-landscape", width: 1024, height: 768, kind: "tablet", ua: "Mozilla/5.0 (iPad; CPU OS 12_5_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/12.1.2 Mobile/15E148 Safari/604.1" },
+  { name: "desktop-laptop", width: 1366, height: 768, kind: "desktop", ua: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" },
+  { name: "desktop-full-hd", width: 1920, height: 1080, kind: "desktop", ua: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Version/18.0 Safari/605.1.15" }
 ];
 const styles = ["classic", "flip", "analog", "roman", "split", "studio", "minimal"];
 const expected = {
@@ -60,8 +62,8 @@ const expected = {
         const context = await browser.newContext({
           viewport: { width: device.width, height: device.height },
           deviceScaleFactor: 1,
-          isMobile: true,
-          hasTouch: true,
+          isMobile: device.kind === "phone" || device.kind === "tablet",
+          hasTouch: device.kind !== "desktop",
           userAgent: device.ua,
           serviceWorkers: "block",
           reducedMotion: "no-preference"
@@ -276,7 +278,7 @@ const expected = {
     console.error("CLOCK VISUAL / MOTION FAILURES:\n" + failures.join("\n"));
     process.exitCode = 1;
   } else {
-    console.log("All seven clock styles passed on all four device profiles.");
+    console.log("All seven clock styles passed on all phone, tablet, and desktop profiles.");
   }
 })().catch(error => {
   console.error(error);

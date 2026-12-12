@@ -52,7 +52,10 @@ const devices = [
   { name: "ipad-air", width: 1180, height: 820, kind: "tablet", fitViewport: true, ua: "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" },
   { name: "ipad-pro", width: 1366, height: 1024, kind: "tablet", fitViewport: true, ua: "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" },
   { name: "android-tablet", width: 1280, height: 800, kind: "tablet", fitViewport: true, ua: "Mozilla/5.0 (Linux; Android 15; SM-X900) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" },
-  { name: "very-short-landscape", width: 568, height: 240, kind: "phone", fitViewport: true, ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" }
+  { name: "very-short-landscape", width: 568, height: 240, kind: "phone", fitViewport: true, ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" },
+  { name: "desktop-laptop", width: 1366, height: 768, kind: "desktop", orientation: "landscape", fitViewport: true, ua: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" },
+  { name: "desktop-full-hd", width: 1920, height: 1080, kind: "desktop", orientation: "landscape", fitViewport: true, ua: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" },
+  { name: "desktop-compact", width: 1280, height: 800, kind: "desktop", orientation: "landscape", fitViewport: true, ua: "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15" }
 ];
 
 function overlap(a, b) {
@@ -73,8 +76,8 @@ function overlap(a, b) {
         const context = await browser.newContext({
           viewport: { width: device.width, height: device.height },
           deviceScaleFactor: 1,
-          isMobile: true,
-          hasTouch: true,
+          isMobile: device.kind === "phone" || device.kind === "tablet",
+          hasTouch: device.kind !== "desktop",
           userAgent: device.ua,
           serviceWorkers: "block"
         });
@@ -229,7 +232,7 @@ function overlap(a, b) {
           };
         }, baselinePageHeight);
 
-        const expectedClass = device.kind === "phone" ? "device-mobile" : "device-tablet";
+        const expectedClass = device.kind === "phone" ? "device-mobile" : device.kind === "desktop" ? "device-desktop" : "device-tablet";
         if (!metrics.htmlClasses.includes(expectedClass)) failures.push(device.name+"/"+marketView+": wrong device class "+metrics.htmlClasses);
         const expectedOrientation = device.orientation || "landscape";
         if (!metrics.htmlClasses.includes("orientation-"+expectedOrientation)) failures.push(device.name+"/"+marketView+": "+expectedOrientation+" class missing");

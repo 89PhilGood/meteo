@@ -32,6 +32,7 @@ public final class MainActivity extends Activity {
     private final Handler mainHandler = new Handler();
     private boolean isAndroidTv;
     private boolean pageLoaded;
+    private boolean mainFrameHttpError;
     private final Runnable loadTimeout = () -> { if (!pageLoaded) showLoadError(); };
 
     @Override protected void onCreate(Bundle state) {
@@ -105,11 +106,13 @@ public final class MainActivity extends Activity {
             @Override public void onPageStarted(WebView v, String url, android.graphics.Bitmap favicon) {
                 errorPanel.setVisibility(View.GONE);
                 pageLoaded = false;
+                mainFrameHttpError = false;
                 mainHandler.removeCallbacks(loadTimeout);
                 mainHandler.postDelayed(loadTimeout, 30000);
             }
 
             @Override public void onPageFinished(WebView v, String url) {
+                if (mainFrameHttpError) { showLoadError(); return; }
                 errorPanel.setVisibility(View.GONE);
                 pageLoaded = true;
                 mainHandler.removeCallbacks(loadTimeout);
@@ -123,7 +126,10 @@ public final class MainActivity extends Activity {
 
             @Override public void onReceivedHttpError(WebView v, WebResourceRequest request,
                                                        android.webkit.WebResourceResponse response) {
-                if (request.isForMainFrame() && response.getStatusCode() >= 400) showLoadError();
+                if (request.isForMainFrame() && response.getStatusCode() >= 400) {
+                    mainFrameHttpError = true;
+                    showLoadError();
+                }
             }
         });
         view.setWebChromeClient(new WebChromeClient());

@@ -8081,14 +8081,16 @@ html[data-clock-style="studio"] .card-clock .clock-progress-wrap {
    try{
     requestTimeout=setTimeout(()=>controller.abort(),18000);
     const results=await Promise.all(selected.map(async key=>{
-     const source=feeds[key];
-     const url="https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(source.url);
-     const response=await fetch(url,{cache:"no-store",signal:controller.signal});
-     if(!response.ok)throw new Error(key+" RSS proxy "+response.status);
-     const data=await response.json();
-     if(data.status==="error"||!Array.isArray(data.items))throw new Error(key+" RSS invalid");
-     return {status:"fulfilled",items:data.items.map(item=>({title:item.title||"",pubDate:item.pubDate||""}))};
-    }).catch(error=>({status:"rejected",error})));
+     try{
+      const source=feeds[key];
+      const url="https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(source.url);
+      const response=await fetch(url,{cache:"no-store",signal:controller.signal});
+      if(!response.ok)throw new Error(key+" RSS proxy "+response.status);
+      const data=await response.json();
+      if(data.status==="error"||!Array.isArray(data.items))throw new Error(key+" RSS invalid");
+      return {status:"fulfilled",items:data.items.map(item=>({title:item.title||"",pubDate:item.pubDate||""}))};
+     }catch(error){return {status:"rejected",error};}
+    }));
     if(requestId!==newsRequestId)return;
     const now=Date.now(),seen=new Set(),combined=[];
     results.forEach(result=>{

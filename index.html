@@ -11977,6 +11977,73 @@ html.tv-mode button,html.tv-mode [role="button"],html.tv-mode [onclick]{
 
 
 
+<style id="dailyhub-final-layout-override">
+/* Last-resort cascade lock: separate all dashboard cards and keep fixed-height landscape canvases. */
+@media screen and (min-width:1100px) {
+  html:not(.tv-mode),html:not(.tv-mode) body {height:100%!important;min-height:0!important;overflow:hidden!important;}
+  html:not(.tv-mode) body {height:100vh!important;height:100dvh!important;padding:12px clamp(14px,1.6vw,26px)!important;box-sizing:border-box!important;}
+  html:not(.tv-mode) body .dashboard {
+    display:grid!important;width:100%!important;max-width:1680px!important;
+    height:calc(100vh - 24px)!important;height:calc(100dvh - 24px)!important;
+    min-height:0!important;max-height:none!important;
+    grid-template-columns:repeat(12,minmax(0,1fr))!important;
+    grid-template-rows:minmax(0,1fr) minmax(0,1fr) 44px!important;
+    grid-auto-flow:row!important;gap:clamp(10px,1vw,16px)!important;
+    overflow:hidden!important;
+  }
+  html:not(.tv-mode) body .dashboard>.card-clock {grid-column:1/span 5!important;grid-row:1!important;}
+  html:not(.tv-mode) body .dashboard>.card-weather {grid-column:6/span 7!important;grid-row:1!important;}
+  html:not(.tv-mode) body .dashboard>.card-calendar {grid-column:1/span 6!important;grid-row:2!important;}
+  html:not(.tv-mode) body .dashboard>.card-finance {grid-column:7/span 3!important;grid-row:2!important;}
+  html:not(.tv-mode) body .dashboard>.card-fuel {grid-column:10/span 3!important;grid-row:2!important;}
+  html:not(.tv-mode) body .dashboard>.card {min-width:0!important;min-height:0!important;height:100%!important;overflow:hidden!important;}
+  html:not(.tv-mode) body .dashboard>.ticker-card {grid-column:1/-1!important;grid-row:3!important;}
+}
+/* 4:3 iPad mini landscape: 2 top cards, calendar spanning two lower rows, finance and fuel stacked. */
+@media screen and (orientation:landscape) and (min-width:900px) and (max-width:1099px) and (min-height:650px) and (max-height:850px) {
+  html.device-tablet,html.device-tablet body {height:100%!important;min-height:0!important;overflow:hidden!important;}
+  html.device-tablet body {height:100vh!important;padding:8px!important;box-sizing:border-box!important;}
+  html.device-tablet body .dashboard {
+    display:grid!important;width:100%!important;height:calc(100vh - 16px)!important;
+    min-height:0!important;max-height:none!important;overflow:hidden!important;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    grid-template-rows:minmax(0,1.15fr) minmax(0,.9fr) minmax(0,.9fr) 38px!important;
+    grid-auto-flow:row!important;gap:8px!important;
+  }
+  html.device-tablet body .dashboard>.card {min-width:0!important;min-height:0!important;height:100%!important;max-height:none!important;overflow:hidden!important;}
+  html.device-tablet body .dashboard>.card-clock {grid-column:1!important;grid-row:1!important;}
+  html.device-tablet body .dashboard>.card-weather {grid-column:2!important;grid-row:1!important;}
+  html.device-tablet body .dashboard>.card-calendar {grid-column:1!important;grid-row:2/span 2!important;}
+  html.device-tablet body .dashboard>.card-finance {grid-column:2!important;grid-row:2!important;}
+  html.device-tablet body .dashboard>#fuelCard {
+    display:flex!important;grid-column:2!important;grid-row:3!important;
+    min-height:0!important;height:100%!important;max-height:none!important;
+    padding:9px!important;gap:4px!important;justify-content:flex-start!important;overflow:hidden!important;
+  }
+  html.device-tablet body .dashboard>.ticker-card {grid-column:1/-1!important;grid-row:4!important;}
+  html.device-tablet body #fuelCard .fuel-head {gap:2px!important;min-height:0!important;}
+  html.device-tablet body #fuelCard .section-label {font-size:10px!important;line-height:1.1!important;}
+  html.device-tablet body #fuelCard .fuel-sub,
+  html.device-tablet body #fuelCard .fuel-favorites-heading,
+  html.device-tablet body #fuelCard .fuel-updated {font-size:8px!important;line-height:1.1!important;}
+  html.device-tablet body #fuelCard .fuel-favorite-list,
+  html.device-tablet body #fuelCard .fuel-network-list {min-height:0!important;max-height:none!important;overflow:hidden!important;}
+}
+/* Palette validation and actual button border must use the same active accent. */
+html[data-theme] #globalSettingsBtn.bottom-bar__settings-btn,
+html[data-theme] #globalSettingsBtn.bottom-bar__settings-btn:hover,
+html[data-theme] #globalSettingsBtn.bottom-bar__settings-btn:focus,
+html[data-theme] #globalSettingsBtn.bottom-bar__settings-btn:focus-visible {
+  border:1px solid var(--accent)!important;
+  border-top:1px solid var(--accent)!important;
+  color:var(--accent)!important;
+  outline:2px solid var(--accent)!important;
+  outline-offset:2px!important;
+}
+html[data-theme] #globalSettingsBtn.bottom-bar__settings-btn .settings-icon {
+  color:var(--accent)!important;stroke:var(--accent)!important;
+}
+</style>
 </body>
 </html>
 

@@ -13211,4 +13211,50 @@ html:not(.tv-mode) body #fuelCard.market-hidden {display:none!important;}
 @media(prefers-reduced-motion:reduce){#weatherCard *{animation:none!important;transition:none!important}}
 
 #weatherCard .dh-weather-feels{margin-top:5px;font-size:clamp(11px,1vw,14px);line-height:1.2;color:var(--text-muted)}
+
+/* Final weather shell flow: keep every section in its own grid row. */
+html body #weatherCard .dh-weather-shell{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:auto minmax(0,1fr) auto auto auto!important;
+  align-content:stretch!important;
+  align-items:stretch!important;
+  justify-content:stretch!important;
+  gap:clamp(4px,.8vh,9px)!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:100%!important;
+  overflow:hidden!important;
+}
+html body #weatherCard .dh-weather-topline,
+html body #weatherCard .dh-weather-hero,
+html body #weatherCard .dh-weather-metrics,
+html body #weatherCard .dh-weather-astronomy,
+html body #weatherCard .dh-weather-bottom{
+  position:relative!important;
+  inset:auto!important;
+  transform:none!important;
+  grid-column:1!important;
+  margin:0!important;
+  min-width:0!important;
+  align-self:stretch!important;
+}
+html body #weatherCard .dh-weather-topline{grid-row:1!important;min-height:16px!important;}
+html body #weatherCard .dh-weather-hero{grid-row:2!important;min-height:0!important;max-height:none!important;overflow:hidden!important;}
+html body #weatherCard .dh-weather-metrics{grid-row:3!important;}
+html body #weatherCard .dh-weather-astronomy{grid-row:4!important;align-self:stretch!important;}
+html body #weatherCard .dh-weather-bottom{grid-row:5!important;min-height:0!important;}
+@media (orientation:landscape) and (max-height:560px){
+ html body #weatherCard .dh-weather-shell{grid-template-rows:auto minmax(34px,1fr) auto auto auto!important;gap:3px!important;}
+ html body #weatherCard .dh-weather-topline{min-height:12px!important;}
+ html body #weatherCard .dh-weather-hero{min-height:0!important;}
+ html body #weatherCard .dh-weather-metric{padding:4px 2px!important;}
+ html body #weatherCard .dh-weather-astronomy>*{padding:4px 3px!important;}
+ html body #weatherCard .dh-weather-bottom{padding:4px!important;}
+}
+@media (orientation:landscape) and (max-height:340px){
+ html body #weatherCard .dh-weather-shell{grid-template-rows:auto minmax(26px,1fr) auto auto auto!important;gap:2px!important;}
+ html body #weatherCard .dh-weather-hero{min-height:0!important;}
+ html body #weatherCard .dh-weather-bottom{padding:3px!important;}
+}
 </style>

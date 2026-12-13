@@ -130,7 +130,7 @@ jobs:
           sha256sum DailyHub-Android.apk > SHA256SUMS.txt
           gh release create "$TAG" DailyHub-Android.apk SHA256SUMS.txt \
             --title "DailyHub $VERSION_NAME" \
-            --notes "DailyHub by PhilGood for Android 6.0+, Android TV and Google TV. Includes adaptive phone and TV layouts, daily update checks and user-confirmed APK installation. Version code: $VERSION_CODE." \
+            --notes "DailyHub by PhilGood for Android 6.0+, Android TV and Google TV. Includes adaptive phone and TV layouts, 24-hour update checks, SHA-256 APK verification and user-confirmed installation. Version code: $VERSION_CODE." \
             --target "$GITHUB_SHA" --latest
 
       - name: Publish build summary

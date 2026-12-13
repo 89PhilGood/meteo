@@ -33,7 +33,9 @@ public final class NavigationPolicy {
 
         String host = uri.getHost();
         if (host == null) return Decision.BLOCKED;
-        String path = uri.getPath() == null ? "" : uri.getPath();
+        // Normalize dot segments before checking the path. Otherwise a URL such as
+        // /meteo/../other could be misclassified as an internal dashboard page.
+        String path = uri.normalize().getPath() == null ? "" : uri.normalize().getPath();
         boolean trustedPort = uri.getPort() == -1 || ("https".equals(scheme) && uri.getPort() == 443);
         boolean trustedDashboard = "https".equals(scheme)
                 && DASHBOARD_HOST.equals(host.toLowerCase(Locale.ROOT))

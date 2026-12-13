@@ -9303,12 +9303,6 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
   $("gsFuelTypeLabel").textContent=en?"Fuel type":ru?"Вид топлива":"Вид пального";
   $("gsFuelNetworksLabel").textContent=en?"Show fuel station brands":ru?"Показывать сети АЗС":"Показувати мережі АЗС";
   $("gsFuelStationsTitle").textContent=en?"Choose individual stations":ru?"Выбрать отдельные АЗС":"Обрати окремі АЗС";
-   function updateLabels(){
-  const ru=isRu(),en=readSettings().lang==="en";
-  $("gsFuelSettingsTitle").textContent=en?"Fuel settings":ru?"Настройки топлива":"Налаштування пального";
-  $("gsFuelTypeLabel").textContent=en?"Fuel type":ru?"Вид топлива":"Вид пального";
-  $("gsFuelNetworksLabel").textContent=en?"Show fuel station brands":ru?"Показывать сети АЗС":"Показувати мережі АЗС";
-  $("gsFuelStationsTitle").textContent=en?"Choose individual stations":ru?"Выбрать отдельные АЗС":"Обрати окремі АЗС";
   $("gsFuelFindStations").textContent=en?"Find stations near weather location":ru?"Найти АЗС возле города погоды":"Знайти АЗС біля міста погоди";
   $("gsFuelStationSearch").placeholder=en?"Search by name or address":ru?"Поиск по названию или адресу":"Пошук за назвою або адресою";
   $("gsFuelStationSearch").setAttribute("aria-label",en?"Search fuel stations by name or address":ru?"Поиск АЗС по названию или адресу":"Пошук АЗС за назвою або адресою");

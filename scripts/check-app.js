@@ -165,7 +165,8 @@ assert(/setInterval\(fetchAirAlert,\s*60\s*\*\s*1000\)/.test(alertPollingSection
 assert(/document\.addEventListener\("visibilitychange",\s*function\s*\(\)\s*\{\s*if\s*\(!document\.hidden\)\s*\{[\s\S]*?refreshAllData\(true\)/.test(html), "Dashboard data must refresh when the page becomes visible");
 assert(/window\.addEventListener\("online",\s*\(\)\s*=>\s*refreshAllData\(true\)\)/.test(html), "Dashboard weather and rates must retry after network connectivity returns");
 const fuelStart=html.indexOf("/* Fuel prices, nearby stations and local favorites */");
-const fuelEnd=html.indexOf("<script>\\n(function(){\\n  let lastCalendarDate",fuelStart);
+const nextClockInit=html.indexOf("let lastCalendarDate",fuelStart);
+const fuelEnd=nextClockInit>=0?html.lastIndexOf("<script>",nextClockInit):-1;
 assert(fuelStart>=0 && fuelEnd>fuelStart, "Fuel module boundaries must remain detectable");
 const fuelModule=html.slice(fuelStart,fuelEnd);
 assert(/async function loadPrices\(\)\{\s*if\(document\.hidden\|\|document\.body\.classList\.contains\("clock-only-mode"\)\)return;/.test(fuelModule) && /async function loadStations\(force=false\)\{\s*if\(document\.hidden\|\|document\.body\.classList\.contains\("clock-only-mode"\)\)return;/.test(fuelModule), "Fuel requests must run independently of market view while respecting hidden and clock-only states");

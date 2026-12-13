@@ -7015,35 +7015,37 @@ html body #weatherCard #moonPhaseIllumination {
         /* Reserve stable cells for the phase name and illumination on narrow screens. */
         const moonRow = document.getElementById("weatherMoonPhase");
         if (moonRow) {
-          const compact = window.matchMedia && window.matchMedia("(max-width:1050px)").matches;
+          const shortLandscape = !!(window.matchMedia && window.matchMedia("(orientation:landscape) and (max-height:560px)").matches);
           const setImportant = (element, styles) => {
             Object.keys(styles).forEach(property => element.style.setProperty(property.replace(/[A-Z]/g, letter => "-" + letter.toLowerCase()), styles[property], "important"));
           };
           setImportant(moonRow, {
             display:"grid",
-            gridTemplateColumns:"20px minmax(0,1fr)",
-            gridTemplateRows:"auto auto",
+            gridTemplateColumns:shortLandscape ? "17px minmax(0,1fr)" : "20px minmax(0,1fr)",
+            gridTemplateRows:shortLandscape ? "auto" : "auto auto",
             alignItems:"center",
             justifyContent:"stretch",
-            gap:"3px 7px",
+            gap:shortLandscape ? "0px 5px" : "3px 7px",
             width:"100%",
             minWidth:"0",
             boxSizing:"border-box"
           });
-          setImportant(icon, {gridColumn:"1",gridRow:"1 / 3",width:"20px",minWidth:"20px"});
+          setImportant(icon, {
+            gridColumn:"1",gridRow:shortLandscape ? "1" : "1 / 3",
+            width:shortLandscape ? "17px" : "20px",minWidth:shortLandscape ? "17px" : "20px"
+          });
           setImportant(name, {
             gridColumn:"2",gridRow:"1",display:"block",width:"100%",minWidth:"0",maxWidth:"none",
-            fontSize:"calc(10px * var(--ui-scale,1))",lineHeight:"1.2",
-            whiteSpace:"normal",overflow:"visible",textOverflow:"clip",overflowWrap:"break-word",wordBreak:"normal"
+            fontSize:shortLandscape ? "7px" : "calc(10px * var(--ui-scale,1))",
+            lineHeight:shortLandscape ? "8px" : "1.2",
+            whiteSpace:shortLandscape ? "nowrap" : "normal",overflow:"visible",textOverflow:"clip",
+            overflowWrap:shortLandscape ? "normal" : "break-word",wordBreak:"normal"
           });
-          setImportant(illumination, {
-            gridColumn:"2",
-            gridRow:"2",
-            justifySelf:"start",
-            margin:"0",
-            fontSize:"calc(9px * var(--ui-scale,1))",
-            lineHeight:"1.1",
-            whiteSpace:"nowrap"
+          setImportant(illumination, shortLandscape ? {
+            display:"none"
+          } : {
+            display:"block",gridColumn:"2",gridRow:"2",justifySelf:"start",margin:"0",
+            fontSize:"calc(9px * var(--ui-scale,1))",lineHeight:"1.1",whiteSpace:"nowrap"
           });
         }
       }

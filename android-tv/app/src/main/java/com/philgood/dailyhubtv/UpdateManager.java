@@ -35,7 +35,7 @@ public final class UpdateManager {
             "https://github.com/89PhilGood/meteo/releases/download/";
     private static final String APK_ASSET_NAME = "DailyHub-Android.apk";
     private static final String APK_MIME = "application/vnd.android.package-archive";
-    private static final long CHECK_INTERVAL_MS = 24L * 60L * 60L * 1000L;
+    private static final long CHECK_INTERVAL_MS = 6L * 60L * 60L * 1000L;
 
     private final Activity activity;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
@@ -159,6 +159,7 @@ public final class UpdateManager {
                 connection.setReadTimeout(8000);
                 connection.setRequestProperty("Accept", "application/vnd.github+json");
                 connection.setRequestProperty("User-Agent", "DailyHub-Android");
+                connection.setRequestProperty("Cache-Control", "no-cache");
                 if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) return;
 
                 StringBuilder response = new StringBuilder();
@@ -176,11 +177,14 @@ public final class UpdateManager {
                 String assetUrl = apkAsset == null ? "" : apkAsset.optString("browser_download_url", "");
                 String digest = apkAsset == null ? "" : apkAsset.optString("digest", "");
 
+                // Only throttle after GitHub returned a complete, usable release record.
+                // A malformed/partial response must be retried on the next app launch.
+                if (tag.isEmpty() || !assetUrl.startsWith(RELEASE_ASSET_PREFIX)
+                        || !ApkIntegrity.isValidSha256Digest(digest)) return;
+
                 preferences.edit().putLong("last_successful_check", System.currentTimeMillis()).apply();
 
-                if (!tag.isEmpty() && assetUrl.startsWith(RELEASE_ASSET_PREFIX)
-                        && ApkIntegrity.isValidSha256Digest(digest)
-                        && compareVersions(tag, currentVersion) > 0) {
+                if (compareVersions(tag, currentVersion) > 0) {
                     String version = tag.replaceFirst("^[vV]", "");
                     mainHandler.post(() -> offerUpdate(version, assetUrl, digest));
                 }

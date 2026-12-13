@@ -6325,6 +6325,61 @@ html.device-tablet .card-weather .weather-moon-item #moonPhaseIllumination {
   margin:0!important;white-space:nowrap!important;
 }
 </style>
+<style id="dailyhub-final-grid-all-cards">
+/* Distinct desktop columns: calendar, exchange rates and fuel must never occupy the same grid cell. */
+@media screen and (min-width:1100px) {
+  html:not(.tv-mode) body .dashboard {
+    grid-template-columns:repeat(12,minmax(0,1fr))!important;
+  }
+  html:not(.tv-mode) body .dashboard>.card-calendar {
+    grid-column:1 / span 6!important;grid-row:2!important;
+  }
+  html:not(.tv-mode) body .dashboard>.card-finance {
+    grid-column:7 / span 3!important;grid-row:2!important;
+  }
+  html:not(.tv-mode) body .dashboard>.card-fuel {
+    grid-column:10 / span 3!important;grid-row:2!important;
+  }
+}
+/* Legacy 4:3 iPads: reserve separate stacked cells for finance and fuel. */
+@media screen and (orientation:landscape) and (min-width:900px) and (max-width:1099px) and (min-height:650px) and (max-height:850px) {
+  html.device-tablet body .dashboard {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    grid-template-rows:minmax(0,1.15fr) minmax(0,.9fr) minmax(0,.9fr) 38px!important;
+    grid-auto-flow:row!important;
+    gap:8px!important;
+  }
+  html.device-tablet body .dashboard>.card-clock {grid-column:1!important;grid-row:1!important;}
+  html.device-tablet body .dashboard>.card-weather {grid-column:2!important;grid-row:1!important;}
+  html.device-tablet body .dashboard>.card-calendar {grid-column:1!important;grid-row:2 / span 2!important;}
+  html.device-tablet body .dashboard>.card-finance {grid-column:2!important;grid-row:2!important;}
+  html.device-tablet body .dashboard>.card-fuel {
+    grid-column:2!important;grid-row:3!important;
+    min-height:0!important;height:100%!important;max-height:none!important;
+    padding:10px!important;gap:5px!important;overflow:hidden!important;
+    justify-content:flex-start!important;
+  }
+  html.device-tablet body .dashboard>.ticker-card {grid-column:1 / -1!important;grid-row:4!important;}
+  html.device-tablet body .card-fuel .fuel-head {gap:3px!important;min-height:0!important;}
+  html.device-tablet body .card-fuel .section-label {font-size:11px!important;line-height:1.15!important;}
+  html.device-tablet body .card-fuel .fuel-sub,
+  html.device-tablet body .card-fuel .fuel-favorites-heading,
+  html.device-tablet body .card-fuel .fuel-updated {font-size:9px!important;line-height:1.15!important;}
+  html.device-tablet body .card-fuel .fuel-favorite-list,
+  html.device-tablet body .card-fuel .fuel-network-list {min-height:0!important;overflow:hidden!important;}
+}
+/* Gear outline and border are deliberately tied to the selected accent, not a stale chip tint. */
+html[data-theme] #globalSettingsBtn.bottom-bar__settings-btn {
+  border:1px solid var(--accent)!important;
+  border-top-color:var(--accent)!important;
+  color:var(--accent)!important;
+  outline:2px solid var(--accent)!important;
+  outline-offset:2px!important;
+}
+html[data-theme] #globalSettingsBtn.bottom-bar__settings-btn .settings-icon {
+  color:var(--accent)!important;stroke:var(--accent)!important;
+}
+</style>
 </head>
 <body class="weather-snow">
   <div class="weather-layer" id="weatherLayer" aria-hidden="true">

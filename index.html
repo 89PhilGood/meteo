@@ -13667,4 +13667,26 @@ html:not(.tv-mode) body #fuelCard.market-hidden {display:none!important;}
       html body #weatherCard #moonPhaseIllumination {display:none!important;}
       html body #weatherCard .dh-weather-forecast {display:none!important;}
     }
+
+    /* Keep the weather update timestamp inside the header on narrow screens.
+       Long diagnostic/provider text must shrink and ellipsize, never push outside. */
+    html body #weatherCard .dh-weather-topline > .weather-updated,
+    html body #weatherCard .dh-weather-topline .weather-updated {
+      display:block!important;
+      flex:0 1 42%!important;
+      width:auto!important;
+      min-width:0!important;
+      max-width:42%!important;
+      overflow:hidden!important;
+      white-space:nowrap!important;
+      text-overflow:ellipsis!important;
+      word-break:normal!important;
+      overflow-wrap:normal!important;
+      box-sizing:border-box!important;
+    }
+    @media screen and (orientation:landscape) and (max-height:600px) and (max-width:1100px) {
+      html body #weatherCard .dh-weather-topline .weather-updated {
+        flex-basis:35%!important;max-width:35%!important;
+      }
+    }
 </style>

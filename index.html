@@ -12404,3 +12404,32 @@ html:not(.tv-mode) body #fuelCard.market-hidden {display:none!important;}
   }
 }
 </style>
+
+
+<style id="dailyhub-fuel-landscape-density">
+/* Keep fuel prices and station names visible in short landscape cards without clipping. */
+@media screen and (orientation:landscape) and (min-width:1100px) and (max-height:1000px) {
+  html:not(.tv-mode) body #fuelCard {
+    justify-content:flex-start!important;
+    gap:3px!important;
+    padding:10px 12px!important;
+    min-height:0!important;
+  }
+  html:not(.tv-mode) body #fuelCard .fuel-head {flex:0 0 auto!important;gap:4px!important;}
+  html:not(.tv-mode) body #fuelCard .fuel-head .section-label {font-size:11px!important;letter-spacing:.06em!important;}
+  html:not(.tv-mode) body #fuelCard .fuel-main {font-size:clamp(22px,2vw,28px)!important;line-height:1!important;margin-top:2px!important;}
+  html:not(.tv-mode) body #fuelCard .fuel-sub {font-size:10px!important;line-height:1.1!important;margin-top:1px!important;}
+  html:not(.tv-mode) body #fuelCard .fuel-favorites-heading {font-size:9px!important;line-height:1.1!important;margin:2px 0!important;}
+  html:not(.tv-mode) body #fuelCard .fuel-favorite-list {gap:2px!important;max-height:30px!important;overflow:hidden!important;}
+  html:not(.tv-mode) body #fuelCard .fuel-favorite-card {min-height:0!important;padding:2px 5px!important;}
+  html:not(.tv-mode) body #fuelCard .fuel-favorite-name {font-size:9px!important;line-height:1.1!important;}
+  html:not(.tv-mode) body #fuelCard .fuel-favorite-price {font-size:11px!important;line-height:1.1!important;}
+  html:not(.tv-mode) body #fuelCard .fuel-network-list {gap:2px!important;margin-top:2px!important;min-height:0!important;}
+  html:not(.tv-mode) body #fuelCard .fuel-network-card {padding:3px 6px!important;border-radius:7px!important;}
+  html:not(.tv-mode) body #fuelCard .fuel-network-row {min-height:0!important;line-height:1.05!important;font-size:10px!important;}
+  html:not(.tv-mode) body #fuelCard .fuel-network-name {font-size:10px!important;line-height:1.05!important;}
+  html:not(.tv-mode) body #fuelCard .fuel-network-price {font-size:12px!important;line-height:1.05!important;}
+  html:not(.tv-mode) body #fuelCard .fuel-network-meta {font-size:8px!important;line-height:1.05!important;margin-left:24px!important;padding-top:1px!important;}
+  html:not(.tv-mode) body #fuelCard .fuel-updated {font-size:8px!important;line-height:1.05!important;margin-top:1px!important;}
+}
+</style>

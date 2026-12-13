@@ -46,6 +46,9 @@ public final class UpdateManager {
     private Uri pendingInstallUri;
     private boolean receiverRegistered;
     private boolean destroyed;
+    private boolean verificationInProgress;
+    private Uri verifyingUri;
+    private String pendingDigest = "";
 
     private final Runnable dailyCheck = new Runnable() {
         @Override public void run() {
@@ -68,8 +71,8 @@ public final class UpdateManager {
                 }
                 int status = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
                 if (status == DownloadManager.STATUS_SUCCESSFUL) {
-                    pendingInstallUri = downloadManager.getUriForDownloadedFile(completedId);
-                    if (pendingInstallUri != null) installPendingUpdate(true);
+                    Uri downloaded = downloadManager.getUriForDownloadedFile(completedId);
+                    if (downloaded != null) verifyDownloadedUpdate(downloaded, true);
                     else showToast("Файл обновления не найден");
                 } else {
                     int reason = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON));
@@ -86,6 +89,7 @@ public final class UpdateManager {
         this.downloadManager = (DownloadManager) activity.getSystemService(Context.DOWNLOAD_SERVICE);
         this.preferences = activity.getSharedPreferences("dailyhub_updates", Context.MODE_PRIVATE);
         this.downloadId = preferences.getLong("download_id", -1L);
+        this.pendingDigest = preferences.getString("download_sha256", "");
     }
 
     @SuppressLint("UnspecifiedRegisterReceiverFlag")
@@ -110,10 +114,12 @@ public final class UpdateManager {
                 if (cursor != null && cursor.moveToFirst()) {
                     int status = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
                     if (status == DownloadManager.STATUS_SUCCESSFUL) {
-                        pendingInstallUri = downloadManager.getUriForDownloadedFile(downloadId);
+                        Uri downloaded = downloadManager.getUriForDownloadedFile(downloadId);
+                        if (downloaded != null) verifyDownloadedUpdate(downloaded, false);
                     } else if (status == DownloadManager.STATUS_FAILED) {
                         downloadId = -1L;
-                        preferences.edit().remove("download_id").apply();
+                        preferences.edit().remove("download_id").remove("download_sha256").apply();
+                        pendingDigest = "";
                         showToast("Не удалось загрузить обновление");
                     }
                 }
@@ -126,15 +132,22 @@ public final class UpdateManager {
 
     private void checkForUpdates() {
         if (destroyed) return;
+        long lastCheck = preferences.getLong("last_successful_check", 0L);
+        long now = System.currentTimeMillis();
+        if (lastCheck > 0L && now >= lastCheck && now - lastCheck < CHECK_INTERVAL_MS) return;
         networkExecutor.execute(() -> {
             HttpURLConnection connection = null;
             try {
+                long previousCheck = preferences.getLong("last_successful_check", 0L);
+                long checkNow = System.currentTimeMillis();
+                if (previousCheck > 0L && checkNow >= previousCheck
+                        && checkNow - previousCheck < CHECK_INTERVAL_MS) return;
                 connection = (HttpURLConnection) new URL(RELEASE_API).openConnection();
                 connection.setRequestMethod("GET");
                 connection.setConnectTimeout(8000);
                 connection.setReadTimeout(8000);
                 connection.setRequestProperty("Accept", "application/vnd.github+json");
-                connection.setRequestProperty("User-Agent", "DailyHub-Android/1.1.2");
+                connection.setRequestProperty("User-Agent", "DailyHub-Android");
                 if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) return;
 
                 StringBuilder response = new StringBuilder();
@@ -148,15 +161,17 @@ public final class UpdateManager {
                 String tag = release.optString("tag_name", "");
                 String currentVersion = activity.getPackageManager()
                         .getPackageInfo(activity.getPackageName(), 0).versionName;
-                String assetUrl = findApkAsset(release.optJSONArray("assets"));
+                JSONObject apkAsset = findApkAsset(release.optJSONArray("assets"));
+                String assetUrl = apkAsset == null ? "" : apkAsset.optString("browser_download_url", "");
+                String digest = apkAsset == null ? "" : apkAsset.optString("digest", "");
 
-                activity.getSharedPreferences("dailyhub_updates", Context.MODE_PRIVATE)
-                        .edit().putLong("last_successful_check", System.currentTimeMillis()).apply();
+                preferences.edit().putLong("last_successful_check", System.currentTimeMillis()).apply();
 
-                if (!tag.isEmpty() && !assetUrl.isEmpty()
+                if (!tag.isEmpty() && assetUrl.startsWith(RELEASE_ASSET_PREFIX)
+                        && ApkIntegrity.isValidSha256Digest(digest)
                         && compareVersions(tag, currentVersion) > 0) {
                     String version = tag.replaceFirst("^[vV]", "");
-                    mainHandler.post(() -> offerUpdate(version, assetUrl));
+                    mainHandler.post(() -> offerUpdate(version, assetUrl, digest));
                 }
             } catch (Exception ignored) {
                 // Update checks are optional and must never interrupt dashboard startup.
@@ -166,15 +181,13 @@ public final class UpdateManager {
         });
     }
 
-    private String findApkAsset(JSONArray assets) {
-        if (assets == null) return "";
+    private JSONObject findApkAsset(JSONArray assets) {
+        if (assets == null) return null;
         for (int i = 0; i < assets.length(); i++) {
             JSONObject asset = assets.optJSONObject(i);
-            if (asset == null || !APK_ASSET_NAME.equals(asset.optString("name"))) continue;
-            String url = asset.optString("browser_download_url", "");
-            return url.startsWith(RELEASE_ASSET_PREFIX) ? url : "";
+            if (asset != null && APK_ASSET_NAME.equals(asset.optString("name"))) return asset;
         }
-        return "";
+        return null;
     }
 
     private static int compareVersions(String remote, String local) {
@@ -195,17 +208,17 @@ public final class UpdateManager {
         catch (Exception ignored) { return 0; }
     }
 
-    private void offerUpdate(String version, String url) {
+    private void offerUpdate(String version, String url, String digest) {
         if (destroyed || activity.isFinishing() || activity.isDestroyed()) return;
         new AlertDialog.Builder(activity)
                 .setTitle("Доступна новая версия DailyHub")
                 .setMessage("Версия " + version + ". Скачать и установить обновление?")
                 .setNegativeButton("Позже", (dialog, which) -> dialog.dismiss())
-                .setPositiveButton("Обновить", (dialog, which) -> downloadUpdate(version, url))
+                .setPositiveButton("Обновить", (dialog, which) -> downloadUpdate(version, url, digest))
                 .show();
     }
 
-    private void downloadUpdate(String version, String url) {
+    private void downloadUpdate(String version, String url, String digest) {
         try {
             if (downloadManager == null) throw new IllegalStateException("Download service unavailable");
             DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
@@ -215,12 +228,57 @@ public final class UpdateManager {
             request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
             request.setDestinationInExternalFilesDir(activity, Environment.DIRECTORY_DOWNLOADS,
                     "dailyhub-update-" + version + ".apk");
+            if (!ApkIntegrity.isValidSha256Digest(digest)) {
+                throw new IllegalArgumentException("Missing or invalid APK SHA-256 digest");
+            }
             downloadId = downloadManager.enqueue(request);
-            preferences.edit().putLong("download_id", downloadId).apply();
+            pendingDigest = digest;
+            preferences.edit().putLong("download_id", downloadId)
+                    .putString("download_sha256", digest).apply();
             showToast("Обновление загружается");
         } catch (Exception error) {
             showToast("Не удалось начать загрузку обновления");
         }
+    }
+
+    private void verifyDownloadedUpdate(Uri uri, boolean openSettingsIfNeeded) {
+        if (uri == null || destroyed || verificationInProgress || uri.equals(verifyingUri)) return;
+        if (!ApkIntegrity.isValidSha256Digest(pendingDigest)) {
+            showToast("Обновление отклонено: отсутствует контрольная сумма");
+            clearPendingDownload();
+            return;
+        }
+        verificationInProgress = true;
+        verifyingUri = uri;
+        String expected = pendingDigest;
+        networkExecutor.execute(() -> {
+            boolean valid = false;
+            try (InputStream stream = activity.getContentResolver().openInputStream(uri)) {
+                valid = ApkIntegrity.matchesSha256(stream, expected);
+            } catch (Exception ignored) {
+                // A missing or unreadable APK must never be passed to the package installer.
+            }
+            final boolean verified = valid;
+            mainHandler.post(() -> {
+                verificationInProgress = false;
+                verifyingUri = null;
+                if (destroyed) return;
+                if (!verified) {
+                    clearPendingDownload();
+                    showToast("Обновление повреждено или не прошло проверку SHA-256");
+                    return;
+                }
+                pendingInstallUri = uri;
+                installPendingUpdate(openSettingsIfNeeded);
+            });
+        });
+    }
+
+    private void clearPendingDownload() {
+        pendingInstallUri = null;
+        pendingDigest = "";
+        downloadId = -1L;
+        preferences.edit().remove("download_id").remove("download_sha256").apply();
     }
 
     private void installPendingUpdate(boolean openSettingsIfNeeded) {
@@ -247,9 +305,7 @@ public final class UpdateManager {
             installIntent.setDataAndType(pendingInstallUri, APK_MIME);
             installIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             activity.startActivity(installIntent);
-            pendingInstallUri = null;
-            downloadId = -1L;
-            preferences.edit().remove("download_id").apply();
+            clearPendingDownload();
         } catch (Exception error) {
             showToast("Не удалось открыть установщик Android");
         }

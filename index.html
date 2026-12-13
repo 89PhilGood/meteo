@@ -13227,6 +13227,119 @@ html:not(.tv-mode) body #fuelCard.market-hidden {display:none!important;}
       html body #weatherCard .dh-weather-astronomy > .weather-daylight {min-height:23px!important;padding:2px 3px!important;}
       html body #weatherCard .dh-weather-bottom {padding:2px!important;}
     }
+    /* Main-screen weather: remove secondary metrics and align every remaining
+       section to a consistent centered grid. Detailed values remain in the weather view. */
+    html body #weatherCard .dh-weather-metrics {
+      display:none!important;
+    }
+    html body #weatherCard .dh-weather-shell {
+      grid-template-columns:minmax(0,1fr)!important;
+      grid-template-rows:auto minmax(0,1fr) auto auto!important;
+      grid-template-areas:"head" "hero" "astro" "bottom"!important;
+      justify-items:stretch!important;
+      align-items:stretch!important;
+      gap:clamp(7px,1vh,12px)!important;
+      width:100%!important;max-width:100%!important;
+      margin-inline:auto!important;
+    }
+    html body #weatherCard .dh-weather-topline {
+      width:100%!important;max-width:100%!important;
+      margin-inline:auto!important;
+    }
+    html body #weatherCard .dh-weather-hero {
+      justify-content:center!important;
+      gap:clamp(16px,3vw,38px)!important;
+      width:100%!important;max-width:100%!important;
+      margin-inline:auto!important;
+    }
+    html body #weatherCard .dh-weather-reading {
+      flex:0 1 52%!important;align-items:center!important;
+      text-align:center!important;
+    }
+    html body #weatherCard .weather-condition,
+    html body #weatherCard .dh-weather-feels {
+      text-align:center!important;
+    }
+    html body #weatherCard .dh-weather-art-wrap {
+      flex:0 1 38%!important;width:38%!important;
+      max-width:220px!important;min-width:70px!important;
+    }
+    html body #weatherCard .dh-weather-astronomy {
+      width:100%!important;max-width:100%!important;
+      grid-template-columns:repeat(3,minmax(0,1fr))!important;
+      justify-content:stretch!important;
+      margin-inline:auto!important;
+    }
+    html body #weatherCard .dh-weather-astronomy > .weather-sun-item,
+    html body #weatherCard .dh-weather-astronomy > .weather-daylight {
+      align-items:center!important;text-align:center!important;
+      padding-inline:8px!important;
+    }
+    html body #weatherCard .weather-sun-label,
+    html body #weatherCard #daylightLabel {
+      justify-content:center!important;text-align:center!important;
+    }
+    html body #weatherCard .dh-weather-bottom {
+      width:100%!important;max-width:100%!important;
+      grid-template-columns:minmax(100px,.72fr) minmax(0,2.28fr)!important;
+      margin-inline:auto!important;
+    }
+    html body #weatherCard .dh-weather-bottom #weatherMoonPhase {
+      justify-items:center!important;text-align:center!important;
+    }
+    html body #weatherCard #moonPhaseName,
+    html body #weatherCard #moonPhaseIllumination {
+      text-align:center!important;
+    }
+    html body #weatherCard .dh-weather-forecast {
+      grid-template-columns:repeat(5,minmax(0,1fr))!important;
+      justify-items:center!important;
+    }
+    @media (orientation:portrait) {
+      html body #weatherCard .dh-weather-shell {
+        grid-template-columns:minmax(0,1fr)!important;
+        grid-template-rows:auto minmax(112px,auto) auto auto!important;
+        grid-template-areas:"head" "hero" "astro" "bottom"!important;
+      }
+      html body #weatherCard .dh-weather-hero {min-height:112px!important;}
+      html body #weatherCard .dh-weather-reading {flex-basis:54%!important;}
+      html body #weatherCard .dh-weather-astronomy > .weather-sun-item,
+      html body #weatherCard .dh-weather-astronomy > .weather-daylight {
+        min-height:52px!important;
+      }
+    }
+    @media (orientation:landscape) and (max-height:560px) {
+      html body #weatherCard .dh-weather-shell {
+        grid-template-columns:minmax(0,1fr)!important;
+        grid-template-rows:auto minmax(0,1fr) auto auto!important;
+        grid-template-areas:"head" "hero" "astro" "bottom"!important;
+        gap:clamp(3px,.7vh,6px)!important;
+      }
+      html body #weatherCard .dh-weather-hero {
+        justify-content:center!important;gap:clamp(8px,2vw,20px)!important;
+      }
+      html body #weatherCard .dh-weather-reading {flex-basis:55%!important;}
+      html body #weatherCard .dh-weather-astronomy {
+        grid-template-columns:repeat(3,minmax(0,1fr))!important;
+      }
+      html body #weatherCard .dh-weather-astronomy > .weather-sun-item,
+      html body #weatherCard .dh-weather-astronomy > .weather-daylight {
+        min-height:26px!important;padding:3px 4px!important;
+      }
+      html body #weatherCard .dh-weather-bottom {
+        grid-template-columns:minmax(0,1fr)!important;
+        padding:2px 5px!important;
+      }
+      html body #weatherCard .dh-weather-forecast {display:none!important;}
+      html body #weatherCard .dh-weather-bottom #weatherMoonPhase {
+        grid-template-columns:17px minmax(0,1fr)!important;
+        grid-template-rows:auto!important;justify-items:start!important;
+        text-align:left!important;
+      }
+      html body #weatherCard #moonPhaseIcon {grid-column:1!important;grid-row:1!important;}
+      html body #weatherCard #moonPhaseName {grid-column:2!important;grid-row:1!important;text-align:left!important;}
+      html body #weatherCard #moonPhaseIllumination {display:none!important;}
+    }
     @media (prefers-reduced-motion:reduce) {
       html body #weatherCard *,html body #weatherCard *:before,html body #weatherCard *:after {
         animation:none!important;transition:none!important;

@@ -6804,11 +6804,7 @@ html body #weatherCard #moonPhaseIllumination {
           <strong id="daylightDurationBadge">-- год -- хв</strong>
         </div>
       </div>
-      <div class="dh-weather-bottom"><div class="weather-sun-item weather-moon-item dh-weather-moon" id="weatherMoonPhase" aria-label="Фаза Місяця">
-          <span class="weather-moon-icon" id="moonPhaseIcon" aria-hidden="true">🌒</span>
-          <span id="moonPhaseName">Молодий місяць</span>
-          <strong id="moonPhaseIllumination">0%</strong>
-        </div><div class="dh-weather-forecast" id="dhWeatherForecast" aria-label="Прогноз на п’ять днів"></div></div>
+      <div class="dh-weather-bottom"><div class="dh-weather-forecast" id="dhWeatherForecast" aria-label="Прогноз на п’ять днів"></div></div>
     </div>
   </section>
 
@@ -13687,6 +13683,118 @@ html:not(.tv-mode) body #fuelCard.market-hidden {display:none!important;}
     @media screen and (orientation:landscape) and (max-height:600px) and (max-width:1100px) {
       html body #weatherCard .dh-weather-topline .weather-updated {
         flex-basis:35%!important;max-width:35%!important;
+      }
+    }
+
+    /* Final weather-card polish: forecast replaces the removed lunar panel. */
+    html body #weatherCard .dh-weather-bottom {
+      display:block!important;
+      grid-template-columns:minmax(0,1fr)!important;
+      width:100%!important;min-width:0!important;
+      padding:7px 9px!important;
+      box-sizing:border-box!important;
+    }
+    html body #weatherCard .dh-weather-forecast {
+      display:grid!important;
+      grid-template-columns:repeat(5,minmax(0,1fr))!important;
+      width:100%!important;min-width:0!important;
+      border:0!important;padding:0!important;
+      gap:clamp(3px,1vw,8px)!important;
+      justify-items:center!important;
+    }
+    html body #weatherCard .dh-weather-art-wrap {
+      position:relative!important;
+      display:flex!important;flex:0 0 clamp(104px,13vw,158px)!important;
+      width:clamp(104px,13vw,158px)!important;
+      height:clamp(96px,14vh,138px)!important;
+      min-width:0!important;max-width:42%!important;
+      max-height:100%!important;
+      align-items:center!important;justify-content:center!important;
+      overflow:visible!important;
+    }
+    html body #weatherCard #weatherEmoji {
+      display:block!important;
+      width:100%!important;height:100%!important;
+      min-width:0!important;min-height:0!important;
+      font-size:0!important;line-height:0!important;
+      transform-origin:50% 55%!important;
+      filter:drop-shadow(0 9px 18px rgba(0,0,0,.20))!important;
+    }
+    html body #weatherCard #weatherEmoji svg {
+      display:block!important;width:100%!important;height:100%!important;
+      max-width:100%!important;max-height:100%!important;
+      overflow:visible!important;
+    }
+    html body #weatherCard #weatherEmoji .dh-sun {
+      transform-box:fill-box;transform-origin:center;
+      animation:dhWeatherSunPulse 5.8s ease-in-out infinite;
+    }
+    html body #weatherCard #weatherEmoji .dh-cloud {
+      transform-box:fill-box;transform-origin:center;
+      animation:dhWeatherCloudFloat 6.4s ease-in-out infinite;
+    }
+    html body #weatherCard #weatherEmoji .dh-moon {
+      transform-box:fill-box;transform-origin:center;
+      animation:dhWeatherMoonFloat 7.5s ease-in-out infinite;
+    }
+    html body #weatherCard #weatherEmoji .dh-rain {
+      stroke-dasharray:5 4;
+      animation:dhWeatherRain 1.1s linear infinite;
+    }
+    html body #weatherCard #weatherEmoji .dh-snow {
+      animation:dhWeatherSnow 2.2s ease-in-out infinite;
+    }
+    html body #weatherCard #weatherEmoji .dh-bolt {
+      transform-box:fill-box;transform-origin:center;
+      animation:dhWeatherBolt 3.8s steps(1,end) infinite;
+    }
+    @keyframes dhWeatherSunPulse {
+      0%,100% { transform:scale(.96) rotate(-2deg);opacity:.92; }
+      50% { transform:scale(1.045) rotate(2deg);opacity:1; }
+    }
+    @keyframes dhWeatherCloudFloat {
+      0%,100% { transform:translate3d(-2px,1px,0); }
+      50% { transform:translate3d(3px,-3px,0); }
+    }
+    @keyframes dhWeatherMoonFloat {
+      0%,100% { transform:translate3d(0,2px,0) rotate(-2deg); }
+      50% { transform:translate3d(0,-3px,0) rotate(2deg); }
+    }
+    @keyframes dhWeatherRain {
+      to { stroke-dashoffset:-18; }
+    }
+    @keyframes dhWeatherSnow {
+      0%,100% { opacity:.72;transform:translateY(-1px); }
+      50% { opacity:1;transform:translateY(2px); }
+    }
+    @keyframes dhWeatherBolt {
+      0%,88%,92%,100% { opacity:.25; }
+      89%,91% { opacity:1; }
+    }
+    @media screen and (max-width:600px) and (orientation:portrait) {
+      html body #weatherCard .dh-weather-art-wrap {
+        flex-basis:clamp(104px,31vw,132px)!important;
+        width:clamp(104px,31vw,132px)!important;
+        height:clamp(96px,29vw,124px)!important;
+        max-width:40%!important;
+      }
+      html body #weatherCard .dh-weather-bottom {padding:6px 7px!important;}
+      html body #weatherCard .dh-weather-forecast {gap:2px!important;}
+    }
+    @media screen and (orientation:landscape) and (max-height:600px) and (max-width:1100px) {
+      html body #weatherCard .dh-weather-art-wrap {
+        flex-basis:clamp(76px,16vh,106px)!important;
+        width:clamp(76px,16vh,106px)!important;
+        height:clamp(68px,15vh,98px)!important;
+        max-width:38%!important;
+      }
+      html body #weatherCard .dh-weather-bottom {padding:4px 7px!important;}
+      html body #weatherCard .dh-weather-forecast {gap:2px!important;}
+    }
+    @media (prefers-reduced-motion:reduce) {
+      html body #weatherCard #weatherEmoji *,
+      html body #weatherCard #weatherEmoji {
+        animation:none!important;transition:none!important;
       }
     }
 </style>

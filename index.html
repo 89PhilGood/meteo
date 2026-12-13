@@ -6861,7 +6861,7 @@ html[data-theme] #globalSettingsBtn.bottom-bar__settings-btn .settings-icon {
           else if (validMode === "storm") spawnParticles("rain", legacyTabletEffects ? 6 : compactEffects ? 10 : 32);
           currentMode = validMode;
         }
-        weatherEmojiEl.textContent = ICONS[validMode] || "✨";
+        renderGlassWeatherIcon(validMode);
       }
 
       window.setWeather = function (optionsOrCondition, tempText) {
@@ -6954,6 +6954,26 @@ html[data-theme] #globalSettingsBtn.bottom-bar__settings-btn .settings-icon {
         if([95,96,99].includes(code))return "⛈️";
         return "🌡️";
       }
+      function renderGlassWeatherIcon(mode){
+        const host=document.getElementById("weatherEmoji");
+        if(!host)return;
+        const safeMode=["clear","night","partly","clouds","fog","rain","snow","storm","none"].includes(mode)?mode:"clouds";
+        const id="dhWeather"+safeMode;
+        const sun='<g class="dh-sun"><circle cx="112" cy="37" r="27" fill="url(#'+id+'Sun)" opacity=".24"/><circle cx="112" cy="37" r="18" fill="url(#'+id+'Sun)"/><g stroke="#FCD34D" stroke-width="3" stroke-linecap="round" opacity=".9"><path d="M112 7v7M112 60v7M82 37h7M135 37h7M91 16l5 5M128 53l5 5M133 16l-5 5"/></g></g>';
+        const moon='<g class="dh-moon"><path d="M119 13a27 27 0 1 0 25 39 23 23 0 0 1-25-39Z" fill="url(#'+id+'Moon)" stroke="#DCEBFF" stroke-opacity=".7" stroke-width="1.5"/></g>';
+        const cloud='<g class="dh-cloud"><path d="M35 86h83c13 0 23-10 23-23 0-12-9-22-21-23-5-15-18-24-33-24-20 0-36 16-36 36v3C39 57 29 67 29 77c0 5 2 9 6 9Z" fill="url(#'+id+'Cloud)" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="1.7"/></g>';
+        let art="";
+        if(safeMode==="clear")art=sun;
+        else if(safeMode==="night")art=moon;
+        else if(safeMode==="partly")art=sun+cloud;
+        else if(safeMode==="clouds"||safeMode==="none")art=cloud;
+        else if(safeMode==="fog")art=cloud+'<g class="dh-fog" stroke="#DCEBFA" stroke-width="5" stroke-linecap="round" opacity=".72"><path d="M28 99h95M42 109h78"/></g>';
+        else if(safeMode==="rain")art=cloud+'<g class="dh-rain" stroke="#7DD3FC" stroke-width="4" stroke-linecap="round"><path d="m55 98-5 12M82 98l-5 12M109 98l-5 12"/></g>';
+        else if(safeMode==="snow")art=cloud+'<g class="dh-snow" fill="#E0F2FE"><circle cx="54" cy="103" r="4"/><circle cx="82" cy="108" r="4"/><circle cx="110" cy="102" r="4"/></g>';
+        else if(safeMode==="storm")art=cloud+'<path class="dh-bolt" d="m84 91-13 22h12l-5 17 24-29H88l8-10Z" fill="#FCD34D" stroke="#FFF1B5" stroke-width="1.5" stroke-linejoin="round"/>';
+        host.innerHTML='<svg viewBox="0 0 160 132" role="img" aria-label="" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="'+id+'Sun"><stop stop-color="#FFFBEB"/><stop offset=".62" stop-color="#FCD34D"/><stop offset="1" stop-color="#F59E0B"/></radialGradient><linearGradient id="'+id+'Cloud" x1="32" y1="18" x2="126" y2="104" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF" stop-opacity=".78"/><stop offset=".55" stop-color="#DCE8F5" stop-opacity=".48"/><stop offset="1" stop-color="#8296AE" stop-opacity=".28"/></linearGradient><linearGradient id="'+id+'Moon" x1="100" y1="8" x2="143" y2="65"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#A9C5E8"/></linearGradient></defs>'+art+'</svg>';
+        host.setAttribute("data-weather-art",safeMode);
+      }
       let latestWeatherData=null;
       let weatherRequestId=0,weatherController=null;
       (function initWeatherCitySearch(){
@@ -6984,7 +7004,7 @@ html[data-theme] #globalSettingsBtn.bottom-bar__settings-btn .settings-icon {
           const setText=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
           setText("weatherTempMain","--°");
           setText("weatherCondition",en?"Loading weather…":ru?"Загрузка погоды…":"Завантаження погоди…");
-          setText("weatherEmoji","🌡️");
+          renderGlassWeatherIcon("clouds");
           setText("weatherText",displayCity+" • "+(en?"weather loading":ru?"загрузка погоды":"завантаження погоди"));
           setText("weatherFeels",(en?"Feels like":ru?"Ощущается":"Відчувається")+": --");
           setText("weatherHumidity",(en?"Humidity":ru?"Влажность":"Вологість")+": --");
@@ -7104,7 +7124,7 @@ html[data-theme] #globalSettingsBtn.bottom-bar__settings-btn .settings-icon {
         if(cityEl)cityEl.textContent=displayCity+(countryLabel?", "+countryLabel:"");
         if(tempEl)tempEl.textContent=temp;
         if(conditionEl)conditionEl.textContent=desc;
-        if(emojiEl)emojiEl.textContent=weatherIcon(code,current.is_day===1);
+        if(emojiEl)renderGlassWeatherIcon(autoDetectedMode);
         const sunriseLabel=document.getElementById("sunriseLabel"),sunsetLabel=document.getElementById("sunsetLabel"),daylightLabel=document.getElementById("daylightLabel");
         if(sunriseLabel)sunriseLabel.textContent=en?"Sunrise":ru?"Восход":"Схід";
         if(sunsetLabel)sunsetLabel.textContent=en?"Sunset":ru?"Закат":"Захід";
@@ -12571,4 +12591,38 @@ html:not(.tv-mode) body #fuelCard.market-hidden {display:none!important;}
   html:not(.tv-mode) body #fuelCard .fuel-network-meta {font-size:10px!important;line-height:1.1!important;margin-left:28px!important;padding-top:2px!important;}
   html:not(.tv-mode) body #fuelCard .fuel-updated {font-size:10px!important;line-height:1.1!important;margin-top:2px!important;}
 }
+
+    /* DailyHub frosted-glass weather artwork: visual-only layer, existing data/UI stays intact. */
+    .card-weather .weather-icon{
+      width:clamp(76px,8.2vw,116px)!important;height:clamp(72px,8vw,108px)!important;
+      display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+      padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;
+      filter:drop-shadow(0 9px 16px rgba(9,20,38,.22))!important;overflow:visible;
+      animation:none!important;
+    }
+    .card-weather .weather-icon svg{display:block;width:100%;height:100%;overflow:visible}
+    .card-weather .weather-icon .dh-sun{transform-origin:112px 37px;animation:dhSunPulse 5s ease-in-out infinite}
+    .card-weather .weather-icon .dh-cloud{transform-origin:85px 60px;animation:dhCloudFloat 6s ease-in-out infinite}
+    .card-weather .weather-icon .dh-moon{transform-origin:122px 39px;animation:dhCloudFloat 7s ease-in-out infinite}
+    .card-weather .weather-icon .dh-rain path{animation:dhRainFall 1.25s ease-in infinite}
+    .card-weather .weather-icon .dh-rain path:nth-child(2){animation-delay:.4s}
+    .card-weather .weather-icon .dh-rain path:nth-child(3){animation-delay:.8s}
+    .card-weather .weather-icon .dh-snow circle{animation:dhSnowDrift 2.8s ease-in-out infinite}
+    .card-weather .weather-icon .dh-snow circle:nth-child(2){animation-delay:.45s}
+    .card-weather .weather-icon .dh-snow circle:nth-child(3){animation-delay:.9s}
+    .card-weather .weather-icon .dh-bolt{animation:dhBoltGlow 2.2s ease-in-out infinite}
+    @keyframes dhSunPulse{0%,100%{transform:scale(1);opacity:.94}50%{transform:scale(1.045);opacity:1}}
+    @keyframes dhCloudFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+    @keyframes dhRainFall{0%{transform:translateY(-3px);opacity:0}35%{opacity:.95}100%{transform:translateY(7px);opacity:0}}
+    @keyframes dhSnowDrift{0%,100%{transform:translateY(-2px);opacity:.65}50%{transform:translateY(3px);opacity:1}}
+    @keyframes dhBoltGlow{0%,100%{opacity:.72}50%{opacity:1;filter:drop-shadow(0 0 7px rgba(252,211,77,.8))}}
+    @media (orientation:landscape) and (max-height:560px){
+      .card-weather .weather-icon{width:clamp(62px,9vh,86px)!important;height:clamp(58px,8.5vh,80px)!important}
+    }
+    @media (orientation:portrait) and (max-width:700px){
+      .card-weather .weather-icon{width:clamp(82px,22vw,112px)!important;height:clamp(76px,20vw,104px)!important}
+    }
+    @media (prefers-reduced-motion:reduce){
+      .card-weather .weather-icon *{animation:none!important;transition:none!important}
+    }
 </style>

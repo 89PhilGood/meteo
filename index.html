@@ -8850,7 +8850,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
  loadMusic().then(()=>render());
 })();
 </script>
-<script>
+
 /* Fuel prices, nearby stations and local favorites */
 (function(){
  const $=id=>document.getElementById(id);
@@ -9018,6 +9018,12 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
   renderFavoriteStations();
  }
  function updateLabels(){
+  const ru=isRu(),en=readSettings().lang==="en";
+  $("gsFuelSettingsTitle").textContent=en?"Fuel settings":ru?"Настройки топлива":"Налаштування пального";
+  $("gsFuelTypeLabel").textContent=en?"Fuel type":ru?"Вид топлива":"Вид пального";
+  $("gsFuelNetworksLabel").textContent=en?"Show fuel station brands":ru?"Показывать сети АЗС":"Показувати мережі АЗС";
+  $("gsFuelStationsTitle").textContent=en?"Choose individual stations":ru?"Выбрать отдельные АЗС":"Обрати окремі АЗС";
+   function updateLabels(){
   const ru=isRu(),en=readSettings().lang==="en";
   $("gsFuelSettingsTitle").textContent=en?"Fuel settings":ru?"Настройки топлива":"Налаштування пального";
   $("gsFuelTypeLabel").textContent=en?"Fuel type":ru?"Вид топлива":"Вид пального";
@@ -9231,7 +9237,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
    }
   });
 })();
-</script>
+
 <script>
 (function(){
   let lastCalendarDate="";

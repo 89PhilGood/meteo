@@ -13408,6 +13408,38 @@ html:not(.tv-mode) body #fuelCard.market-hidden {display:none!important;}
       html body #weatherCard #moonPhaseName {grid-column:2!important;grid-row:1!important;text-align:left!important;}
       html body #weatherCard #moonPhaseIllumination {display:none!important;}
     }
+    /* Final narrow-portrait override: keep moon phase and forecast in a
+       single full-width column. This must follow all legacy responsive rules. */
+    @media screen and (orientation:portrait) and (max-width:430px) {
+      html body #weatherCard .dh-weather-bottom {
+        display:grid!important;
+        grid-template-columns:minmax(0,1fr)!important;
+        grid-template-rows:auto auto!important;
+        width:100%!important;min-width:0!important;
+      }
+      html body #weatherCard .dh-weather-bottom #weatherMoonPhase {
+        grid-column:1 / -1!important;
+        display:flex!important;flex-direction:row!important;
+        flex-wrap:nowrap!important;align-items:center!important;
+        justify-content:center!important;gap:7px!important;
+        width:100%!important;min-width:0!important;
+        box-sizing:border-box!important;padding:4px 6px!important;
+      }
+      html body #weatherCard #moonPhaseIcon {
+        flex:0 0 22px!important;width:22px!important;height:22px!important;
+        min-width:22px!important;
+      }
+      html body #weatherCard #moonPhaseName {
+        flex:0 1 auto!important;width:auto!important;min-width:0!important;
+        white-space:nowrap!important;overflow:visible!important;
+        text-overflow:clip!important;overflow-wrap:normal!important;
+        font-size:clamp(10px,2.7vw,12px)!important;line-height:1.15!important;
+      }
+      html body #weatherCard #moonPhaseIllumination {
+        flex:0 0 auto!important;display:block!important;
+        white-space:nowrap!important;font-size:10px!important;
+      }
+    }
     @media (prefers-reduced-motion:reduce) {
       html body #weatherCard *,html body #weatherCard *:before,html body #weatherCard *:after {
         animation:none!important;transition:none!important;

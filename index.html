@@ -13728,4 +13728,55 @@ html:not(.tv-mode) body #fuelCard.market-hidden {display:none!important;}
         animation:none!important;transition:none!important;
       }
     }
+
+    /* Icon host is a transparent SVG canvas, never a bordered emoji pill. */
+    html body #weatherCard .dh-weather-art-wrap {
+      position:relative!important;
+      flex:0 0 clamp(112px,30vw,136px)!important;
+      width:clamp(112px,30vw,136px)!important;
+      min-width:clamp(112px,30vw,136px)!important;
+      max-width:none!important;
+      height:clamp(100px,28vw,128px)!important;
+      aspect-ratio:auto!important;
+      overflow:visible!important;
+    }
+    html body #weatherCard #weatherEmoji {
+      position:absolute!important;inset:0!important;
+      display:block!important;flex:none!important;
+      width:100%!important;height:100%!important;
+      min-width:0!important;min-height:0!important;
+      margin:0!important;padding:0!important;
+      border:0!important;border-radius:0!important;
+      background:transparent!important;box-shadow:none!important;
+      font-size:0!important;line-height:0!important;
+      overflow:visible!important;
+    }
+    html body #weatherCard #weatherEmoji svg {
+      display:block!important;position:absolute!important;inset:0!important;
+      width:100%!important;height:100%!important;
+      max-width:none!important;max-height:none!important;
+      overflow:visible!important;
+    }
+    html body #weatherCard .dh-weather-art-glow {
+      position:absolute!important;inset:8%!important;
+      border:0!important;border-radius:50%!important;
+      background:radial-gradient(circle,rgba(255,224,150,.22),rgba(110,165,220,.08) 52%,transparent 74%)!important;
+      filter:blur(8px)!important;pointer-events:none!important;
+    }
+    @media screen and (max-width:600px) and (orientation:portrait) {
+      html body #weatherCard .dh-weather-art-wrap {
+        flex-basis:clamp(112px,30vw,128px)!important;
+        width:clamp(112px,30vw,128px)!important;
+        min-width:clamp(112px,30vw,128px)!important;
+        height:clamp(100px,27vw,116px)!important;
+      }
+    }
+    @media screen and (orientation:landscape) and (max-height:600px) and (max-width:1100px) {
+      html body #weatherCard .dh-weather-art-wrap {
+        flex-basis:clamp(78px,15vh,100px)!important;
+        width:clamp(78px,15vh,100px)!important;
+        min-width:clamp(78px,15vh,100px)!important;
+        height:clamp(70px,14vh,92px)!important;
+      }
+    }
 </style>

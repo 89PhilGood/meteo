@@ -7059,6 +7059,8 @@ html body #weatherCard #moonPhaseIllumination {
         const days=en?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]:ru?["Вс","Пн","Вт","Ср","Чт","Пт","Сб"]:["Нд","Пн","Вт","Ср","Чт","Пт","Сб"];
         const iconFor=code=>code===0?"☀":code<=3?"☁":code<=48?"🌫":code<=67?"🌧":code<=77?"❄":code<=82?"🌦":code<=86?"🌨":code>=95?"⛈":"☁";
         host.innerHTML=dates.slice(0,5).map((date,i)=>{const d=new Date(date+"T12:00:00");return '<div class="dh-wf-day"><span>'+days[d.getDay()]+'</span><b>'+iconFor(Number(codes[i]))+'</b><strong>'+(Number.isFinite(highs[i])?Math.round(highs[i])+"°":"--")+' <small>'+(Number.isFinite(lows[i])?Math.round(lows[i])+"°":"--")+'</small></strong></div>';}).join("");
+        const bottom=host.parentElement;
+        if(bottom)bottom.style.setProperty("display",dates.length?"block":"none","important");
       }
       function clearParticles() {
         weatherLayer.querySelectorAll(".particle").forEach((n) => n.remove());
@@ -13680,16 +13682,16 @@ html:not(.tv-mode) body #fuelCard.market-hidden {display:none!important;}
       animation:dhWeatherBolt 3.8s steps(1,end) infinite;
     }
     @keyframes dhWeatherSunPulse {
-      0%,100% { transform:scale(.96) rotate(-2deg);opacity:.92; }
-      50% { transform:scale(1.045) rotate(2deg);opacity:1; }
+      0%,100% { transform:scale(1.62) rotate(-2deg);opacity:.92; }
+      50% { transform:scale(1.76) rotate(2deg);opacity:1; }
     }
     @keyframes dhWeatherCloudFloat {
       0%,100% { transform:translate3d(-2px,1px,0); }
       50% { transform:translate3d(3px,-3px,0); }
     }
     @keyframes dhWeatherMoonFloat {
-      0%,100% { transform:translate3d(0,2px,0) rotate(-2deg); }
-      50% { transform:translate3d(0,-3px,0) rotate(2deg); }
+      0%,100% { transform:translate3d(0,2px,0) scale(1.55) rotate(-2deg); }
+      50% { transform:translate3d(0,-3px,0) scale(1.68) rotate(2deg); }
     }
     @keyframes dhWeatherRain {
       to { stroke-dashoffset:-18; }

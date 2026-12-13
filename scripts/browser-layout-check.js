@@ -282,7 +282,7 @@ function overlap(a, b) {
           if (!tvCheck.initialFocus) failures.push(device.name+"/"+marketView+": remote-control initial focus was not assigned");
         }
         if (!metrics.htmlClasses.includes("orientation-"+expectedOrientation)) failures.push(device.name+"/"+marketView+": "+expectedOrientation+" class missing");
-        if (metrics.htmlWidth > device.width + 1 || metrics.bodyWidth > device.width + 1) failures.push(device.name+"/"+marketView+": horizontal overflow "+metrics.htmlWidth+"/"+metrics.bodyWidth+" > "+device.width+" offenders "+JSON.stringify(metrics.overflowNodes));
+        if (metrics.htmlWidth > device.width + 1 || metrics.bodyWidth > device.width + 1) failures.push(device.name+"/"+marketView+": horizontal overflow "+metrics.htmlWidth+"/"+metrics.bodyWidth+" > "+device.width+" root "+JSON.stringify({htmlClientWidth:metrics.htmlClientWidth,bodyClientWidth:metrics.bodyClientWidth,htmlOverflow:metrics.htmlOverflow,bodyOverflow:metrics.bodyOverflow})+" largest "+JSON.stringify(metrics.largestScrollNodes)+" offenders "+JSON.stringify(metrics.overflowNodes));
         if (device.fitViewport && expectedOrientation === "landscape" && device.height > 340 && metrics.baselinePageHeight > device.height + 2) failures.push(device.name+"/"+marketView+": default dashboard exceeds one-screen height "+metrics.baselinePageHeight+" > "+device.height);
         if (expectedOrientation === "landscape" && device.kind !== "desktop" && device.height <= 340) {
           const shortLandscapeScroll = await page.evaluate(() => {

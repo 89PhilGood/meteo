@@ -821,6 +821,45 @@
       .dashboard { gap:14px; }
       .dashboard > .card { padding:clamp(20px,2vw,34px); }
     }
+    /* Keep the moon phase fully inside narrow portrait cards. */
+    @media (orientation:portrait) and (max-width:430px) {
+      html body #weatherCard .dh-weather-bottom #weatherMoonPhase {
+        display:flex!important;
+        flex-direction:row!important;
+        align-items:center!important;
+        justify-content:center!important;
+        flex-wrap:nowrap!important;
+        width:100%!important;
+        min-width:0!important;
+        box-sizing:border-box!important;
+        gap:7px!important;
+        padding-inline:4px!important;
+      }
+      html body #weatherCard #weatherMoonPhase .weather-sun-label {
+        display:flex!important;
+        flex:0 1 auto!important;
+        width:auto!important;
+        min-width:0!important;
+        white-space:nowrap!important;
+        gap:4px!important;
+      }
+      html body #weatherCard #moonPhaseName {
+        display:inline-block!important;
+        flex:0 1 auto!important;
+        min-width:0!important;
+        width:auto!important;
+        white-space:nowrap!important;
+        overflow:hidden!important;
+        text-overflow:ellipsis!important;
+        overflow-wrap:normal!important;
+      }
+      html body #weatherCard #moonPhaseIllumination {
+        display:inline-block!important;
+        flex:0 0 auto!important;
+        max-width:none!important;
+        white-space:nowrap!important;
+      }
+    }
     @media (prefers-reduced-motion:reduce) {
       .ticker-track .custom-message { animation:none; }
       .dashboard { animation:none; }

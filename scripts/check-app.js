@@ -166,7 +166,7 @@ assert(/document\.addEventListener\("visibilitychange",\s*function\s*\(\)\s*\{\s
 assert(/window\.addEventListener\("online",\s*\(\)\s*=>\s*refreshAllData\(true\)\)/.test(html), "Dashboard weather and rates must retry after network connectivity returns");
 const fuelModule=html.slice(html.indexOf("/* Fuel prices, nearby stations and local favorites */"),html.indexOf("<!-- Restore stable dashboard layout -->"));
 assert(/async function loadPrices\(\)\{\s*if\(document\.hidden\|\|document\.body\.classList\.contains\("clock-only-mode"\)\)return;/.test(fuelModule) && /async function loadStations\(force=false\)\{\s*if\(document\.hidden\|\|document\.body\.classList\.contains\("clock-only-mode"\)\)return;/.test(fuelModule), "Fuel requests must run independently of market view while respecting hidden and clock-only states");
-assert(/loadPrices\(\);[\s\S]*?loadStations\(\);/.test(fuelModule) && /const showFuel=true;/.test(fuelModule), "Fuel prices and stations must initialize alongside exchange rates");
+assert(/loadPrices\(\);[\s\S]*?loadStations\(\);/.test(fuelModule) && !/gsMarketView/.test(fuelModule), "Fuel prices and stations must initialize alongside exchange rates without the removed market-view selector");
 assert(!/settings\.marketView!=="fuel"/.test(fuelModule) && !/settings\.marketView==="fuel"/.test(fuelModule), "Fuel visibility and requests must not be gated by obsolete market view");
 assert(!/settings\.marketView!=="fuel"/.test(fuelModule), "Fuel retries must not be gated by obsolete market view");
 assert(/window\.addEventListener\("online",\(\)=>\{loadPrices\(\);loadStations\(true\)\}\)/.test(fuelModule), "Network restoration must reload fuel data independently of market view");

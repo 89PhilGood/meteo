@@ -243,6 +243,9 @@ function overlap(a, b) {
           return {
             width:innerWidth,height:innerHeight,baselinePageHeight,
             htmlWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,
+            htmlClientWidth:document.documentElement.clientWidth,bodyClientWidth:document.body.clientWidth,
+            htmlOverflow:getComputedStyle(document.documentElement).overflowX,bodyOverflow:getComputedStyle(document.body).overflowX,
+            largestScrollNodes:[...document.body.querySelectorAll("*")].map(element=>({id:element.id,className:typeof element.className==="string"?element.className:"",tag:element.tagName,scrollWidth:element.scrollWidth,clientWidth:element.clientWidth,rect:Math.round(element.getBoundingClientRect().width),position:getComputedStyle(element).position,display:getComputedStyle(element).display})).filter(x=>x.display!=="none").sort((a,b)=>b.scrollWidth-a.scrollWidth).slice(0,12),
             htmlClasses:document.documentElement.className,
             cards:cardRects,overlaps,sectionOverlaps,overflowNodes,
             textTargets:[".weather-city",".weather-condition","#weatherUpdated",".weather-updated",".holiday-item-name",".fuel-network-name",".fuel-network-meta"]

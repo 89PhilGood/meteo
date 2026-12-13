@@ -34,7 +34,7 @@ public final class NavigationPolicy {
         if ("blob".equals(scheme)) {
             try {
                 URI origin = new URI(uri.getRawSchemeSpecificPart());
-                return isTrustedDashboard(origin) ? Decision.INTERNAL : Decision.BLOCKED;
+                return isTrustedDashboardOrigin(origin) ? Decision.INTERNAL : Decision.BLOCKED;
             } catch (Exception ignored) {
                 return Decision.BLOCKED;
             }
@@ -60,6 +60,19 @@ public final class NavigationPolicy {
 
         String path = normalizeDecodedPath(uri.getPath());
         return DASHBOARD_PATH.equals(path) || path.startsWith(DASHBOARD_PATH + "/");
+    }
+
+    // Blob URLs inherit the creator's origin. Their path is an opaque blob ID,
+    // not the dashboard route, so validate only the HTTPS origin here.
+    private static boolean isTrustedDashboardOrigin(URI uri) {
+        String scheme = uri.getScheme();
+        String host = uri.getHost();
+        if (scheme == null || host == null) return false;
+        boolean trustedPort = uri.getPort() == -1 || ("https".equalsIgnoreCase(scheme) && uri.getPort() == 443);
+        return "https".equalsIgnoreCase(scheme)
+                && DASHBOARD_HOST.equals(host.toLowerCase(Locale.ROOT))
+                && trustedPort
+                && uri.getRawUserInfo() == null;
     }
 
     private static String normalizeDecodedPath(String path) {

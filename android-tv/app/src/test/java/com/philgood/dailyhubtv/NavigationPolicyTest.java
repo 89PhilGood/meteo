@@ -13,6 +13,8 @@ public class NavigationPolicyTest {
         assertEquals(NavigationPolicy.Decision.INTERNAL,
                 NavigationPolicy.classify("https://89philgood.github.io/meteo/sub/page"));
         assertEquals(NavigationPolicy.Decision.INTERNAL,
+                NavigationPolicy.classify("https://89philgood.github.io/meteo/./sub/page"));
+        assertEquals(NavigationPolicy.Decision.INTERNAL,
                 NavigationPolicy.classify("blob:https://89philgood.github.io/meteo/id"));
         assertEquals(NavigationPolicy.Decision.INTERNAL, NavigationPolicy.classify("about:blank"));
     }
@@ -26,6 +28,10 @@ public class NavigationPolicyTest {
                 NavigationPolicy.classify("http://89philgood.github.io/meteo/"));
         assertEquals(NavigationPolicy.Decision.EXTERNAL,
                 NavigationPolicy.classify("https://89philgood.github.io:444/meteo/"));
+        assertEquals(NavigationPolicy.Decision.EXTERNAL,
+                NavigationPolicy.classify("https://89philgood.github.io/meteo/../other"));
+        assertEquals(NavigationPolicy.Decision.EXTERNAL,
+                NavigationPolicy.classify("https://89philgood.github.io/other/../meteo"));
     }
 
     @Test public void rejectsLookalikeHostsAndUntrustedSchemes() {

@@ -36,6 +36,7 @@ public final class UpdateManager {
     private static final String APK_ASSET_NAME = "DailyHub-Android.apk";
     private static final String APK_MIME = "application/vnd.android.package-archive";
     private static final long CHECK_INTERVAL_MS = 6L * 60L * 60L * 1000L;
+    private static final String LAST_CHECK_KEY = "last_successful_check_v2";
 
     private final Activity activity;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
@@ -144,13 +145,13 @@ public final class UpdateManager {
 
     private void checkForUpdates() {
         if (destroyed) return;
-        long lastCheck = preferences.getLong("last_successful_check", 0L);
+        long lastCheck = preferences.getLong(LAST_CHECK_KEY, 0L);
         long now = System.currentTimeMillis();
         if (!UpdateCheckPolicy.shouldCheckNow(lastCheck, now, CHECK_INTERVAL_MS)) return;
         networkExecutor.execute(() -> {
             HttpURLConnection connection = null;
             try {
-                long previousCheck = preferences.getLong("last_successful_check", 0L);
+                long previousCheck = preferences.getLong(LAST_CHECK_KEY, 0L);
                 long checkNow = System.currentTimeMillis();
                 if (!UpdateCheckPolicy.shouldCheckNow(previousCheck, checkNow, CHECK_INTERVAL_MS)) return;
                 connection = (HttpURLConnection) new URL(RELEASE_API).openConnection();
@@ -182,7 +183,7 @@ public final class UpdateManager {
                 if (tag.isEmpty() || !assetUrl.startsWith(RELEASE_ASSET_PREFIX)
                         || !ApkIntegrity.isValidSha256Digest(digest)) return;
 
-                preferences.edit().putLong("last_successful_check", System.currentTimeMillis()).apply();
+                preferences.edit().putLong(LAST_CHECK_KEY, System.currentTimeMillis()).apply();
 
                 if (compareVersions(tag, currentVersion) > 0) {
                     String version = tag.replaceFirst("^[vV]", "");

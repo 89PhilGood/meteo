@@ -9139,7 +9139,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
  const CACHE_KEY="meteoFuelStationsCache";
  const API="https://20.com.ua/api/v1/stations/bbox";
  const fuels={a95:{ru:"А-95",uk:"А-95"},a95plus:{ru:"А-95+",uk:"А-95+"},dp:{ru:"Дизель",uk:"Дизель"},dpplus:{ru:"Дизель+",uk:"Дизель+"},gaz:{ru:"Автогаз",uk:"Автогаз"}};
- let settings={},priceRows=[],stations=[],loaded=false,priceDataStale=false,stationDataStale=false,stationLoading=false,stationRequestId=0,stationController=null,priceController=null,loadingPrices=false,pricesRefreshQueued=false,fuelDiagnosticMessage="модуль запускается";
+ let settings={},priceRows=[],stations=[],loaded=false,priceDataStale=false,stationDataStale=false,stationLoading=false,stationRequestId=0,stationController=null,priceController=null,loadingPrices=false,pricesRefreshQueued=false,outdatedRowsHidden=0,fuelDiagnosticMessage="модуль запускается";
  const readSettingsRecord=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");return value&&typeof value==="object"&&!Array.isArray(value)?value:null}catch(e){return null}};
  const readSettings=()=>{const backup=readSettingsRecord(SETTINGS_KEY+"Backup")||{},primary=readSettingsRecord(SETTINGS_KEY)||{},merged={...backup,...primary};if(!fuels[primary.fuelType])merged.fuelType=fuels[backup.fuelType]?backup.fuelType:"a95";const validNetworks=value=>Array.isArray(value)&&value.every(name=>typeof name==="string");if(!validNetworks(primary.fuelNetworks))merged.fuelNetworks=validNetworks(backup.fuelNetworks)?backup.fuelNetworks:undefined;const supportedLanguages=["uk","ru","en"];if(!supportedLanguages.includes(primary.lang))merged.lang=supportedLanguages.includes(backup.lang)?backup.lang:"uk";return merged};
  const fuelStorageStatus=(state)=>{
@@ -9275,6 +9275,12 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
    row.append(badge,info,price);box.append(row);
   });
  }
+ function isFreshPriceRow(row){
+  const raw=String(row&&row.date||"").trim();
+  const stamp=Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(raw)?raw+"T00:00:00Z":raw);
+  const age=Date.now()-stamp;
+  return Number.isFinite(stamp)&&age>=-24*60*60*1000&&age<=14*24*60*60*1000;
+ }
  function renderPrices(){
   const box=$("fuelNetworkList"),caption=$("fuelTypeCaption"),updated=$("fuelUpdated");if(!box)return;
   const ru=isRu(),en=isEn(),fuel=currentFuel(),fuelName=fuels[fuel][ru?"ru":"uk"];
@@ -9294,7 +9300,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
    const meta=document.createElement("div");meta.className="fuel-network-meta";meta.textContent=(en?"Network average · ":ru?"Средняя цена сети · ":"Середня ціна мережі · ")+(row.date||"");wrap.append(meta);box.append(wrap);
   });
   const date=rows.map(x=>x.date).filter(Boolean).sort().slice(-1)[0]||"";
-  if(updated)updated.textContent=(en?"Fuel UA: stations · AZS24: network prices":ru?"Пальне UA: станции · АЗС24: цены сетей":"Пальне UA: АЗС · АЗС24: ціни мереж")+(date?" · "+date:"")+(priceDataStale?(en?" · cached data":ru?" · кешированные данные":" · кешовані дані"):"");
+  if(updated)updated.textContent=(en?"Fuel UA: stations · AZS24: network prices":ru?"Пальне UA: станции · АЗС24: цены сетей":"Пальне UA: АЗС · АЗС24: ціни мереж")+(date?" · "+date:"")+(outdatedRowsHidden?(en?" · outdated prices hidden":ru?" · скрыты устаревшие цены":" · застарілі ціни приховано"):"")+(priceDataStale?(en?" · cached data":ru?" · кешированные данные":" · кешовані дані"):"");
   renderFavoriteStations();
  }
  function updateLabels(){
@@ -9355,7 +9361,9 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
      })]);
      const data=result.data;
      if(!data||!Array.isArray(data.prices))throw new Error("Invalid fuel prices data");
-     const validPrices=data.prices.filter(row=>row&&typeof row.network==="string"&&row.network.trim()&&Object.prototype.hasOwnProperty.call(fuels,row.fuel)&&Number.isFinite(Number(row.avg_uah))&&Number(row.avg_uah)>0);
+     const structurallyValidPrices=data.prices.filter(row=>row&&typeof row.network==="string"&&row.network.trim()&&Object.prototype.hasOwnProperty.call(fuels,row.fuel)&&Number.isFinite(Number(row.avg_uah))&&Number(row.avg_uah)>0);
+     outdatedRowsHidden=structurallyValidPrices.filter(row=>!isFreshPriceRow(row)).length;
+     const validPrices=structurallyValidPrices.filter(isFreshPriceRow);
      if(!validPrices.length)throw new Error(data.error||"Fuel prices feed contains no valid prices");
      const servedFromCache=result.headers.get("X-DailyHub-Cache")==="stale";
      const cachedAt=Number(result.headers.get("X-DailyHub-Cached-At"));
@@ -9386,9 +9394,11 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
    }
    let cached=null;
    try{cached=JSON.parse(localStorage.getItem("meteoFuelPricesCache")||"null")}catch(e){}
-   const cachedPrices=cached&&Array.isArray(cached.prices)&&Number.isFinite(cached.time)&&cached.time<=Date.now()&&Date.now()-cached.time<7*24*60*60*1000
+   const cachedCandidates=cached&&Array.isArray(cached.prices)&&Number.isFinite(cached.time)&&cached.time<=Date.now()&&Date.now()-cached.time<7*24*60*60*1000
     ?cached.prices.filter(row=>row&&typeof row.network==="string"&&row.network.trim()&&Object.prototype.hasOwnProperty.call(fuels,row.fuel)&&Number.isFinite(Number(row.avg_uah))&&Number(row.avg_uah)>0)
     :[];
+   outdatedRowsHidden=cachedCandidates.filter(row=>!isFreshPriceRow(row)).length;
+   const cachedPrices=cachedCandidates.filter(isFreshPriceRow);
    if(cachedPrices.length){
     priceRows=cachedPrices;
     priceDataStale=!!cached.stale||(Date.now()-cached.time>24*60*60*1000);

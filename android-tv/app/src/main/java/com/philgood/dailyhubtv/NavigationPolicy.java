@@ -1,6 +1,8 @@
 package com.philgood.dailyhubtv;
 
 import java.net.URI;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.Locale;
 
 /** Classifies WebView navigations without trusting URL prefixes or suffixes. */
@@ -25,23 +27,58 @@ public final class NavigationPolicy {
         if (scheme == null) return Decision.BLOCKED;
         scheme = scheme.toLowerCase(Locale.ROOT);
 
-        if ("blob".equals(scheme) || "about".equals(scheme)) return Decision.INTERNAL;
+        if ("about".equals(scheme)) {
+            return "blank".equalsIgnoreCase(uri.getRawSchemeSpecificPart())
+                    ? Decision.INTERNAL : Decision.BLOCKED;
+        }
+        if ("blob".equals(scheme)) {
+            try {
+                URI origin = new URI(uri.getRawSchemeSpecificPart());
+                return isTrustedDashboard(origin) ? Decision.INTERNAL : Decision.BLOCKED;
+            } catch (Exception ignored) {
+                return Decision.BLOCKED;
+            }
+        }
         if ("mailto".equals(scheme) || "tel".equals(scheme) || "sms".equals(scheme)) {
             return Decision.EXTERNAL;
         }
         if (!"https".equals(scheme) && !"http".equals(scheme)) return Decision.BLOCKED;
 
+        return isTrustedDashboard(uri) ? Decision.INTERNAL : Decision.EXTERNAL;
+    }
+
+    private static boolean isTrustedDashboard(URI uri) {
+        String scheme = uri.getScheme();
         String host = uri.getHost();
-        if (host == null) return Decision.BLOCKED;
-        // Normalize dot segments before checking the path. Otherwise a URL such as
-        // /meteo/../other could be misclassified as an internal dashboard page.
-        String path = uri.normalize().getPath() == null ? "" : uri.normalize().getPath();
+        if (scheme == null || host == null) return false;
+        scheme = scheme.toLowerCase(Locale.ROOT);
         boolean trustedPort = uri.getPort() == -1 || ("https".equals(scheme) && uri.getPort() == 443);
-        boolean trustedDashboard = "https".equals(scheme)
-                && DASHBOARD_HOST.equals(host.toLowerCase(Locale.ROOT))
-                && trustedPort
-                && uri.getRawUserInfo() == null
-                && (DASHBOARD_PATH.equals(path) || path.startsWith(DASHBOARD_PATH + "/"));
-        return trustedDashboard ? Decision.INTERNAL : Decision.EXTERNAL;
+        if (!"https".equals(scheme)
+                || !DASHBOARD_HOST.equals(host.toLowerCase(Locale.ROOT))
+                || !trustedPort
+                || uri.getRawUserInfo() != null) return false;
+
+        String path = normalizeDecodedPath(uri.getPath());
+        return DASHBOARD_PATH.equals(path) || path.startsWith(DASHBOARD_PATH + "/");
+    }
+
+    private static String normalizeDecodedPath(String path) {
+        if (path == null || path.isEmpty()) return "/";
+        Deque<String> segments = new ArrayDeque<>();
+        for (String segment : path.split("/", -1)) {
+            if (segment.isEmpty() || ".".equals(segment)) continue;
+            if ("..".equals(segment)) {
+                if (!segments.isEmpty()) segments.removeLast();
+            } else {
+                segments.addLast(segment);
+            }
+        }
+        StringBuilder normalized = new StringBuilder("/");
+        for (String segment : segments) {
+            if (normalized.length() > 1) normalized.append('/');
+            normalized.append(segment);
+        }
+        if (path.endsWith("/") && normalized.length() > 1) normalized.append('/');
+        return normalized.toString();
     }
 }

@@ -460,7 +460,7 @@ function overlap(a, b) {
         screenshots++;
 
         // Exercise real calendar month navigation, not just its static layout.
-        if ((device.name === "iphone-14-portrait" || device.name === "ipad-mini-2-landscape") && marketView === "rates") {
+        if ((device.name === "iphone-14-portrait" || device.name === "ipad-mini-2-landscape-ios12") && marketView === "rates") {
           const calendarSwipe = await page.evaluate(() => {
             const grid = document.getElementById("weekGrid");
             const label = document.getElementById("calendarMonthLabel");

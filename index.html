@@ -6708,6 +6708,7 @@ html body #weatherCard #moonPhaseIllumination {
         <div class="dh-weather-reading">
           <div id="weatherTempMain" class="weather-temp-main">--°</div>
           <div id="weatherCondition" class="weather-condition">Завантаження погоди...</div>
+          <div id="gwFeelsLike" class="dh-weather-feels">Відчувається як --°</div>
           <span id="weatherText" class="visually-hidden">Київ • завантаження погоди...</span>
         </div>
         <div class="dh-weather-art-wrap" aria-hidden="true">
@@ -7422,6 +7423,7 @@ html body #weatherCard #moonPhaseIllumination {
         if(heading)heading.textContent=(en?"WEATHER • ": "ПОГОДА • ")+displayCity.toLocaleUpperCase(en?"en-US":ru?"ru-RU":"uk-UA");
         const set=(id,label,value)=>{const el=document.getElementById(id);if(el)el.textContent=label+": "+value;};
         set("weatherFeels",en?"Feels like":ru?"Ощущается":"Відчувається",weatherTemp(current.apparent_temperature)+"C");
+        const feelsEl=document.getElementById("gwFeelsLike");if(feelsEl)feelsEl.textContent=(en?"Feels like ":ru?"Ощущается как ":"Відчувається як ")+weatherTemp(current.apparent_temperature)+"°";
         set("weatherHumidity",en?"Humidity":ru?"Влажность":"Вологість",typeof current.relative_humidity_2m==="number"?current.relative_humidity_2m+"%":"--");
         set("weatherWind",en?"Wind":ru?"Ветер":"Вітер",typeof current.wind_speed_10m==="number"?Math.round(current.wind_speed_10m)+(en?" km/h":" км/ч"):"--");
         const gwSet=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
@@ -13202,4 +13204,6 @@ html:not(.tv-mode) body #fuelCard.market-hidden {display:none!important;}
  #weatherCard .dh-weather-forecast{padding-top:5px!important}
 }
 @media(prefers-reduced-motion:reduce){#weatherCard *{animation:none!important;transition:none!important}}
+
+#weatherCard .dh-weather-feels{margin-top:5px;font-size:clamp(11px,1vw,14px);line-height:1.2;color:var(--text-muted)}
 </style>

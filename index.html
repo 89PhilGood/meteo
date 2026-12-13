@@ -8942,6 +8942,55 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
  document.addEventListener("keydown",e=>{if(e.key==="Escape")hide()});
 })();
 </script>
+<div id="alarmModal" aria-hidden="true">
+ <div class="alarm-sheet" role="dialog" aria-modal="true" aria-labelledby="alarmTitle">
+  <div class="alarm-head">
+   <div class="alarm-head-icon" aria-hidden="true">⏰</div>
+   <div class="alarm-head-copy">
+    <h2 id="alarmTitle">Будильник</h2>
+    <p class="alarm-kicker">Настрой время и выбери мелодию пробуждения</p>
+   </div>
+  </div>
+  <div class="alarm-time-wrap">
+   <span class="alarm-time-caption">Время пробуждения</span>
+   <input id="alarmTime" class="alarm-time" type="time" value="07:00" aria-label="Время будильника">
+   <span id="alarmTimeHint" class="alarm-time-hint">24-часовой формат</span>
+  </div>
+  <div class="alarm-section">
+   <label for="alarmSound" class="alarm-field-label">Звук будильника</label>
+   <select id="alarmSound" class="alarm-sound-select">
+    <option value="classic">Классический звонок</option>
+    <option value="digital">Электронный сигнал</option>
+    <option value="gentle">Мягкая мелодия</option>
+    <option value="sunrise">Рассвет · фортепиано</option>
+    <option value="raindrop">Капли дождя</option>
+    <option value="cosmos">Космос · эмбиент</option>
+    <option value="custom">Моя музыка</option>
+   </select>
+   <button type="button" id="alarmPreview" class="alarm-preview">▶ Проверить звук</button>
+  </div>
+  <div class="alarm-section music">
+   <label for="alarmMusicFile" class="alarm-file-label">Добавить свою музыку (MP3, M4A, WAV, до 15 МБ)</label>
+   <input id="alarmMusicFile" type="file" accept="audio/*">
+   <p id="alarmSoundStatus" class="alarm-sound-status">Можно выбрать встроенный сигнал или загрузить свой аудиофайл</p>
+  </div>
+  <div class="alarm-note"><span class="alarm-note-icon" aria-hidden="true">ⓘ</span><div><p id="alarmStatus">Будильник выключен. Срабатывание возможно, пока страница открыта и устройство не приостановило её.</p></div></div>
+  <audio id="alarmCustomAudio" loop preload="none"></audio>
+  <div class="alarm-actions">
+   <button type="button" class="primary" id="alarmSave">Включить</button>
+   <button type="button" id="alarmOff">Выключить</button>
+   <button type="button" id="alarmClose">Закрыть</button>
+  </div>
+ </div>
+</div>
+<div id="alarmRinging" role="dialog" aria-modal="true" aria-label="Будильник" aria-hidden="true">
+ <div class="alarm-sheet">
+  <h2>⏰ Пора вставать!</h2>
+  <p>Сработал будильник</p>
+  <div class="alarm-actions"><button type="button" class="primary" id="alarmStop">Остановить</button></div>
+ </div>
+</div>
+
 <script>
 (function(){
  const $=id=>document.getElementById(id);

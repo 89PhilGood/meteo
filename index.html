@@ -11766,6 +11766,40 @@ html[data-theme][data-palette] #globalSettingsBtn:focus-visible .settings-icon {
   stroke:var(--accent)!important;
 }
 </style>
+<style id="dailyhub-overflow-and-gear-guard">
+html.device-mobile,html.device-tablet {
+  max-width:100%!important;
+  overflow-x:hidden!important;
+}
+html.device-mobile body,html.device-tablet body {
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  overflow-x:hidden!important;
+}
+html.device-mobile .ticker-card,html.device-tablet .ticker-card {
+  width:100%!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+  contain:paint!important;
+}
+html.device-mobile .ticker-card .ticker-track,html.device-tablet .ticker-card .ticker-track {
+  min-width:0!important;
+  max-width:100%!important;
+  overflow:hidden!important;
+  contain:paint!important;
+}
+html.device-mobile .ticker-card #output,html.device-tablet .ticker-card #output {
+  max-width:100%!important;
+  box-sizing:border-box!important;
+}
+html[data-theme] #globalSettingsBtn.bottom-bar__settings-btn {
+  border-color:var(--accent)!important;
+  color:var(--accent)!important;
+  outline:2px solid var(--accent)!important;
+  outline-offset:2px!important;
+}
+</style>
 </body>
 </html>
 

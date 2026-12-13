@@ -6715,6 +6715,12 @@ html body #weatherCard #moonPhaseIllumination {
           <span id="weatherEmoji" class="weather-icon">❄️</span>
         </div>
       </div>
+      <div class="dh-weather-metrics" aria-label="Поточні показники погоди">
+        <div class="dh-weather-metric"><span class="dh-wm-icon">〰</span><span class="dh-wm-label" id="gwWindLabel">Вітер</span><strong id="gwWindValue">--</strong><small id="gwWindDirection">--</small></div>
+        <div class="dh-weather-metric"><span class="dh-wm-icon">◌</span><span class="dh-wm-label" id="gwHumidityLabel">Вологість</span><strong id="gwHumidityValue">--</strong></div>
+        <div class="dh-weather-metric"><span class="dh-wm-icon">◉</span><span class="dh-wm-label" id="gwPressureLabel">Тиск</span><strong id="gwPressureValue">--</strong></div>
+        <div class="dh-weather-metric"><span class="dh-wm-icon">☂</span><span class="dh-wm-label" id="gwPrecipLabel">Опади</span><strong id="gwPrecipValue">--</strong></div>
+      </div>
       <div class="dh-weather-astronomy">
         <div class="weather-sun-item dh-weather-sunrise">
           <span class="weather-sun-label"><i class="weather-dot sunrise-dot"></i><span id="sunriseLabel">Схід</span></span>
@@ -6734,6 +6740,7 @@ html body #weatherCard #moonPhaseIllumination {
           <strong id="moonPhaseIllumination">0%</strong>
         </div>
       </div>
+      <div class="dh-weather-forecast" id="dhWeatherForecast" aria-label="Прогноз на п’ять днів"></div>
     </div>
   </section>
 
@@ -7045,6 +7052,16 @@ html body #weatherCard #moonPhaseIllumination {
       window.addEventListener("resize", renderMoonPhase);
 
 
+      function renderDailyWeatherStrip(daily,en,ru){
+        const host=document.getElementById("dhWeatherForecast");if(!host)return;
+        const dates=Array.isArray(daily.time)?daily.time:[];
+        const highs=Array.isArray(daily.temperature_2m_max)?daily.temperature_2m_max:[];
+        const lows=Array.isArray(daily.temperature_2m_min)?daily.temperature_2m_min:[];
+        const codes=Array.isArray(daily.weather_code)?daily.weather_code:[];
+        const days=en?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]:ru?["Вс","Пн","Вт","Ср","Чт","Пт","Сб"]:["Нд","Пн","Вт","Ср","Чт","Пт","Сб"];
+        const iconFor=code=>code===0?"☀":code<=3?"☁":code<=48?"🌫":code<=67?"🌧":code<=77?"❄":code<=82?"🌦":code<=86?"🌨":code>=95?"⛈":"☁";
+        host.innerHTML=dates.slice(0,5).map((date,i)=>{const d=new Date(date+"T12:00:00");return '<div class="dh-wf-day"><span>'+days[d.getDay()]+'</span><b>'+iconFor(Number(codes[i]))+'</b><strong>'+(Number.isFinite(highs[i])?Math.round(highs[i])+"°":"--")+' <small>'+(Number.isFinite(lows[i])?Math.round(lows[i])+"°":"--")+'</small></strong></div>';}).join("");
+      }
       function clearParticles() {
         weatherLayer.querySelectorAll(".particle").forEach((n) => n.remove());
       }
@@ -7343,7 +7360,7 @@ html body #weatherCard #moonPhaseIllumination {
         const loc=weatherLocation;
         const params=new URLSearchParams({
           latitude:String(loc.latitude),longitude:String(loc.longitude),timezone:loc.timezone||"auto",forecast_days:"5",models:"best_match",cell_selection:"land",
-          current:"temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,precipitation,weather_code,is_day",
+          current:"temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,pressure_msl,precipitation,weather_code,is_day",
           hourly:"temperature_2m,apparent_temperature,precipitation_probability,weather_code",
           daily:"sunrise,sunset,temperature_2m_max,temperature_2m_min,weather_code"
         });
@@ -7407,6 +7424,21 @@ html body #weatherCard #moonPhaseIllumination {
         set("weatherFeels",en?"Feels like":ru?"Ощущается":"Відчувається",weatherTemp(current.apparent_temperature)+"C");
         set("weatherHumidity",en?"Humidity":ru?"Влажность":"Вологість",typeof current.relative_humidity_2m==="number"?current.relative_humidity_2m+"%":"--");
         set("weatherWind",en?"Wind":ru?"Ветер":"Вітер",typeof current.wind_speed_10m==="number"?Math.round(current.wind_speed_10m)+(en?" km/h":" км/ч"):"--");
+        const gwSet=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+        const windUnit=en?"km/h":ru?"км/ч":"км/год";
+        const pressureUnit=en?"hPa":ru?"гПа":"гПа";
+        const windDegrees=Number(current.wind_direction_10m);
+        const windNames=en?["N","NE","E","SE","S","SW","W","NW"]:ru?["С","СВ","В","ЮВ","Ю","ЮЗ","З","СЗ"]:["Пн","Пн-Сх","Сх","Пд-Сх","Пд","Пд-Зх","Зх","Пн-Зх"];
+        gwSet("gwWindLabel",en?"Wind":ru?"Ветер":"Вітер");
+        gwSet("gwWindValue",Number.isFinite(current.wind_speed_10m)?Math.round(current.wind_speed_10m)+" "+windUnit:"--");
+        gwSet("gwWindDirection",Number.isFinite(windDegrees)?windNames[Math.round(windDegrees/45)%8]:"");
+        gwSet("gwHumidityLabel",en?"Humidity":ru?"Влажность":"Вологість");
+        gwSet("gwHumidityValue",Number.isFinite(current.relative_humidity_2m)?Math.round(current.relative_humidity_2m)+"%":"--");
+        gwSet("gwPressureLabel",en?"Pressure":ru?"Давление":"Тиск");
+        gwSet("gwPressureValue",Number.isFinite(current.pressure_msl)?Math.round(current.pressure_msl)+" "+pressureUnit:"--");
+        gwSet("gwPrecipLabel",en?"Precipitation":ru?"Осадки":"Опади");
+        gwSet("gwPrecipValue",Number.isFinite(current.precipitation)?current.precipitation.toFixed(1)+" mm":"--");
+        renderDailyWeatherStrip(data.daily||{},en,ru);
         const times=data.hourly?.time||[],rain=data.hourly?.precipitation_probability||[];
         const currentLocalTime=typeof current.time==="string"?current.time:null;
         const nextIndex=times.findIndex(t=>typeof t==="string"&&(currentLocalTime?t>=currentLocalTime:new Date(t).getTime()>=Date.now()));
@@ -13128,4 +13160,46 @@ html:not(.tv-mode) body #fuelCard.market-hidden {display:none!important;}
         animation:none!important;transition:none!important;
       }
     }
+
+/* DailyHub weather panel: reference-inspired unified composition */
+#weatherCard .dh-weather-shell{display:flex!important;flex-direction:column!important;gap:clamp(9px,1.25vh,16px)!important;width:100%;min-width:0}
+#weatherCard .dh-weather-topline{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:10px!important}
+#weatherCard .dh-weather-hero{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(100px,38%)!important;align-items:center!important;gap:8px!important;min-height:clamp(86px,15vh,170px)!important}
+#weatherCard .dh-weather-reading{min-width:0!important}
+#weatherCard .weather-temp-main{font-size:clamp(48px,6.2vw,82px)!important;line-height:.98!important;letter-spacing:-.055em!important}
+#weatherCard .weather-condition{font-size:clamp(15px,1.5vw,21px)!important;line-height:1.2!important}
+#weatherCard .dh-weather-art-wrap{width:100%!important;max-width:230px!important;height:auto!important;aspect-ratio:1.45!important;justify-self:center!important}
+#weatherCard .weather-icon{font-size:clamp(58px,7vw,100px)!important}
+#weatherCard .dh-weather-metrics{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0!important;border:1px solid var(--card-border)!important;background:var(--chip-bg)!important;border-radius:18px!important;overflow:hidden!important}
+#weatherCard .dh-weather-metric{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:3px!important;min-width:0!important;padding:10px 5px!important;position:relative}
+#weatherCard .dh-weather-metric:not(:last-child):after{content:"";position:absolute;right:0;top:20%;height:60%;width:1px;background:var(--card-border)}
+#weatherCard .dh-wm-icon{font-size:18px!important;line-height:1.1;color:var(--accent)}
+#weatherCard .dh-wm-label{font-size:clamp(10px,.9vw,13px)!important;color:var(--text-muted)!important;white-space:nowrap}
+#weatherCard .dh-weather-metric strong{font-size:clamp(12px,1.2vw,17px)!important;line-height:1.15!important;white-space:nowrap}
+#weatherCard .dh-weather-metric small{font-size:10px!important;color:var(--text-muted)!important;min-height:10px}
+#weatherCard .dh-weather-astronomy{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+#weatherCard .dh-weather-astronomy>*{min-width:0!important;padding:8px 5px!important;border:1px solid var(--card-border)!important;border-radius:13px!important;background:var(--chip-bg)!important}
+#weatherCard .dh-weather-forecast{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important;border-top:1px solid var(--card-border)!important;padding-top:9px!important}
+#weatherCard .dh-wf-day{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;font-size:12px;color:var(--text-muted)}
+#weatherCard .dh-wf-day b{font-size:20px;line-height:1.1}
+#weatherCard .dh-wf-day strong{font-size:12px;color:var(--text-main);white-space:nowrap}
+#weatherCard .dh-wf-day small{font-size:11px;color:var(--text-muted);font-weight:500}
+@media(max-width:700px){
+ #weatherCard .dh-weather-hero{grid-template-columns:minmax(0,1fr) minmax(78px,34%)!important;min-height:88px!important}
+ #weatherCard .weather-temp-main{font-size:clamp(43px,12vw,66px)!important}
+ #weatherCard .dh-weather-metric{padding:8px 2px!important}
+ #weatherCard .dh-weather-astronomy{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #weatherCard .dh-weather-forecast{gap:2px!important}
+ #weatherCard .dh-wf-day b{font-size:18px}
+}
+@media(orientation:landscape) and (max-height:560px){
+ #weatherCard .dh-weather-shell{gap:5px!important}
+ #weatherCard .dh-weather-hero{min-height:62px!important;max-height:90px!important}
+ #weatherCard .weather-temp-main{font-size:clamp(34px,7vh,52px)!important}
+ #weatherCard .dh-weather-art-wrap{max-height:75px!important}
+ #weatherCard .dh-weather-metric{padding:5px 2px!important}
+ #weatherCard .dh-weather-astronomy>*{padding:4px 3px!important}
+ #weatherCard .dh-weather-forecast{padding-top:5px!important}
+}
+@media(prefers-reduced-motion:reduce){#weatherCard *{animation:none!important;transition:none!important}}
 </style>

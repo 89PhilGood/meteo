@@ -13166,8 +13166,15 @@ html:not(.tv-mode) body #fuelCard.market-hidden {display:none!important;}
       html body #weatherCard .weather-updated {font-size:8px!important;}
       html body #weatherCard .dh-weather-hero {align-items:center!important;gap:3px!important;}
       html body #weatherCard .weather-temp-main {font-size:clamp(36px,8vh,58px)!important;}
-      html body #weatherCard .weather-condition {font-size:clamp(9px,1.8vh,12px)!important;line-height:1.08!important;}
-      html body #weatherCard .dh-weather-feels {font-size:9px!important;margin-top:1px!important;}
+      html body #weatherCard .weather-condition {
+        display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;
+        overflow:hidden!important;text-overflow:ellipsis!important;
+        font-size:clamp(9px,1.8vh,12px)!important;line-height:1.08!important;max-height:2.2em!important;
+      }
+      html body #weatherCard .dh-weather-feels {
+        font-size:9px!important;margin-top:1px!important;white-space:nowrap!important;
+        overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important;
+      }
       html body #weatherCard .dh-weather-art-wrap {flex:0 1 38%!important;width:38%!important;min-width:40px!important;max-width:78px!important;aspect-ratio:1!important;}
       html body #weatherCard .weather-icon {font-size:clamp(34px,7vh,52px)!important;}
       html body #weatherCard .dh-weather-metrics {grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;gap:3px!important;}

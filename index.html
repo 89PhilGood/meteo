@@ -12165,6 +12165,95 @@ html.tv-mode body .dashboard>.ticker-card,body.tv-mode .dashboard>.ticker-card {
   html.device-tablet body #fuelCard #fuelUpdated {flex:0 0 auto!important;font-size:9px!important;line-height:1.1!important;margin-top:1px!important;}
 }
 </style>
+
+<style id="dailyhub-weather-icon-and-rates-centering">
+/* Final visual alignment: weather symbol stays proportional to the temperature;
+   currency columns are centered consistently instead of drifting left. */
+.card-weather .weather-main {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:8px!important;
+  min-width:0!important;
+}
+.card-weather .weather-temp-main {
+  line-height:1!important;
+  flex:0 1 auto!important;
+}
+.card-weather .weather-icon {
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:34px!important;
+  height:34px!important;
+  min-width:34px!important;
+  margin:0!important;
+  font-size:28px!important;
+  line-height:1!important;
+  flex:0 0 34px!important;
+  filter:drop-shadow(0 2px 5px rgba(0,0,0,.12))!important;
+}
+.card-finance {
+  align-items:stretch!important;
+}
+.card-finance > .section-label {
+  text-align:center!important;
+  width:100%!important;
+}
+.card-finance .rates-grid {
+  width:100%!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:center!important;
+  justify-items:stretch!important;
+}
+.card-finance .rates-grid > div {
+  min-width:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  text-align:center!important;
+}
+.card-finance .rate-caption {
+  justify-content:center!important;
+  text-align:center!important;
+  width:100%!important;
+}
+.card-finance .rate-value-row {
+  justify-content:center!important;
+  align-items:baseline!important;
+  width:100%!important;
+  text-align:center!important;
+}
+.card-finance .rate-main {
+  text-align:center!important;
+  white-space:nowrap!important;
+}
+.card-finance .rate-trend,
+.card-finance .sub-line {
+  text-align:center!important;
+}
+@media screen and (max-width:700px) {
+  .card-weather .weather-icon {
+    width:29px!important;height:29px!important;min-width:29px!important;
+    flex-basis:29px!important;font-size:24px!important;
+  }
+  .card-finance .rates-grid {gap:5px!important;}
+}
+@media screen and (min-width:1100px) and (orientation:landscape) {
+  html:not(.tv-mode) .card-weather .weather-icon {
+    width:32px!important;height:32px!important;min-width:32px!important;
+    flex-basis:32px!important;font-size:26px!important;
+  }
+}
+html.tv-mode .card-weather .weather-icon {
+  width:clamp(34px,2.2vw,48px)!important;
+  height:clamp(34px,2.2vw,48px)!important;
+  min-width:clamp(34px,2.2vw,48px)!important;
+  flex-basis:clamp(34px,2.2vw,48px)!important;
+  font-size:clamp(28px,1.9vw,42px)!important;
+}
+</style>
+
 </body>
 </html>
 

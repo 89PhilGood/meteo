@@ -12044,6 +12044,37 @@ html[data-theme] #globalSettingsBtn.bottom-bar__settings-btn .settings-icon {
   color:var(--accent)!important;stroke:var(--accent)!important;
 }
 </style>
+<style id="dailyhub-tv-viewport-lock">
+html.tv-mode {
+  width:100%!important;height:100%!important;min-height:0!important;
+  overflow:hidden!important;overscroll-behavior:none!important;
+}
+html.tv-mode body,body.tv-mode {
+  width:100%!important;height:100vh!important;height:100dvh!important;
+  min-height:0!important;max-height:100vh!important;max-height:100dvh!important;
+  box-sizing:border-box!important;padding:clamp(20px,1.25vw,48px)!important;
+  overflow:hidden!important;
+}
+html.tv-mode body .dashboard,body.tv-mode .dashboard {
+  display:grid!important;box-sizing:border-box!important;
+  width:100%!important;max-width:none!important;
+  height:100%!important;min-height:0!important;max-height:100%!important;
+  margin:0!important;overflow:hidden!important;
+  grid-template-columns:repeat(12,minmax(0,1fr))!important;
+  grid-template-rows:minmax(0,1fr) minmax(0,1fr) clamp(48px,4.2vh,84px)!important;
+  grid-auto-rows:minmax(0,1fr)!important;gap:clamp(14px,1vw,32px)!important;
+}
+html.tv-mode body .dashboard>.card,body.tv-mode .dashboard>.card {
+  box-sizing:border-box!important;min-width:0!important;min-height:0!important;
+  height:100%!important;max-height:100%!important;overflow:hidden!important;
+}
+html.tv-mode body .dashboard>.card-clock,body.tv-mode .dashboard>.card-clock {grid-column:1/span 5!important;grid-row:1!important;}
+html.tv-mode body .dashboard>.card-weather,body.tv-mode .dashboard>.card-weather {grid-column:6/span 7!important;grid-row:1!important;}
+html.tv-mode body .dashboard>.card-calendar,body.tv-mode .dashboard>.card-calendar {grid-column:1/span 5!important;grid-row:2!important;}
+html.tv-mode body .dashboard>.card-finance,body.tv-mode .dashboard>.card-finance {grid-column:6/span 3!important;grid-row:2!important;}
+html.tv-mode body .dashboard>.card-fuel,body.tv-mode .dashboard>.card-fuel {grid-column:9/span 4!important;grid-row:2!important;}
+html.tv-mode body .dashboard>.ticker-card,body.tv-mode .dashboard>.ticker-card {grid-column:1/-1!important;grid-row:3!important;}
+</style>
 </body>
 </html>
 

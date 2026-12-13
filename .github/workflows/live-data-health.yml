@@ -1,0 +1,32 @@
+name: DailyHub live data health
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths:
+      - "scripts/check-live-data.py"
+      - ".github/workflows/live-data-health.yml"
+  schedule:
+    - cron: "43 */6 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dailyhub-live-data-health
+  cancel-in-progress: true
+
+jobs:
+  live-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout DailyHub
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check live data providers
+        run: python scripts/check-live-data.py

@@ -18,8 +18,16 @@ public class NavigationPolicyTest {
                 NavigationPolicy.classify("blob:https://89philgood.github.io/meteo/id"));
         assertEquals(NavigationPolicy.Decision.INTERNAL, NavigationPolicy.classify("about:blank"));
         assertEquals(NavigationPolicy.Decision.BLOCKED, NavigationPolicy.classify("about:srcdoc"));
+        assertEquals(NavigationPolicy.Decision.INTERNAL,
+                NavigationPolicy.classify("blob:https://89philgood.github.io/opaque-id"));
+        assertEquals(NavigationPolicy.Decision.INTERNAL,
+                NavigationPolicy.classify("blob:https://89philgood.github.io/another-opaque-id"));
         assertEquals(NavigationPolicy.Decision.BLOCKED,
                 NavigationPolicy.classify("blob:https://evil.example/meteo/id"));
+        assertEquals(NavigationPolicy.Decision.BLOCKED,
+                NavigationPolicy.classify("blob:https://89philgood.github.io:444/opaque-id"));
+        assertEquals(NavigationPolicy.Decision.BLOCKED,
+                NavigationPolicy.classify("blob:https://user@89philgood.github.io/opaque-id"));
         assertEquals(NavigationPolicy.Decision.BLOCKED,
                 NavigationPolicy.classify("blob:null/opaque-id"));
     }

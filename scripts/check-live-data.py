@@ -174,7 +174,7 @@ def check_stations():
         obj = item.get("properties") if isinstance(item.get("properties"), dict) else item
         coords = (item.get("geometry") or {}).get("coordinates") if isinstance(item.get("geometry"), dict) else None
         lat = obj.get("lat", obj.get("latitude", obj.get("y")))
-        lon = obj.get("lon", obj.get("lng", obj.get("longitude", obj.get("x")))
+        lon = obj.get("lon", obj.get("lng", obj.get("longitude", obj.get("x"))))
         if isinstance(coords, list) and len(coords) >= 2:
             lon = lon if lon is not None else coords[0]
             lat = lat if lat is not None else coords[1]

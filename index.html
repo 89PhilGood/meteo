@@ -6439,28 +6439,44 @@ html[data-theme] #globalSettingsBtn.bottom-bar__settings-btn .settings-icon {
   </section>
 
   <section class="card card-weather" id="weatherCard" tabindex="0" role="button" aria-label="Открыть подробный прогноз">
-
     <button type="button" id="openWeatherDetails" class="visually-hidden" tabindex="-1" aria-hidden="true">Открыть прогноз</button>
-    <div class="weather-layout">
-      <div class="weather-primary">
-        <div>
-          <div class="weather-city" id="weatherCity">Київ, Україна</div>
-          <div class="weather-main">
-            <span id="weatherTempMain" class="weather-temp-main">--°</span>
-            <span id="weatherEmoji" class="weather-icon" aria-hidden="true">❄️</span>
-          </div>
+    <div class="dh-weather-shell">
+      <div class="dh-weather-topline">
+        <div class="dh-weather-location">
+          <span class="dh-weather-live-dot" aria-hidden="true"></span>
+          <span id="weatherCity" class="weather-city">Київ, Україна</span>
         </div>
-        <div class="weather-condition-row">
-          <span class="weather-condition" id="weatherCondition">Завантаження погоди...</span>
-          <span class="weather-updated" id="weatherUpdated">Оновлено: --:--</span>
-        </div>
-        <span id="weatherText" class="visually-hidden">Київ • завантаження погоди...</span>
+        <span id="weatherUpdated" class="weather-updated">Оновлено: --:--</span>
       </div>
-      <div class="weather-sun-panel">
-        <div class="weather-sun-item"><span class="weather-sun-label"><i class="weather-dot sunrise-dot"></i><span id="sunriseLabel">Схід</span></span><strong id="sunriseText">--:--</strong></div>
-        <div class="weather-sun-item"><span class="weather-sun-label"><i class="weather-dot sunset-dot"></i><span id="sunsetLabel">Захід</span></span><strong id="sunsetText">--:--</strong></div>
-        <div class="weather-daylight"><span id="daylightLabel">День</span><strong id="daylightDurationBadge">-- год -- хв</strong></div>
-        <div class="weather-sun-item weather-moon-item" id="weatherMoonPhase" aria-label="Фаза Місяця"><span class="weather-moon-icon" id="moonPhaseIcon" aria-hidden="true">🌒</span><span id="moonPhaseName">Молодий місяць</span><strong id="moonPhaseIllumination">0%</strong></div>
+      <div class="dh-weather-hero">
+        <div class="dh-weather-reading">
+          <div id="weatherTempMain" class="weather-temp-main">--°</div>
+          <div id="weatherCondition" class="weather-condition">Завантаження погоди...</div>
+          <span id="weatherText" class="visually-hidden">Київ • завантаження погоди...</span>
+        </div>
+        <div class="dh-weather-art-wrap" aria-hidden="true">
+          <div class="dh-weather-art-glow"></div>
+          <span id="weatherEmoji" class="weather-icon">❄️</span>
+        </div>
+      </div>
+      <div class="dh-weather-astronomy">
+        <div class="weather-sun-item dh-weather-sunrise">
+          <span class="weather-sun-label"><i class="weather-dot sunrise-dot"></i><span id="sunriseLabel">Схід</span></span>
+          <strong id="sunriseText">--:--</strong>
+        </div>
+        <div class="weather-sun-item dh-weather-sunset">
+          <span class="weather-sun-label"><i class="weather-dot sunset-dot"></i><span id="sunsetLabel">Захід</span></span>
+          <strong id="sunsetText">--:--</strong>
+        </div>
+        <div class="weather-daylight dh-weather-daylight">
+          <span id="daylightLabel">День</span>
+          <strong id="daylightDurationBadge">-- год -- хв</strong>
+        </div>
+        <div class="weather-sun-item weather-moon-item dh-weather-moon" id="weatherMoonPhase" aria-label="Фаза Місяця">
+          <span class="weather-moon-icon" id="moonPhaseIcon" aria-hidden="true">🌒</span>
+          <span id="moonPhaseName">Молодий місяць</span>
+          <strong id="moonPhaseIllumination">0%</strong>
+        </div>
       </div>
     </div>
   </section>
@@ -12638,4 +12654,82 @@ html:not(.tv-mode) body #fuelCard.market-hidden {display:none!important;}
     @media (prefers-reduced-motion:reduce){
       .card-weather .weather-icon *{animation:none!important;transition:none!important}
     }
+
+    /* DailyHub weather redesign: atmospheric editorial layout */
+    .card-weather{
+      position:relative!important;isolation:isolate;overflow:hidden!important;
+      display:flex!important;justify-content:center!important;align-items:stretch!important;
+      padding:clamp(15px,2vw,28px)!important;gap:0!important;
+      background:
+        radial-gradient(ellipse at 83% 23%,rgba(88,166,235,.19),transparent 42%),
+        radial-gradient(ellipse at 12% 100%,rgba(245,177,94,.10),transparent 43%),
+        var(--card-bg)!important;
+      border:1px solid var(--card-border)!important;
+    }
+    .card-weather:before{
+      content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;
+      background:linear-gradient(135deg,rgba(255,255,255,.10),transparent 38%,rgba(255,255,255,.025));
+      opacity:.7;
+    }
+    .dh-weather-shell{position:relative;z-index:1;width:100%;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:space-between;gap:clamp(12px,2vh,22px)}
+    .dh-weather-topline{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+    .dh-weather-location{display:flex;align-items:center;gap:9px;min-width:0}
+    .dh-weather-live-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#73c5a0;box-shadow:0 0 0 4px rgba(115,197,160,.13)}
+    .card-weather .weather-city{margin:0!important;color:var(--text-muted)!important;font-size:calc((clamp(10px,.95vw,13px))*var(--ui-scale,1))!important;font-weight:750!important;letter-spacing:.13em!important;text-transform:uppercase;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .card-weather .weather-updated{max-width:48%;margin:0!important;color:var(--text-muted)!important;font-size:calc((clamp(9px,.8vw,11px))*var(--ui-scale,1))!important;line-height:1.25;white-space:normal;text-align:right;opacity:.82}
+    .dh-weather-hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;flex:1;padding:clamp(2px,.6vh,8px) 0}
+    .dh-weather-reading{position:relative;z-index:2;min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:clamp(5px,.8vh,10px)}
+    .card-weather .weather-temp-main{font-size:calc((clamp(66px,8.5vw,112px))*var(--ui-scale,1))!important;font-weight:650!important;letter-spacing:-.085em!important;line-height:.88!important;color:var(--text-main)!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .card-weather .weather-condition{max-width:100%;font-size:calc((clamp(14px,1.45vw,20px))*var(--ui-scale,1))!important;font-weight:600!important;line-height:1.25!important;color:var(--text-muted)!important;white-space:normal;overflow-wrap:anywhere}
+    .dh-weather-art-wrap{position:relative;display:flex;align-items:center;justify-content:center;flex:0 0 clamp(118px,14vw,188px);width:clamp(118px,14vw,188px);height:clamp(112px,14vw,174px);margin-right:clamp(0px,1vw,12px)}
+    .dh-weather-art-glow{position:absolute;inset:12%;border-radius:50%;background:radial-gradient(circle,rgba(255,210,130,.26) 0%,rgba(112,178,232,.13) 44%,transparent 72%);filter:blur(5px)}
+    .card-weather .weather-icon{position:relative;z-index:1;display:flex!important;align-items:center;justify-content:center;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;background:transparent!important;border:0!important;border-radius:0!important;filter:drop-shadow(0 12px 18px rgba(28,52,78,.18));font-size:0!important}
+    .card-weather .weather-icon svg{display:block;width:100%;height:100%;overflow:visible}
+    .dh-weather-astronomy{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;min-width:0}
+    .card-weather .dh-weather-astronomy .weather-sun-item,
+    .card-weather .dh-weather-astronomy .weather-daylight{
+      min-width:0;min-height:0;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;
+      padding:9px 11px!important;border:1px solid var(--card-border)!important;border-radius:13px!important;
+      background:rgba(128,153,180,.075)!important;
+    }
+    .card-weather .dh-weather-astronomy .weather-sun-label{display:flex;align-items:center;gap:6px;font-size:calc((10px)*var(--ui-scale,1))!important;font-weight:600;letter-spacing:.015em;color:var(--text-muted);white-space:nowrap}
+    .card-weather .dh-weather-astronomy .weather-sun-item strong,
+    .card-weather .dh-weather-astronomy .weather-daylight strong{font-size:calc((clamp(15px,1.55vw,21px))*var(--ui-scale,1))!important;font-weight:700;color:var(--text-main);font-variant-numeric:tabular-nums;line-height:1.1;white-space:nowrap}
+    .card-weather .dh-weather-astronomy .weather-daylight{font-size:calc((10px)*var(--ui-scale,1))!important;color:var(--text-muted);line-height:1.2}
+    .card-weather .dh-weather-astronomy .weather-moon-item{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;gap:9px;padding:8px 11px!important}
+    .card-weather .dh-weather-moon .weather-moon-icon{width:22px;height:22px;flex:0 0 22px;font-size:19px!important}
+    .card-weather .dh-weather-moon #moonPhaseName{flex:1;min-width:0;font-size:calc((11px)*var(--ui-scale,1));font-weight:600;color:var(--text-muted);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .card-weather .dh-weather-moon #moonPhaseIllumination{font-size:calc((12px)*var(--ui-scale,1))!important;font-weight:750;color:var(--text-main);white-space:nowrap}
+    .card-weather .weather-dot{width:6px;height:6px}
+    @media (orientation:portrait) and (max-width:700px){
+      .card-weather{min-height:290px!important;padding:18px!important}
+      .dh-weather-shell{gap:13px}
+      .dh-weather-hero{min-height:120px}
+      .card-weather .weather-temp-main{font-size:calc((clamp(68px,19vw,92px))*var(--ui-scale,1))!important}
+      .dh-weather-art-wrap{flex-basis:clamp(104px,31vw,142px);width:clamp(104px,31vw,142px);height:clamp(100px,29vw,132px);margin-right:0}
+      .card-weather .weather-condition{font-size:calc((15px)*var(--ui-scale,1))!important}
+      .card-weather .weather-updated{font-size:calc((9px)*var(--ui-scale,1))!important;max-width:44%}
+      .card-weather .dh-weather-astronomy .weather-sun-item,
+      .card-weather .dh-weather-astronomy .weather-daylight{padding:8px 9px!important}
+    }
+    @media (orientation:landscape) and (max-height:560px){
+      .card-weather{padding:10px 14px!important}
+      .dh-weather-shell{gap:6px}
+      .dh-weather-topline{gap:5px}
+      .dh-weather-hero{min-height:0}
+      .card-weather .weather-temp-main{font-size:calc((clamp(48px,9vh,76px))*var(--ui-scale,1))!important}
+      .dh-weather-art-wrap{width:clamp(88px,12vh,128px);height:clamp(82px,12vh,120px);flex-basis:clamp(88px,12vh,128px)}
+      .card-weather .dh-weather-astronomy .weather-sun-item,
+      .card-weather .dh-weather-astronomy .weather-daylight{padding:5px 8px!important;gap:3px}
+      .card-weather .dh-weather-astronomy .weather-moon-item{padding:5px 8px!important}
+    }
+    @media (min-width:1100px){
+      .dh-weather-shell{gap:clamp(12px,2vh,22px)}
+      .card-weather .weather-temp-main{font-size:calc((clamp(82px,7.4vw,124px))*var(--ui-scale,1))!important}
+    }
+    @media (prefers-reduced-motion:no-preference){
+      .dh-weather-art-glow{animation:dhWeatherGlow 8s ease-in-out infinite alternate}
+      @keyframes dhWeatherGlow{from{transform:scale(.92);opacity:.62}to{transform:scale(1.08);opacity:1}}
+    }
+
 </style>

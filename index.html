@@ -6380,6 +6380,112 @@ html[data-theme] #globalSettingsBtn.bottom-bar__settings-btn .settings-icon {
   color:var(--accent)!important;stroke:var(--accent)!important;
 }
 </style>
+
+<style id="dailyhub-weather-responsive-polish">
+/* Keep the redesigned weather card inside the dashboard's fixed landscape grid. */
+@media (orientation:landscape) and (max-height:560px) {
+  .card-weather { padding:8px 12px!important; }
+  .dh-weather-shell {
+    display:grid!important;
+    grid-template-rows:auto minmax(68px,1fr) auto!important;
+    align-content:stretch!important;
+    justify-content:stretch!important;
+    gap:5px!important;
+    min-height:0!important;
+    height:100%!important;
+  }
+  .dh-weather-topline { min-height:14px; }
+  .dh-weather-hero {
+    min-height:68px!important;
+    max-height:112px!important;
+    flex:none!important;
+    padding:0!important;
+    align-items:center!important;
+  }
+  .dh-weather-reading { gap:3px!important; }
+  .card-weather .weather-temp-main {
+    font-size:calc((clamp(44px,7.2vh,68px))*var(--ui-scale,1))!important;
+    line-height:.9!important;
+  }
+  .card-weather .weather-condition {
+    font-size:calc((clamp(11px,1.9vh,14px))*var(--ui-scale,1))!important;
+    line-height:1.1!important;
+  }
+  .dh-weather-art-wrap {
+    width:clamp(70px,10vh,104px)!important;
+    height:clamp(66px,9.5vh,96px)!important;
+    flex-basis:clamp(70px,10vh,104px)!important;
+    margin:0!important;
+  }
+  .dh-weather-astronomy {
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:4px!important;
+    align-self:end!important;
+    min-width:0!important;
+    width:100%!important;
+  }
+  .card-weather .dh-weather-astronomy .weather-sun-item,
+  .card-weather .dh-weather-astronomy .weather-daylight {
+    padding:4px 6px!important;
+    gap:2px!important;
+    border-radius:9px!important;
+  }
+  .card-weather .dh-weather-astronomy .weather-sun-label,
+  .card-weather .dh-weather-astronomy .weather-daylight {
+    font-size:calc((9px)*var(--ui-scale,1))!important;
+    line-height:1.05!important;
+  }
+  .card-weather .dh-weather-astronomy .weather-sun-item strong,
+  .card-weather .dh-weather-astronomy .weather-daylight strong {
+    font-size:calc((clamp(12px,2.1vh,16px))*var(--ui-scale,1))!important;
+    line-height:1.05!important;
+  }
+  .card-weather .dh-weather-astronomy .weather-moon-item {
+    grid-column:1 / -1!important;
+    display:flex!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:26px!important;
+    box-sizing:border-box!important;
+    padding:3px 7px!important;
+    gap:7px!important;
+  }
+  .card-weather .dh-weather-moon .weather-moon-icon {
+    width:18px!important;height:18px!important;flex:0 0 18px!important;
+    font-size:16px!important;
+  }
+  .card-weather .dh-weather-moon #moonPhaseName {
+    flex:1 1 auto!important;
+    width:auto!important;
+    min-width:0!important;
+    white-space:normal!important;
+    overflow:visible!important;
+    text-overflow:clip!important;
+    overflow-wrap:anywhere!important;
+    line-height:1.08!important;
+    font-size:calc((10px)*var(--ui-scale,1))!important;
+  }
+  .card-weather .dh-weather-moon #moonPhaseIllumination {
+    flex:0 0 auto!important;
+    font-size:calc((11px)*var(--ui-scale,1))!important;
+  }
+}
+@media (orientation:landscape) and (max-height:300px) {
+  .dh-weather-shell { grid-template-rows:auto minmax(48px,1fr) auto!important;gap:3px!important; }
+  .dh-weather-hero { min-height:48px!important;max-height:62px!important; }
+  .card-weather .weather-temp-main { font-size:calc((clamp(36px,6vh,48px))*var(--ui-scale,1))!important; }
+  .dh-weather-art-wrap { width:58px!important;height:54px!important;flex-basis:58px!important; }
+  .card-weather .dh-weather-astronomy .weather-moon-item { min-height:22px!important;padding:2px 6px!important; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .dh-weather-art-glow { animation:none!important; }
+}
+</style>
+
 </head>
 <body class="weather-snow">
   <div class="weather-layer" id="weatherLayer" aria-hidden="true">

@@ -13,14 +13,14 @@ public class UpdateCheckPolicyTest {
     }
 
     @Test public void skipsChecksInsideTheSixHourWindow() {
-        assertFalse(UpdateCheckPolicy.shouldCheckNow(1000L, 1000L + DAY - 1L, DAY));
+        assertFalse(UpdateCheckPolicy.shouldCheckNow(1000L, 1000L + SIX_HOURS - 1L, SIX_HOURS));
     }
 
     @Test public void checksAgainAfterSixHours() {
-        assertTrue(UpdateCheckPolicy.shouldCheckNow(1000L, 1000L + DAY, DAY));
+        assertTrue(UpdateCheckPolicy.shouldCheckNow(1000L, 1000L + SIX_HOURS, SIX_HOURS));
     }
 
     @Test public void checksAgainIfTheSystemClockMovesBackwards() {
-        assertTrue(UpdateCheckPolicy.shouldCheckNow(5000L, 4000L, DAY));
+        assertTrue(UpdateCheckPolicy.shouldCheckNow(5000L, 4000L, SIX_HOURS));
     }
 }

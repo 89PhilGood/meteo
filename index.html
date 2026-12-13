@@ -8582,8 +8582,448 @@ html.tv-mode #gsMarketViewRow {display:none!important;}
  $("gsLang").addEventListener("change",e=>{cfg.lang=e.target.value;save();apply();$("refreshNowBtn").click()});
  $("gsClockStyle").addEventListener("change",e=>{cfg.clockStyle=e.target.value;save();apply()});
  $("gsTheme").addEventListener("change",e=>{cfg.theme=e.target.value;save();apply()});
- $("gsMarketView").addEventListener("change",()=>setTimeout(()=>{settings=readSettings();loadPrices();loadStations();},0));
- $("gsFuelFindStations").textContent=en?"Find stations near weather location":ru?"Найти АЗС возле города погоды":"Знайти АЗС біля міста погоди";
+ $("gsMarketView").addEventListener("change",e=>{cfg.marketView=e.target.value;save();apply();loadPrices();loadStations()});
+ $("gsPalette").addEventListener("change",e=>{cfg.palette=e.target.value;save();apply()});
+ $("gsTextColor").addEventListener("input",e=>{cfg.textColor=e.target.value;save();apply()});
+ $("gsBgColor").addEventListener("input",e=>{cfg.bgColor=e.target.value;save();apply()});
+ $("gsCustomBgFile").addEventListener("change",e=>{
+  const file=e.target.files&&e.target.files[0];if(!file)return;
+  if(file.size>12*1024*1024){alert(cfg.lang==="en"?"The file is larger than 12 MB. Choose a smaller image.":cfg.lang==="ru"?"Файл больше 12 МБ. Выберите изображение поменьше.":"Файл більший за 12 МБ. Виберіть менше зображення.");e.target.value="";return;}
+  const reader=new FileReader();
+  reader.onload=()=>{
+   const img=new Image();
+   img.onload=()=>{
+    const scale=Math.min(1,1600/Math.max(img.width,img.height));
+    const canvas=document.createElement("canvas");canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
+    const ctx=canvas.getContext("2d");ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    try{const previousBg=cfg.customBg;cfg.customBg=canvas.toDataURL("image/jpeg",.78);if(!save()){cfg.customBg=previousBg;throw new Error("Browser storage is full")}apply();}
+    catch(err){alert(cfg.lang==="en"?"Could not save the background. Browser storage may be full. Try a smaller image or remove the current background.":cfg.lang==="ru"?"Не удалось сохранить фон. Возможно, память браузера заполнена. Выберите изображение поменьше или удалите текущий фон.":"Не вдалося зберегти фон. Можливо, пам’ять браузера заповнена. Виберіть менше зображення або приберіть поточний фон.");}
+   };
+   img.onerror=()=>alert(cfg.lang==="en"?"Could not open this image. Use JPG, PNG, or WebP.":cfg.lang==="ru"?"Не удалось открыть это изображение. Используйте JPG, PNG или WebP.":"Не вдалося відкрити це зображення. Використайте JPG, PNG або WebP.");
+   img.src=reader.result;
+  };
+  reader.onerror=()=>alert(cfg.lang==="en"?"Could not read the file.":cfg.lang==="ru"?"Не удалось прочитать файл.":"Не вдалося прочитати файл.");
+  reader.readAsDataURL(file);
+ });
+ $("gsResetAppearance").addEventListener("click",()=>{cfg.textColor="";cfg.bgColor="";cfg.customBg="";save();$("gsCustomBgFile").value="";apply()});
+ $("gsFont").addEventListener("change",e=>{cfg.font=e.target.value;save();apply()});
+ $("gsScale").addEventListener("input",e=>{cfg.scale=+e.target.value;save();apply()});
+ $("gsNewsOn").addEventListener("change",e=>{
+  cfg.news=e.target.checked;save();
+  if(cfg.news)loadNews();
+  else{newsRequestId++;if(newsController){newsController.abort();newsController=null;}}
+  renderTicker();
+ });
+ $("gsFactsOn").addEventListener("change",e=>{
+  cfg.facts=e.target.checked;save();
+  if(!cfg.facts){
+   factRequestId++;
+   if(factController){factController.abort();factController=null;}
+   if(factRotationTimer){clearTimeout(factRotationTimer);factRotationTimer=null;}
+   if(factPassFallbackTimer!==null){clearTimeout(factPassFallbackTimer);factPassFallbackTimer=null;factPassFallbackKey="";}
+   if(latestFactText){latestFact=null;latestFactText="";lastFactShownAt=0;writeFactStore();}
+  }
+  if(cfg.facts&&!latestFactText){if(factQueue.length)showNextFact();else fetchNewFact(true);}
+  renderTicker();
+ });
+ $("gsAlertRegion").addEventListener("change",e=>{const slug=e.target.value;try{localStorage.setItem("meteoAlertRegion",slug)}catch(err){};if(typeof window.setAlertRegion==="function")window.setAlertRegion(slug)});
+ $("gsChurchOn").addEventListener("change",e=>{cfg.church=e.target.checked;save();window.dispatchEvent(new Event("meteo-holidays-settings"))});
+ $("gsFeed").addEventListener("change",e=>{cfg.feed=e.target.value;save();loadNews()});
+ $("gsSpeed").addEventListener("input",e=>{cfg.speed=+e.target.value;save();renderTicker()});
+ $("gsCustomText").addEventListener("input",e=>{cfg.customText=e.target.value;save();renderTicker()});
+ $("gsRefresh").addEventListener("click",()=>{loadNews();fetchNewFact(true);const refresh=$("refreshNowBtn");if(refresh)refresh.click()});
+ apply();loadNews();fetchNewFact(true);window.loadAlertRegions();setInterval(showNextNewsTitle,25*1000);setInterval(loadNews,10*60*1000);setInterval(()=>{if(!document.hidden&&factQueue.length<3&&!factController)fetchNewFact(false)},60*1000);window.addEventListener("online",()=>{loadNews();fetchNewFact(false)});document.addEventListener("visibilitychange",()=>{syncFactPassFallback();if(!document.hidden){loadNews();if(Date.now()-lastFactFetchAt>=FACT_FETCH_INTERVAL)fetchNewFact(false)}});
+})();
+</script>
+<script>
+/* Automatic app updates for the iPhone Home Screen version */
+(function(){
+  if (!('serviceWorker' in navigator)) return;
+  const BUILD = document.querySelector('meta[name="meteo-build"]')?.content || "";
+  let refreshing = false;
+  let swRegistration = null;
+  const updateServiceWorker = async () => {
+    if (document.hidden) return;
+    try { if (swRegistration) await swRegistration.update(); } catch (e) { /* Retry on the next visible check. */ }
+  };
+  let pageVersionCheckPromise = null;
+  const checkPageVersion = async () => {
+    if (document.hidden || pageVersionCheckPromise) return pageVersionCheckPromise;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 8000);
+    pageVersionCheckPromise = (async () => {
+      try {
+        const response = await fetch(location.pathname + "?app-check=" + Date.now(), {cache:"no-store", signal:controller.signal});
+        if (!response.ok) return;
+        const html = await response.text();
+        const match = html.match(/<meta\s+name=["']meteo-build["']\s+content=["']([^"']+)["']/i);
+        if (match && match[1] !== BUILD && !refreshing) {
+          refreshing = true;
+          location.reload();
+        }
+      } catch (e) { /* Keep the running dashboard usable while offline. */ }
+      finally {
+        clearTimeout(timeout);
+        pageVersionCheckPromise = null;
+      }
+    })();
+    return pageVersionCheckPromise;
+  };
+  navigator.serviceWorker.register("./service-worker.js", {scope:"./", updateViaCache:"none"})
+    .then(registration => { swRegistration = registration; return registration.update(); })
+    .catch(error => console.warn("App update check:", error));
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!refreshing) { refreshing = true; location.reload(); }
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      checkPageVersion();
+      updateServiceWorker();
+    }
+  });
+  setInterval(() => {
+    checkPageVersion();
+    updateServiceWorker();
+  }, 15 * 60 * 1000);
+})();
+</script>
+<script>
+window.meteoTrapFocus=function(modal,preferred,returnTarget){
+ const panel=modal.querySelector('[role="dialog"]')||modal,selector='a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+ if(!panel.hasAttribute("tabindex"))panel.setAttribute("tabindex","-1");
+ const previous=returnTarget||document.activeElement;
+ const items=()=>Array.prototype.slice.call(panel.querySelectorAll(selector)).filter(el=>!el.hidden&&el.getAttribute("aria-hidden")!=="true"&&el.getClientRects().length);
+ const onKeydown=e=>{if(e.key!=="Tab")return;const list=items();if(!list.length){e.preventDefault();panel.focus();return;}const first=list[0],last=list[list.length-1],active=document.activeElement;if(e.shiftKey&&(active===first||!panel.contains(active))){e.preventDefault();last.focus();}else if(!e.shiftKey&&(active===last||!panel.contains(active))){e.preventDefault();first.focus();}};
+ document.addEventListener("keydown",onKeydown,true);const target=preferred&&preferred.getClientRects().length?preferred:(items()[0]||panel);target.focus();
+ return ()=>{document.removeEventListener("keydown",onKeydown,true);if(previous&&typeof previous.focus==="function"&&previous.isConnected)previous.focus();};
+};
+(function(){
+ const modal=document.getElementById("weatherDetailsModal"),open=document.getElementById("openWeatherDetails"),close=document.getElementById("closeWeatherDetails");
+ const weatherCard=document.getElementById("weatherCard");
+ let releaseFocus=null;
+ weatherCard.addEventListener("click",e=>{if(e.target.closest("button,a,input,select"))return;open.click()});
+ weatherCard.addEventListener("keydown",e=>{if(e.target.closest("button,a,input,select"))return;if(e.key==="Enter"||e.key===" "){e.preventDefault();open.click()}});
+ const language=()=>{const read=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");return value&&typeof value==="object"&&!Array.isArray(value)?value:null}catch(e){return null}};const primary=read("meteoBentoSettings"),backup=read("meteoBentoSettingsBackup"),supported=["uk","ru","en"];return supported.includes(primary?.lang)?primary.lang:supported.includes(backup?.lang)?backup.lang:"uk"};
+ const ru=()=>language()==="ru", en=()=>language()==="en";
+ const updateLabels=()=>{
+  const r=ru();
+  document.getElementById("weatherModalTitle").textContent=en()?"Weather and forecast":r?"Погода и прогноз":"Погода та прогноз";
+  document.getElementById("dailyTitle").textContent=en()?"5-day forecast":r?"Прогноз на 5 дней":"Прогноз на 5 днів";
+  open.textContent=en()?"5-day forecast":r?"Прогноз на 5 дней":"Прогноз на 5 днів";
+ };
+ const show=()=>{if(modal.classList.contains("open"))return;updateLabels();modal.classList.add("open");modal.setAttribute("aria-hidden","false");releaseFocus=window.meteoTrapFocus(modal,close,open)};
+ const hide=()=>{modal.classList.remove("open");modal.setAttribute("aria-hidden","true");if(releaseFocus){const release=releaseFocus;releaseFocus=null;release();}};
+ updateLabels();
+ window.addEventListener("meteo-language-change",updateLabels);
+ document.getElementById("gsLang")?.addEventListener("change",updateLabels);
+ open.addEventListener("click",show);close.addEventListener("click",hide);modal.addEventListener("click",e=>{if(e.target===modal)hide()});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")hide()});
+})();
+</script>
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ const card=document.querySelector(".card-clock"),modal=$("alarmModal"),ring=$("alarmRinging"),time=$("alarmTime"),status=$("alarmStatus");
+ const soundSelect=$("alarmSound"),musicFile=$("alarmMusicFile"),soundStatus=$("alarmSoundStatus"),previewBtn=$("alarmPreview"),customAudio=$("alarmCustomAudio");
+ const ALARM_KEY="meteoAlarm",ALARM_BACKUP_KEY="meteoAlarmBackup";
+ let alarm=null,lastSavedAlarm=null,lastFired="",audio=null,beepTimer=null,previewTimer=null,customAudioUrl=null,customBlob=null,alarmFocusRelease=null,ringFocusRelease=null;
+ const validAlarmSounds=["classic","digital","gentle","sunrise","raindrop","cosmos","custom"];
+ const readAlarmRecord=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");return value&&typeof value==="object"&&!Array.isArray(value)&&typeof value.enabled==="boolean"&&typeof value.time==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(value.time)?{...value,sound:validAlarmSounds.includes(value.sound)?value.sound:null}:null}catch(e){return null}};
+ const primaryAlarm=readAlarmRecord(ALARM_KEY),backupAlarm=readAlarmRecord(ALARM_BACKUP_KEY);
+ alarm=primaryAlarm?{...primaryAlarm,sound:primaryAlarm.sound||backupAlarm?.sound||"classic"}:backupAlarm?{...backupAlarm,sound:backupAlarm.sound||"classic"}:null;
+ lastSavedAlarm=alarm?{...alarm}:null;
+ const readLanguageRecord=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");return value&&typeof value==="object"&&!Array.isArray(value)?value:null}catch(e){return null}};
+ const lang=()=>{const primary=readLanguageRecord("meteoBentoSettings"),backup=readLanguageRecord("meteoBentoSettingsBackup"),supported=["uk","ru","en"];return supported.includes(primary?.lang)?primary.lang:supported.includes(backup?.lang)?backup.lang:"uk"};
+ const ru=()=>lang()==="ru",en=()=>lang()==="en",msg=(uk,ruText,enText)=>en()?enText:ru()?ruText:uk;
+ const updateCardLabel=()=>card.setAttribute("aria-label",msg("Відкрити будильник","Открыть будильник","Open alarm"));
+ updateCardLabel();
+ function render(){
+  const r=ru(),e=en(),t=(uk,ruText,enText)=>e?enText:r?ruText:uk,indicator=$("alarmIndicator");
+  updateCardLabel();
+  $("alarmRinging").setAttribute("aria-label",t("Будильник","Будильник","Alarm"));
+  indicator.hidden=!alarm?.enabled;
+  indicator.title=alarm?.enabled?t("Будильник увімкнено: ","Будильник включён: ","Alarm enabled: ")+alarm.time:t("Будильник вимкнено","Будильник выключен","Alarm disabled");
+  indicator.setAttribute("aria-label",indicator.title);
+  $("alarmTitle").textContent=t("Будильник","Будильник","Alarm");
+  $("alarmModal").querySelector(".alarm-kicker").textContent=t("Налаштуй час і вибери мелодію пробудження","Настрой время и выбери мелодию пробуждения","Set the time and choose a wake-up sound");
+  $("alarmModal").querySelector(".alarm-time-caption").textContent=t("Час пробудження","Время пробуждения","Wake-up time");
+  $("alarmSave").textContent=alarm?.enabled?t("Змінити","Изменить","Change"):t("Увімкнути","Включить","Enable");
+  $("alarmOff").textContent=t("Вимкнути","Выключить","Disable");
+  status.textContent=alarm?.enabled?t("Будильник встановлено на ","Будильник установлен на ","Alarm is set for ")+alarm.time:t("Будильник вимкнено. Він спрацює, лише якщо сторінка відкрита й пристрій не призупинив її.","Будильник выключен. Он сработает, только если страница открыта и устройство не приостановило её.","Alarm is off. It only rings while this page remains open and the device does not suspend it.");
+  time.setAttribute("aria-label",t("Час будильника","Время будильника","Alarm time"));
+  $("alarmSound").previousElementSibling.textContent=t("Звук будильника","Звук будильника","Alarm sound");
+  soundSelect.querySelector('[value="classic"]').text=t("Класичний дзвінок","Классический звонок","Classic bell");
+  soundSelect.querySelector('[value="digital"]').text=t("Електронний сигнал","Электронный сигнал","Digital signal");
+  soundSelect.querySelector('[value="gentle"]').text=t("М'яка мелодія","Мягкая мелодия","Gentle melody");
+  soundSelect.querySelector('[value="sunrise"]').text=t("Світанок · фортепіано","Рассвет · фортепиано","Sunrise · piano");
+  soundSelect.querySelector('[value="raindrop"]').text=t("Краплі дощу","Капли дождя","Raindrops");
+  soundSelect.querySelector('[value="cosmos"]').text=t("Космос · ембієнт","Космос · эмбиент","Cosmos · ambient");
+  soundSelect.querySelector('[value="custom"]').text=t("Моя музика","Моя музыка","My music");
+  $("alarmMusicFile").previousElementSibling.textContent=t("Додати власну музику (MP3, M4A, WAV, до 15 МБ)","Добавить свою музыку (MP3, M4A, WAV, до 15 МБ)","Add your music (MP3, M4A, WAV, up to 15 MB)");
+  $("alarmPreview").textContent=t("▶ Перевірити звук","▶ Проверить звук","▶ Test sound");
+  $("alarmClose").textContent=t("Закрити","Закрыть","Close");
+  $("alarmStop").textContent=t("Зупинити","Остановить","Stop");
+  $("alarmRinging").querySelector("h2").textContent=t("⏰ Час прокидатися!","⏰ Пора вставать!","⏰ Time to wake up!");
+  $("alarmRinging").querySelector("p").textContent=t("Будильник спрацював","Сработал будильник","Alarm is ringing");
+  soundStatus.textContent=(alarm?.sound==="custom"&&customBlob)?t("Власну музику завантажено","Своя музыка загружена","Custom audio loaded"):t("Можна вибрати сигнал або завантажити аудіофайл","Можно выбрать сигнал или загрузить аудиофайл","Choose a tone or upload an audio file");
+  const draftTime=time.value;time.value=modal.classList.contains("open")&&draftTime?draftTime:alarm?.time||"07:00";soundSelect.value=alarm?.sound||"classic";
+  $("alarmTimeHint").textContent=t("24-годинний формат","24-часовой формат","24-hour format");
+ }
+ window.addEventListener("meteo-language-change",render);
+ function show(){if(modal.classList.contains("open"))return;render();modal.classList.add("open");modal.setAttribute("aria-hidden","false");alarmFocusRelease=window.meteoTrapFocus(modal,time,card)}
+ function hide(){modal.classList.remove("open");modal.setAttribute("aria-hidden","true");if(alarmFocusRelease){const release=alarmFocusRelease;alarmFocusRelease=null;release();}}
+ function save(){
+  try{
+   const serialized=JSON.stringify(alarm);localStorage.setItem(ALARM_KEY,serialized);
+   let backupSaved=true;try{localStorage.setItem(ALARM_BACKUP_KEY,serialized)}catch(e){backupSaved=false}
+   lastSavedAlarm=alarm?{...alarm}:null;render();
+   if(!backupSaved)status.textContent=msg("Будильник сохранён, но резервную копию обновить не удалось.","Будильник сохранён, но резервную копию обновить не удалось.","Alarm saved, but its backup could not be updated.");
+   return true;
+  }catch(e){alarm=lastSavedAlarm?{...lastSavedAlarm}:null;render();status.textContent=msg("Не вдалося зберегти будильник. Перевірте вільне місце в пам’яті браузера.","Не удалось сохранить будильник. Проверьте свободное место в памяти браузера.","Could not save the alarm. Check available browser storage.");return false}
+ }
+ const dbPromise=new Promise((resolve,reject)=>{if(!window.indexedDB){reject(new Error("IndexedDB unavailable"));return}const req=indexedDB.open("meteoAlarmMedia",1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains("audio"))req.result.createObjectStore("audio")};req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>db.close();resolve(db)};req.onerror=()=>reject(req.error||new Error("IndexedDB open failed"));req.onblocked=()=>reject(new Error("IndexedDB upgrade blocked"))});
+ async function storeMusic(blob){const db=await dbPromise;return new Promise((resolve,reject)=>{let tx;try{tx=db.transaction("audio","readwrite");tx.objectStore("audio").put(blob,"custom")}catch(e){reject(e);return}tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error("Audio storage failed"));tx.onabort=()=>reject(tx.error||new Error("Audio storage aborted"))})}
+ async function loadMusic(){try{const db=await dbPromise;customBlob=await new Promise((resolve,reject)=>{const q=db.transaction("audio").objectStore("audio").get("custom");q.onsuccess=()=>resolve(q.result||null);q.onerror=()=>reject(q.error)});if(customBlob){if(customAudioUrl)URL.revokeObjectURL(customAudioUrl);customAudioUrl=URL.createObjectURL(customBlob);customAudio.src=customAudioUrl;customAudio.load()}}catch(e){customBlob=null;soundStatus.textContent=msg("Не вдалося відкрити аудіофайл","Не удалось открыть аудиофайл","Could not open audio file")}}
+ async function chooseMusic(file){
+  if(!file)return;
+  const extension=String(file.name||"").split(".").pop().toLowerCase(),allowedTypes=["audio/mpeg","audio/mp3","audio/mp4","audio/m4a","audio/x-m4a","audio/wav","audio/x-wav","audio/wave","audio/vnd.wave","application/octet-stream"];
+  if(!["mp3","m4a","wav"].includes(extension)||(file.type&&!allowedTypes.includes(file.type.toLowerCase()))){soundStatus.textContent=msg("Підтримуються лише MP3, M4A та WAV","Поддерживаются только MP3, M4A и WAV","Only MP3, M4A and WAV files are supported");musicFile.value="";return}
+  if(file.size===0||file.size>15*1024*1024){soundStatus.textContent=msg("Файл порожній або більший за 15 МБ. Виберіть інший.","Файл пустой или больше 15 МБ. Выберите другой.","File is empty or larger than 15 MB. Choose another file.");musicFile.value="";return}
+  try{await storeMusic(file);await loadMusic();alarm={...(alarm||{time:"07:00",enabled:false}),time:time.value||alarm?.time||"07:00",sound:"custom"};soundSelect.value="custom";soundStatus.textContent=msg("Музику завантажено: ","Музыка загружена: ","Audio loaded: ")+file.name;save()}
+  catch(e){soundStatus.textContent=msg("Не вдалося зберегти файл у пам’яті браузера","Не удалось сохранить файл в памяти браузера","Could not save the audio file in browser storage")}
+ }
+ musicFile.addEventListener("change",()=>chooseMusic(musicFile.files?.[0]));
+ soundSelect.addEventListener("change",()=>{if(soundSelect.value==="custom"&&!customBlob){soundStatus.textContent=msg("Спочатку завантажте власний аудіофайл","Сначала загрузи свой аудиофайл","Upload your audio file first");soundSelect.value=alarm?.sound||"classic";return}alarm={...(alarm||{time:"07:00",enabled:false}),time:time.value||alarm?.time||"07:00",sound:soundSelect.value};save()});
+
+ card.setAttribute("tabindex","0");card.setAttribute("role","button");
+ card.addEventListener("click",e=>{if(e.target.closest("button,a,input,select"))return;show()});
+ card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();show()}});
+ $("alarmSave").addEventListener("click",()=>{if(!time.value)return;alarm={time:time.value,enabled:true,sound:soundSelect.value||"classic"};lastFired="";save();});
+ $("alarmOff").addEventListener("click",()=>{alarm={time:time.value||"07:00",enabled:false,sound:soundSelect.value||alarm?.sound||"classic"};save();});
+ $("alarmClose").addEventListener("click",hide);
+ modal.addEventListener("click",e=>{if(e.target===modal)hide()});
+ function stopSound(){if(beepTimer){clearInterval(beepTimer);beepTimer=null}if(previewTimer!==null){clearTimeout(previewTimer);previewTimer=null}try{if(audio){audio.close();audio=null}}catch(e){}try{customAudio.loop=false;customAudio.pause();customAudio.currentTime=0}catch(e){}}
+ function beep(){
+  try{
+   const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+   if(!audio)audio=new Ctx();if(audio.state==="suspended")audio.resume();
+   const sound=alarm?.sound||"classic",now=audio.currentTime;
+   const tunes={
+    sunrise:{wave:"sine",step:.34,level:.105,notes:[523.25,659.25,783.99,1046.5,783.99,659.25,587.33,659.25,783.99,880,783.99,659.25,523.25,659.25,783.99,1046.5]},
+    raindrop:{wave:"sine",step:.29,level:.09,notes:[783.99,659.25,587.33,659.25,880,783.99,659.25,523.25,659.25,783.99,987.77,783.99,659.25,587.33,523.25,659.25]},
+    cosmos:{wave:"triangle",step:.48,level:.075,notes:[392,523.25,659.25,783.99,659.25,523.25,440,587.33,698.46,880,698.46,587.33]}
+   };
+   const tune=tunes[sound];
+   if(tune){
+    tune.notes.forEach((freq,i)=>{
+     const start=now+i*tune.step,osc=audio.createOscillator(),gain=audio.createGain();
+     osc.type=tune.wave;osc.frequency.setValueAtTime(freq,start);
+     if(sound==="cosmos")osc.detune.setValueAtTime(i%3===0?-7:7,start);
+     gain.gain.setValueAtTime(.001,start);
+     gain.gain.linearRampToValueAtTime(tune.level,start+.07);
+     gain.gain.setValueAtTime(tune.level*.72,start+tune.step*.55);
+     gain.gain.exponentialRampToValueAtTime(.001,start+tune.step*.94);
+     osc.connect(gain);gain.connect(audio.destination);osc.start(start);osc.stop(start+tune.step);
+    });
+    return;
+   }
+   const notes=sound==="digital"?[660,880,660,990]:sound==="gentle"?[523,659,784,659]:[880,1175,880];
+   notes.forEach((freq,i)=>{const osc=audio.createOscillator(),gain=audio.createGain(),start=now+i*(sound==="gentle"?.22:.14);osc.type=sound==="digital"?"square":"sine";osc.frequency.value=freq;gain.gain.setValueAtTime(.001,start);gain.gain.exponentialRampToValueAtTime(sound==="digital"?.09:.14,start+.025);gain.gain.exponentialRampToValueAtTime(.001,start+(sound==="gentle"?.2:.11));osc.connect(gain);gain.connect(audio.destination);osc.start(start);osc.stop(start+(sound==="gentle"?.22:.13))});
+  }catch(e){}
+ }
+ function playSelectedSound(onFailure){if(alarm?.sound==="custom"){const failed=()=>{soundStatus.textContent=msg("Не вдалося відтворити файл. Перевір формат аудіо.","Не удалось воспроизвести файл. Проверь формат аудио.","Could not play audio file.");if(onFailure)onFailure()};if(!customAudio.src){soundStatus.textContent=msg("Спочатку завантажте власну музику","Сначала загрузи свою музыку","Upload your audio first");if(onFailure)onFailure();return}try{customAudio.loop=true;customAudio.currentTime=0;const p=customAudio.play();if(p&&p.catch)p.catch(failed)}catch(e){failed()}}else beep()}
+ previewBtn.addEventListener("click",()=>{stopSound();if(alarm?.sound==="custom"){playSelectedSound();previewTimer=setTimeout(()=>{customAudio.pause();customAudio.currentTime=0;previewTimer=null},5000)}else{beep();// Let the composed melodies finish before suspending the audio context.
+const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?6200:1500;previewTimer=setTimeout(()=>{try{audio?.suspend()}catch(e){}previewTimer=null},previewDuration)}});
+
+ function ringAlarm(){stopSound();[["globalSettings","closeGlobalSettings"],["weatherDetailsModal","closeWeatherDetails"],["personalDateModal","personalDateClose"]].forEach(([modalId,closeId])=>{const openModal=$(modalId),closeButton=$(closeId);if(openModal?.classList.contains("open"))closeButton?.click()});if(modal.classList.contains("open"))hide();ring.classList.add("open");ring.setAttribute("aria-hidden","false");ringFocusRelease=window.meteoTrapFocus(ring,$("alarmStop"),card);if(alarm?.sound==="custom"){playSelectedSound(()=>{if(ring.classList.contains("open")&&!beepTimer){beep();beepTimer=setInterval(beep,6500)}})}else{beep();beepTimer=setInterval(beep,6500)}if(navigator.vibrate)navigator.vibrate([400,200,400,200,800]);} function stop(){ring.classList.remove("open");ring.setAttribute("aria-hidden","true");stopSound();if(ringFocusRelease){const release=ringFocusRelease;ringFocusRelease=null;release();}if(navigator.vibrate)navigator.vibrate(0)}
+ $("alarmStop").addEventListener("click",stop);
+ function checkAlarm(){if(!alarm?.enabled||ring.classList.contains("open"))return;const now=new Date(),key=now.toDateString()+" "+alarm.time;if(now.getHours().toString().padStart(2,"0")+":"+now.getMinutes().toString().padStart(2,"0")===alarm.time&&lastFired!==key){lastFired=key;ringAlarm()}}
+ setInterval(checkAlarm,1000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkAlarm()});
+ window.addEventListener("pageshow",checkAlarm);
+ window.addEventListener("focus",checkAlarm);
+ document.addEventListener("keydown",e=>{
+  if(e.key!=="Escape")return;
+  if(modal.classList.contains("open"))hide();
+  if(ring.classList.contains("open"))stop();
+ });
+ loadMusic().then(()=>render());
+})();
+</script>
+<script>
+/* Fuel prices, nearby stations and local favorites */
+(function(){
+ const $=id=>document.getElementById(id);
+ const SETTINGS_KEY="meteoBentoSettings";
+ const FAV_KEY="meteoFuelFavoriteStations",FAV_BACKUP_KEY="meteoFuelFavoriteStationsBackup";
+ const CACHE_KEY="meteoFuelStationsCache";
+ const API="https://20.com.ua/api/v1/stations/bbox";
+ const fuels={a95:{ru:"А-95",uk:"А-95"},a95plus:{ru:"А-95+",uk:"А-95+"},dp:{ru:"Дизель",uk:"Дизель"},dpplus:{ru:"Дизель+",uk:"Дизель+"},gaz:{ru:"Автогаз",uk:"Автогаз"}};
+ let settings={},priceRows=[],stations=[],loaded=false,priceDataStale=false,stationDataStale=false,stationLoading=false,stationRequestId=0,stationController=null,priceController=null,loadingPrices=false,pricesRefreshQueued=false,fuelDiagnosticMessage="модуль запускается";
+ const readSettingsRecord=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");return value&&typeof value==="object"&&!Array.isArray(value)?value:null}catch(e){return null}};
+ const readSettings=()=>{const backup=readSettingsRecord(SETTINGS_KEY+"Backup")||{},primary=readSettingsRecord(SETTINGS_KEY)||{},merged={...backup,...primary};if(!fuels[primary.fuelType])merged.fuelType=fuels[backup.fuelType]?backup.fuelType:"a95";const validNetworks=value=>Array.isArray(value)&&value.every(name=>typeof name==="string");if(!validNetworks(primary.fuelNetworks))merged.fuelNetworks=validNetworks(backup.fuelNetworks)?backup.fuelNetworks:undefined;const supportedLanguages=["uk","ru","en"];if(!supportedLanguages.includes(primary.lang))merged.lang=supportedLanguages.includes(backup.lang)?backup.lang:"uk";return merged};
+ const fuelStorageStatus=(state)=>{
+  const el=$("gsFuelStorageStatus");if(!el)return;
+  const en=isEn(),ru=isRu();
+  el.textContent=state==="failed"?(en?"Fuel settings could not be saved. Browser storage may be full or unavailable.":ru?"Не удалось сохранить настройки топлива. Память браузера может быть заполнена или недоступна.":"Не вдалося зберегти налаштування пального. Пам’ять браузера може бути заповнена або недоступна."):state==="backup"?(en?"Fuel settings were saved, but the backup could not be updated.":ru?"Настройки топлива сохранены, но резервную копию обновить не удалось.":"Налаштування пального збережено, але резервну копію оновити не вдалося."):"";
+ };
+ const writeSettings=()=>{
+  try{
+   const latest=readSettings();
+   const merged={...latest};
+   if(Object.prototype.hasOwnProperty.call(settings,"fuelType"))merged.fuelType=settings.fuelType;
+   if(Object.prototype.hasOwnProperty.call(settings,"fuelNetworks"))merged.fuelNetworks=settings.fuelNetworks;
+   const serialized=JSON.stringify(merged);localStorage.setItem(SETTINGS_KEY,serialized);
+   try{localStorage.setItem(SETTINGS_KEY+"Backup",serialized);fuelStorageStatus("saved")}catch(e){fuelStorageStatus("backup")}
+   return true;
+  }catch(e){fuelStorageStatus("failed");return false}
+ };
+ const isRu=()=>readSettings().lang==="ru";
+ const isEn=()=>readSettings().lang==="en";
+ const fuelCity=()=>{const name=weatherLoc().name;return isEn()&&/^(київ|kyiv)$/i.test(name)?"Kyiv":name};
+ const fmt=n=>Number(n).toLocaleString(isEn()?"en-GB":"uk-UA",{minimumFractionDigits:2,maximumFractionDigits:2});
+ const currentFuel=()=>fuels[settings.fuelType]?settings.fuelType:"a95";
+ const selected=()=>Array.isArray(settings.fuelNetworks)?settings.fuelNetworks:[];
+ const getFavorites=()=>{const read=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");if(!Array.isArray(value))return null;const valid=value.filter(item=>item&&typeof item==="object"&&item.id!==undefined&&item.id!==null);return value.length&&!valid.length?null:valid}catch(e){return null}};return read(FAV_KEY)||read(FAV_BACKUP_KEY)||[]};
+ const setFavorites=a=>{
+  try{
+   const serialized=JSON.stringify(Array.isArray(a)?a:[]);localStorage.setItem(FAV_KEY,serialized);
+   try{localStorage.setItem(FAV_BACKUP_KEY,serialized);fuelStorageStatus("saved")}catch(e){fuelStorageStatus("backup")}
+   return true;
+  }catch(e){fuelStorageStatus("failed");return false}
+ };
+ const brandCode=name=>String(name||"АЗС").replace(/[^\p{L}\p{N}]+/gu," ").split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase().slice(0,3)||"АЗС";
+ const weatherLoc=()=>{const valid=x=>x&&typeof x.name==="string"&&Number.isFinite(x.latitude)&&x.latitude>=-90&&x.latitude<=90&&Number.isFinite(x.longitude)&&x.longitude>=-180&&x.longitude<=180;try{const primary=JSON.parse(localStorage.getItem("meteoWeatherLocation")||"null");if(valid(primary))return primary}catch(e){}try{const backup=JSON.parse(localStorage.getItem("meteoWeatherLocationBackup")||"null");if(valid(backup))return backup}catch(e){}return {name:"Київ",latitude:50.4501,longitude:30.5234}};
+ const haversine=(a,b)=>{const r=6371,rad=x=>x*Math.PI/180,dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon),v=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return 2*r*Math.asin(Math.sqrt(v))};
+ function availableNetworks(){return [...new Set(priceRows.map(x=>x.network).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"uk"))}
+ function setDefaultsIfNeeded(){
+  const names=availableNetworks(),saved=Array.isArray(settings.fuelNetworks)?settings.fuelNetworks:null;
+  if(saved&&saved.length===0)return;
+  if(saved&&saved.length){
+   const valid=saved.filter(name=>typeof name==="string"&&names.includes(name));
+   if(valid.length){if(valid.length!==saved.length){settings.fuelNetworks=valid;writeSettings()}return;}
+  }
+  const preferred=["OKKO","WOG","UPG","SOCAR","Укрнафта","БРСМ","KLO","Motto"],chosen=names.filter(n=>preferred.some(p=>n.toLocaleLowerCase("uk").includes(p.toLocaleLowerCase("uk"))));
+  settings.fuelNetworks=chosen.length?chosen:names.slice(0,7);writeSettings();
+ }
+ function renderNetworkOptions(){
+  const box=$("gsFuelNetworks");if(!box)return;const ru=isRu(),en=isEn(),names=availableNetworks(),chosen=selected();
+  if(!names.length){box.textContent=en?"Network list is currently unavailable.":ru?"Список сетей пока недоступен.":"Список мереж поки недоступний.";return}
+  box.innerHTML="";
+  names.forEach(name=>{const label=document.createElement("label");label.className="fuel-network-option";const input=document.createElement("input");input.type="checkbox";input.value=name;input.checked=chosen.includes(name);const text=document.createElement("span");text.textContent=name;input.addEventListener("change",()=>{const previous=selected().slice(),set=new Set(previous);if(input.checked)set.add(name);else set.delete(name);settings.fuelNetworks=[...set];if(!writeSettings()){settings.fuelNetworks=previous;renderNetworkOptions();}renderPrices()});label.append(input,text);box.append(label)})
+ }
+ function networkPrice(network){
+  if(!network)return null;
+  const n=String(network).toLocaleLowerCase("uk");
+  return priceRows.find(x=>x.fuel===currentFuel()&&String(x.network||"").toLocaleLowerCase("uk")===n)
+   ||priceRows.find(x=>x.fuel===currentFuel()&&(n.includes(String(x.network||"").toLocaleLowerCase("uk"))||String(x.network||"").toLocaleLowerCase("uk").includes(n)))||null;
+ }
+ function valueForFuel(obj,fuel){
+  if(!obj||typeof obj!=="object")return null;
+  const aliases={a95:["a95","95","А-95","А95"],a95plus:["a95plus","95plus","a95_plus","А-95+"],dp:["dp","diesel","ДП","Дизель"],dpplus:["dpplus","dieselplus","dp_plus","ДП+"],gaz:["gaz","lpg","autogas","Автогаз","Газ"]}[fuel]||[fuel];
+  for(const key of aliases){const v=obj[key];if(typeof v==="number"&&Number.isFinite(v)&&v>0)return {price:v,level:"source"};if(typeof v==="string"&&Number.isFinite(Number(v))&&Number(v)>0)return {price:Number(v),level:"source"};if(v&&typeof v==="object"){const n=Number(v.price??v.price_uah??v.value??v.avg_uah??v.uah);if(Number.isFinite(n)&&n>0)return {price:n,level:String(v.level??v.price_level??v.type??"source")}}}
+  return null;
+ }
+ function stationPrice(st){
+  const source=st.priceData&&typeof st.priceData==="object"?st.priceData:st;
+  const candidates=[source.prices,source.fuel_prices,source.current_prices,source.fuels,source.price_by_fuel,source.pricing];
+  for(const obj of candidates){if(Array.isArray(obj)){const item=obj.find(x=>{const code=String(x.fuel??x.code??x.fuel_code??x.slug??"").toLowerCase(),fuel=currentFuel();return code===fuel||(code.includes(fuel)&&!((fuel==="a95"||fuel==="dp")&&code.includes("plus")))});if(item){const n=Number(item.price??item.price_uah??item.value??item.avg_uah??item.uah);if(Number.isFinite(n)&&n>0)return {price:n,level:String(item.level??item.price_level??item.type??"source")}}}else{const p=valueForFuel(obj,currentFuel());if(p)return p}}
+  for(const key of [currentFuel(),"price_"+currentFuel(),currentFuel()+"_price"]){const n=Number(source[key]);if(Number.isFinite(n)&&n>0)return {price:n,level:String(source.price_level??source.level??"source")}}
+  return null;
+ }
+ function normalizeStations(data){
+  let arr=Array.isArray(data)?data:(data.stations||data.items||data.results||data.features||data.data?.stations||data.data?.items||data.data||[]);
+  if(!Array.isArray(arr))return [];
+  const loc=weatherLoc();
+  return arr.map(raw=>{
+   if(!raw||typeof raw!=="object")return null;
+   const st=raw.properties&&typeof raw.properties==="object"?{...raw.properties,geometry:raw.geometry}:raw;
+   const coords=st.geometry?.coordinates||st.coordinates;
+   const lat=Number(st.lat??st.latitude??st.y??(Array.isArray(coords)?coords[1]:NaN));
+   const lon=Number(st.lon??st.lng??st.longitude??st.x??(Array.isArray(coords)?coords[0]:NaN));
+   if(!Number.isFinite(lat)||lat < -90||lat > 90||!Number.isFinite(lon)||lon < -180||lon > 180)return null;
+   const network=String(st.network??st.brand??st.operator??st.chain??st.company??"").trim();
+   const address=String(st.address??st.addr_full??st.full_address??[st.street,st.house_number].filter(Boolean).join(" ")??"").trim();
+   const name=String(st.name??st.title??(network?"АЗС "+network:"АЗС")).trim();
+   const id=String(st.id??st.station_id??st.osm_id??st.ref??(lat.toFixed(5)+","+lon.toFixed(5)));
+   const priceData={};
+   ["prices","fuel_prices","current_prices","fuels","price_by_fuel","pricing","price_level","level","a95","a95plus","a95_plus","dp","diesel","dieselplus","dpplus","dp_plus","gaz","lpg","autogas","price_a95","price_a95plus","price_dp","price_dpplus","price_gaz"].forEach(key=>{if(st[key]!==undefined)priceData[key]=st[key]});
+   return {id,name,network:network||name,address,lat,lon,dist:haversine({lat:loc.latitude,lon:loc.longitude},{lat,lon}),price:stationPrice(st),priceFuel:currentFuel(),priceData,city:String(st.city??st.locality??loc.name),sourceUrl:st.url??st.page_url??""};
+  }).filter(Boolean).sort((a,b)=>a.dist-b.dist);
+ }
+ function renderStationPicker(){
+  const box=$("gsFuelStations"),hint=$("gsFuelStationHint");if(!box||!hint)return;
+  const ru=isRu(),en=isEn(),query=($("gsFuelStationSearch")?.value||"").trim().toLocaleLowerCase("uk"),fav=new Set(getFavorites().map(x=>x.id));
+  const loc=weatherLoc(),city=fuelCity();
+  const stationPrefix=stationDataStale?(en?"Cached station list (may be outdated) near ":ru?"Кешированный список АЗС (может быть устаревшим) возле ":"Кешований список АЗС (може бути застарілим) біля "):(en?"Found stations near ":ru?"Найдено АЗС рядом с ":"Знайдено АЗС поблизу ");
+  hint.textContent=stationLoading?(en?"Searching for stations near ":ru?"Ищем АЗС возле ":"Шукаємо АЗС біля ")+city+"…":stations.length?stationPrefix+city+": "+stations.length:(en?"Tap to load fuel stations near ":ru?"Нажмите кнопку, чтобы загрузить заправки возле ":"Натисніть кнопку, щоб завантажити АЗС поблизу ")+city+".";
+  box.innerHTML="";
+  const shown=stations.filter(x=>(x.name+" "+x.network+" "+x.address).toLocaleLowerCase("uk").includes(query)).slice(0,120);
+  if(!shown.length){if(!stationLoading){const empty=document.createElement("div");empty.className="fuel-station-hint";empty.textContent=en?"No stations found. Refresh the list or change the weather location in settings.":ru?"Заправки не найдены. Попробуйте обновить список или изменить город в настройках погоды.":"АЗС не знайдено. Спробуйте оновити список або змінити місто в налаштуваннях погоди.";box.append(empty)}return}
+  shown.forEach(st=>{
+   const row=document.createElement("div");row.className="fuel-station-option";
+   const main=document.createElement("div");main.className="fuel-station-option-main";
+   const name=document.createElement("div");name.className="fuel-station-option-name";name.textContent=st.name+(st.network&&st.network!==st.name?" · "+st.network:"");
+   const meta=document.createElement("div");meta.className="fuel-station-option-meta";meta.textContent=[st.address,st.dist.toFixed(1)+(en?" km":" км")].filter(Boolean).join(" · ");
+   main.append(name,meta);
+   const star=document.createElement("button");star.type="button";star.className="fuel-station-star"+(fav.has(st.id)?" active":"");star.textContent=fav.has(st.id)?"★":"☆";star.title=fav.has(st.id)?(en?"Remove from favorites":ru?"Убрать из избранного":"Прибрати з обраного"):(en?"Add to favorites":ru?"Добавить в избранное":"Додати в обране");
+   star.addEventListener("click",()=>{let list=getFavorites();if(list.some(x=>x.id===st.id))list=list.filter(x=>x.id!==st.id);else list.push(st);setFavorites(list);renderStationPicker();renderFavoriteStations()});
+   row.append(main,star);box.append(row);
+  });
+ }
+ function renderFavoriteStations(){
+  const box=$("fuelFavoriteList"),heading=$("fuelFavoritesHeading");if(!box)return;
+  const ru=isRu(),favorites=getFavorites(),loc=weatherLoc();box.innerHTML="";
+  if(heading){
+   heading.textContent=isEn()?"FAVORITE STATIONS":ru?"ИЗБРАННЫЕ АЗС":"ОБРАНІ АЗС";
+   heading.hidden=!favorites.length;
+  }
+  if(!favorites.length)return;
+  const rows=favorites.map(saved=>stations.find(x=>x.id===saved.id)||saved).map(st=>{
+   const p=stationPrice(st)||(st.priceFuel===currentFuel()?st.price:null);
+   const fallback=networkPrice(st.network);
+   return {...st,shownPrice:p&&Number(p.price)>0?p.price:(fallback?Number(fallback.avg_uah):null),priceKind:p?(String(p.level||"").toLowerCase().match(/station|точн|individual|АЗС/i)?"station":"source"):(fallback?"network":"none"),priceDate:fallback?.date||""};
+  }).sort((a,b)=>(a.shownPrice??Infinity)-(b.shownPrice??Infinity));
+  rows.slice(0,5).forEach(st=>{
+   const row=document.createElement("div");row.className="fuel-favorite-row fuel-favorite-card";
+   const badge=document.createElement("b");badge.className="fuel-network-brand";badge.textContent=brandCode(st.network||st.name);
+   const info=document.createElement("div");info.className="fuel-favorite-info";
+   const name=document.createElement("div");name.className="fuel-favorite-name";name.textContent=st.name||st.network||"АЗС";
+   const meta=document.createElement("div");meta.className="fuel-favorite-meta";meta.textContent=[st.address,st.priceKind==="network"?(isEn()?"network average":ru?"средняя цена сети":"середня ціна мережі"):st.priceKind==="station"?(isEn()?"station price":ru?"цена станции":"ціна станції"):(isEn()?"price unavailable":ru?"цена не указана":"ціну не вказано")].filter(Boolean).join(" · ");
+   info.append(name,meta);
+   const price=document.createElement("strong");price.className="fuel-favorite-price";price.textContent=st.shownPrice?fmt(st.shownPrice)+" ₴":"—";
+   row.append(badge,info,price);box.append(row);
+  });
+ }
+ function renderPrices(){
+  const box=$("fuelNetworkList"),caption=$("fuelTypeCaption"),updated=$("fuelUpdated");if(!box)return;
+  const ru=isRu(),en=isEn(),fuel=currentFuel(),fuelName=fuels[fuel][ru?"ru":"uk"];
+  if(caption)caption.textContent=(en?({a95:"A-95",a95plus:"A-95+",dp:"Diesel",dpplus:"Diesel+",gaz:"Autogas"}[fuel]):fuelName)+" · "+(en?"UAH/L":"грн/л");
+  const favorites=getFavorites();
+  if(favorites.length){box.classList.add("fuel-network-muted");box.innerHTML='<div class="fuel-sub">'+(en?"Average prices for selected fuel station networks are shown below.":ru?"Ниже показаны средние цены по выбранным сетям.":"Нижче показані середні ціни за обраними мережами.")+'</div>'}
+  else{box.classList.remove("fuel-network-muted");box.innerHTML=""}
+  const names=selected(),rows=priceRows.filter(x=>x.fuel===fuel&&names.includes(x.network)&&Number.isFinite(Number(x.avg_uah))).sort((a,b)=>Number(a.avg_uah)-Number(b.avg_uah));
+  if(!loaded){const loading=document.createElement("div");loading.className="fuel-sub";loading.textContent=en?"Loading fuel prices…":ru?"Загрузка цен на топливо…":"Завантаження цін на пальне…";box.append(loading);renderFavoriteStations();return}
+  if(!favorites.length&&!rows.length){box.innerHTML='<div class="fuel-sub">'+(en?"No prices available for this fuel type at the selected networks.":ru?"Для выбранных сетей пока нет цены на этот вид топлива.":"Для вибраних мереж поки немає ціни на цей вид пального.")+'</div>';return}
+  rows.slice(0,favorites.length?3:6).forEach(row=>{
+   const wrap=document.createElement("div"),line=document.createElement("div");wrap.className="fuel-network-card";line.className="fuel-network-row";
+   const name=document.createElement("span");name.className="fuel-network-name";
+   const badge=document.createElement("b");badge.className="fuel-network-brand";badge.textContent=brandCode(row.network);
+   const label=document.createElement("span");label.textContent=row.network;name.append(badge,label);
+   const price=document.createElement("strong");price.className="fuel-network-price";price.textContent=fmt(row.avg_uah)+" ₴";line.append(name,price);wrap.append(line);
+   const meta=document.createElement("div");meta.className="fuel-network-meta";meta.textContent=(en?"Network average · ":ru?"Средняя цена сети · ":"Середня ціна мережі · ")+(row.date||"");wrap.append(meta);box.append(wrap);
+  });
+  const date=rows.map(x=>x.date).filter(Boolean).sort().slice(-1)[0]||"";
+  if(updated)updated.textContent=(en?"Fuel UA: stations · AZS24: network prices":ru?"Пальне UA: станции · АЗС24: цены сетей":"Пальне UA: АЗС · АЗС24: ціни мереж")+(date?" · "+date:"")+(priceDataStale?(en?" · cached data":ru?" · кешированные данные":" · кешовані дані"):"");
+  renderFavoriteStations();
+ }
+ function updateLabels(){
+  const ru=isRu(),en=readSettings().lang==="en";
+  $("gsFuelSettingsTitle").textContent=en?"Fuel settings":ru?"Настройки топлива":"Налаштування пального";
+  $("gsFuelTypeLabel").textContent=en?"Fuel type":ru?"Вид топлива":"Вид пального";
+  $("gsFuelNetworksLabel").textContent=en?"Show fuel station brands":ru?"Показывать сети АЗС":"Показувати мережі АЗС";
+  $("gsFuelStationsTitle").textContent=en?"Choose individual stations":ru?"Выбрать отдельные АЗС":"Обрати окремі АЗС";
+  $("gsFuelFindStations").textContent=en?"Find stations near weather location":ru?"Найти АЗС возле города погоды":"Знайти АЗС біля міста погоди";
   $("gsFuelStationSearch").placeholder=en?"Search by name or address":ru?"Поиск по названию или адресу":"Пошук за назвою або адресою";
   $("gsFuelStationSearch").setAttribute("aria-label",en?"Search fuel stations by name or address":ru?"Поиск АЗС по названию или адресу":"Пошук АЗС за назвою або адресою");
   $("gsFuelNote").textContent=en?"Individual station prices are shown only when available. Otherwise, the network average is displayed.":ru?"Точная цена станции отображается только при наличии таких данных. В остальных случаях показывается средняя цена сети.":"Точна ціна станції відображається лише за наявності таких даних. В інших випадках показується середня ціна мережі.";
@@ -8792,10 +9232,6 @@ html.tv-mode #gsMarketViewRow {display:none!important;}
   });
 })();
 </script>
-
-
-<!-- Restore stable dashboard layout -->
-<!-- Independent clock heartbeat: keeps the clock running even if another widget script fails -->
 <script>
 (function(){
   let lastCalendarDate="";

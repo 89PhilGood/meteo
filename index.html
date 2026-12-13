@@ -6735,13 +6735,12 @@ html body #weatherCard #moonPhaseIllumination {
           <span id="daylightLabel">День</span>
           <strong id="daylightDurationBadge">-- год -- хв</strong>
         </div>
-        <div class="weather-sun-item weather-moon-item dh-weather-moon" id="weatherMoonPhase" aria-label="Фаза Місяця">
+      </div>
+      <div class="dh-weather-bottom"><div class="weather-sun-item weather-moon-item dh-weather-moon" id="weatherMoonPhase" aria-label="Фаза Місяця">
           <span class="weather-moon-icon" id="moonPhaseIcon" aria-hidden="true">🌒</span>
           <span id="moonPhaseName">Молодий місяць</span>
           <strong id="moonPhaseIllumination">0%</strong>
-        </div>
-      </div>
-      <div class="dh-weather-forecast" id="dhWeatherForecast" aria-label="Прогноз на п’ять днів"></div>
+        </div><div class="dh-weather-forecast" id="dhWeatherForecast" aria-label="Прогноз на п’ять днів"></div></div>
     </div>
   </section>
 
@@ -13179,8 +13178,13 @@ html:not(.tv-mode) body #fuelCard.market-hidden {display:none!important;}
 #weatherCard .dh-wm-label{font-size:clamp(10px,.9vw,13px)!important;color:var(--text-muted)!important;white-space:nowrap}
 #weatherCard .dh-weather-metric strong{font-size:clamp(12px,1.2vw,17px)!important;line-height:1.15!important;white-space:nowrap}
 #weatherCard .dh-weather-metric small{font-size:10px!important;color:var(--text-muted)!important;min-height:10px}
-#weatherCard .dh-weather-astronomy{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+#weatherCard .dh-weather-astronomy{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
 #weatherCard .dh-weather-astronomy>*{min-width:0!important;padding:8px 5px!important;border:1px solid var(--card-border)!important;border-radius:13px!important;background:var(--chip-bg)!important}
+#weatherCard .dh-weather-bottom{display:grid!important;grid-template-columns:minmax(108px,.8fr) minmax(0,2.2fr)!important;gap:8px!important;align-items:stretch!important;border:1px solid var(--card-border)!important;border-radius:16px!important;background:var(--chip-bg)!important;padding:8px!important;min-width:0!important}
+#weatherCard .dh-weather-bottom #weatherMoonPhase{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;min-width:0!important;border:0!important;background:transparent!important;padding:4px!important;text-align:center!important}
+#weatherCard .dh-weather-bottom #moonPhaseIcon{font-size:30px!important;line-height:1.1}
+#weatherCard .dh-weather-bottom #moonPhaseName{font-size:11px!important;color:var(--text-muted)!important}
+#weatherCard .dh-weather-bottom #moonPhaseIllumination{font-size:13px!important}
 #weatherCard .dh-weather-forecast{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important;border-top:1px solid var(--card-border)!important;padding-top:9px!important}
 #weatherCard .dh-wf-day{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;font-size:12px;color:var(--text-muted)}
 #weatherCard .dh-wf-day b{font-size:20px;line-height:1.1}
@@ -13190,7 +13194,8 @@ html:not(.tv-mode) body #fuelCard.market-hidden {display:none!important;}
  #weatherCard .dh-weather-hero{grid-template-columns:minmax(0,1fr) minmax(78px,34%)!important;min-height:88px!important}
  #weatherCard .weather-temp-main{font-size:clamp(43px,12vw,66px)!important}
  #weatherCard .dh-weather-metric{padding:8px 2px!important}
- #weatherCard .dh-weather-astronomy{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #weatherCard .dh-weather-astronomy{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #weatherCard .dh-weather-bottom{grid-template-columns:minmax(72px,.65fr) minmax(0,2.35fr)!important;padding:5px!important;gap:4px!important}
  #weatherCard .dh-weather-forecast{gap:2px!important}
  #weatherCard .dh-wf-day b{font-size:18px}
 }

@@ -213,9 +213,9 @@ function overlap(a, b) {
           const cardRects = cards.map(element => ({ id:element.id || element.className, rect:rect(element), overflowY:getComputedStyle(element).overflowY, scrollHeight:element.scrollHeight, clientHeight:element.clientHeight }));
           const overflowNodes = [...document.body.querySelectorAll("*")].map(element => {
             const r=element.getBoundingClientRect(), style=getComputedStyle(element);
-            return {tag:element.tagName,id:element.id,className:typeof element.className==="string"?element.className:"",left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width),display:style.display,position:style.position,overflowX:style.overflowX};
-          }).filter(item => item.display!=="none" && (item.right>innerWidth+2 || item.left < -2 || item.width>innerWidth+2))
-            .sort((a,b)=>(b.right-innerWidth)-(a.right-innerWidth)).slice(0,12);
+            return {tag:element.tagName,id:element.id,className:typeof element.className==="string"?element.className:"",left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width),scrollWidth:element.scrollWidth,clientWidth:element.clientWidth,display:style.display,position:style.position,overflowX:style.overflowX};
+          }).filter(item => item.display!=="none" && (item.right>innerWidth+2 || item.left < -2 || item.width>innerWidth+2 || item.scrollWidth>item.clientWidth+20))
+            .sort((a,b)=>Math.max(b.right-innerWidth,b.scrollWidth-b.clientWidth)-Math.max(a.right-innerWidth,a.scrollWidth-a.clientWidth)).slice(0,24);
           const overlaps = [];
           for (let i=0;i<cardRects.length;i++) for (let j=i+1;j<cardRects.length;j++) {
             if (Math.min(cardRects[i].rect.right,cardRects[j].rect.right)-Math.max(cardRects[i].rect.left,cardRects[j].rect.left)>1 &&

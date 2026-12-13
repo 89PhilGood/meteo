@@ -191,21 +191,13 @@ public final class MainActivity extends Activity {
 
     private boolean handleNavigation(String rawUrl) {
         if (rawUrl == null) return true;
+        NavigationPolicy.Decision decision = NavigationPolicy.classify(rawUrl);
+        if (decision == NavigationPolicy.Decision.INTERNAL) return false;
+        if (decision == NavigationPolicy.Decision.BLOCKED) return true;
+
         Uri uri;
         try { uri = Uri.parse(rawUrl); }
         catch (Exception ignored) { return true; }
-
-        String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(java.util.Locale.ROOT);
-        if ("blob".equals(scheme) || "about".equals(scheme)) return false;
-        if (!"https".equals(scheme) && !"http".equals(scheme)) return true;
-
-        String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase(java.util.Locale.ROOT);
-        String path = uri.getPath() == null ? "" : uri.getPath();
-        boolean dashboardOrigin = "https".equals(scheme)
-                && "89philgood.github.io".equals(host)
-                && ("/meteo".equals(path) || path.startsWith("/meteo/"));
-        if (dashboardOrigin) return false;
-
         try {
             Intent external = new Intent(Intent.ACTION_VIEW, uri);
             startActivity(external);

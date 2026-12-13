@@ -134,7 +134,7 @@ public final class UpdateManager {
                 connection.setConnectTimeout(8000);
                 connection.setReadTimeout(8000);
                 connection.setRequestProperty("Accept", "application/vnd.github+json");
-                connection.setRequestProperty("User-Agent", "DailyHub-Android/1.1.0");
+                connection.setRequestProperty("User-Agent", "DailyHub-Android/1.1.2");
                 if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) return;
 
                 StringBuilder response = new StringBuilder();

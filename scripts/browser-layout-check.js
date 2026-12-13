@@ -211,6 +211,11 @@ function overlap(a, b) {
           const dashboard = document.querySelector(".dashboard");
           const cards = [...dashboard.children].filter(visible);
           const cardRects = cards.map(element => ({ id:element.id || element.className, rect:rect(element), overflowY:getComputedStyle(element).overflowY, scrollHeight:element.scrollHeight, clientHeight:element.clientHeight }));
+          const overflowNodes = [...document.body.querySelectorAll("*")].map(element => {
+            const r=element.getBoundingClientRect(), style=getComputedStyle(element);
+            return {tag:element.tagName,id:element.id,className:typeof element.className==="string"?element.className:"",left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width),display:style.display,position:style.position,overflowX:style.overflowX};
+          }).filter(item => item.display!=="none" && (item.right>innerWidth+2 || item.left < -2 || item.width>innerWidth+2))
+            .sort((a,b)=>(b.right-innerWidth)-(a.right-innerWidth)).slice(0,12);
           const overlaps = [];
           for (let i=0;i<cardRects.length;i++) for (let j=i+1;j<cardRects.length;j++) {
             if (Math.min(cardRects[i].rect.right,cardRects[j].rect.right)-Math.max(cardRects[i].rect.left,cardRects[j].rect.left)>1 &&
@@ -239,7 +244,7 @@ function overlap(a, b) {
             width:innerWidth,height:innerHeight,baselinePageHeight,
             htmlWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,
             htmlClasses:document.documentElement.className,
-            cards:cardRects,overlaps,sectionOverlaps,
+            cards:cardRects,overlaps,sectionOverlaps,overflowNodes,
             textTargets:[".weather-city",".weather-condition","#weatherUpdated",".weather-updated",".holiday-item-name",".fuel-network-name",".fuel-network-meta"]
               .map(selector=>({selector,element:document.querySelector(selector)}))
               .filter(item=>item.element&&item.element.getBoundingClientRect().width>0)
@@ -274,7 +279,7 @@ function overlap(a, b) {
           if (!tvCheck.initialFocus) failures.push(device.name+"/"+marketView+": remote-control initial focus was not assigned");
         }
         if (!metrics.htmlClasses.includes("orientation-"+expectedOrientation)) failures.push(device.name+"/"+marketView+": "+expectedOrientation+" class missing");
-        if (metrics.htmlWidth > device.width + 1 || metrics.bodyWidth > device.width + 1) failures.push(device.name+"/"+marketView+": horizontal overflow "+metrics.htmlWidth+"/"+metrics.bodyWidth+" > "+device.width);
+        if (metrics.htmlWidth > device.width + 1 || metrics.bodyWidth > device.width + 1) failures.push(device.name+"/"+marketView+": horizontal overflow "+metrics.htmlWidth+"/"+metrics.bodyWidth+" > "+device.width+" offenders "+JSON.stringify(metrics.overflowNodes));
         if (device.fitViewport && expectedOrientation === "landscape" && device.height > 340 && metrics.baselinePageHeight > device.height + 2) failures.push(device.name+"/"+marketView+": default dashboard exceeds one-screen height "+metrics.baselinePageHeight+" > "+device.height);
         if (expectedOrientation === "landscape" && device.kind !== "desktop" && device.height <= 340) {
           const shortLandscapeScroll = await page.evaluate(() => {

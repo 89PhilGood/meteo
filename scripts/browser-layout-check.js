@@ -459,6 +459,52 @@ function overlap(a, b) {
         await page.screenshot({ path:file, fullPage:true });
         screenshots++;
 
+        // Exercise real calendar month navigation, not just its static layout.
+        if ((device.name === "iphone-14-portrait" || device.name === "ipad-mini-2-landscape") && marketView === "rates") {
+          const calendarSwipe = await page.evaluate(() => {
+            const grid = document.getElementById("weekGrid");
+            const label = document.getElementById("calendarMonthLabel");
+            if (!grid || !label) return { missing:true };
+            const before = label.textContent;
+            const bounds = grid.getBoundingClientRect();
+            const startX = bounds.left + bounds.width * .78;
+            const endX = bounds.left + bounds.width * .22;
+            const y = bounds.top + bounds.height * .5;
+            const start = new Event("touchstart", { bubbles:true, cancelable:true });
+            Object.defineProperty(start, "touches", { value:[{clientX:startX,clientY:y}] });
+            grid.dispatchEvent(start);
+            const end = new Event("touchend", { bubbles:true, cancelable:true });
+            Object.defineProperty(end, "changedTouches", { value:[{clientX:endX,clientY:y}] });
+            Object.defineProperty(end, "touches", { value:[] });
+            grid.dispatchEvent(end);
+            return { before, after:label.textContent, days:grid.querySelectorAll(".day-cell").length,
+              weekNumber:document.getElementById("calendarWeekNumber")?.textContent || "" };
+          });
+          if (calendarSwipe.missing || calendarSwipe.before === calendarSwipe.after ||
+              ![28,35,42].includes(calendarSwipe.days) || !calendarSwipe.weekNumber) {
+            failures.push(device.name+"/calendar: horizontal swipe did not navigate a valid month "+JSON.stringify(calendarSwipe));
+          } else {
+            console.log("PASS",device.name,"calendar swipe",JSON.stringify(calendarSwipe));
+          }
+        }
+        if (device.name === "desktop-laptop" && marketView === "rates") {
+          const calendarWheel = await page.evaluate(() => {
+            const card = document.querySelector(".card-calendar");
+            const label = document.getElementById("calendarMonthLabel");
+            if (!card || !label) return { missing:true };
+            const before = label.textContent;
+            card.dispatchEvent(new WheelEvent("wheel", { bubbles:true, cancelable:true, deltaY:-120 }));
+            return { before, after:label.textContent,
+              days:document.querySelectorAll("#weekGrid .day-cell").length };
+          });
+          if (calendarWheel.missing || calendarWheel.before === calendarWheel.after ||
+              ![28,35,42].includes(calendarWheel.days)) {
+            failures.push("desktop-laptop/calendar: mouse-wheel month navigation failed "+JSON.stringify(calendarWheel));
+          } else {
+            console.log("PASS desktop-laptop calendar wheel",JSON.stringify(calendarWheel));
+          }
+        }
+
         // Settings must remain reachable on short landscape screens.
         await page.evaluate(() => document.getElementById("globalSettingsBtn").click());
         await page.waitForTimeout(100);

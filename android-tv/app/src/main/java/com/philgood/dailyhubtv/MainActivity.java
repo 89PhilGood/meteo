@@ -8,6 +8,8 @@ import android.os.Handler;
 import android.os.Build;
 import android.view.WindowInsets;
 import android.content.pm.PackageManager;
+import android.content.Intent;
+import android.net.Uri;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
@@ -103,6 +105,15 @@ public final class MainActivity extends Activity {
         settings.setAllowContentAccess(false);
 
         view.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) {
+                return handleNavigation(request.getUrl().toString());
+            }
+
+            @SuppressWarnings("deprecation")
+            @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {
+                return handleNavigation(url);
+            }
+
             @Override public void onPageStarted(WebView v, String url, android.graphics.Bitmap favicon) {
                 errorPanel.setVisibility(View.GONE);
                 pageLoaded = false;
@@ -176,6 +187,32 @@ public final class MainActivity extends Activity {
         buttonParams.topMargin = 28;
         panel.addView(retry, buttonParams);
         return panel;
+    }
+
+    private boolean handleNavigation(String rawUrl) {
+        if (rawUrl == null) return true;
+        Uri uri;
+        try { uri = Uri.parse(rawUrl); }
+        catch (Exception ignored) { return true; }
+
+        String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(java.util.Locale.ROOT);
+        if ("blob".equals(scheme) || "about".equals(scheme)) return false;
+        if (!"https".equals(scheme) && !"http".equals(scheme)) return true;
+
+        String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase(java.util.Locale.ROOT);
+        String path = uri.getPath() == null ? "" : uri.getPath();
+        boolean dashboardOrigin = "https".equals(scheme)
+                && "89philgood.github.io".equals(host)
+                && ("/meteo".equals(path) || path.startsWith("/meteo/"));
+        if (dashboardOrigin) return false;
+
+        try {
+            Intent external = new Intent(Intent.ACTION_VIEW, uri);
+            startActivity(external);
+        } catch (Exception error) {
+            android.widget.Toast.makeText(this, "Не удалось открыть внешнюю ссылку", android.widget.Toast.LENGTH_SHORT).show();
+        }
+        return true;
     }
 
     private String homeUrl() {

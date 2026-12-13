@@ -6,13 +6,17 @@ One Android package serves both Android TV / Google TV and Android phones / tabl
 - TV devices: landscape dashboard, immersive full-screen mode, remote-control navigation.
 - Phones and tablets: sensor orientation, touch interaction, normal system bars and safe-area insets.
 - Dashboard data and visual design are loaded from the official DailyHub site.
-- App version: 1.1.0 (versionCode 3).
+- App version: 1.1.2 (versionCode 5).
 
 ## Build locally
 
-From this directory, with JDK 17 and Android SDK 35 installed:
+From the repository root, with Node.js, JDK 17 and Android SDK 35 installed:
 
 ```powershell
+npm install --no-save --package-lock=false playwright@1.56.1
+npx playwright install chromium
+node scripts/render-icons.js
+cd android-tv
 gradle --no-daemon test lintDebug assembleDebug assembleRelease
 ```
 
@@ -29,7 +33,7 @@ The debug APK is for testing. The release APK is unsigned until the permanent si
    - `ANDROID_KEY_PASSWORD`: the key password.
 4. Keep the JKS file and passwords in a secure backup. Never commit them. The signing key must remain the same for every future APK update.
 
-After signing is configured, run **Build and verify DailyHub for Android** from GitHub Actions. Set `publish_release` to true only when you want the checked, signed APK published as GitHub Release `v1.1.0`.
+After signing is configured, run **Build and verify DailyHub for Android** from GitHub Actions. Set `publish_release` to true only when you want the checked, signed APK published as GitHub Release `v1.1.2`.
 
 ## In-app updates
 

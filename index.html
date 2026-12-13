@@ -7021,25 +7021,25 @@ html body #weatherCard #moonPhaseIllumination {
           };
           setImportant(moonRow, {
             display:"grid",
-            gridTemplateColumns:compact ? "20px minmax(0,1fr)" : "20px minmax(0,1fr) auto",
-            gridTemplateRows:compact ? "auto auto" : "auto",
+            gridTemplateColumns:"20px minmax(0,1fr)",
+            gridTemplateRows:"auto auto",
             alignItems:"center",
             justifyContent:"stretch",
-            gap:compact ? "2px 6px" : "6px",
+            gap:"3px 7px",
             width:"100%",
             minWidth:"0",
             boxSizing:"border-box"
           });
-          setImportant(icon, {gridColumn:"1",gridRow:"1",width:"20px",minWidth:"20px"});
+          setImportant(icon, {gridColumn:"1",gridRow:"1 / 3",width:"20px",minWidth:"20px"});
           setImportant(name, {
-            gridColumn:"2",gridRow:"1",display:"block",width:"100%",minWidth:"0",maxWidth:"100%",
-            fontSize:"calc(10px * var(--ui-scale,1))",lineHeight:"1.15",
-            whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"
+            gridColumn:"2",gridRow:"1",display:"block",width:"100%",minWidth:"0",maxWidth:"none",
+            fontSize:"calc(10px * var(--ui-scale,1))",lineHeight:"1.2",
+            whiteSpace:"normal",overflow:"visible",textOverflow:"clip",overflowWrap:"break-word",wordBreak:"normal"
           });
           setImportant(illumination, {
-            gridColumn:compact ? "2" : "3",
-            gridRow:compact ? "2" : "1",
-            justifySelf:compact ? "start" : "end",
+            gridColumn:"2",
+            gridRow:"2",
+            justifySelf:"start",
             margin:"0",
             fontSize:"calc(9px * var(--ui-scale,1))",
             lineHeight:"1.1",

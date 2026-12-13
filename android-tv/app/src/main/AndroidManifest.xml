@@ -6,7 +6,7 @@
     <application
         android:allowBackup="false"
         android:banner="@drawable/tv_banner"
-        android:icon="@drawable/tv_icon"
+        android:icon="@drawable/tv_icon_brand"
         android:label="DailyHub by PhilGood"
         android:usesCleartextTraffic="false"
         android:theme="@android:style/Theme.Material.NoActionBar">

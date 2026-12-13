@@ -12125,6 +12125,46 @@ html.tv-mode body .dashboard>.card-finance,body.tv-mode .dashboard>.card-finance
 html.tv-mode body .dashboard>.card-fuel,body.tv-mode .dashboard>.card-fuel {grid-column:9/span 4!important;grid-row:2!important;}
 html.tv-mode body .dashboard>.ticker-card,body.tv-mode .dashboard>.ticker-card {grid-column:1/-1!important;grid-row:3!important;}
 </style>
+
+<style id="dailyhub-android-tablet-fuel-fit">
+/* Android tablets in landscape: keep the fuel list readable without an inner scrollbar. */
+@media screen and (orientation:landscape) and (min-width:1100px) and (max-width:1500px) and (min-height:600px) and (max-height:1000px) {
+  html.device-tablet body #fuelCard {
+    display:flex!important;
+    flex-direction:column!important;
+    justify-content:flex-start!important;
+    gap:5px!important;
+    padding:10px 12px!important;
+    min-width:0!important;
+    min-height:0!important;
+    overflow:hidden!important;
+  }
+  html.device-tablet body #fuelCard .fuel-head {flex:0 0 auto!important;gap:4px!important;align-items:flex-start!important;flex-wrap:wrap!important;}
+  html.device-tablet body #fuelCard #fuelTitle {font-size:12px!important;line-height:1.2!important;}
+  html.device-tablet body #fuelCard #fuelTypeCaption {font-size:11px!important;line-height:1.2!important;margin:0!important;}
+  html.device-tablet body #fuelCard .fuel-favorites-heading {font-size:11px!important;line-height:1.2!important;margin:2px 0!important;}
+  html.device-tablet body #fuelCard #fuelFavoriteList {flex:0 0 auto!important;max-height:58px!important;overflow:hidden!important;gap:3px!important;}
+  html.device-tablet body #fuelCard #fuelFavoriteList .fuel-favorite-row {min-height:0!important;gap:5px!important;}
+  html.device-tablet body #fuelCard #fuelFavoriteList .fuel-favorite-name {font-size:11px!important;line-height:1.15!important;}
+  html.device-tablet body #fuelCard #fuelFavoriteList .fuel-favorite-price {font-size:13px!important;line-height:1.15!important;}
+  html.device-tablet body #fuelCard #fuelNetworkList {
+    flex:1 1 auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:hidden!important;
+    display:grid!important;
+    align-content:start!important;
+    gap:3px!important;
+    margin-top:2px!important;
+  }
+  html.device-tablet body #fuelCard #fuelNetworkList .fuel-network-row {min-height:0!important;gap:5px!important;line-height:1.15!important;font-size:12px!important;}
+  html.device-tablet body #fuelCard #fuelNetworkList .fuel-network-brand {width:20px!important;height:20px!important;flex-basis:20px!important;margin-right:4px!important;font-size:8px!important;}
+  html.device-tablet body #fuelCard #fuelNetworkList .fuel-network-name {font-size:12px!important;line-height:1.15!important;}
+  html.device-tablet body #fuelCard #fuelNetworkList .fuel-network-price {font-size:15px!important;line-height:1.1!important;}
+  html.device-tablet body #fuelCard #fuelNetworkList .fuel-network-meta {font-size:9px!important;line-height:1.1!important;margin-left:24px!important;margin-top:1px!important;}
+  html.device-tablet body #fuelCard #fuelUpdated {flex:0 0 auto!important;font-size:9px!important;line-height:1.1!important;margin-top:1px!important;}
+}
+</style>
 </body>
 </html>
 

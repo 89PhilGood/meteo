@@ -224,20 +224,22 @@ function overlap(a, b) {
             }
           }
           const sections = [
-            [".card-weather",[".weather-primary",".weather-sun-panel"]],
+            [".card-weather",[".dh-weather-topline",".dh-weather-hero",".dh-weather-astronomy"]],
+            [".dh-weather-hero",[".dh-weather-reading",".dh-weather-art-wrap"]],
+            [".dh-weather-astronomy",[".weather-sun-item","#daylightDurationBadge","#weatherMoonPhase"]],
             [".card-calendar",[".calendar-head",".week-grid",".holiday-next"]],
             [".card-clock",[".clock-heading",".time-block",".clock-progress-wrap",".date-line"]],
             [".card-finance",[".section-label",".rates-grid"]],
             [".card-fuel",[".fuel-head",".fuel-favorite-list",".fuel-network-list",".fuel-updated"]]
           ];
           const sectionOverlaps = [];
-          for (const [cardSelector, childSelectors] of sections) {
-            const card=document.querySelector(cardSelector);
-            if(!card||!visible(card))continue;
-            const children=childSelectors.map(selector=>card.querySelector(selector)).filter(el=>el&&visible(el)).map(el=>({selector:el.className||el.id,rect:rect(el)}));
+          for (const [parentSelector, childSelectors] of sections) {
+            const parent=document.querySelector(parentSelector);
+            if(!parent||!visible(parent))continue;
+            const children=childSelectors.map(selector=>parent.querySelector(selector)).filter(el=>el&&visible(el)).map(el=>({selector:el.className||el.id||el.tagName,rect:rect(el)}));
             for(let i=0;i<children.length;i++)for(let j=i+1;j<children.length;j++){
               const a=children[i].rect,b=children[j].rect;
-              if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>2 && Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2) sectionOverlaps.push([cardSelector,children[i].selector,children[j].selector]);
+              if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>2 && Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2) sectionOverlaps.push([parentSelector,children[i].selector,children[j].selector]);
             }
           }
           return {

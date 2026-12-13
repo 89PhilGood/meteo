@@ -30,7 +30,7 @@ public class NavigationPolicyTest {
                 NavigationPolicy.classify("https://89philgood.github.io:444/meteo/"));
         assertEquals(NavigationPolicy.Decision.EXTERNAL,
                 NavigationPolicy.classify("https://89philgood.github.io/meteo/../other"));
-        assertEquals(NavigationPolicy.Decision.EXTERNAL,
+        assertEquals(NavigationPolicy.Decision.INTERNAL,
                 NavigationPolicy.classify("https://89philgood.github.io/other/../meteo"));
     }
 

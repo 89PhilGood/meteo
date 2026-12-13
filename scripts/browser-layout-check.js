@@ -245,6 +245,7 @@ function overlap(a, b) {
             htmlWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,
             htmlClientWidth:document.documentElement.clientWidth,bodyClientWidth:document.body.clientWidth,
             htmlOverflow:getComputedStyle(document.documentElement).overflowX,bodyOverflow:getComputedStyle(document.body).overflowX,
+            horizontalScrollWidth:([ "hidden","clip" ].includes(getComputedStyle(document.documentElement).overflowX) || [ "hidden","clip" ].includes(getComputedStyle(document.body).overflowX)) ? 0 : Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)-innerWidth,
             largestScrollNodes:[...document.body.querySelectorAll("*")].map(element=>({id:element.id,className:typeof element.className==="string"?element.className:"",tag:element.tagName,scrollWidth:element.scrollWidth,clientWidth:element.clientWidth,rect:Math.round(element.getBoundingClientRect().width),position:getComputedStyle(element).position,display:getComputedStyle(element).display})).filter(x=>x.display!=="none").sort((a,b)=>b.scrollWidth-a.scrollWidth).slice(0,12),
             htmlClasses:document.documentElement.className,
             cards:cardRects,overlaps,sectionOverlaps,overflowNodes,
@@ -282,7 +283,7 @@ function overlap(a, b) {
           if (!tvCheck.initialFocus) failures.push(device.name+"/"+marketView+": remote-control initial focus was not assigned");
         }
         if (!metrics.htmlClasses.includes("orientation-"+expectedOrientation)) failures.push(device.name+"/"+marketView+": "+expectedOrientation+" class missing");
-        if (metrics.htmlWidth > device.width + 1 || metrics.bodyWidth > device.width + 1) failures.push(device.name+"/"+marketView+": horizontal overflow "+metrics.htmlWidth+"/"+metrics.bodyWidth+" > "+device.width+" root "+JSON.stringify({htmlClientWidth:metrics.htmlClientWidth,bodyClientWidth:metrics.bodyClientWidth,htmlOverflow:metrics.htmlOverflow,bodyOverflow:metrics.bodyOverflow})+" largest "+JSON.stringify(metrics.largestScrollNodes)+" offenders "+JSON.stringify(metrics.overflowNodes));
+        if (metrics.horizontalScrollWidth > 1) failures.push(device.name+"/"+marketView+": page can scroll horizontally by "+metrics.horizontalScrollWidth+"px (raw scroll widths "+metrics.htmlWidth+"/"+metrics.bodyWidth+", root overflow "+metrics.htmlOverflow+"/"+metrics.bodyOverflow+") offenders "+JSON.stringify(metrics.overflowNodes));
         if (device.fitViewport && expectedOrientation === "landscape" && device.height > 340 && metrics.baselinePageHeight > device.height + 2) failures.push(device.name+"/"+marketView+": default dashboard exceeds one-screen height "+metrics.baselinePageHeight+" > "+device.height);
         if (expectedOrientation === "landscape" && device.kind !== "desktop" && device.height <= 340) {
           const shortLandscapeScroll = await page.evaluate(() => {

@@ -860,6 +860,35 @@
         white-space:nowrap!important;
       }
     }
+    /* Narrow portrait: give the lunar panel the full card width. A 100px
+       side column cannot hold the icon, phase name and illumination together. */
+    @media (orientation:portrait) and (max-width:430px) {
+      html body #weatherCard .dh-weather-bottom {
+        grid-template-columns:minmax(0,1fr)!important;
+        gap:6px!important;
+      }
+      html body #weatherCard .dh-weather-bottom #weatherMoonPhase {
+        display:flex!important;flex-direction:row!important;
+        align-items:center!important;justify-content:center!important;
+        flex-wrap:nowrap!important;gap:7px!important;
+        width:100%!important;min-width:0!important;
+        padding:4px 6px!important;box-sizing:border-box!important;
+      }
+      html body #weatherCard #moonPhaseIcon {
+        flex:0 0 22px!important;width:22px!important;height:22px!important;
+        min-width:22px!important;margin:0!important;
+      }
+      html body #weatherCard #moonPhaseName {
+        flex:0 1 auto!important;width:auto!important;min-width:0!important;
+        white-space:nowrap!important;overflow:visible!important;
+        text-overflow:clip!important;overflow-wrap:normal!important;
+        font-size:clamp(10px,2.7vw,12px)!important;line-height:1.15!important;
+      }
+      html body #weatherCard #moonPhaseIllumination {
+        flex:0 0 auto!important;display:block!important;
+        white-space:nowrap!important;font-size:10px!important;
+      }
+    }
     @media (prefers-reduced-motion:reduce) {
       .ticker-track .custom-message { animation:none; }
       .dashboard { animation:none; }

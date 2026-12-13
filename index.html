@@ -12109,19 +12109,32 @@ html.tv-mode button,html.tv-mode [role="button"],html.tv-mode [onclick]{
   html.device-tablet body #fuelCard .fuel-favorite-list,
   html.device-tablet body #fuelCard .fuel-network-list {min-height:0!important;max-height:none!important;overflow:hidden!important;}
 }
-/* Palette validation and actual button border must use the same active accent. */
+/* Settings gear: visually identical to the other status chips at rest.
+   Accent is reserved for a restrained hover/focus state, not permanent emphasis. */
 html[data-theme] #globalSettingsBtn.bottom-bar__settings-btn,
+html[data-theme] #globalSettingsBtn.bottom-bar__settings-btn:focus {
+  background:var(--chip-bg)!important;
+  border:1px solid var(--chip-border,var(--card-border))!important;
+  color:var(--text-muted)!important;
+  outline:none!important;
+  box-shadow:none!important;
+}
+html[data-theme] #globalSettingsBtn.bottom-bar__settings-btn .settings-icon {
+  color:currentColor!important;
+  stroke:currentColor!important;
+}
 html[data-theme] #globalSettingsBtn.bottom-bar__settings-btn:hover,
-html[data-theme] #globalSettingsBtn.bottom-bar__settings-btn:focus,
 html[data-theme] #globalSettingsBtn.bottom-bar__settings-btn:focus-visible {
-  border:1px solid var(--accent)!important;
-  border-top:1px solid var(--accent)!important;
+  background:var(--card-bg)!important;
+  border-color:var(--accent)!important;
   color:var(--accent)!important;
   outline:2px solid var(--accent)!important;
   outline-offset:2px!important;
 }
-html[data-theme] #globalSettingsBtn.bottom-bar__settings-btn .settings-icon {
-  color:var(--accent)!important;stroke:var(--accent)!important;
+html[data-theme] #globalSettingsBtn.bottom-bar__settings-btn:hover .settings-icon,
+html[data-theme] #globalSettingsBtn.bottom-bar__settings-btn:focus-visible .settings-icon {
+  color:currentColor!important;
+  stroke:currentColor!important;
 }
 </style>
 <style id="dailyhub-tv-viewport-lock">

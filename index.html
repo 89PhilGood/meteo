@@ -8725,6 +8725,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
  const $=id=>document.getElementById(id);
  const card=document.querySelector(".card-clock"),modal=$("alarmModal"),ring=$("alarmRinging"),time=$("alarmTime"),status=$("alarmStatus");
  const soundSelect=$("alarmSound"),musicFile=$("alarmMusicFile"),soundStatus=$("alarmSoundStatus"),previewBtn=$("alarmPreview"),customAudio=$("alarmCustomAudio");
+ if(!card||!modal||!ring||!time||!status||!soundSelect||!musicFile||!soundStatus||!previewBtn||!customAudio)return;
  const ALARM_KEY="meteoAlarm",ALARM_BACKUP_KEY="meteoAlarmBackup";
  let alarm=null,lastSavedAlarm=null,lastFired="",audio=null,beepTimer=null,previewTimer=null,customAudioUrl=null,customBlob=null,alarmFocusRelease=null,ringFocusRelease=null;
  const validAlarmSounds=["classic","digital","gentle","sunrise","raindrop","cosmos","custom"];

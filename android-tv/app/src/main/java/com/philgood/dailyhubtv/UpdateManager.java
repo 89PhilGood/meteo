@@ -47,6 +47,7 @@ public final class UpdateManager {
     private boolean receiverRegistered;
     private boolean destroyed;
     private boolean verificationInProgress;
+    private boolean waitingForInstallPermission;
     private Uri verifyingUri;
     private String pendingDigest = "";
 
@@ -127,7 +128,18 @@ public final class UpdateManager {
                 // A transient DownloadManager query failure must not interrupt the dashboard.
             }
         }
-        if (pendingInstallUri != null) installPendingUpdate(false);
+        if (pendingInstallUri != null) {
+            if (waitingForInstallPermission) {
+                waitingForInstallPermission = false;
+                if (Build.VERSION.SDK_INT < 26 || activity.getPackageManager().canRequestPackageInstalls()) {
+                    installPendingUpdate(false);
+                } else {
+                    promptForInstallPermission();
+                }
+            } else {
+                installPendingUpdate(false);
+            }
+        }
     }
 
     private void checkForUpdates() {
@@ -286,15 +298,15 @@ public final class UpdateManager {
             Intent settingsIntent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                     Uri.parse("package:" + activity.getPackageName()));
             if (openSettingsIfNeeded) {
-                try { activity.startActivity(settingsIntent); }
-                catch (Exception error) { showToast("Откройте настройки установки неизвестных приложений"); }
+                try {
+                    waitingForInstallPermission = true;
+                    activity.startActivity(settingsIntent);
+                } catch (Exception error) {
+                    waitingForInstallPermission = false;
+                    showToast("Откройте настройки установки неизвестных приложений");
+                }
             } else {
-                new AlertDialog.Builder(activity)
-                        .setTitle("Нужно разрешить установку")
-                        .setMessage("Разрешите DailyHub устанавливать обновления в настройках Android.")
-                        .setNegativeButton("Позже", (dialog, which) -> dialog.dismiss())
-                        .setPositiveButton("Настройки", (dialog, which) -> activity.startActivity(settingsIntent))
-                        .show();
+                promptForInstallPermission();
             }
             return;
         }
@@ -308,6 +320,26 @@ public final class UpdateManager {
         } catch (Exception error) {
             showToast("Не удалось открыть установщик Android");
         }
+    }
+
+    private void promptForInstallPermission() {
+        if (destroyed || activity.isFinishing() || activity.isDestroyed()) return;
+        Intent settingsIntent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                Uri.parse("package:" + activity.getPackageName()));
+        new AlertDialog.Builder(activity)
+                .setTitle("Нужно разрешить установку")
+                .setMessage("Разрешите DailyHub устанавливать обновления в настройках Android.")
+                .setNegativeButton("Позже", (dialog, which) -> dialog.dismiss())
+                .setPositiveButton("Настройки", (dialog, which) -> {
+                    try {
+                        waitingForInstallPermission = true;
+                        activity.startActivity(settingsIntent);
+                    } catch (Exception error) {
+                        waitingForInstallPermission = false;
+                        showToast("Не удалось открыть настройки установки");
+                    }
+                })
+                .show();
     }
 
     private void showToast(String message) {

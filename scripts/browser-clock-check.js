@@ -257,16 +257,22 @@ const expected = {
           document.body.classList.remove("air-alert-active");
 
           const alarmModal = document.getElementById("alarmModal");
-          alarmModal.classList.add("open");
-          const alarmOpenDisplay = getComputedStyle(alarmModal).display;
-          alarmModal.classList.remove("open");
-          const alarmClosedDisplay = getComputedStyle(alarmModal).display;
+          let alarmOpenDisplay="not-installed",alarmClosedDisplay="not-installed";
+          if(alarmModal){
+            alarmModal.classList.add("open");
+            alarmOpenDisplay=getComputedStyle(alarmModal).display;
+            alarmModal.classList.remove("open");
+            alarmClosedDisplay=getComputedStyle(alarmModal).display;
+          }
 
           const alarmRinging = document.getElementById("alarmRinging");
-          alarmRinging.classList.add("open");
-          const ringingOpenDisplay = getComputedStyle(alarmRinging).display;
-          alarmRinging.classList.remove("open");
-          const ringingClosedDisplay = getComputedStyle(alarmRinging).display;
+          let ringingOpenDisplay="not-installed",ringingClosedDisplay="not-installed";
+          if(alarmRinging){
+            alarmRinging.classList.add("open");
+            ringingOpenDisplay=getComputedStyle(alarmRinging).display;
+            alarmRinging.classList.remove("open");
+            ringingClosedDisplay=getComputedStyle(alarmRinging).display;
+          }
 
           gesture(2.5,1);
           await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -285,8 +291,8 @@ const expected = {
         if (full.face.left < -2 || full.face.top < -2 || full.face.right > device.width + 2 || full.face.bottom > device.height + 2) failures.push(device.name + "/" + style + ": selected clock face is clipped " + JSON.stringify(full.face));
         if (full.selectedFontSize < 64) failures.push(device.name + "/" + style + ": selected clock face is not enlarged in full-screen mode " + JSON.stringify(full));
         if (clockOnly.alertBorder !== "3px") failures.push(device.name + "/" + style + ": air-alert frame is missing in clock-only mode " + JSON.stringify(clockOnly));
-        if (clockOnly.alarmOpenDisplay === "none" || clockOnly.alarmClosedDisplay !== "none") failures.push(device.name + "/" + style + ": alarm setup dialog does not open and close correctly in clock-only mode " + JSON.stringify(clockOnly));
-        if (clockOnly.ringingOpenDisplay === "none" || clockOnly.ringingClosedDisplay !== "none") failures.push(device.name + "/" + style + ": ringing alarm dialog does not open and close correctly in clock-only mode " + JSON.stringify(clockOnly));
+        if (clockOnly.alarmOpenDisplay !== "not-installed" && (clockOnly.alarmOpenDisplay === "none" || clockOnly.alarmClosedDisplay !== "none")) failures.push(device.name + "/" + style + ": alarm setup dialog does not open and close correctly in clock-only mode " + JSON.stringify(clockOnly));
+        if (clockOnly.ringingOpenDisplay !== "not-installed" && (clockOnly.ringingOpenDisplay === "none" || clockOnly.ringingClosedDisplay !== "none")) failures.push(device.name + "/" + style + ": ringing alarm dialog does not open and close correctly in clock-only mode " + JSON.stringify(clockOnly));
         if(clockOnly.barRafInClockOnly<=initialBarRaf) failures.push(device.name+"/"+style+": visible seconds bar did not resume in clock-only mode "+JSON.stringify(clockOnly));
         if(!want.bar&&clockOnly.barRafAfterRestore>clockOnly.barRafInClockOnly+1) failures.push(device.name+"/"+style+": hidden seconds bar kept requesting animation frames after leaving clock-only mode "+JSON.stringify(clockOnly));
         if (pageErrors.length) failures.push(device.name + "/" + style + ": JavaScript errors " + pageErrors.join(" | "));

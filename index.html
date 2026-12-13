@@ -9202,17 +9202,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
  $("gsFuelType").addEventListener("change",e=>{const previous=currentFuel();settings.fuelType=e.target.value;if(!writeSettings()){settings.fuelType=previous;e.target.value=previous;}stations=stations.map(st=>({...st,price:stationPrice(st),priceFuel:currentFuel()}));renderPrices();renderFavoriteStations();loadStations(true)});
  window.addEventListener("meteo-language-change",updateLabels);
  $("gsLang").addEventListener("change",()=>setTimeout(updateLabels,0));
- $("gsMarketView").addEventListener("change",()=>setTimeout(()=>{
-  settings=readSettings();
-  const showFuel=true;
-  $("fuelSettingsGroup").classList.toggle("market-hidden",!showFuel);
-  if(showFuel){loadPrices();loadStations();}
-  else{
-   pricesRefreshQueued=false;
-   if(priceController)priceController.abort();
-   if(stationController){stationRequestId++;stationController.abort();stationController=null;stationLoading=false;}
-  }
- },0));
+ // The legacy market-view selector no longer controls fuel visibility or loading.
  $("gsFuelFindStations").addEventListener("click",()=>loadStations(true));
  $("gsFuelStationSearch").addEventListener("input",renderStationPicker);
  window.addEventListener("meteo-weather-location-change",()=>{stations=[];stationDataStale=false;loadStations(true)});

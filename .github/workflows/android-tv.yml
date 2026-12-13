@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       publish_release:
-        description: Publish a signed v1.1.0 GitHub release after all checks pass
+        description: Publish a signed v1.1.1 GitHub release after all checks pass
         required: false
         default: false
         type: boolean
@@ -97,16 +97,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v1.1.0 >/dev/null 2>&1; then
-            echo "Release v1.1.0 already exists; skipping duplicate publication."
+          if gh release view v1.1.1 >/dev/null 2>&1; then
+            echo "Release v1.1.1 already exists; skipping duplicate publication."
             exit 0
           fi
           mkdir -p release
           cp android-tv/app/build/outputs/apk/release/app-release.apk release/DailyHub-Android.apk
           cd release
           sha256sum DailyHub-Android.apk > SHA256SUMS.txt
-          gh release create v1.1.0 DailyHub-Android.apk SHA256SUMS.txt \
-            --title "DailyHub 1.1.0" \
+          gh release create v1.1.1 DailyHub-Android.apk SHA256SUMS.txt \
+            --title "DailyHub 1.1.1" \
             --notes "DailyHub by PhilGood for Android 6.0+, Android TV and Google TV. Includes adaptive phone and TV layouts, daily update checks and user-confirmed APK installation." \
             --target "$GITHUB_SHA" --latest
 

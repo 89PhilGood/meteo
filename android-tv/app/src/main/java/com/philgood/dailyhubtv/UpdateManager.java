@@ -134,14 +134,13 @@ public final class UpdateManager {
         if (destroyed) return;
         long lastCheck = preferences.getLong("last_successful_check", 0L);
         long now = System.currentTimeMillis();
-        if (lastCheck > 0L && now >= lastCheck && now - lastCheck < CHECK_INTERVAL_MS) return;
+        if (!UpdateCheckPolicy.shouldCheckNow(lastCheck, now, CHECK_INTERVAL_MS)) return;
         networkExecutor.execute(() -> {
             HttpURLConnection connection = null;
             try {
                 long previousCheck = preferences.getLong("last_successful_check", 0L);
                 long checkNow = System.currentTimeMillis();
-                if (previousCheck > 0L && checkNow >= previousCheck
-                        && checkNow - previousCheck < CHECK_INTERVAL_MS) return;
+                if (!UpdateCheckPolicy.shouldCheckNow(previousCheck, checkNow, CHECK_INTERVAL_MS)) return;
                 connection = (HttpURLConnection) new URL(RELEASE_API).openConnection();
                 connection.setRequestMethod("GET");
                 connection.setConnectTimeout(8000);

@@ -6,17 +6,17 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 public class UpdateCheckPolicyTest {
-    private static final long DAY = 24L * 60L * 60L * 1000L;
+    private static final long SIX_HOURS = 6L * 60L * 60L * 1000L;
 
     @Test public void checksImmediatelyWhenThereIsNoSuccessfulCheck() {
-        assertTrue(UpdateCheckPolicy.shouldCheckNow(0L, 1000L, DAY));
+        assertTrue(UpdateCheckPolicy.shouldCheckNow(0L, 1000L, SIX_HOURS));
     }
 
-    @Test public void skipsChecksInsideTheTwentyFourHourWindow() {
+    @Test public void skipsChecksInsideTheSixHourWindow() {
         assertFalse(UpdateCheckPolicy.shouldCheckNow(1000L, 1000L + DAY - 1L, DAY));
     }
 
-    @Test public void checksAgainAfterTwentyFourHours() {
+    @Test public void checksAgainAfterSixHours() {
         assertTrue(UpdateCheckPolicy.shouldCheckNow(1000L, 1000L + DAY, DAY));
     }
 

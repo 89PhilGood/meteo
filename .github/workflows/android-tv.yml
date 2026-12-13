@@ -93,10 +93,14 @@ jobs:
           "$BUILD_TOOLS/aapt" dump badging "$APK" | grep -F "launchable-activity: name='com.philgood.dailyhubtv.MainActivity'"
 
       - name: Publish signed GitHub release
-        if: ${{ env.HAS_SIGNING == 'true' && inputs.publish_release == true && steps.apk-validation.outcome == 'success' }}
+        if: ${{ env.HAS_SIGNING == 'true' && (github.event_name == 'push' || inputs.publish_release == true) && steps.apk-validation.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if gh release view v1.1.0 >/dev/null 2>&1; then
+            echo "Release v1.1.0 already exists; skipping duplicate publication."
+            exit 0
+          fi
           mkdir -p release
           cp android-tv/app/build/outputs/apk/release/app-release.apk release/DailyHub-Android.apk
           cd release

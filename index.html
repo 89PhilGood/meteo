@@ -6158,6 +6158,114 @@ html.tv-mode .dashboard > #financeCard,
 html.tv-mode .dashboard > #fuelCard {display:flex!important;}
 html.tv-mode #gsMarketViewRow {display:none!important;}
 </style>
+<style id="dailyhub-settings-gear-final-focus">
+html[data-theme][data-palette] #globalSettingsBtn:hover,
+html[data-theme][data-palette] #globalSettingsBtn:focus-visible {
+  outline:2px solid var(--accent)!important;
+  outline-offset:2px!important;
+  border-color:var(--accent)!important;
+  color:var(--accent)!important;
+}
+html[data-theme][data-palette] #globalSettingsBtn:hover .settings-icon,
+html[data-theme][data-palette] #globalSettingsBtn:focus-visible .settings-icon {
+  color:var(--accent)!important;
+  stroke:var(--accent)!important;
+}
+</style>
+<style id="dailyhub-overflow-and-gear-guard">
+html.device-mobile,html.device-tablet {
+  max-width:100%!important;
+  overflow-x:hidden!important;
+}
+html.device-mobile body,html.device-tablet body {
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  overflow-x:hidden!important;
+}
+html.device-mobile .ticker-card,html.device-tablet .ticker-card {
+  width:100%!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+  contain:paint!important;
+}
+html.device-mobile .ticker-card .ticker-track,html.device-tablet .ticker-card .ticker-track {
+  min-width:0!important;
+  max-width:100%!important;
+  overflow:hidden!important;
+  contain:paint!important;
+}
+html.device-mobile .ticker-card #output,html.device-tablet .ticker-card #output {
+  max-width:100%!important;
+  box-sizing:border-box!important;
+}
+html.device-mobile .ticker-card #output,html.device-tablet .ticker-card #output {
+  display:block!important;
+  width:100%!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  animation:none!important;
+  -webkit-animation:none!important;
+  transform:none!important;
+  margin:0!important;
+}
+html[data-theme] #globalSettingsBtn.bottom-bar__settings-btn {
+  border-color:var(--accent)!important;
+  color:var(--accent)!important;
+  outline:2px solid var(--accent)!important;
+  outline-offset:2px!important;
+}
+</style>
+<style id="dailyhub-tablet-fuel-and-moon-layout">
+@media screen and (max-width:1050px) {
+  html.device-mobile .card-weather .weather-moon-item,
+  html.device-tablet .card-weather .weather-moon-item {
+    display:grid!important;
+    grid-template-columns:20px minmax(70px,1fr)!important;
+    grid-template-rows:auto auto!important;
+    align-items:start!important;
+    justify-content:stretch!important;
+    gap:2px 6px!important;
+    width:100%!important;
+    min-width:0!important;
+  }
+  html.device-mobile .card-weather .weather-moon-item #moonPhaseIcon,
+  html.device-tablet .card-weather .weather-moon-item #moonPhaseIcon {
+    grid-column:1!important;
+    grid-row:1!important;
+  }
+  html.device-mobile .card-weather .weather-moon-item #moonPhaseName,
+  html.device-tablet .card-weather .weather-moon-item #moonPhaseName {
+    grid-column:2!important;
+    grid-row:1!important;
+    display:block!important;
+    width:auto!important;
+    min-width:70px!important;
+    max-width:none!important;
+    white-space:normal!important;
+    overflow:visible!important;
+    text-overflow:clip!important;
+  }
+  html.device-mobile .card-weather .weather-moon-item #moonPhaseIllumination,
+  html.device-tablet .card-weather .weather-moon-item #moonPhaseIllumination {
+    grid-column:2!important;
+    grid-row:2!important;
+    justify-self:start!important;
+    margin:0!important;
+    white-space:nowrap!important;
+  }
+}
+@media screen and (orientation:landscape) and (min-width:700px) and (max-width:1100px) {
+  html.device-tablet .card-fuel {
+    height:auto!important;
+    min-height:84px!important;
+    max-height:none!important;
+    overflow-y:visible!important;
+    align-self:stretch!important;
+  }
+}
+</style>
 </head>
 <body class="weather-snow">
   <div class="weather-layer" id="weatherLayer" aria-hidden="true">
@@ -11752,114 +11860,9 @@ html.tv-mode button,html.tv-mode [role="button"],html.tv-mode [onclick]{
   }
 }
 </style>
-<style id="dailyhub-settings-gear-final-focus">
-html[data-theme][data-palette] #globalSettingsBtn:hover,
-html[data-theme][data-palette] #globalSettingsBtn:focus-visible {
-  outline:2px solid var(--accent)!important;
-  outline-offset:2px!important;
-  border-color:var(--accent)!important;
-  color:var(--accent)!important;
-}
-html[data-theme][data-palette] #globalSettingsBtn:hover .settings-icon,
-html[data-theme][data-palette] #globalSettingsBtn:focus-visible .settings-icon {
-  color:var(--accent)!important;
-  stroke:var(--accent)!important;
-}
-</style>
-<style id="dailyhub-overflow-and-gear-guard">
-html.device-mobile,html.device-tablet {
-  max-width:100%!important;
-  overflow-x:hidden!important;
-}
-html.device-mobile body,html.device-tablet body {
-  max-width:100%!important;
-  box-sizing:border-box!important;
-  overflow-x:hidden!important;
-}
-html.device-mobile .ticker-card,html.device-tablet .ticker-card {
-  width:100%!important;
-  max-width:100%!important;
-  box-sizing:border-box!important;
-  overflow:hidden!important;
-  contain:paint!important;
-}
-html.device-mobile .ticker-card .ticker-track,html.device-tablet .ticker-card .ticker-track {
-  min-width:0!important;
-  max-width:100%!important;
-  overflow:hidden!important;
-  contain:paint!important;
-}
-html.device-mobile .ticker-card #output,html.device-tablet .ticker-card #output {
-  max-width:100%!important;
-  box-sizing:border-box!important;
-}
-html.device-mobile .ticker-card #output,html.device-tablet .ticker-card #output {
-  display:block!important;
-  width:100%!important;
-  white-space:nowrap!important;
-  overflow:hidden!important;
-  text-overflow:ellipsis!important;
-  animation:none!important;
-  -webkit-animation:none!important;
-  transform:none!important;
-  margin:0!important;
-}
-html[data-theme] #globalSettingsBtn.bottom-bar__settings-btn {
-  border-color:var(--accent)!important;
-  color:var(--accent)!important;
-  outline:2px solid var(--accent)!important;
-  outline-offset:2px!important;
-}
-</style>
-<style id="dailyhub-tablet-fuel-and-moon-layout">
-@media screen and (max-width:1050px) {
-  html.device-mobile .card-weather .weather-moon-item,
-  html.device-tablet .card-weather .weather-moon-item {
-    display:grid!important;
-    grid-template-columns:20px minmax(70px,1fr)!important;
-    grid-template-rows:auto auto!important;
-    align-items:start!important;
-    justify-content:stretch!important;
-    gap:2px 6px!important;
-    width:100%!important;
-    min-width:0!important;
-  }
-  html.device-mobile .card-weather .weather-moon-item #moonPhaseIcon,
-  html.device-tablet .card-weather .weather-moon-item #moonPhaseIcon {
-    grid-column:1!important;
-    grid-row:1!important;
-  }
-  html.device-mobile .card-weather .weather-moon-item #moonPhaseName,
-  html.device-tablet .card-weather .weather-moon-item #moonPhaseName {
-    grid-column:2!important;
-    grid-row:1!important;
-    display:block!important;
-    width:auto!important;
-    min-width:70px!important;
-    max-width:none!important;
-    white-space:normal!important;
-    overflow:visible!important;
-    text-overflow:clip!important;
-  }
-  html.device-mobile .card-weather .weather-moon-item #moonPhaseIllumination,
-  html.device-tablet .card-weather .weather-moon-item #moonPhaseIllumination {
-    grid-column:2!important;
-    grid-row:2!important;
-    justify-self:start!important;
-    margin:0!important;
-    white-space:nowrap!important;
-  }
-}
-@media screen and (orientation:landscape) and (min-width:700px) and (max-width:1100px) {
-  html.device-tablet .card-fuel {
-    height:auto!important;
-    min-height:84px!important;
-    max-height:none!important;
-    overflow-y:visible!important;
-    align-self:stretch!important;
-  }
-}
-</style>
+
+
+
 </body>
 </html>
 

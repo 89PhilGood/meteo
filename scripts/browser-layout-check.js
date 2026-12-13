@@ -87,7 +87,20 @@ function overlap(a, b) {
         });
         const page = await context.newPage();
         const pageErrors = [];
-        page.on("pageerror", error => pageErrors.push(error.stack || error.message));
+        page.on("pageerror", async error => {
+          const stack = error.stack || error.message;
+          const match = stack.match(/:(\d+):(\d+)/);
+          let sourceLine = "";
+          if (match) {
+            try {
+              const source = (await page.content()).split("\n");
+              sourceLine = source.slice(Math.max(0, Number(match[1])-3), Number(match[1])+2)
+                .map((line, index) => (Math.max(1, Number(match[1])-2+index)) + ": " + line)
+                .join("\\n");
+            } catch (_) {}
+          }
+          pageErrors.push(stack + (sourceLine ? "\\nSource context:\\n" + sourceLine : ""));
+        });
         await page.addInitScript(view => {
           let saved = {};
           try { saved = JSON.parse(localStorage.getItem("meteoBentoSettings") || "{}"); } catch (_) {}

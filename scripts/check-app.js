@@ -42,6 +42,8 @@ assert(weatherIconStart >= 0 && weatherIconEnd > weatherIconStart, "Frosted-glas
 const weatherIconRenderer = html.slice(weatherIconStart, weatherIconEnd);
 assert(["clear","night","partly","clouds","fog","rain","snow","storm","none"].every(mode => weatherIconRenderer.includes('safeMode==="'+mode+'"') || (mode==="clouds" && weatherIconRenderer.includes('safeMode==="clouds"'))), "Frosted-glass weather renderer must cover every supported weather mode");
 assert(weatherIconRenderer.includes('const id="dhWeather"+safeMode') && weatherIconRenderer.includes("url(#'+id+'Sun)") && weatherIconRenderer.includes("url(#'+id+'Cloud)") && weatherIconRenderer.includes('host.setAttribute("data-weather-art",safeMode)'), "Weather SVG gradient IDs must be unique per mode and the active mode must be exposed on the icon host");
+assert(/id="dhWeatherForecast"/.test(html) && !/id="weatherMoonPhase"/.test(html) && !/id="moonPhaseIcon"/.test(html), "Weather card must show the five-day forecast without the removed moon phase panel");
+assert(/#weatherEmoji svg\s*\{[\s\S]*?width:100%!important;[\s\S]*?height:100%!important;/.test(html) && /@keyframes dhWeatherSunPulse/.test(html) && /@keyframes dhWeatherCloudFloat/.test(html) && /@keyframes dhWeatherRain/.test(html), "Weather SVG artwork must fill its container and animate the relevant weather elements");
 assert(/if \(code === 45 \|\| code === 48\) return "fog";/.test(html), "Fog weather codes must not be rendered as generic clouds");
 assert(html.includes("function updateWeatherAtmosphere(current,daily)") && html.includes('temperature===null?"mild":') && html.includes('temperature<=0?"freezing":temperature<10?"cold":temperature<24?"mild":temperature<31?"warm":"hot"'), "Atmosphere must derive a temperature band from valid live weather data and handle missing values");
 const parserStart = html.indexOf("function parseIsoTimeToMinutes(");
@@ -63,9 +65,6 @@ assert(/html\.device-tablet body \.fog-bank/.test(html) && /html\.device-tablet 
 assert(/fog:"🌫️ Fog"/.test(html) && /fog:"🌫️ Туман"/.test(html) && /fog:"🌫️ Туман"/.test(html), "Fog mode must be localized in all supported interface languages");
 assert(/user-scalable=no/.test(html), "The requested zoom restriction was changed");
 assert(/landscape-all-devices-no-clipping/.test(html), "Landscape layout protection is missing");
-assert(/id="dailyhub-landscape-moon-phase-readable"/.test(html), "Landscape moon phase layout fix is missing");
-assert(html.includes("html.device-mobile #weatherCard .weather-moon-item,") && html.includes("grid-column:1/-1!important;"), "Landscape moon phase does not span the weather panel");
-assert(html.includes("#moonPhaseName,") && html.includes("white-space:normal!important;"), "Landscape moon phase name is forced onto a clipped single line");
 assert(/overflow-y:auto!important/.test(html), "Landscape page scrolling fallback is missing");
 assert(/data\.stale===true/.test(html), "Air alert stale-data protection is missing");
 assert(/return requestId===alertRequestId&&!sourceStale&&!el\.classList\.contains\("unknown"\)/.test(html), "Stale air-alert responses must not mark the overall data sync as current");

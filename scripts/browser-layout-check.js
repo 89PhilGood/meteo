@@ -460,31 +460,37 @@ function overlap(a, b) {
         screenshots++;
 
         // Exercise real calendar month navigation, not just its static layout.
-        if ((device.name === "iphone-14-portrait" || device.name === "ipad-mini-2-landscape-ios12") && marketView === "rates") {
+        if (["iphone-14-portrait","ipad-mini-2-portrait-ios12","ipad-mini-2-landscape-ios12"].includes(device.name) && marketView === "rates") {
           const calendarSwipe = await page.evaluate(() => {
             const grid = document.getElementById("weekGrid");
             const label = document.getElementById("calendarMonthLabel");
             if (!grid || !label) return { missing:true };
             const before = label.textContent;
-            const bounds = grid.getBoundingClientRect();
-            const startX = bounds.left + bounds.width * .78;
-            const endX = bounds.left + bounds.width * .22;
-            const y = bounds.top + bounds.height * .5;
-            const start = new Event("touchstart", { bubbles:true, cancelable:true });
-            Object.defineProperty(start, "touches", { value:[{clientX:startX,clientY:y}] });
-            grid.dispatchEvent(start);
-            const end = new Event("touchend", { bubbles:true, cancelable:true });
-            Object.defineProperty(end, "changedTouches", { value:[{clientX:endX,clientY:y}] });
-            Object.defineProperty(end, "touches", { value:[] });
-            grid.dispatchEvent(end);
-            return { before, after:label.textContent, days:grid.querySelectorAll(".day-cell").length,
+            const swipe = direction => {
+              const bounds = grid.getBoundingClientRect();
+              const startX = bounds.left + bounds.width * (direction > 0 ? .78 : .22);
+              const endX = bounds.left + bounds.width * (direction > 0 ? .22 : .78);
+              const y = bounds.top + bounds.height * .5;
+              const start = new Event("touchstart", { bubbles:true, cancelable:true });
+              Object.defineProperty(start, "touches", { value:[{clientX:startX,clientY:y}] });
+              grid.dispatchEvent(start);
+              const end = new Event("touchend", { bubbles:true, cancelable:true });
+              Object.defineProperty(end, "changedTouches", { value:[{clientX:endX,clientY:y}] });
+              Object.defineProperty(end, "touches", { value:[] });
+              grid.dispatchEvent(end);
+              return label.textContent;
+            };
+            const forward = swipe(1);
+            const backward = swipe(-1);
+            return { before, forward, backward, days:grid.querySelectorAll(".day-cell").length,
               weekNumber:document.getElementById("calendarWeekNumber")?.textContent || "" };
           });
-          if (calendarSwipe.missing || calendarSwipe.before === calendarSwipe.after ||
+          if (calendarSwipe.missing || calendarSwipe.before === calendarSwipe.forward ||
+              calendarSwipe.backward !== calendarSwipe.before ||
               ![28,35,42].includes(calendarSwipe.days) || !calendarSwipe.weekNumber) {
-            failures.push(device.name+"/calendar: horizontal swipe did not navigate a valid month "+JSON.stringify(calendarSwipe));
+            failures.push(device.name+"/calendar: bidirectional horizontal swipe failed "+JSON.stringify(calendarSwipe));
           } else {
-            console.log("PASS",device.name,"calendar swipe",JSON.stringify(calendarSwipe));
+            console.log("PASS",device.name,"calendar swipe both directions",JSON.stringify(calendarSwipe));
           }
         }
         if (device.name === "desktop-laptop" && marketView === "rates") {

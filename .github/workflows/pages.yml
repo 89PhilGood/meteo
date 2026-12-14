@@ -282,6 +282,9 @@ jobs:
               file.write(html)
           print("Stamped DailyHub build:", os.environ["BUILD_ID"][:12])
           PY
+      - name: Render updated PG favicon assets
+        run: node scripts/render-icons.js
+
       - name: Run application regression checks
         run: npm test
 
@@ -290,9 +293,6 @@ jobs:
 
       - name: Install Chromium for responsive layout tests
         run: npx playwright install --with-deps chromium firefox webkit
-
-      - name: Render updated PG favicon assets
-        run: node scripts/render-icons.js
 
       - name: Verify responsive layouts on phones, tablets and desktops
         run: npm run test:layout
@@ -314,7 +314,7 @@ jobs:
       - name: Prepare clean Pages artifact
         run: |
           mkdir -p _site
-          cp index.html service-worker.js fuel-prices.json kyiv-news.json share-card.svg favicon.svg favicon-32.png apple-touch-icon.png manifest.webmanifest _site/
+          cp index.html service-worker.js fuel-prices.json kyiv-news.json share-card.svg favicon.svg favicon-32.png apple-touch-icon.png android-icon-192.png android-icon-512.png manifest.webmanifest _site/
           touch _site/.nojekyll
 
       - name: Upload site artifact

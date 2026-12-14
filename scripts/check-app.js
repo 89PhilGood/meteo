@@ -220,6 +220,7 @@ const favicon32 = fs.readFileSync("favicon-32.png");
 assert(favicon32.length > 100 && favicon32.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])), "32px favicon is not a valid PNG");
 assert(favicon32.readUInt32BE(16) === 32 && favicon32.readUInt32BE(20) === 32, "PNG favicon must be exactly 32x32 pixels");
 assert(/favicon-32\\.png/.test(serviceWorker), "32px PNG favicon is not included in service-worker asset caching");
+assert(/android-icon-192\\.png/.test(serviceWorker) && /android-icon-512\\.png/.test(serviceWorker), "Android PWA install icons are not included in service-worker asset caching");
 assert(/return cached \|\| response/.test(serviceWorker), "App assets do not fall back to cache on HTTP errors");
 assert((serviceWorker.match(/try \{ await cache\.put\((?:request|cacheKey), (?:response\.clone\(\)|storedResponse)\); \} catch \(cacheError\) \{\}/g)||[]).length===3, "Runtime cache writes must be best-effort so quota errors do not discard successful network responses");
 assert(/apple-touch-icon\\.png/.test(serviceWorker), "Apple touch icon is not included in service-worker asset caching");

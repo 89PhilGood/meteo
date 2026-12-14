@@ -197,12 +197,18 @@ assert(html.includes("0 0 22px color-mix(in srgb,var(--accent) 28%,transparent)!
 assert(manifest.name === "DailyHub by PhilGood", "PWA manifest name is incorrect");
 assert(manifest.start_url === "./" && manifest.scope === "./", "PWA scope/start URL is incorrect");
 assert(manifest.icons.some(icon => icon.src.split("?")[0] === "apple-touch-icon.png" && icon.sizes === "180x180" && icon.type === "image/png"), "PWA manifest is missing the 180px Apple touch icon");
+for (const [file, size] of [["android-icon-192.png",192],["android-icon-512.png",512]]) {
+  assert(manifest.icons.some(icon => icon.src.split("?")[0] === file && icon.sizes === size+"x"+size && icon.type === "image/png"), "PWA manifest is missing the "+size+"px Android install icon");
+  const icon = fs.readFileSync(file);
+  assert(icon.length > 500 && icon.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])), file+" is not a valid PNG");
+  assert(icon.readUInt32BE(16) === size && icon.readUInt32BE(20) === size, file+" has incorrect dimensions");
+}
 assert(/rel="apple-touch-icon"[^>]*apple-touch-icon\.png/.test(html), "Apple touch icon link is missing");
 const appleTouchIcon = fs.readFileSync("apple-touch-icon.png");
 assert(appleTouchIcon.length > 100 && appleTouchIcon.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])), "Apple touch icon is not a valid PNG");
 assert(appleTouchIcon.readUInt32BE(16) === 180 && appleTouchIcon.readUInt32BE(20) === 180, "Apple touch icon must be exactly 180x180 pixels");
 const serviceWorker = fs.readFileSync("service-worker.js", "utf8");
-assert(/dailyhub-philgood-shell-v20/.test(serviceWorker), "Service worker cache version was not updated");
+assert(/dailyhub-philgood-shell-v21/.test(serviceWorker), "Service worker cache version was not updated");
 assert(/key\.startsWith\("dailyhub-philgood-shell-"\)/.test(serviceWorker), "Service worker cleanup must be limited to the DailyHub cache namespace");
 assert(/\["meteo-shell-v16", "meteo-shell-v17", "meteo-shell-v18"\]\.includes\(key\)/.test(serviceWorker), "Legacy cleanup must target only known DailyHub cache versions");
 assert(!/key\.startsWith\("meteo-shell-"\)/.test(serviceWorker), "Service worker must not delete unrelated origin-wide caches");
@@ -404,7 +410,7 @@ async function testServiceWorkerCacheIsolation() {
   let claimed = false;
   const existingCaches = [
     "dailyhub-philgood-shell-v18",
-    "dailyhub-philgood-shell-v20",
+    "dailyhub-philgood-shell-v21",
     "meteo-shell-v16",
     "meteo-shell-v17",
     "meteo-shell-v18",

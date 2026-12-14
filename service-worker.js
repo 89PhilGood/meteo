@@ -25,7 +25,7 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
 
   const dataRequest = url.pathname.endsWith("/fuel-prices.json");
-  const appAsset = /\/(manifest\.webmanifest|favicon\.svg|favicon-32\.png|apple-touch-icon\.png)$/.test(url.pathname);
+  const appAsset = /\/(manifest\.webmanifest|favicon\.svg|favicon-32\.png|apple-touch-icon\.png|android-icon-192\.png|android-icon-512\.png)$/.test(url.pathname);
   if (appAsset) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);

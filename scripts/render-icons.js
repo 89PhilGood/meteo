@@ -13,6 +13,8 @@ const path = require("path");
     const outputs = [
       { file: "favicon-32.png", width: 32, height: 32 },
       { file: "apple-touch-icon.png", width: 180, height: 180 },
+      { file: "android-icon-192.png", width: 192, height: 192 },
+      { file: "android-icon-512.png", width: 512, height: 512 },
       { file: "android-tv/app/src/main/res/drawable-nodpi/tv_icon_brand.png", width: 512, height: 512 }
     ];
 

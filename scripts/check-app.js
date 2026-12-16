@@ -46,9 +46,10 @@ assert(/id="dhWeatherForecast"/.test(html) && !/id="weatherMoonPhase"/.test(html
 assert(/#weatherEmoji svg\s*\{[\s\S]*?width:100%!important;[\s\S]*?height:100%!important;/.test(html) && /@keyframes dhWeatherSunPulse/.test(html) && /@keyframes dhWeatherCloudFloat/.test(html) && /@keyframes dhWeatherRain/.test(html), "Weather SVG artwork must fill its container and animate the relevant weather elements");
 assert(/if \(code === 45 \|\| code === 48\) return "fog";/.test(html), "Fog weather codes must not be rendered as generic clouds");
 assert(/function\s+updateWeatherAtmosphere\s*\(\s*current\s*,\s*daily\s*\)/.test(html) && /temperature\s*===\s*null\s*\?\s*["']mild["']\s*:/.test(html) && /temperature\s*<=\s*0\s*\?\s*["']freezing["']\s*:\s*temperature\s*<\s*10\s*\?\s*["']cold["']\s*:\s*temperature\s*<\s*24\s*\?\s*["']mild["']\s*:\s*temperature\s*<\s*31\s*\?\s*["']warm["']\s*:\s*["']hot["']/.test(html), "Atmosphere must derive a temperature band from valid live weather data and handle missing values");
-const timeParserMatch = html.match(/function\s+parseIsoTimeToMinutes\s*\(\s*isoStr\s*\)\s*\{[\s\S]*?\n      \}/);
-assert(timeParserMatch, "Solar time parser is missing");
-const timeParserSource = timeParserMatch[0];
+const parserStart = html.indexOf("function parseIsoTimeToMinutes(");
+const parserEnd = html.indexOf("\n      function formatMinutes(", parserStart);
+assert(parserStart >= 0 && parserEnd > parserStart, "Solar time parser is missing");
+const timeParserSource = html.slice(parserStart, parserEnd).trim();
 const parseSolarTime = vm.runInNewContext("(" + timeParserSource + ")");
 assert.strictEqual(parseSolarTime("2026-12-12T07:05"), 425, "Solar time parser must read local ISO timestamps");
 assert.strictEqual(parseSolarTime("07:05"), 425, "Solar time parser must accept time-only values");

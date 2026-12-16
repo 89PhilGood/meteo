@@ -86,7 +86,7 @@ const jsOnly = Array.from(html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)
 if (/\?\./.test(jsOnly) || /\?\?/.test(jsOnly)) {
   throw new Error("Modern optional/nullish syntax remains after transpilation.");
 }
-const buildVersion = process.env.GITHUB_SHA || "";
+const buildVersion = (process.env.GITHUB_SHA || "").slice(0, 12);
 if (buildVersion) {
   html = html.replace(/(<meta name="meteo-build" content=")[^"]+(")/, "$1" + buildVersion + "$2");
 }

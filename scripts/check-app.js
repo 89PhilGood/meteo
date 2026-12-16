@@ -40,7 +40,7 @@ const weatherIconMatch = html.match(/function\s+renderGlassWeatherIcon\s*\(\s*mo
 assert(weatherIconMatch, "Frosted-glass weather SVG renderer is missing");
 const weatherIconStart = weatherIconMatch.index;
 const weatherIconRenderer = html.slice(weatherIconStart, weatherIconStart + 6000);
-assert(["clear","night","partly","clouds","fog","rain","snow","storm","none"].every(mode => weatherIconRenderer.includes('safeMode==="'+mode+'"') || (mode==="clouds" && weatherIconRenderer.includes('safeMode==="clouds"'))), "Frosted-glass weather renderer must cover every supported weather mode");
+assert(["clear","night","partly","clouds","fog","rain","snow","storm","none"].every(mode => new RegExp("safeMode\\s*===\\s*[\"\\\\' ]?" + mode + "[\"\\\\' ]?").test(weatherIconRenderer)), "Frosted-glass weather renderer must cover every supported weather mode");
 assert(weatherIconRenderer.includes('const id="dhWeather"+safeMode') && weatherIconRenderer.includes("url(#'+id+'Sun)") && weatherIconRenderer.includes("url(#'+id+'Cloud)") && weatherIconRenderer.includes('host.setAttribute("data-weather-art",safeMode)'), "Weather SVG gradient IDs must be unique per mode and the active mode must be exposed on the icon host");
 assert(/id="dhWeatherForecast"/.test(html) && !/id="weatherMoonPhase"/.test(html) && !/id="moonPhaseIcon"/.test(html), "Weather card must show the five-day forecast without the removed moon phase panel");
 assert(/#weatherEmoji svg\s*\{[\s\S]*?width:100%!important;[\s\S]*?height:100%!important;/.test(html) && /@keyframes dhWeatherSunPulse/.test(html) && /@keyframes dhWeatherCloudFloat/.test(html) && /@keyframes dhWeatherRain/.test(html), "Weather SVG artwork must fill its container and animate the relevant weather elements");

@@ -45,7 +45,7 @@ assert(/\b(?:const|let|var)\s+id\s*=\s*["']dhWeather["']\s*\+\s*safeMode/.test(w
 assert(/id="dhWeatherForecast"/.test(html) && !/id="weatherMoonPhase"/.test(html) && !/id="moonPhaseIcon"/.test(html), "Weather card must show the five-day forecast without the removed moon phase panel");
 assert(/#weatherEmoji svg\s*\{[\s\S]*?width:100%!important;[\s\S]*?height:100%!important;/.test(html) && /@keyframes dhWeatherSunPulse/.test(html) && /@keyframes dhWeatherCloudFloat/.test(html) && /@keyframes dhWeatherRain/.test(html), "Weather SVG artwork must fill its container and animate the relevant weather elements");
 assert(/if \(code === 45 \|\| code === 48\) return "fog";/.test(html), "Fog weather codes must not be rendered as generic clouds");
-assert(html.includes("function updateWeatherAtmosphere(current,daily)") && html.includes('temperature===null?"mild":') && html.includes('temperature<=0?"freezing":temperature<10?"cold":temperature<24?"mild":temperature<31?"warm":"hot"'), "Atmosphere must derive a temperature band from valid live weather data and handle missing values");
+assert(/function\s+updateWeatherAtmosphere\s*\(\s*current\s*,\s*daily\s*\)/.test(html) && /temperature\s*===\s*null\s*\?\s*["']mild["']\s*:/.test(html) && /temperature\s*<=\s*0\s*\?\s*["']freezing["']\s*:\s*temperature\s*<\s*10\s*\?\s*["']cold["']\s*:\s*temperature\s*<\s*24\s*\?\s*["']mild["']\s*:\s*temperature\s*<\s*31\s*\?\s*["']warm["']\s*:\s*["']hot["']/.test(html), "Atmosphere must derive a temperature band from valid live weather data and handle missing values");
 const parserStart = html.indexOf("function parseIsoTimeToMinutes(");
 const parserEnd = html.indexOf("\n      }", parserStart) + 8;
 assert(parserStart >= 0 && parserEnd > parserStart, "Solar time parser is missing");

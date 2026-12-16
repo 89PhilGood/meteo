@@ -69,7 +69,7 @@ assert(/user-scalable=no/.test(html), "The requested zoom restriction was change
 assert(/landscape-all-devices-no-clipping/.test(html), "Landscape layout protection is missing");
 assert(/overflow-y:auto!important/.test(html), "Landscape page scrolling fallback is missing");
 assert(/data\.stale\s*===\s*true/.test(html), "Air alert stale-data protection is missing");
-assert(/return requestId===alertRequestId&&!sourceStale&&!el\.classList\.contains\("unknown"\)/.test(html), "Stale air-alert responses must not mark the overall data sync as current");
+assert(/return\s+requestId\s*===\s*alertRequestId\s*&&\s*!sourceStale\s*&&\s*!el\.classList\.contains\(\s*["\']unknown["\']\s*\)/.test(html), "Stale air-alert responses must not mark the overall data sync as current");
 assert(/const regionPayload=Array\.isArray\(payload\)\?payload:\(payload&&Array\.isArray\(payload\.regions\)\?payload\.regions:payload&&Array\.isArray\(payload\.data\)\?payload\.data:\[\]\)/.test(html), "Air alert region loader must reject malformed region payloads without replacing the last valid list");
 assert(/const knownRegion=Array\.isArray\(alertRegions\)\?alertRegions\.find/.test(html), "Air alert fallback must remain safe when the region directory response is malformed");
 assert(/let alertRegionSelection=null/.test(html) && /if\(alertRegionSelection!==null\)return alertRegionSelection/.test(html), "Selected air-alert region must remain available in memory when browser storage is unavailable");

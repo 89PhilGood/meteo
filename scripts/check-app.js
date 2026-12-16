@@ -37,7 +37,7 @@ for (const match of html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) postcs
 assert(styleCount >= 5, "Expected application styles to be present");
 assert(/const WEATHER_MODES = \["clear", "night", "partly", "clouds", "fog", "rain", "snow", "storm", "none"\]/.test(html), "Weather mode list must include the dedicated fog atmosphere");
 const weatherIconStart = html.indexOf("function renderGlassWeatherIcon(mode){");
-const weatherIconEnd = html.indexOf("let latestWeatherData=null;", weatherIconStart);
+const weatherIconEnd = html.indexOf("\n      let weatherRequestId=", weatherIconStart);
 assert(weatherIconStart >= 0 && weatherIconEnd > weatherIconStart, "Frosted-glass weather SVG renderer is missing");
 const weatherIconRenderer = html.slice(weatherIconStart, weatherIconEnd);
 assert(["clear","night","partly","clouds","fog","rain","snow","storm","none"].every(mode => weatherIconRenderer.includes('safeMode==="'+mode+'"') || (mode==="clouds" && weatherIconRenderer.includes('safeMode==="clouds"'))), "Frosted-glass weather renderer must cover every supported weather mode");

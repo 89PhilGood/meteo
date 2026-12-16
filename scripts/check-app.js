@@ -58,7 +58,7 @@ assert.strictEqual(parseSolarTime("07:05"), 425, "Solar time parser must accept 
 assert.strictEqual(parseSolarTime("2026-12-12T07:05:30+02:00"), 425, "Solar time parser must retain local wall time with seconds and timezone");
 assert.strictEqual(parseSolarTime("25:61"), null, "Solar time parser must reject out-of-range values");
 assert.strictEqual(parseSolarTime(null), null, "Solar time parser must safely handle missing values");
-assert(/Math\.abs\(nowMinutes-sunriseMinutes\)<=55\)dayPhase="dawn"/.test(html) && /Math\.abs\(nowMinutes-sunsetMinutes\)<=55\)dayPhase="dusk"/.test(html), "Atmosphere must distinguish sunrise and sunset transitions using the selected location's solar times");
+assert(/Math\.abs\(nowMinutes\s*-\s*sunriseMinutes\)\s*<=\s*55\)\s*dayPhase\s*=\s*["\']dawn["\']/.test(html) && /Math\.abs\(nowMinutes\s*-\s*sunsetMinutes\)\s*<=\s*55\)\s*dayPhase\s*=\s*["\']dusk["\']/.test(html), "Atmosphere must distinguish sunrise and sunset transitions using the selected location's solar times");
 assert(/body\.atmosphere-temp-freezing \.weather-atmosphere::before/.test(html) && /body\.atmosphere-temp-hot \.weather-atmosphere::before/.test(html), "Temperature atmosphere lighting styles are missing");
 assert(/body\.atmosphere-time-dawn \.weather-atmosphere::after/.test(html) && /body\.atmosphere-time-night \.weather-atmosphere::after/.test(html), "Time-of-day atmosphere lighting styles are missing");
 assert(/class="fog-bank fog-a"/.test(html) && /body\.weather-fog \.fog-bank/.test(html), "Dedicated layered fog visuals are missing");

@@ -109,6 +109,13 @@ function overlap(a, b) {
         await page.route("**/*", async route => {
           const url = route.request().url();
           if (url.startsWith(base)) return route.continue();
+          if (url.startsWith("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange")) {
+            const fixture = [
+              {cc:"USD",rate:42.10,exchangedate:"17.12.2026",txt:"Долар США"},
+              {cc:"EUR",rate:49.25,exchangedate:"17.12.2026",txt:"Євро"}
+            ];
+            return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(fixture)});
+          }
           if (url.startsWith("https://api.open-meteo.com/v1/forecast")) {
             const start = new Date();
             start.setHours(0, 0, 0, 0);
@@ -496,6 +503,19 @@ function overlap(a, b) {
         }
 
         if (marketView === "rates") {
+          try {
+            await page.waitForFunction(() => {
+              const usd = document.getElementById("usdRate")?.textContent || "";
+              const eur = document.getElementById("eurRate")?.textContent || "";
+              return /42\.10/.test(usd) && /49\.25/.test(eur);
+            }, {timeout:5000});
+          } catch (_) {
+            const values = await page.evaluate(() => ({
+              usd:document.getElementById("usdRate")?.textContent || "",
+              eur:document.getElementById("eurRate")?.textContent || ""
+            }));
+            failures.push(device.name+"/"+marketView+": NBU currency fixture did not render "+JSON.stringify(values));
+          }
           await page.evaluate(() => window.scrollTo(0,0));
           await page.waitForTimeout(50);
           await page.evaluate(() => {

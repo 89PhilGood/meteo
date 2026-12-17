@@ -244,6 +244,11 @@ def fetch_district(key, name, homepage):
 
 def self_test():
     assert len(DISTRICTS) == 10, "Expected all ten Kyiv districts"
+    link_parser = NewsLinkParser("https://pechersk.kyivcity.gov.ua/")
+    link_parser.feed('<a href="/news/test-article">Новина Печерського району з важливою інформацією</a>')
+    assert len(link_parser.links) == 1 and link_parser.links[0][0].endswith("/news/test-article")
+    article_date = parse_article_date("<p>Опубліковано 17 грудня 2026 року о 12:03</p>")
+    assert article_date == dt.datetime(2026, 12, 17, 10, 3, tzinfo=dt.timezone.utc), article_date
     now = dt.datetime(2026, 12, 17, 12, 0, tzinfo=dt.timezone.utc)
     fresh = email.utils.format_datetime(now - dt.timedelta(hours=2))
     old = email.utils.format_datetime(now - dt.timedelta(days=9))

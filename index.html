@@ -8837,6 +8837,10 @@ html body #weatherCard .dh-weather-feels {
    try{
     cached=JSON.parse(localStorage.getItem(newsCacheKey(lang,feed))||"null");
     if(!cached){
+     const previous=JSON.parse(localStorage.getItem("dailyhubNewsCacheV4:"+lang+":"+feed)||"null");
+     if(previous&&previous.lang===lang&&previous.feed===feed){cached=previous;localStorage.setItem(newsCacheKey(lang,feed),JSON.stringify(previous));}
+    }
+    if(!cached){
      const legacy=JSON.parse(localStorage.getItem("dailyhubNewsCacheV3")||"null");
      if(legacy&&legacy.lang===lang&&legacy.feed===feed){cached=legacy;localStorage.setItem(newsCacheKey(lang,feed),JSON.stringify(legacy));}
     }

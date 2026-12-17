@@ -211,6 +211,7 @@ const appleTouchIcon = fs.readFileSync("apple-touch-icon.png");
 assert(appleTouchIcon.length > 100 && appleTouchIcon.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])), "Apple touch icon is not a valid PNG");
 assert(appleTouchIcon.readUInt32BE(16) === 180 && appleTouchIcon.readUInt32BE(20) === 180, "Apple touch icon must be exactly 180x180 pixels");
 const serviceWorker = fs.readFileSync("service-worker.js", "utf8");
+assert(/dailyhub-philgood-shell-v22/.test(serviceWorker), "Service worker cache version was not updated");
 assert(/fuel-prices\|kyiv-news\|kyiv-district-news/.test(serviceWorker) && /dataRequest/.test(serviceWorker), "Offline data cache must include city and district news snapshots");
 assert(/\/(fuel-prices|kyiv-news|kyiv-district-news)\.json$/.test(serviceWorker), "Offline data cache must include city and district news snapshots");
 assert(/key\.startsWith\("dailyhub-philgood-shell-"\)/.test(serviceWorker), "Service worker cleanup must be limited to the DailyHub cache namespace");

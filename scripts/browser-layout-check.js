@@ -552,12 +552,20 @@ function overlap(a, b) {
             const readingRect=reading?rect(reading):null, cardRect=card?rect(card):null;
             const feels=card?.querySelector("#gwFeelsLike");
             const feelsStyle=feels?getComputedStyle(feels):null;
+            const forecast=card?.querySelector("#dhWeatherForecast");
+            const forecastDays=forecast?[...forecast.querySelectorAll(".dh-wf-day")]:[];
+            const forecastIcons=forecastDays.map(day=>day.querySelector("svg.dh-wf-icon"));
+            const astronomy=[...card?.querySelectorAll(".dh-weather-astronomy > *")||[]].map(element=>{
+              const r=rect(element);
+              return {text:element.textContent.trim(),width:r.width,scrollWidth:element.scrollWidth,clientWidth:element.clientWidth};
+            });
             const cardStyle=card?style(card):null, peerStyle=peer?style(peer):null, calendarStyle=calendar?style(calendar):null;
             return {cardStyle,peerStyle,calendarStyle,parts,sections,sectionOverlaps,partOverlaps,
               feelsWithinReading:!!(feels&&readingRect&&rect(feels).left>=readingRect.left-1&&rect(feels).right<=readingRect.right+1&&
                 rect(feels).top>=readingRect.top-1&&rect(feels).bottom<=readingRect.bottom+1),
               feelsFontSize:feelsStyle?.fontSize||"",feelsLineHeight:feelsStyle?.lineHeight||"",
-              weatherCardRect:cardRect,readingRect};
+              forecastDayCount:forecastDays.length,forecastIconCount:forecastIcons.filter(icon=>icon&&visible(icon)).length,
+              astronomy,weatherCardRect:cardRect,readingRect};
           });
           const expectedWeatherText = weatherVisual.parts.find(x=>x.selector==="#gwFeelsLike");
           if (!weatherVisual.cardStyle || !weatherVisual.peerStyle || !weatherVisual.calendarStyle ||
@@ -584,6 +592,12 @@ function overlap(a, b) {
           if (weatherVisual.parts.some(x=>!x.visible) || weatherVisual.sectionOverlaps.length ||
               weatherVisual.partOverlaps.length) {
             failures.push(device.name+"/weather: weather content is hidden or overlapping "+JSON.stringify(weatherVisual));
+          }
+          if (weatherVisual.forecastDayCount !== 5 || weatherVisual.forecastIconCount !== 5) {
+            failures.push(device.name+"/weather: five-day forecast is incomplete or uses missing glyphs "+JSON.stringify(weatherVisual));
+          }
+          if (weatherVisual.astronomy.some(item=>item.width < 1 || item.scrollWidth > item.clientWidth + 2)) {
+            failures.push(device.name+"/weather: sunrise/sunset/daylight badge is clipped "+JSON.stringify(weatherVisual.astronomy));
           }
           const weatherFile = path.join(screenshotDir, "weather-"+device.name+".png");
           await page.screenshot({path:weatherFile,fullPage:true});

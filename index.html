@@ -6903,7 +6903,7 @@ html body #weatherCard .dh-weather-feels {
           <strong id="daylightDurationBadge">-- год -- хв</strong>
         </div>
       </div>
-      <div class="dh-weather-bottom"><div class="dh-weather-forecast" id="dhWeatherForecast" aria-label="Прогноз на п’ять днів"></div></div>
+      <div class="dh-weather-bottom"><div class="dh-weather-forecast" id="dhWeatherForecast" aria-label="Прогноз на п’ять днів"><div class="dh-wf-empty">Прогноз тимчасово недоступний</div></div></div>
     </div>
   </section>
 
@@ -14510,5 +14510,18 @@ html:not(.tv-mode) body #fuelCard.market-hidden {display:none!important;}
     display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
     gap:3px!important;width:100%!important;min-width:0!important;
   }
+}
+</style>
+
+<style id="dailyhub-weather-forecast-final-visibility">
+/* Legacy landscape rules hid the forecast outright. Keep the five-day strip visible on every layout. */
+html body #weatherCard .dh-weather-bottom {display:block!important;min-width:0!important;width:100%!important;min-height:32px!important;height:auto!important;overflow:visible!important;}
+html body #weatherCard .dh-weather-forecast,
+html body #weatherCard .dh-weather-forecast:empty {display:grid!important;visibility:visible!important;opacity:1!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:center!important;justify-items:center!important;min-width:0!important;min-height:28px!important;width:100%!important;height:auto!important;}
+html body #weatherCard .dh-wf-empty {grid-column:1/-1!important;display:block!important;width:100%!important;text-align:center!important;font-size:10px!important;line-height:1.2!important;color:var(--text-muted)!important;padding:4px 2px!important;}
+@media screen and (orientation:landscape) and (max-height:600px) and (max-width:1100px) {
+ html body #weatherCard .dh-weather-shell {grid-template-rows:14px minmax(0,1fr) minmax(32px,auto)!important;grid-template-areas:"head head" "hero astro" "bottom bottom"!important;}
+ html body #weatherCard .dh-weather-bottom {grid-area:bottom!important;min-height:32px!important;padding:0!important;}
+ html body #weatherCard .dh-weather-forecast {gap:2px!important;}
 }
 </style>

@@ -248,6 +248,70 @@ def fetch_official_reader(homepage, name):
         print(f"{name}: official timeline reader fallback: {len(fresh)} fresh headlines")
     return fresh
 
+
+class TelegramChannelParser(HTMLParser):
+    """Extract dated text posts from Telegram's public channel preview."""
+
+    def __init__(self):
+        super().__init__()
+        self.stack = []
+        self.current = None
+        self.wrapper_depth = None
+        self.text_depth = None
+        self.items = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        classes = set((attrs.get("class") or "").split())
+        depth = len(self.stack) + 1
+        if "tgme_widget_message_wrap" in classes:
+            self.current = {"title_parts": [], "pubDate": ""}
+            self.wrapper_depth = depth
+            self.text_depth = None
+        if self.current is not None:
+            if "tgme_widget_message_text" in classes:
+                self.text_depth = depth
+            if tag.lower() == "time" and attrs.get("datetime"):
+                self.current["pubDate"] = attrs["datetime"]
+        self.stack.append((tag.lower(), classes))
+
+    def handle_data(self, data):
+        if self.current is not None and self.text_depth is not None and len(self.stack) >= self.text_depth:
+            self.current["title_parts"].append(data)
+
+    def handle_endtag(self, tag):
+        depth = len(self.stack)
+        if self.current is not None and self.text_depth == depth:
+            self.text_depth = None
+        if self.current is not None and self.wrapper_depth == depth:
+            title = re.sub(r"\\s+", " ", " ".join(self.current["title_parts"])).strip()
+            if title and self.current["pubDate"]:
+                self.items.append({"title": title, "pubDate": self.current["pubDate"]})
+            self.current = None
+            self.wrapper_depth = None
+            self.text_depth = None
+        if self.stack:
+            self.stack.pop()
+
+
+def fetch_official_telegram_channel(channel, name):
+    """Use the public preview of a verified official district administration channel."""
+    url = "https://t.me/s/" + channel
+    request = urllib.request.Request(url, headers={
+        "User-Agent": "Mozilla/5.0 (compatible; DailyHub/1.0)",
+        "Accept": "text/html,application/xhtml+xml",
+    })
+    with urllib.request.urlopen(request, timeout=25) as response:
+        raw = response.read(3 * 1024 * 1024 + 1)
+    if len(raw) > 3 * 1024 * 1024:
+        raise ValueError("Official Telegram preview exceeds 3 MiB")
+    parser = TelegramChannelParser()
+    parser.feed(raw.decode("utf-8", errors="replace"))
+    fresh = filter_items(parser.items)
+    if fresh:
+        print(f"{name}: official Telegram channel fallback: {len(fresh)} fresh headlines")
+    return fresh
+
 def fetch_district(key, name, homepage):
     host = urllib.parse.urlparse(homepage).netloc
     query = urllib.parse.urlencode({
@@ -359,6 +423,15 @@ def fetch_district(key, name, homepage):
         errors.append("official timeline reader: no fresh news")
     except Exception as exc:
         errors.append(f"official timeline reader: {exc}")
+    if key == "pechersk":
+        try:
+            telegram_items = fetch_official_telegram_channel("pechersk_rda", name)
+            if telegram_items:
+                time.sleep(4)
+                return {"name": name, "url": "https://t.me/pechersk_rda", "stale": False, "items": telegram_items}
+            errors.append("official Telegram channel: no fresh posts")
+        except Exception as exc:
+            errors.append(f"official Telegram channel: {exc}")
     print(f"WARNING {name}: " + " | ".join(errors))
     time.sleep(4)
     return {"name": name, "url": homepage, "stale": True, "items": [], "error": " | ".join(errors)[:500]}
@@ -368,6 +441,9 @@ def self_test():
     link_parser = NewsLinkParser("https://pechersk.kyivcity.gov.ua/")
     link_parser.feed('<a href="/news/test-article">Новина Печерського району з важливою інформацією</a>')
     assert len(link_parser.links) == 1 and link_parser.links[0][0].endswith("/news/test-article")
+    telegram_parser = TelegramChannelParser()
+    telegram_parser.feed('<div class="tgme_widget_message_wrap"><div class="tgme_widget_message"><div class="tgme_widget_message_text">Офіційне повідомлення Печерської РДА про важливу подію</div><time datetime="2026-12-17T12:03:00+02:00"></time></div></div>')
+    assert len(telegram_parser.items) == 1 and telegram_parser.items[0]["title"].startswith("Офіційне повідомлення"), telegram_parser.items
     article_date = parse_article_date("<p>Опубліковано 17 грудня 2026 року о 12:03</p>")
     assert article_date == dt.datetime(2026, 12, 17, 10, 3, tzinfo=dt.timezone.utc), article_date
     now = dt.datetime(2026, 12, 17, 12, 0, tzinfo=dt.timezone.utc)

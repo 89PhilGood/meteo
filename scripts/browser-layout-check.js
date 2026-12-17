@@ -110,7 +110,7 @@ function overlap(a, b) {
           const url = route.request().url();
           if (url.startsWith(base)) return route.continue();
           if (url.startsWith("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange")) {
-            const isFallback=url.includes("/exchangenew?");
+            const isFallback=url.includes("/exchangeNew?");
             if(device.name==="desktop-laptop"&&!isFallback&&!url.includes("?date=")){
               return route.fulfill({status:503,contentType:"text/plain",body:"Simulated primary NBU outage"});
             }

@@ -13247,6 +13247,90 @@ html body #financeCard {justify-content:center!important;align-content:center!im
 }
 </style>
 </style>
+
+<style id="dailyhub-weather-phone-landscape-reflow">
+/* Phone landscape: the weather card is narrow. Stack its internal sections
+   vertically so solar badges get the full card width instead of three tiny columns. */
+@media screen and (orientation:landscape) and (max-height:600px) and (max-width:700px) {
+  html.device-mobile body #weatherCard .dh-weather-shell {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:14px minmax(62px,1fr) auto auto!important;
+    grid-template-areas:"head" "hero" "astro" "bottom"!important;
+    gap:4px!important;
+    min-width:0!important;
+  }
+  html.device-mobile body #weatherCard .dh-weather-topline {
+    grid-area:head!important;min-width:0!important;
+  }
+  html.device-mobile body #weatherCard .dh-weather-hero {
+    grid-area:hero!important;
+    display:flex!important;flex-direction:row!important;
+    align-items:center!important;justify-content:space-between!important;
+    width:100%!important;min-width:0!important;min-height:0!important;
+    height:auto!important;max-height:none!important;gap:5px!important;
+  }
+  html.device-mobile body #weatherCard .dh-weather-reading {
+    flex:1 1 auto!important;width:auto!important;min-width:0!important;
+    gap:2px!important;
+  }
+  html.device-mobile body #weatherCard .weather-temp-main {
+    font-size:clamp(34px,8.5vh,42px)!important;line-height:.94!important;
+  }
+  html.device-mobile body #weatherCard .weather-condition {
+    font-size:10px!important;line-height:1.1!important;
+  }
+  html.device-mobile body #weatherCard .dh-weather-feels {
+    font-size:11px!important;line-height:1.15!important;
+    min-height:13px!important;white-space:normal!important;
+  }
+  html.device-mobile body #weatherCard .dh-weather-art-wrap {
+    flex:0 0 48px!important;width:48px!important;min-width:48px!important;
+    max-width:48px!important;height:48px!important;min-height:48px!important;
+  }
+  html.device-mobile body #weatherCard .dh-weather-astronomy {
+    grid-area:astro!important;
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    grid-template-rows:auto!important;
+    width:100%!important;min-width:0!important;
+    gap:5px!important;align-self:stretch!important;
+  }
+  html.device-mobile body #weatherCard .dh-weather-astronomy > .dh-weather-sunrise {grid-column:1!important;grid-row:1!important;}
+  html.device-mobile body #weatherCard .dh-weather-astronomy > .dh-weather-sunset {grid-column:2!important;grid-row:1!important;}
+  html.device-mobile body #weatherCard .dh-weather-astronomy > .dh-weather-daylight {grid-column:3!important;grid-row:1!important;}
+  html.device-mobile body #weatherCard .dh-weather-astronomy > .weather-sun-item,
+  html.device-mobile body #weatherCard .dh-weather-astronomy > .weather-daylight {
+    width:100%!important;max-width:none!important;min-width:0!important;
+    min-height:30px!important;padding:3px 4px!important;
+    overflow:visible!important;box-sizing:border-box!important;
+  }
+  html.device-mobile body #weatherCard .weather-sun-label,
+  html.device-mobile body #weatherCard #daylightLabel {
+    display:block!important;width:100%!important;max-width:100%!important;
+    font-size:9px!important;line-height:1.1!important;
+    white-space:normal!important;overflow-wrap:break-word!important;
+    text-align:center!important;
+  }
+  html.device-mobile body #weatherCard .dh-weather-astronomy strong,
+  html.device-mobile body #weatherCard #daylightDurationBadge {
+    display:block!important;width:100%!important;max-width:100%!important;
+    font-size:10px!important;line-height:1.1!important;
+    white-space:normal!important;overflow-wrap:break-word!important;
+    text-align:center!important;
+  }
+  html.device-mobile body #weatherCard .dh-weather-bottom {
+    grid-area:bottom!important;display:block!important;
+    width:100%!important;min-width:0!important;min-height:0!important;
+    padding:0!important;margin:0!important;
+  }
+  html.device-mobile body #weatherCard .dh-weather-forecast {
+    display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    gap:2px!important;width:100%!important;min-width:0!important;
+  }
+}
+</style>
+
 </body>
 </html>
 

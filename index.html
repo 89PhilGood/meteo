@@ -8796,7 +8796,7 @@ html body #weatherCard .dh-weather-feels {
   }[cfg.lang];
   $("gsFeed").querySelectorAll("option").forEach((opt,i)=>{if(feedLabels[i])opt.textContent=feedLabels[i];});
   const districtUi={uk:{label:"Районні новини",note:"Районні офіційні повідомлення доступні українською мовою.",options:["Усі райони Києва","Голосіївський","Дарницький","Деснянський","Дніпровський","Оболонський","Печерський","Подільський","Святошинський","Солом’янський","Шевченківський"]},ru:{label:"Новости районов",note:"Официальные районные новости доступны на украинском языке.",options:["Все районы Киева","Голосеевский","Дарницкий","Деснянский","Днепровский","Оболонский","Печерский","Подольский","Святошинский","Соломенский","Шевченковский"]},en:{label:"District news",note:"Official district headlines are currently available in Ukrainian.",options:["All Kyiv districts","Holosiivskyi","Darnytskyi","Desnianskyi","Dniprovskiy","Obolonskyi","Pecherskyi","Podilskyi","Sviatoshynskyi","Solomianskyi","Shevchenkivskyi"]}}[cfg.lang];
-  $("gsDistrictLabel").textContent=districtUi.label;$("gsDistrictNote").textContent=districtUi.note;$("gsDistrict").querySelectorAll("option").forEach((opt,i)=>{if(districtUi.options[i])opt.textContent=districtUi.options[i];});$("gsDistrict").disabled=cfg.lang!=="uk";
+  $("gsDistrictLabel").textContent=districtUi.label;$("gsDistrictNote").textContent=districtUi.note;$("gsDistrict").querySelectorAll("option").forEach((opt,i)=>{if(districtUi.options[i])opt.textContent=districtUi.options[i];});
   if(languageChanged){if(window.loadAlertRegions)window.loadAlertRegions();else if(window.fetchAirAlert)window.fetchAirAlert();}
    renderTicker();
    window.dispatchEvent(new Event("meteo-language-change"));
@@ -9002,19 +9002,17 @@ html body #weatherCard .dh-weather-feels {
     }));
     if(requestId!==newsRequestId)return;
     let districtItems=[];
-    if(lang==="uk"){
-     try{
-      const districtResponse=await fetch("./kyiv-district-news.json?ts="+Date.now(),{cache:"no-store",signal:controller.signal});
-      if(districtResponse.ok){
-       const districtSnapshot=await districtResponse.json(),districts=districtSnapshot.districts||{};
-       const districtKeys=cfg.district==="all"?Object.keys(districts):[cfg.district];
-       districtKeys.forEach(key=>{
-        const district=districts[key];if(!district||!Array.isArray(district.items))return;
-        (cfg.district==="all"?district.items.slice(0,3):district.items).forEach(item=>districtItems.push({title:cfg.district==="all"?(district.name+": "+item.title):item.title,dedupeKey:item.title,pubDate:item.pubDate||""}));
-       });
-      }
-     }catch(districtError){}
-    }
+    try{
+     const districtResponse=await fetch("./kyiv-district-news.json?ts="+Date.now(),{cache:"no-store",signal:controller.signal});
+     if(districtResponse.ok){
+      const districtSnapshot=await districtResponse.json(),districts=districtSnapshot.districts||{};
+      const districtKeys=cfg.district==="all"?Object.keys(districts):[cfg.district];
+      districtKeys.forEach(key=>{
+       const district=districts[key];if(!district||!Array.isArray(district.items))return;
+       (cfg.district==="all"?district.items.slice(0,3):district.items).forEach(item=>districtItems.push({title:cfg.district==="all"?(district.name+": "+item.title):item.title,dedupeKey:item.title,pubDate:item.pubDate||""}));
+      });
+     }
+    }catch(districtError){}
     if(requestId!==newsRequestId)return;
     districtItems.sort((a,b)=>Date.parse(b.pubDate)-Date.parse(a.pubDate));
     const now=Date.now(),seen=new Set(),combined=[];

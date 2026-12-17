@@ -6762,6 +6762,47 @@ html body #weatherCard .dh-weather-feels {
 }
 </style>
 
+<style id="dailyhub-weather-surface-final">
+/* Weather card uses the exact dashboard card surface, not a separate glass treatment. */
+html body #weatherCard,
+html body #weatherCard.card,
+html body .card-weather#weatherCard {
+  background:var(--card-bg)!important;
+  background-color:var(--card-bg)!important;
+  background-image:none!important;
+  border:1px solid var(--card-border)!important;
+  box-shadow:var(--card-shadow,none)!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  color:var(--text-main)!important;
+}
+html body #weatherCard::before,
+html body #weatherCard::after {content:none!important;display:none!important;}
+html body #weatherCard .dh-weather-shell,
+html body #weatherCard .dh-weather-topline,
+html body #weatherCard .dh-weather-hero,
+html body #weatherCard .dh-weather-reading,
+html body #weatherCard .dh-weather-bottom,
+html body #weatherCard .dh-weather-forecast {
+  background:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+html body #weatherCard .dh-weather-feels {
+  display:block!important;visibility:visible!important;opacity:1!important;
+  width:auto!important;max-width:100%!important;height:auto!important;
+  max-height:none!important;overflow:visible!important;
+  color:var(--text-muted)!important;
+  font-size:clamp(12px,1vw,14px)!important;
+  line-height:1.35!important;white-space:normal!important;
+  text-overflow:clip!important;margin:3px 0 0!important;
+}
+@media (orientation:landscape) and (max-height:600px) {
+  html body #weatherCard .dh-weather-feels {
+    font-size:clamp(10px,1.8vh,12px)!important;white-space:nowrap!important;
+  }
+}
+</style>
 </head>
 <body class="weather-snow">
   <div class="weather-layer" id="weatherLayer" aria-hidden="true">

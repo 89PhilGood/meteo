@@ -10,6 +10,8 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from html.parser import HTMLParser
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "kyiv-district-news.json"
@@ -81,6 +83,123 @@ def filter_items(items, now=None):
     return result[:12]
 
 
+class NewsLinkParser(HTMLParser):
+    def __init__(self, base_url):
+        super().__init__()
+        self.base_url = base_url
+        self.active = None
+        self.links = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() != "a":
+            return
+        href = dict(attrs).get("href", "")
+        path = urllib.parse.urlparse(href).path
+        if re.search(r"/news/[^/]+", path):
+            self.active = [urllib.parse.urljoin(self.base_url, href), []]
+
+    def handle_data(self, data):
+        if self.active is not None:
+            self.active[1].append(data)
+
+    def handle_endtag(self, tag):
+        if tag.lower() == "a" and self.active is not None:
+            url, parts = self.active
+            title = re.sub(r"\s+", " ", " ".join(parts)).strip()
+            if title and len(title) >= 18:
+                self.links.append((url, title))
+            self.active = None
+
+
+def parse_article_date(raw_html):
+    class DateParser(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.values = []
+            self.text = []
+
+        def handle_starttag(self, tag, attrs):
+            attrs = dict(attrs)
+            if tag.lower() == "meta":
+                key = (attrs.get("property") or attrs.get("name") or "").lower()
+                if key in {"article:published_time", "date", "pubdate", "publishdate"} and attrs.get("content"):
+                    self.values.append(attrs["content"])
+            if tag.lower() == "time" and attrs.get("datetime"):
+                self.values.append(attrs["datetime"])
+
+        def handle_data(self, data):
+            self.text.append(data)
+
+    parser = DateParser()
+    parser.feed(raw_html)
+    for value in parser.values:
+        try:
+            parsed = dt.datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+            if parsed.tzinfo is None:
+                parsed = parsed.replace(tzinfo=ZoneInfo("Europe/Kyiv"))
+            return parsed.astimezone(dt.timezone.utc)
+        except Exception:
+            try:
+                parsed = email.utils.parsedate_to_datetime(value.strip())
+                if parsed.tzinfo is None:
+                    parsed = parsed.replace(tzinfo=dt.timezone.utc)
+                return parsed.astimezone(dt.timezone.utc)
+            except Exception:
+                pass
+    text = re.sub(r"\s+", " ", " ".join(parser.text))
+    months = {
+        "січня": 1, "лютого": 2, "березня": 3, "квітня": 4, "травня": 5, "червня": 6,
+        "липня": 7, "серпня": 8, "вересня": 9, "жовтня": 10, "листопада": 11, "грудня": 12,
+    }
+    match = re.search(r"Опубліковано\s+(\d{1,2})\s+([А-Яа-яІіЇїЄєҐґ]+)\s+(\d{4})\s+року(?:\s+о\s+(\d{1,2}):(\d{2}))?", text, re.IGNORECASE)
+    if not match:
+        return None
+    month = months.get(match.group(2).lower())
+    if not month:
+        return None
+    published = dt.datetime(
+        int(match.group(3)), month, int(match.group(1)),
+        int(match.group(4) or 0), int(match.group(5) or 0),
+        tzinfo=ZoneInfo("Europe/Kyiv"),
+    )
+    return published.astimezone(dt.timezone.utc)
+
+
+def fetch_official_homepage(homepage, name):
+    request = urllib.request.Request(homepage, headers={"User-Agent": "Mozilla/5.0 (compatible; DailyHub/1.0)"})
+    with urllib.request.urlopen(request, timeout=20) as response:
+        raw = response.read(3 * 1024 * 1024 + 1)
+    if len(raw) > 3 * 1024 * 1024:
+        raise ValueError("District homepage exceeds 3 MiB")
+    html = raw.decode("utf-8", errors="replace")
+    parser = NewsLinkParser(homepage)
+    parser.feed(html)
+    result = []
+    seen_urls = set()
+    for url, title in parser.links:
+        if url in seen_urls:
+            continue
+        seen_urls.add(url)
+        try:
+            article_request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; DailyHub/1.0)"})
+            with urllib.request.urlopen(article_request, timeout=15) as response:
+                article_raw = response.read(2 * 1024 * 1024 + 1)
+            if len(article_raw) > 2 * 1024 * 1024:
+                continue
+            published = parse_article_date(article_raw.decode("utf-8", errors="replace"))
+            if published:
+                result.append({"title": title, "pubDate": email.utils.format_datetime(published)})
+        except Exception:
+            continue
+        if len(result) >= 12:
+            break
+        time.sleep(0.2)
+    fresh = filter_items(result)
+    if fresh:
+        print(f"{name}: official homepage fallback: {len(fresh)} fresh headlines")
+    return fresh
+
+
 def fetch_district(key, name, homepage):
     host = urllib.parse.urlparse(homepage).netloc
     query = urllib.parse.urlencode({
@@ -111,6 +230,14 @@ def fetch_district(key, name, homepage):
                 continue
             errors.append(f"Google News: {exc}")
             break
+    try:
+        official_items = fetch_official_homepage(homepage, name)
+        if official_items:
+            time.sleep(4)
+            return {"name": name, "url": homepage, "stale": False, "items": official_items}
+        errors.append("official homepage: no fresh news")
+    except Exception as exc:
+        errors.append(f"official homepage: {exc}")
     print(f"WARNING {name}: " + " | ".join(errors))
     time.sleep(4)
     return {"name": name, "url": homepage, "stale": True, "items": [], "error": " | ".join(errors)[:500]}

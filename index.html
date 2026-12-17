@@ -14882,4 +14882,14 @@ html[data-theme="light"] {
     font-variant-numeric: tabular-nums lining-nums;
   }
 }
+
+/* Final microtype pass: improve secondary labels without changing dashboard geometry. */
+@media screen and (orientation:landscape) and (max-height:520px) and (min-width:600px) and (max-width:1100px) {
+  html body .card-finance .rate-caption { font-size:12px!important; line-height:1.2!important; }
+  html body .card-finance .sub-line { font-size:11px!important; line-height:1.25!important; }
+  html body #weatherCard .dh-wf-day { font-size:11px!important; line-height:1.2!important; }
+  html body #weatherCard .dh-wf-day small { font-size:11px!important; }
+  html body #weatherCard .dh-wf-day strong { font-size:12px!important; }
+  html body .card-calendar .day-name { font-size:11px!important; }
+}
 </style>

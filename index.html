@@ -9015,6 +9015,7 @@ html body #weatherCard .dh-weather-feels {
       }
      }catch(districtError){}
     }
+    if(requestId!==newsRequestId)return;
     const now=Date.now(),seen=new Set(),combined=[];
     results.concat(districtItems.length?[{status:"fulfilled",items:districtItems}]:[]).forEach(result=>{
      if(result.status!=="fulfilled")return;

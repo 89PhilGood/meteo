@@ -307,6 +307,10 @@ function overlap(a, b) {
           if (["hidden","clip"].includes(shortLandscapeScroll.htmlOverflowY) || ["hidden","clip"].includes(shortLandscapeScroll.bodyOverflowY)) {
             failures.push(device.name+"/"+marketView+": very short landscape scrolling is blocked "+JSON.stringify(shortLandscapeScroll));
           }
+          // The scrollability probe deliberately moves to the bottom; restore the
+          // viewport before measuring card coordinates or taking visual screenshots.
+          await page.evaluate(() => window.scrollTo(0,0));
+          await page.waitForTimeout(50);
         }
 
         if (expectedOrientation === "portrait" && device.kind !== "desktop") {
@@ -458,6 +462,8 @@ function overlap(a, b) {
         }
 
         if (marketView === "rates") {
+          await page.evaluate(() => window.scrollTo(0,0));
+          await page.waitForTimeout(50);
           await page.evaluate(() => {
             const set = (selector, value) => {
               const element = document.querySelector(selector);

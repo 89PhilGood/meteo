@@ -3397,7 +3397,8 @@ html.device-mobile.orientation-portrait .card-weather .weather-moon-item #moonPh
       background:var(--card-bg)!important;border:1px solid var(--card-border)!important;
       color:var(--text-main);box-shadow:none
     }
-    html[data-clock-style="minimal"] .card-clock .clock-heading,
+    html[data-clock-style="minimal"] .card-clock .clock-heading{display:flex!important;position:absolute!important;top:6px;right:10px;width:auto!important;z-index:3;justify-content:flex-end!important;pointer-events:none}
+    html[data-clock-style="minimal"] .card-clock .clock-heading .section-label{display:none!important}
     html[data-clock-style="minimal"] .card-clock .clock-progress-wrap{display:none}
     html[data-clock-style="minimal"] .card-clock .time-block{
       flex:1 1 auto;min-width:0;align-items:baseline;justify-content:flex-start

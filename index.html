@@ -9049,7 +9049,7 @@ html body #weatherCard .dh-weather-feels {
    }
    if(requestId===newsRequestId)renderTicker();
   }
-  window.addEventListener("meteo-language-change",()=>{feeds=feedsByLanguage[cfg.lang]||feedsByLanguage.uk;newsTitles=[];newsTitleIndex=0;latestNewsText="";newsActiveFeed="";newsUsingCache=false;try{const cached=readNewsCache(cfg.lang,cfg.feed);if(cached&&cached.feed===cfg.feed&&cached.lang===cfg.lang&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<12*60*60*1000){newsTitles=cleanNewsTitles(cached.titles||[]);if(newsTitles.length){newsTitleIndex=0;latestNewsText=newsTitles[0];newsActiveFeed=cfg.feed;newsUsingCache=true;}}}catch(e){}renderTicker();loadNews();});
+  window.addEventListener("meteo-language-change",()=>{feeds=feedsByLanguage[cfg.lang]||feedsByLanguage.uk;newsTitles=[];newsTitleIndex=0;latestNewsText="";newsActiveFeed="";newsUsingCache=false;try{const cached=readNewsCache(cfg.lang,cfg.feed);if(cached&&cached.feed===cfg.feed&&cached.lang===cfg.lang&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<12*60*60*1000){newsTitles=cleanNewsTitles(cached.titles||[]);if(newsTitles.length){newsTitleIndex=0;latestNewsText=newsTitles[0];newsActiveFeed=cfg.feed+":"+cfg.district;newsUsingCache=true;}}}catch(e){}renderTicker();loadNews();});
  const FACT_CACHE_KEY="dailyHubFactsCacheV1";
  const FACT_HISTORY_KEY="dailyHubFactsHistoryV1";
  const FACT_FETCH_INTERVAL=15*60*1000;

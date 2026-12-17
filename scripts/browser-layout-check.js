@@ -457,6 +457,96 @@ function overlap(a, b) {
           if (card.id !== "ticker-card" && (card.overflowY === "hidden" || card.overflowY === "clip") && card.scrollHeight > card.clientHeight + 1) failures.push(device.name+"/"+marketView+": actual vertical content clipping on "+card.id+" "+card.scrollHeight+"/"+card.clientHeight);
         }
 
+        if (marketView === "rates") {
+          await page.evaluate(() => {
+            const set = (selector, value) => {
+              const element = document.querySelector(selector);
+              if (element) element.textContent = value;
+            };
+            set(".weather-city", "Київ");
+            set("#weatherUpdated", "Оновлено: 10:15");
+            set("#weatherTempMain", "+6°");
+            set("#weatherCondition", "Хмарно");
+            set("#gwFeelsLike", "Відчувається як −2°");
+          });
+          const weatherVisual = await page.evaluate(() => {
+            const card = document.getElementById("weatherCard");
+            const peer = document.querySelector(".card-clock");
+            const calendar = document.querySelector(".card-calendar");
+            const reading = card?.querySelector(".dh-weather-reading");
+            const selectors = ["#weatherTempMain", "#weatherCondition", "#gwFeelsLike"];
+            const rect = element => {
+              const r = element.getBoundingClientRect();
+              return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};
+            };
+            const visible = element => {
+              if (!element) return false;
+              const s = getComputedStyle(element), r = element.getBoundingClientRect();
+              return s.display !== "none" && s.visibility !== "hidden" && Number(s.opacity) > 0 && r.width > 0 && r.height > 0;
+            };
+            const overlaps = (a,b) => Math.min(a.right,b.right)-Math.max(a.left,b.left)>1 &&
+              Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1;
+            const style = element => {
+              const s = getComputedStyle(element);
+              return {background:s.backgroundColor,backgroundImage:s.backgroundImage,borderColor:s.borderTopColor,
+                borderWidth:s.borderTopWidth,radius:s.borderTopLeftRadius,shadow:s.boxShadow};
+            };
+            const parts = selectors.map(selector => {
+              const element = card?.querySelector(selector);
+              return {selector,visible:visible(element),text:element?.textContent?.trim()||"",rect:element?rect(element):null,
+                scrollWidth:element?.scrollWidth||0,clientWidth:element?.clientWidth||0,
+                scrollHeight:element?.scrollHeight||0,clientHeight:element?.clientHeight||0};
+            });
+            const sectionSelectors = [".dh-weather-topline",".dh-weather-hero",".dh-weather-metrics",
+              ".dh-weather-astronomy",".dh-weather-bottom"];
+            const sections = sectionSelectors.map(selector => {
+              const element=card?.querySelector(selector);
+              return {selector,visible:visible(element),rect:element?rect(element):null};
+            }).filter(x=>x.visible);
+            const sectionOverlaps=[];
+            for(let i=0;i<sections.length;i++)for(let j=i+1;j<sections.length;j++)
+              if(overlaps(sections[i].rect,sections[j].rect))sectionOverlaps.push([sections[i].selector,sections[j].selector]);
+            const partOverlaps=[];
+            for(let i=0;i<parts.length;i++)for(let j=i+1;j<parts.length;j++)
+              if(parts[i].rect&&parts[j].rect&&overlaps(parts[i].rect,parts[j].rect))partOverlaps.push([parts[i].selector,parts[j].selector]);
+            const readingRect=reading?rect(reading):null, cardRect=card?rect(card):null;
+            const feels=card?.querySelector("#gwFeelsLike");
+            const feelsStyle=feels?getComputedStyle(feels):null;
+            const cardStyle=card?style(card):null, peerStyle=peer?style(peer):null, calendarStyle=calendar?style(calendar):null;
+            return {cardStyle,peerStyle,calendarStyle,parts,sections,sectionOverlaps,partOverlaps,
+              feelsWithinReading:!!(feels&&readingRect&&rect(feels).left>=readingRect.left-1&&rect(feels).right<=readingRect.right+1&&
+                rect(feels).top>=readingRect.top-1&&rect(feels).bottom<=readingRect.bottom+1),
+              feelsFontSize:feelsStyle?.fontSize||"",feelsLineHeight:feelsStyle?.lineHeight||"",
+              weatherCardRect:cardRect,readingRect};
+          });
+          const expectedWeatherText = weatherVisual.parts.find(x=>x.selector==="#gwFeelsLike");
+          if (!weatherVisual.cardStyle || !weatherVisual.peerStyle || !weatherVisual.calendarStyle ||
+              weatherVisual.cardStyle.background !== weatherVisual.peerStyle.background ||
+              weatherVisual.cardStyle.background !== weatherVisual.calendarStyle.background ||
+              weatherVisual.cardStyle.borderColor !== weatherVisual.peerStyle.borderColor ||
+              weatherVisual.cardStyle.borderColor !== weatherVisual.calendarStyle.borderColor ||
+              weatherVisual.cardStyle.borderWidth !== weatherVisual.peerStyle.borderWidth ||
+              weatherVisual.cardStyle.borderWidth !== weatherVisual.calendarStyle.borderWidth ||
+              weatherVisual.cardStyle.radius !== weatherVisual.peerStyle.radius ||
+              weatherVisual.cardStyle.radius !== weatherVisual.calendarStyle.radius ||
+              weatherVisual.cardStyle.backgroundImage !== "none") {
+            failures.push(device.name+"/weather: card surface differs from dashboard cards "+JSON.stringify(weatherVisual));
+          }
+          if (!expectedWeatherText?.visible || !expectedWeatherText.text.includes("−2°") ||
+              /°\\s*°/.test(expectedWeatherText.text) || !weatherVisual.feelsWithinReading ||
+              expectedWeatherText.scrollWidth > expectedWeatherText.clientWidth + 1 ||
+              expectedWeatherText.scrollHeight > expectedWeatherText.clientHeight + 1) {
+            failures.push(device.name+"/weather: feels-like temperature is hidden, clipped or malformed "+JSON.stringify(weatherVisual));
+          }
+          if (weatherVisual.parts.some(x=>!x.visible) || weatherVisual.sectionOverlaps.length ||
+              weatherVisual.partOverlaps.length) {
+            failures.push(device.name+"/weather: weather content is hidden or overlapping "+JSON.stringify(weatherVisual));
+          }
+          const weatherFile = path.join(screenshotDir, "weather-"+device.name+".png");
+          await page.screenshot({path:weatherFile,fullPage:true});
+          screenshots++;
+        }
+
         const file = path.join(screenshotDir, device.name+"-"+marketView+".png");
         await page.screenshot({ path:file, fullPage:true });
         screenshots++;

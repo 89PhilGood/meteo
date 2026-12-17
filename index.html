@@ -14191,12 +14191,16 @@ html:not(.tv-mode) body #fuelCard.market-hidden {display:none!important;}
       }
     }
 
-    /* Keep weather geometry identical to the dashboard cards on each device class. */
-    html body #weatherCard { border-radius:clamp(20px,1.1vw,34px)!important; }
-    html.device-mobile body #weatherCard { border-radius:10px!important; }
-    html.device-tablet body #weatherCard { border-radius:19px!important; }
-    html.device-tv body #weatherCard { border-radius:clamp(18px,1.1vw,34px)!important; }
+    /* Match the actual dashboard card radius at each responsive breakpoint. */
+    html body #weatherCard { border-radius:20px!important; }
+    html.device-mobile body #weatherCard { border-radius:18px!important; }
     html.device-mobile.orientation-landscape body #weatherCard { border-radius:10px!important; }
+    html.device-tablet.orientation-portrait body #weatherCard { border-radius:22px!important; }
+    html.device-tablet.orientation-landscape body #weatherCard { border-radius:18px!important; }
+    html.device-tv body #weatherCard { border-radius:12px!important; }
+    @media screen and (orientation:landscape) and (min-height:801px) and (min-width:1101px) {
+      html.device-tablet body #weatherCard { border-radius:16px!important; }
+    }
     html body #weatherCard .dh-weather-feels {
       display:block!important;visibility:visible!important;opacity:1!important;
       font-size:12px!important;line-height:1.25!important;min-height:15px!important;
@@ -14204,11 +14208,16 @@ html:not(.tv-mode) body #fuelCard.market-hidden {display:none!important;}
       color:var(--text-muted)!important;
     }
     @media screen and (orientation:landscape) and (max-height:600px) and (max-width:1100px) {
-      html.device-mobile body #weatherCard .dh-weather-art-wrap {
-        flex:0 0 54px!important;width:54px!important;min-width:54px!important;
+      html.device-mobile body #weatherCard .dh-weather-reading {
+        flex:1 1 82%!important;width:82%!important;min-width:0!important;
       }
+      html.device-mobile body #weatherCard .dh-weather-art-wrap {
+        flex:0 0 18%!important;width:18%!important;min-width:22px!important;max-width:32px!important;
+      }
+      html.device-mobile body #weatherCard .weather-icon { font-size:clamp(24px,5vh,32px)!important; }
       html.device-mobile body #weatherCard .dh-weather-feels {
-        font-size:11px!important;line-height:1.2!important;min-height:13px!important;
+        font-size:10px!important;line-height:1.2!important;min-height:12px!important;
+        white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;
       }
     }
 </style>

@@ -9010,7 +9010,7 @@ html body #weatherCard .dh-weather-feels {
        const districtKeys=cfg.district==="all"?Object.keys(districts):[cfg.district];
        districtKeys.forEach(key=>{
         const district=districts[key];if(!district||!Array.isArray(district.items))return;
-        district.items.forEach(item=>districtItems.push({title:cfg.district==="all"?(district.name+": "+item.title):item.title,dedupeKey:item.title,pubDate:item.pubDate||""}));
+        (cfg.district==="all"?district.items.slice(0,3):district.items).forEach(item=>districtItems.push({title:cfg.district==="all"?(district.name+": "+item.title):item.title,dedupeKey:item.title,pubDate:item.pubDate||""}));
        });
       }
      }catch(districtError){}

@@ -7054,6 +7054,8 @@ html body #weatherCard .dh-weather-feels {
   <label class="setting-row"><span>Показывать интересные факты</span><input id="gsFactsOn" type="checkbox" checked></label>
   <p class="settings-note" id="gsFactsNote">Новые факты загружаются по мере необходимости, следующий появляется каждые 5 минут. Язык зависит от языка приложения.</p>
   <label class="setting-row"><span>Источники новостей</span><select id="gsFeed"><option value="all">Все источники</option><option value="suspilne">Суспільне</option><option value="pravda">Українская правда</option><option value="ukrinform">Укрінформ</option><option value="rbc">РБК-Україна</option><option value="kyiv">КМДА · Київ</option><option value="bbc">BBC Україна</option></select></label>
+  <label class="setting-row"><span id="gsDistrictLabel">Районные новости</span><select id="gsDistrict"><option value="all">Все районы Киева</option><option value="holosiiv">Голосеевский</option><option value="darn">Дарницкий</option><option value="desn">Деснянский</option><option value="dnipro">Днепровский</option><option value="obolon">Оболонский</option><option value="pechersk">Печерский</option><option value="podil">Подольский</option><option value="svyatoshyn">Святошинский</option><option value="solomianskyi">Соломенский</option><option value="shevchenkivskyi">Шевченковский</option></select></label>
+  <p class="settings-note" id="gsDistrictNote">Районные новости доступны на украинском языке.</p>
   <label class="setting-row"><span>Скорость строки</span><input id="gsSpeed" type="range" min="30" max="180" step="10"></label>
   <label class="setting-row"><span id="gsCustomTextLabel">Свой текст в строке</span><textarea id="gsCustomText" rows="2" maxlength="240" placeholder="Введите свой текст…"></textarea></label>
   <p class="settings-note" id="gsCustomTextNote">Текст сохранится на этом устройстве и будет показываться неподвижно вместо новостей.</p>
@@ -8505,10 +8507,10 @@ html body #weatherCard .dh-weather-feels {
 <script>
 (function(){
  const $=id=>document.getElementById(id);
- const defaults={theme:"dark",palette:"cyan",font:"system",scale:1,news:true,facts:true,feed:"all",speed:100,lang:"uk",church:true,customText:"",textColor:"",bgColor:"",customBg:"",marketView:"rates",clockStyle:"classic"};
+ const defaults={theme:"dark",palette:"cyan",font:"system",scale:1,news:true,facts:true,feed:"all",district:"all",speed:100,lang:"uk",church:true,customText:"",textColor:"",bgColor:"",customBg:"",marketView:"rates",clockStyle:"classic"};
  const SETTINGS_KEY="meteoBentoSettings",SETTINGS_BACKUP_KEY="meteoBentoSettingsBackup";
  const readSettingsRecord=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");return value&&typeof value==="object"&&!Array.isArray(value)?value:null}catch(e){return null}};
- const readAllSettings=()=>{const backup=readSettingsRecord(SETTINGS_BACKUP_KEY)||{},primary=readSettingsRecord(SETTINGS_KEY)||{},merged={...backup,...primary},choose=(key,valid)=>{if(valid(primary[key]))merged[key]=primary[key];else if(valid(backup[key]))merged[key]=backup[key];else delete merged[key]};choose("theme",v=>["dark","light"].includes(v));choose("palette",v=>["cyan","violet","emerald","rose","amber","ocean","mono","lavender","mint","coral","sand","burgundy","turquoise","orchid","olive","copper"].includes(v));choose("lang",v=>["uk","ru","en"].includes(v));choose("feed",v=>["all","suspilne","pravda","ukrinform","rbc","kyiv","bbc"].includes(v));choose("marketView",v=>["rates","fuel"].includes(v));choose("font",v=>["system","Arial, sans-serif","Verdana, sans-serif","Georgia, serif","monospace"].includes(v));choose("clockStyle",v=>["classic","flip","analog","roman","split","studio","minimal","neon","orbit","hybrid","dial-digital"].includes(v));choose("scale",v=>v!==null&&v!==""&&Number.isFinite(Number(v)));choose("speed",v=>v!==null&&v!==""&&Number.isFinite(Number(v)));["news","facts","church"].forEach(key=>choose(key,v=>typeof v==="boolean"));choose("customText",v=>typeof v==="string");["textColor","bgColor"].forEach(key=>choose(key,v=>typeof v==="string"&&(v===""||/^#[0-9a-f]{6}$/i.test(v))));choose("customBg",v=>typeof v==="string"&&(v===""||new RegExp("^data:image/(jpeg|png|webp);base64,[a-z0-9+/]+=*$","i").test(v)));return merged};
+ const readAllSettings=()=>{const backup=readSettingsRecord(SETTINGS_BACKUP_KEY)||{},primary=readSettingsRecord(SETTINGS_KEY)||{},merged={...backup,...primary},choose=(key,valid)=>{if(valid(primary[key]))merged[key]=primary[key];else if(valid(backup[key]))merged[key]=backup[key];else delete merged[key]};choose("theme",v=>["dark","light"].includes(v));choose("palette",v=>["cyan","violet","emerald","rose","amber","ocean","mono","lavender","mint","coral","sand","burgundy","turquoise","orchid","olive","copper"].includes(v));choose("lang",v=>["uk","ru","en"].includes(v));choose("feed",v=>["all","suspilne","pravda","ukrinform","rbc","kyiv","bbc"].includes(v));choose("district",v=>["all","holosiiv","darn","desn","dnipro","obolon","pechersk","podil","svyatoshyn","solomianskyi","shevchenkivskyi"].includes(v));choose("marketView",v=>["rates","fuel"].includes(v));choose("font",v=>["system","Arial, sans-serif","Verdana, sans-serif","Georgia, serif","monospace"].includes(v));choose("clockStyle",v=>["classic","flip","analog","roman","split","studio","minimal","neon","orbit","hybrid","dial-digital"].includes(v));choose("scale",v=>v!==null&&v!==""&&Number.isFinite(Number(v)));choose("speed",v=>v!==null&&v!==""&&Number.isFinite(Number(v)));["news","facts","church"].forEach(key=>choose(key,v=>typeof v==="boolean"));choose("customText",v=>typeof v==="string");["textColor","bgColor"].forEach(key=>choose(key,v=>typeof v==="string"&&(v===""||/^#[0-9a-f]{6}$/i.test(v))));choose("customBg",v=>typeof v==="string"&&(v===""||new RegExp("^data:image/(jpeg|png|webp);base64,[a-z0-9+/]+=*$","i").test(v)));return merged};
  let cfg={...defaults};
  const initialSettings=readAllSettings();
  if(initialSettings)cfg={...cfg,...initialSettings};
@@ -8518,7 +8520,7 @@ html body #weatherCard .dh-weather-feels {
  cfg.palette=paletteAliases[cfg.palette]||cfg.palette;
  cfg.palette=oneOf(cfg.palette,["cyan","violet","emerald","coral","sand","mono","burgundy","turquoise","orchid","olive","copper"],defaults.palette);
  cfg.lang=oneOf(cfg.lang,["uk","ru","en"],defaults.lang);
- cfg.feed=oneOf(cfg.feed,["all","suspilne","pravda","ukrinform","rbc","kyiv","bbc"],defaults.feed);
+ cfg.feed=oneOf(cfg.feed,["all","suspilne","pravda","ukrinform","rbc","kyiv","bbc"],defaults.feed);cfg.district=oneOf(cfg.district,["all","holosiiv","darn","desn","dnipro","obolon","pechersk","podil","svyatoshyn","solomianskyi","shevchenkivskyi"],defaults.district);
  cfg.marketView=oneOf(cfg.marketView,["rates","fuel"],defaults.marketView);
  cfg.font=oneOf(cfg.font,["system","Arial, sans-serif","Verdana, sans-serif","Georgia, serif","monospace"],defaults.font);
  cfg.clockStyle=oneOf(cfg.clockStyle,["classic","flip","analog","roman","split","studio","minimal","neon","orbit","hybrid","dial-digital"],defaults.clockStyle);
@@ -8617,7 +8619,7 @@ html body #weatherCard .dh-weather-feels {
   $("gsMarketView").options[0].text=en?"Exchange rates":ru?"Курсы валют":"Курси валют";$("gsMarketView").options[1].text=en?"Fuel prices":ru?"Цены на топливо":"Ціни на пальне";
   $("gsTextColor").value=cfg.textColor|| (cfg.theme==="light"?"#1c1c1e":"#f3f4f6");
   $("gsBgColor").value=cfg.bgColor|| (cfg.theme==="light"?"#f2f2f7":"#050b14");
-  $("gsNewsOn").checked=cfg.news;$("gsChurchOn").checked=cfg.church!==false;$("gsFeed").value=cfg.feed;$("gsSpeed").value=cfg.speed;
+  $("gsNewsOn").checked=cfg.news;$("gsChurchOn").checked=cfg.church!==false;$("gsFeed").value=cfg.feed;$("gsDistrict").value=cfg.district;$("gsSpeed").value=cfg.speed;
   $("gsCustomText").value=cfg.customText||"";$("gsCustomText").placeholder=en?"Enter your text…":ru?"Введите свой текст…":"Введіть власний текст…";$("gsCustomTextNote").textContent=en?"Your text will be saved on this device and shown with the news.":ru?"Текст сохранится на этом устройстве и будет показываться вместе с новостями.":"Текст збережеться на цьому пристрої та показуватиметься разом із новинами.";
   if(en){
    const byId={
@@ -8793,6 +8795,8 @@ html body #weatherCard .dh-weather-feels {
    en:["All sources","BBC World","DW News","The Guardian","Kyiv Independent","Al Jazeera English","NPR News"]
   }[cfg.lang];
   $("gsFeed").querySelectorAll("option").forEach((opt,i)=>{if(feedLabels[i])opt.textContent=feedLabels[i];});
+  const districtUi={uk:{label:"Районні новини",note:"Районні офіційні повідомлення доступні українською мовою.",options:["Усі райони Києва","Голосіївський","Дарницький","Деснянський","Дніпровський","Оболонський","Печерський","Подільський","Святошинський","Солом’янський","Шевченківський"]},ru:{label:"Новости районов",note:"Официальные районные новости доступны на украинском языке.",options:["Все районы Киева","Голосеевский","Дарницкий","Деснянский","Днепровский","Оболонский","Печерский","Подольский","Святошинский","Соломенский","Шевченковский"]},en:{label:"District news",note:"Official district headlines are currently available in Ukrainian.",options:["All Kyiv districts","Holosiivskyi","Darnytskyi","Desnianskyi","Dniprovskiy","Obolonskyi","Pecherskyi","Podilskyi","Sviatoshynskyi","Solomianskyi","Shevchenkivskyi"]}}[cfg.lang];
+  $("gsDistrictLabel").textContent=districtUi.label;$("gsDistrictNote").textContent=districtUi.note;$("gsDistrict").querySelectorAll("option").forEach((opt,i)=>{if(districtUi.options[i])opt.textContent=districtUi.options[i];});$("gsDistrict").disabled=cfg.lang!=="uk";
   if(languageChanged){if(window.loadAlertRegions)window.loadAlertRegions();else if(window.fetchAirAlert)window.fetchAirAlert();}
    renderTicker();
    window.dispatchEvent(new Event("meteo-language-change"));
@@ -8827,7 +8831,7 @@ html body #weatherCard .dh-weather-feels {
  };
  let feeds=feedsByLanguage[cfg.lang]||feedsByLanguage.uk;
   let latestNewsText="",newsTitles=[],newsTitleIndex=0,newsRequestId=0,newsController=null,newsUsingCache=false,newsActiveFeed="";
-  const newsCacheKey=(lang,feed)=>"dailyhubNewsCacheV4:"+lang+":"+feed;
+  const newsCacheKey=(lang,feed)=>"dailyhubNewsCacheV5:"+lang+":"+feed+":"+cfg.district;
   const readNewsCache=(lang,feed)=>{
    let cached=null;
    try{
@@ -8872,7 +8876,7 @@ html body #weatherCard .dh-weather-feels {
    const cached=readNewsCache(cfg.lang,cfg.feed);
    if(cached&&cached.feed===cfg.feed&&cached.lang===cfg.lang&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<12*60*60*1000){
     newsTitles=cleanNewsTitles(Array.isArray(cached.titles)?cached.titles:(typeof cached.text==="string"?cached.text.split(" • "):[]));
-    if(newsTitles.length){newsTitleIndex=0;latestNewsText=newsTitles[0];newsActiveFeed=cfg.feed;newsUsingCache=true;}
+    if(newsTitles.length){newsTitleIndex=0;latestNewsText=newsTitles[0];newsActiveFeed=cfg.feed+":"+cfg.district;newsUsingCache=true;}
    }
   }catch(e){}
   const tickerPixelsPerSecond=()=>Math.max(30,Math.min(180,Number(cfg.speed)||100));
@@ -8997,8 +9001,22 @@ html body #weatherCard .dh-weather-feels {
       }
     }));
     if(requestId!==newsRequestId)return;
+    let districtItems=[];
+    if(lang==="uk"){
+     try{
+      const districtResponse=await fetch("./kyiv-district-news.json?ts="+Date.now(),{cache:"no-store",signal:controller.signal});
+      if(districtResponse.ok){
+       const districtSnapshot=await districtResponse.json(),districts=districtSnapshot.districts||{};
+       const districtKeys=cfg.district==="all"?Object.keys(districts):[cfg.district];
+       districtKeys.forEach(key=>{
+        const district=districts[key];if(!district||!Array.isArray(district.items))return;
+        district.items.forEach(item=>districtItems.push({title:cfg.district==="all"?(district.name+": "+item.title):item.title,pubDate:item.pubDate||""}));
+       });
+      }
+     }catch(districtError){}
+    }
     const now=Date.now(),seen=new Set(),combined=[];
-    results.forEach(result=>{
+    results.concat(districtItems.length?[{status:"fulfilled",items:districtItems}]:[]).forEach(result=>{
      if(result.status!=="fulfilled")return;
      result.items.forEach(item=>{
       const title=String(item.title||"").replace(/\s+/g," ").trim(),key=newsTitleKey(title);
@@ -9011,7 +9029,7 @@ html body #weatherCard .dh-weather-feels {
     combined.sort((a,b)=>b.published-a.published);
     const titles=cleanNewsTitles(combined.map(item=>item.title));
     if(!titles.length)throw new Error("No fresh RSS headlines");
-    if(!applyNewsTitles(titles,feed))throw new Error("RSS пустой");
+    if(!applyNewsTitles(titles,feed+":"+cfg.district))throw new Error("RSS пустой");
     newsUsingCache=false;
     try{localStorage.setItem(newsCacheKey(lang,feed),JSON.stringify({savedAt:Date.now(),feed,lang,titles:newsTitles}))}catch(e){}
    }catch(e){
@@ -9307,6 +9325,7 @@ html body #weatherCard .dh-weather-feels {
  $("gsAlertRegion").addEventListener("change",e=>{const slug=e.target.value;try{localStorage.setItem("meteoAlertRegion",slug)}catch(err){};if(typeof window.setAlertRegion==="function")window.setAlertRegion(slug)});
  $("gsChurchOn").addEventListener("change",e=>{cfg.church=e.target.checked;save();window.dispatchEvent(new Event("meteo-holidays-settings"))});
  $("gsFeed").addEventListener("change",e=>{cfg.feed=e.target.value;save();loadNews()});
+ $("gsDistrict").addEventListener("change",e=>{cfg.district=e.target.value;save();loadNews()});
  $("gsSpeed").addEventListener("input",e=>{cfg.speed=+e.target.value;save();renderTicker()});
  $("gsCustomText").addEventListener("input",e=>{cfg.customText=e.target.value;save();renderTicker()});
  $("gsRefresh").addEventListener("click",()=>{loadNews();fetchNewFact(true);const refresh=$("refreshNowBtn");if(refresh)refresh.click()});

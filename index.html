@@ -6704,6 +6704,64 @@ html body #weatherCard #moonPhaseIllumination {
 }
 </style>
 
+
+<style id="dailyhub-weather-final-visibility-and-card-match">
+/* Final authoritative weather-card rules: same surface as every dashboard card. */
+html body #weatherCard {
+  background:var(--card-bg)!important;
+  background-image:none!important;
+  border:1px solid var(--card-border)!important;
+  box-shadow:none!important;
+  color:var(--text-main)!important;
+  border-radius:22px!important;
+}
+html body #weatherCard::before,
+html body #weatherCard::after {content:none!important;display:none!important;}
+html body #weatherCard .dh-weather-shell {min-width:0!important;max-width:100%!important;}
+html body #weatherCard .dh-weather-hero {
+  min-width:0!important;
+  overflow:visible!important;
+}
+html body #weatherCard .dh-weather-reading {
+  min-width:0!important;
+  overflow:visible!important;
+  gap:4px!important;
+}
+html body #weatherCard .dh-weather-feels {
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  width:100%!important;
+  max-width:100%!important;
+  height:auto!important;
+  max-height:none!important;
+  margin:2px 0 0!important;
+  padding:0!important;
+  overflow:visible!important;
+  color:var(--text-muted)!important;
+  font-size:clamp(11px,1.05vw,14px)!important;
+  font-weight:500!important;
+  line-height:1.25!important;
+  white-space:normal!important;
+  text-overflow:clip!important;
+  overflow-wrap:normal!important;
+  text-align:inherit!important;
+}
+@media (orientation:landscape) and (max-height:600px) {
+  html body #weatherCard .dh-weather-feels {
+    font-size:clamp(10px,1.8vh,12px)!important;
+    line-height:1.2!important;
+    white-space:nowrap!important;
+  }
+}
+@media (orientation:portrait) and (max-width:700px) {
+  html body #weatherCard .dh-weather-feels {
+    font-size:clamp(12px,3.2vw,14px)!important;
+    line-height:1.25!important;
+  }
+}
+</style>
+
 </head>
 <body class="weather-snow">
   <div class="weather-layer" id="weatherLayer" aria-hidden="true">
@@ -7422,7 +7480,7 @@ html body #weatherCard #moonPhaseIllumination {
         if(heading)heading.textContent=(en?"WEATHER • ": "ПОГОДА • ")+displayCity.toLocaleUpperCase(en?"en-US":ru?"ru-RU":"uk-UA");
         const set=(id,label,value)=>{const el=document.getElementById(id);if(el)el.textContent=label+": "+value;};
         set("weatherFeels",en?"Feels like":ru?"Ощущается":"Відчувається",weatherTemp(current.apparent_temperature)+"C");
-        const feelsEl=document.getElementById("gwFeelsLike");if(feelsEl)feelsEl.textContent=(en?"Feels like ":ru?"Ощущается как ":"Відчувається як ")+weatherTemp(current.apparent_temperature)+"°";
+        const feelsEl=document.getElementById("gwFeelsLike");if(feelsEl)feelsEl.textContent=(en?"Feels like ":ru?"Ощущается как ":"Відчувається як ")+weatherTemp(current.apparent_temperature);
         set("weatherHumidity",en?"Humidity":ru?"Влажность":"Вологість",typeof current.relative_humidity_2m==="number"?current.relative_humidity_2m+"%":"--");
         set("weatherWind",en?"Wind":ru?"Ветер":"Вітер",typeof current.wind_speed_10m==="number"?Math.round(current.wind_speed_10m)+(en?" km/h":" км/ч"):"--");
         const gwSet=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};

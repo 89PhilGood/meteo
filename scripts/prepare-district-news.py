@@ -214,7 +214,7 @@ def fetch_official_reader(homepage, name):
     if len(raw) > 2 * 1024 * 1024:
         raise ValueError("Official timeline reader response exceeds 2 MiB")
     markdown = raw.decode("utf-8", errors="replace")
-    links = re.findall(r"\\[([^\\]]{18,300})\\]\\((https?://[^)]+)\\)", markdown)
+    links = re.findall(r"\[([^\]]{18,300})\]\((https?://[^)]+)\)", markdown)
     result, seen = [], set()
     for title, article_url in links:
         parsed = urllib.parse.urlparse(article_url)
@@ -236,7 +236,7 @@ def fetch_official_reader(homepage, name):
                 continue
             published = parse_article_date(article_raw.decode("utf-8", errors="replace"))
             if published:
-                result.append({"title": re.sub(r"\\s+", " ", title).strip(),
+                result.append({"title": re.sub(r"\s+", " ", title).strip(),
                                "pubDate": email.utils.format_datetime(published)})
         except Exception:
             continue

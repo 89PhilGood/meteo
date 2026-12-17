@@ -14800,4 +14800,60 @@ html body #weatherCard .dh-wf-empty {grid-column:1/-1!important;display:block!im
     width:27px!important;height:27px!important;
   }
 }
+
+/* DailyHub typography clarity pass: stronger small text and stable numerals */
+html, body {
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
+  font-synthesis: none;
+}
+body {
+  font-weight: 500;
+}
+button, input, select, textarea {
+  font-weight: 550;
+}
+.section-label,
+.date-line,
+.weather-updated,
+#weatherUpdated,
+.rate-label,
+.fuel-sub,
+.fuel-updated,
+.fuel-favorites-heading,
+.day-name,
+.calendar-week-number,
+.ticker-label,
+.ticker-track,
+.settings-label,
+.setting-description {
+  font-weight: 550;
+}
+.time-hm,
+.weather-temp-main,
+.rate-value,
+.day-num,
+.alarm-indicator-time {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+html:not([data-theme="light"]) {
+  --text-muted: #b5bfce;
+}
+html[data-theme="light"] {
+  --text-muted: #555b65;
+}
+@media (max-width: 700px) {
+  .section-label,
+  .date-line,
+  .weather-updated,
+  #weatherUpdated,
+  .rate-label,
+  .fuel-sub,
+  .fuel-updated,
+  .day-name,
+  .calendar-week-number {
+    letter-spacing: 0.005em;
+  }
+}
 </style>

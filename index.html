@@ -7156,8 +7156,21 @@ html body #weatherCard .dh-weather-feels {
         const lows=Array.isArray(daily.temperature_2m_min)?daily.temperature_2m_min:[];
         const codes=Array.isArray(daily.weather_code)?daily.weather_code:[];
         const days=en?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]:ru?["Вс","Пн","Вт","Ср","Чт","Пт","Сб"]:["Нд","Пн","Вт","Ср","Чт","Пт","Сб"];
-        const iconFor=code=>code===0?"☀":code<=3?"☁":code<=48?"🌫":code<=67?"🌧":code<=77?"❄":code<=82?"🌦":code<=86?"🌨":code>=95?"⛈":"☁";
-        const items=dates.slice(0,5).map((date,i)=>{const d=new Date(date+"T12:00:00");return '<div class="dh-wf-day"><span>'+days[d.getDay()]+'</span><b>'+iconFor(Number(codes[i]))+'</b><strong>'+(Number.isFinite(highs[i])?Math.round(highs[i])+"°":"--")+' <small>'+(Number.isFinite(lows[i])?Math.round(lows[i])+"°":"--")+'</small></strong></div>';}).join("");
+        const iconFor=code=>{
+          const c=Number.isFinite(code)?code:3;
+          const sun='<circle cx="15" cy="15" r="6" fill="#f6c76b"/><g stroke="#f6c76b" stroke-width="2" stroke-linecap="round"><path d="M15 3v3M15 24v3M3 15h3M24 15h3M6.5 6.5l2.1 2.1M21.4 21.4l2.1 2.1M23.5 6.5l-2.1 2.1"/></g>';
+          const cloud='<path d="M11 27h19a7 7 0 0 0 .2-14 10 10 0 0 0-19-1.5A8 8 0 0 0 11 27Z" fill="#dce9f5" stroke="#a9c3d9" stroke-width="1.5"/>';
+          let art="";
+          if(c===0) art=sun;
+          else if(c<=2) art=sun+'<path d="M14 28h17a6 6 0 0 0 0-12 8 8 0 0 0-15-1 7 7 0 0 0-2 13Z" fill="#e5edf5" stroke="#b7c9d9" stroke-width="1.4"/>';
+          else if(c<=48) art=cloud+(c>=45?'<path d="M5 32h30M9 36h22" stroke="#a9c3d9" stroke-width="2" stroke-linecap="round"/>':"");
+          else if(c<=67||c<=82) art=cloud+'<g stroke="#72bde9" stroke-width="2.5" stroke-linecap="round"><path d="m13 30-3 5M23 30l-3 5M32 30l-3 5"/></g>';
+          else if(c<=86) art=cloud+'<g stroke="#8ed1f2" stroke-width="2" stroke-linecap="round"><path d="M13 30v5M23 30v5M33 30v5"/></g><g fill="#8ed1f2"><circle cx="13" cy="37" r="1.5"/><circle cx="23" cy="37" r="1.5"/><circle cx="33" cy="37" r="1.5"/></g>';
+          else if(c>=95) art=cloud+'<path d="m23 26-7 10h6l-2 8 9-12h-6l3-6Z" fill="#f6c76b"/>';
+          else art=cloud;
+          return '<svg class="dh-wf-icon" viewBox="0 0 42 42" aria-hidden="true" focusable="false">'+art+'</svg>';
+        };
+        const items=dates.slice(0,5).map((date,i)=>{const d=new Date(date+"T12:00:00");const day=Number.isNaN(d.getTime())?0:d.getDay();return '<div class="dh-wf-day"><span>'+days[day]+'</span><b>'+iconFor(Number(codes[i]))+'</b><strong>'+(Number.isFinite(highs[i])?Math.round(highs[i])+"°":"--")+' <small>'+(Number.isFinite(lows[i])?Math.round(lows[i])+"°":"--")+'</small></strong></div>';}).join("");
         host.innerHTML=items||'<div class="dh-wf-empty">'+(en?"Forecast temporarily unavailable":ru?"Прогноз временно недоступен":"Прогноз тимчасово недоступний")+'</div>';
         const bottom=host.parentElement;
         if(bottom)bottom.style.setProperty("display","block","important");
@@ -13165,6 +13178,52 @@ html body #weatherCard .dh-weather-forecast .dh-wf-day > strong small {font-size
 }
 </style>
 
+<style id="dailyhub-weather-visual-finish">
+/* Stable vector forecast glyphs: independent of emoji fonts and legacy iOS glyph coverage. */
+html body #weatherCard .dh-wf-day {min-width:0!important;overflow:visible!important;}
+html body #weatherCard .dh-wf-day > b {display:flex!important;align-items:center!important;justify-content:center!important;width:30px!important;height:30px!important;font-size:0!important;line-height:0!important;}
+html body #weatherCard .dh-wf-day .dh-wf-icon {display:block!important;width:100%!important;height:100%!important;overflow:visible!important;}
+html body #weatherCard .dh-wf-day > strong {font-variant-numeric:tabular-nums!important;letter-spacing:-.02em!important;}
+html body #weatherCard .dh-wf-day > strong small {margin-left:2px!important;}
+/* Keep all three solar badges fully readable, with matching geometry. */
+html body #weatherCard .dh-weather-astronomy {min-width:0!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;}
+html body #weatherCard .dh-weather-astronomy > .weather-sun-item,
+html body #weatherCard .dh-weather-astronomy > .weather-daylight {
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:4px!important;min-width:0!important;width:100%!important;max-width:100%!important;
+  min-height:48px!important;padding:6px 4px!important;box-sizing:border-box!important;
+  overflow:hidden!important;white-space:normal!important;
+}
+html body #weatherCard .dh-weather-astronomy .weather-sun-label,
+html body #weatherCard .dh-weather-astronomy #daylightLabel {
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;
+  min-width:0!important;font-size:clamp(9px,1vw,12px)!important;line-height:1.1!important;
+  letter-spacing:0!important;white-space:nowrap!important;
+}
+html body #weatherCard .dh-weather-astronomy .weather-sun-item strong,
+html body #weatherCard .dh-weather-astronomy #daylightDurationBadge {
+  display:block!important;max-width:100%!important;margin:0!important;padding:0!important;
+  font-size:clamp(12px,1.2vw,16px)!important;line-height:1.12!important;font-weight:750!important;
+  letter-spacing:-.025em!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important;
+}
+html body #weatherCard .dh-weather-feels {font-size:clamp(12px,1vw,15px)!important;line-height:1.25!important;font-weight:550!important;}
+/* Keep the currency pair centered vertically in its card instead of leaving a dead lower half. */
+html body #financeCard {justify-content:center!important;align-content:center!important;}
+@media screen and (orientation:landscape) and (max-height:600px) and (max-width:1100px) {
+  html body #weatherCard .dh-weather-astronomy {gap:4px!important;}
+  html body #weatherCard .dh-weather-astronomy > .weather-sun-item,
+  html body #weatherCard .dh-weather-astronomy > .weather-daylight {min-height:42px!important;padding:4px 2px!important;gap:3px!important;}
+  html body #weatherCard .dh-weather-astronomy .weather-sun-label,
+  html body #weatherCard .dh-weather-astronomy #daylightLabel {font-size:9px!important;}
+  html body #weatherCard .dh-weather-astronomy .weather-sun-item strong,
+  html body #weatherCard .dh-weather-astronomy #daylightDurationBadge {font-size:clamp(10px,2.1vh,13px)!important;letter-spacing:-.04em!important;}
+  html body #weatherCard .dh-weather-feels {font-size:clamp(11px,2.6vh,14px)!important;}
+  html body #weatherCard .dh-wf-day > b {width:25px!important;height:25px!important;}
+  html body #weatherCard .dh-wf-day > span {font-size:clamp(9px,1.8vh,11px)!important;}
+  html body #weatherCard .dh-wf-day > strong {font-size:clamp(10px,2vh,12px)!important;}
+  html body #weatherCard .dh-wf-day > strong small {font-size:clamp(8px,1.6vh,10px)!important;}
+}
+</style>
 </body>
 </html>
 

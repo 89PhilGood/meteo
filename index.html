@@ -14221,6 +14221,55 @@ html:not(.tv-mode) body #fuelCard.market-hidden {display:none!important;}
       }
     }
 </style>
+<style id="dailyhub-weather-layout-final-fix">
+  /* The forecast wrapper must not look like an empty fifth weather panel. */
+  html body #weatherCard .dh-weather-bottom {
+    min-height:0!important;
+    height:auto!important;
+    padding:0!important;
+    border:0!important;
+    outline:0!important;
+    background:transparent!important;
+    box-shadow:none!important;
+    overflow:visible!important;
+  }
+  html body #weatherCard .dh-weather-forecast:empty {
+    display:none!important;
+  }
+  /* Keep sunrise, sunset and daylight in three stable columns on compact landscape. */
+  @media screen and (orientation:landscape) and (max-height:600px) and (max-width:1100px) {
+    html body #weatherCard .dh-weather-astronomy {
+      display:grid!important;
+      grid-template-columns:repeat(3,minmax(0,1fr))!important;
+      grid-template-rows:minmax(0,1fr)!important;
+      align-items:stretch!important;
+      justify-items:stretch!important;
+      gap:4px!important;
+      min-width:0!important;
+    }
+    html body #weatherCard .dh-weather-astronomy > .dh-weather-sunrise {
+      grid-column:1!important;grid-row:1!important;
+    }
+    html body #weatherCard .dh-weather-astronomy > .dh-weather-sunset {
+      grid-column:2!important;grid-row:1!important;
+    }
+    html body #weatherCard .dh-weather-astronomy > .dh-weather-daylight {
+      grid-column:3!important;grid-row:1!important;
+    }
+    html body #weatherCard .dh-weather-astronomy > .weather-sun-item,
+    html body #weatherCard .dh-weather-astronomy > .weather-daylight {
+      min-width:0!important;width:100%!important;max-width:100%!important;
+      box-sizing:border-box!important;white-space:normal!important;
+    }
+    html body #weatherCard .dh-weather-feels {
+      font-size:10px!important;line-height:1.2!important;
+      min-height:12px!important;white-space:nowrap!important;
+    }
+    html body #weatherCard .dh-weather-bottom {
+      display:none!important;
+    }
+  }
+</style>
 <script id="dailyhub-weather-card-radius-sync">
 (() => {
   const syncWeatherCardRadius = () => {

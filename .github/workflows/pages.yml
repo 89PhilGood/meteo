@@ -284,6 +284,10 @@ jobs:
       - name: Install browser engines and system dependencies for responsive layout tests
         run: npx playwright install --with-deps chromium firefox webkit
 
+      - name: Check live NBU endpoints from the published site origin
+        run: node scripts/nbu-live-smoke-check.js
+        continue-on-error: true
+
       - name: Render updated PG favicon assets
         run: node scripts/render-icons.js
 

@@ -308,6 +308,19 @@ jobs:
               json.dump(out, file, ensure_ascii=False, separators=(",", ":"))
           PY
 
+      - name: Restore last known good Kyiv district news
+        uses: actions/cache@v6.1.0
+        with:
+          path: kyiv-district-news.json
+          key: dailyhub-kyiv-district-news-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            dailyhub-kyiv-district-news-v1-
+
+      - name: Prepare all ten Kyiv district news feeds
+        run: |
+          python scripts/prepare-district-news.py --self-test
+          python scripts/prepare-district-news.py
+
       - name: Stamp application build version
         env:
           BUILD_ID: ${{ github.sha }}

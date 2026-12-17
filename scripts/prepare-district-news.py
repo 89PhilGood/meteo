@@ -291,7 +291,7 @@ class TelegramChannelParser(HTMLParser):
         if self.current is not None and self.text_depth == depth:
             self.text_depth = None
         if self.current is not None and self.wrapper_depth == depth:
-            title = re.sub(r"\\s+", " ", " ".join(self.current["title_parts"])).strip()
+            title = re.sub(r"\s+", " ", " ".join(self.current["title_parts"])).strip()
             if title and self.current["pubDate"]:
                 self.items.append({"title": title, "pubDate": self.current["pubDate"]})
             self.current = None
@@ -462,7 +462,7 @@ def self_test():
     link_parser.feed('<a href="/news/test-article">Новина Печерського району з важливою інформацією</a>')
     assert len(link_parser.links) == 1 and link_parser.links[0][0].endswith("/news/test-article")
     telegram_parser = TelegramChannelParser()
-    telegram_parser.feed('<div class="tgme_widget_message_wrap"><div class="tgme_widget_message"><div class="tgme_widget_message_text">Офіційне повідомлення Печерської РДА про важливу подію</div><time datetime="2026-12-17T12:03:00+02:00"></time></div></div>')
+    telegram_parser.feed('<div class="tgme_widget_message_wrap"><div class="tgme_widget_message"><div class="tgme_widget_message_text">Офіційне   повідомлення Печерської РДА про важливу подію</div><time datetime="2026-12-17T12:03:00+02:00"></time></div></div>')
     assert len(telegram_parser.items) == 1 and telegram_parser.items[0]["title"].startswith("Офіційне повідомлення"), telegram_parser.items
     assert email.utils.parsedate_to_datetime(telegram_parser.items[0]["pubDate"]) == dt.datetime(2026, 12, 17, 10, 3, tzinfo=dt.timezone.utc), telegram_parser.items
     article_date = parse_article_date("<p>Опубліковано 17 грудня 2026 року о 12:03</p>")

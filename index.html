@@ -896,7 +896,7 @@
 
   
 .alarm-field-label,.alarm-file-label{display:block;text-align:left;font-size:13px;font-size:calc((13px) * var(--ui-scale, 1));opacity:.82;margin:10px 0 5px}.alarm-sound-select,#alarmMusicFile{width:100%;max-width:100%;padding:10px;border-radius:12px;border:1px solid var(--line,rgba(255,255,255,.18));background:var(--card-bg,rgba(255,255,255,.08));color:inherit;font:inherit}.alarm-sound-select option{color:#111}.alarm-sound-status{font-size:12px;font-size:calc((12px) * var(--ui-scale, 1));opacity:.75;margin:7px 0}.alarm-preview{margin:5px 0 12px;padding:9px 13px;border-radius:12px}
-.alarm-indicator{display:inline-flex;align-items:center;justify-content:center;align-self:center;font-size:calc((clamp(20px,2.8vw,38px)) * var(--ui-scale, 1));line-height:1;padding:7px;border-radius:50%;background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.38);filter:drop-shadow(0 0 7px rgba(251,191,36,.28));flex:0 0 auto}.alarm-indicator[hidden]{display:none!important}
+.alarm-indicator{display:inline-flex;align-items:center;justify-content:center;gap:6px;align-self:center;flex:0 0 auto;white-space:nowrap;font-size:calc((clamp(12px,1.35vw,16px)) * var(--ui-scale, 1));font-weight:750;line-height:1;padding:7px 10px;border-radius:999px;background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.38);color:var(--text-main);font-variant-numeric:tabular-nums;filter:drop-shadow(0 0 7px rgba(251,191,36,.2))}.alarm-indicator[hidden]{display:none!important}.alarm-indicator-time{letter-spacing:.01em}
 /* Restored global settings and news ticker */
 html[data-theme="light"] {
   --bg-color:#e9eef5; --card-bg:rgba(255,255,255,.88); --card-border:rgba(25,45,70,.14);
@@ -6819,8 +6819,8 @@ html body #weatherCard .dh-weather-feels {
 
   <main class="dashboard">
   <section class="card card-clock">
-    <div class="clock-heading"><div class="section-label">ЧАСЫ</div></div>
-    <div class="time-block"><span id="clockHM" class="time-hm">--:--</span><span id="alarmIndicator" class="alarm-indicator" aria-label="Будильник включён" title="Будильник включён" hidden>🔔</span></div>
+    <div class="clock-heading"><div class="section-label">ЧАСЫ</div><span id="alarmIndicator" class="alarm-indicator" aria-label="Будильник включён" title="Будильник включён" hidden>🔔 <span id="alarmIndicatorTime" class="alarm-indicator-time">07:00</span></span></div>
+    <div class="time-block"><span id="clockHM" class="time-hm">--:--</span></div>
     <div class="flip-clock" id="flipClock" aria-hidden="true"><span class="flip-digit" id="flipH1">0</span><span class="flip-digit" id="flipH2">0</span><span class="flip-separator">:</span><span class="flip-digit" id="flipM1">0</span><span class="flip-digit" id="flipM2">0</span></div>
     <div class="split-clock" id="splitClock" aria-hidden="true"><div class="split-unit"><span class="split-number" id="splitHours">--</span><span class="split-caption">HOURS</span></div><span class="split-divider">:</span><div class="split-unit"><span class="split-number" id="splitMinutes">--</span><span class="split-caption">MINUTES</span></div></div>
     <div class="analog-clock" id="analogClock" aria-hidden="true">
@@ -9458,6 +9458,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
   updateCardLabel();
   $("alarmRinging").setAttribute("aria-label",t("Будильник","Будильник","Alarm"));
   indicator.hidden=!alarm?.enabled;
+  $("alarmIndicatorTime").textContent=alarm?.time||"";
   indicator.title=alarm?.enabled?t("Будильник увімкнено: ","Будильник включён: ","Alarm enabled: ")+alarm.time:t("Будильник вимкнено","Будильник выключен","Alarm disabled");
   indicator.setAttribute("aria-label",indicator.title);
   $("alarmTitle").textContent=t("Будильник","Будильник","Alarm");

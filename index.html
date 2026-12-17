@@ -7792,7 +7792,7 @@ html body #weatherCard .dh-weather-feels {
           try{list=await requestNbuList("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json");}
           catch(primaryError){
             try{
-              list=await requestNbuList("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchangenew?json");
+              list=await requestNbuList("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchangeNew?json");
               usedFallback=true;
             }catch(fallbackError){
               let cached=null;try{cached=JSON.parse(localStorage.getItem("meteoNbuRatesCache")||"null")}catch(e){}

@@ -445,6 +445,7 @@ async function testServiceWorkerCacheIsolation() {
   await activationPromise;
   assert.deepStrictEqual(deletedCaches.sort(), [
     "dailyhub-philgood-shell-v18",
+    "dailyhub-philgood-shell-v21",
     "meteo-shell-v16",
     "meteo-shell-v17",
     "meteo-shell-v18"

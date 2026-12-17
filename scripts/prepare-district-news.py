@@ -266,6 +266,33 @@ def fetch_district(key, name, homepage):
             fresh = filter_items(items)
             if fresh:
                 print(f"{name}: Google News site search: {len(fresh)} fresh headlines")
+                # Sparse district feeds should be supplemented by the official
+                # timeline instead of treating a single indexed headline as complete.
+                if len(fresh) < 3:
+                    combined = list(fresh)
+                    known = {normalize_title(item["title"]) for item in combined}
+                    try:
+                        official_items = fetch_official_homepage(homepage, name)
+                        for item in official_items:
+                            key_title = normalize_title(item["title"])
+                            if key_title and key_title not in known:
+                                combined.append(item)
+                                known.add(key_title)
+                    except Exception as exc:
+                        errors.append(f"official homepage: {exc}")
+                    if len(combined) < 3:
+                        try:
+                            reader_items = fetch_official_reader(homepage, name)
+                            for item in reader_items:
+                                key_title = normalize_title(item["title"])
+                                if key_title and key_title not in known:
+                                    combined.append(item)
+                                    known.add(key_title)
+                        except Exception as exc:
+                            errors.append(f"official timeline reader: {exc}")
+                    combined.sort(key=lambda item: email.utils.parsedate_to_datetime(item["pubDate"]), reverse=True)
+                    fresh = combined[:12]
+                    print(f"{name}: sparse-feed enrichment: {len(fresh)} total fresh headlines")
                 time.sleep(4)
                 return {"name": name, "url": homepage, "stale": False, "items": fresh}
             errors.append("Google News: no fresh Ukrainian headlines")

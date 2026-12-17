@@ -240,9 +240,53 @@ jobs:
                   continue
               seen.add(key)
               filtered.append({"title": title, "pubDate": published.strftime("%a, %d %b %Y %H:%M:%S GMT")})
+          # Add a small, separately verified stream from the official Darnytskyi district administration.
+          # Google News exposes the publisher URL in each <source> element; reject anything outside the official domain.
+          district_added = 0
+          try:
+              district_query = urllib.parse.urlencode({"q": "site:darn.kyivcity.gov.ua/news", "hl": "uk", "gl": "UA", "ceid": "UA:uk"})
+              district_url = "https://news.google.com/rss/search?" + district_query
+              req = urllib.request.Request(district_url, headers={"User-Agent": "Mozilla/5.0 (compatible; DailyHub/1.0)", "Accept": "application/rss+xml, application/xml, text/xml"})
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  district_root = ET.fromstring(response.read(4 * 1024 * 1024 + 1))
+              for node in district_root.iter():
+                  if node.tag.rsplit("}", 1)[-1].lower() != "item":
+                      continue
+                  source_node = next((child for child in list(node) if child.tag.rsplit("}", 1)[-1].lower() == "source"), None)
+                  source_host = urllib.parse.urlparse(source_node.attrib.get("url", "") if source_node is not None else "").hostname or ""
+                  if source_host != "darn.kyivcity.gov.ua" and not source_host.endswith(".darn.kyivcity.gov.ua"):
+                      continue
+                  fields = {}
+                  for child in list(node):
+                      fields[child.tag.rsplit("}", 1)[-1].lower()] = "".join(child.itertext()).strip()
+                  title = re.sub(r"\\s+", " ", fields.get("title", "")).strip()
+                  raw_date = fields.get("pubdate", "")
+                  try:
+                      published = email.utils.parsedate_to_datetime(raw_date)
+                      if published.tzinfo is None:
+                          published = published.replace(tzinfo=datetime.timezone.utc)
+                      published = published.astimezone(datetime.timezone.utc)
+                  except Exception:
+                      continue
+                  if not title or published < cutoff or published > future_limit:
+                      continue
+                  letters = re.findall(r"[A-Za-zА-Яа-яІіЇїЄєҐґ]", title)
+                  cyrillic = re.findall(r"[А-Яа-яІіЇїЄєҐґ]", title)
+                  if not letters or len(cyrillic) / len(letters) < 0.45:
+                      continue
+                  title = re.sub(r"\\s*[-|–]\\s*(Дарницька районна в місті Києві державна адміністрація|Дарницька РДА).*?$", "", title, flags=re.IGNORECASE).strip()
+                  key = re.sub(r"[^0-9a-zа-яіїєґ]+", "", title.casefold())
+                  if len(title) < 18 or not key or key in seen:
+                      continue
+                  seen.add(key)
+                  filtered.append({"title": title, "pubDate": published.strftime("%a, %d %b %Y %H:%M:%S GMT")})
+                  district_added += 1
+              print("Darnytskyi official news: added", district_added, "fresh Ukrainian headlines")
+          except Exception as exc:
+              print("WARNING: Darnytskyi district news unavailable; keeping Kyiv city headlines:", str(exc))
           filtered.sort(key=lambda x: email.utils.parsedate_to_datetime(x["pubDate"]), reverse=True)
           items = filtered[:40]
-          print("Kyiv news quality filter: published", len(items), "fresh Ukrainian headlines from source results")
+          print("Kyiv news quality filter: published", len(items), "fresh Ukrainian headlines from city and district sources")
 
           if items:
               out = {"source": "КМДА", "updated_utc": now, "stale": False, "items": items}

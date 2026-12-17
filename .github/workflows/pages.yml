@@ -259,7 +259,7 @@ jobs:
                   fields = {}
                   for child in list(node):
                       fields[child.tag.rsplit("}", 1)[-1].lower()] = "".join(child.itertext()).strip()
-                  title = re.sub(r"\\s+", " ", fields.get("title", "")).strip()
+                  title = re.sub(r"\s+", " ", fields.get("title", "")).strip()
                   raw_date = fields.get("pubdate", "")
                   try:
                       published = email.utils.parsedate_to_datetime(raw_date)
@@ -274,7 +274,7 @@ jobs:
                   cyrillic = re.findall(r"[А-Яа-яІіЇїЄєҐґ]", title)
                   if not letters or len(cyrillic) / len(letters) < 0.45:
                       continue
-                  title = re.sub(r"\\s*[-|–]\\s*(Дарницька районна в місті Києві державна адміністрація|Дарницька РДА).*?$", "", title, flags=re.IGNORECASE).strip()
+                  title = re.sub(r"\s*[-|–]\s*(Дарницька районна в місті Києві державна адміністрація|Дарницька РДА).*?$", "", title, flags=re.IGNORECASE).strip()
                   key = re.sub(r"[^0-9a-zа-яіїєґ]+", "", title.casefold())
                   if len(title) < 18 or not key or key in seen:
                       continue

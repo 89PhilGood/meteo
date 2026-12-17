@@ -14221,3 +14221,17 @@ html:not(.tv-mode) body #fuelCard.market-hidden {display:none!important;}
       }
     }
 </style>
+<script id="dailyhub-weather-card-radius-sync">
+(() => {
+  const syncWeatherCardRadius = () => {
+    const weather = document.getElementById("weatherCard");
+    const reference = document.querySelector(".card-clock") || document.querySelector(".card-calendar");
+    if (!weather || !reference) return;
+    const radius = getComputedStyle(reference).borderTopLeftRadius;
+    if (radius) weather.style.setProperty("border-radius", radius, "important");
+  };
+  syncWeatherCardRadius();
+  requestAnimationFrame(syncWeatherCardRadius);
+  window.addEventListener("resize", () => requestAnimationFrame(syncWeatherCardRadius), {passive:true});
+})();
+</script>

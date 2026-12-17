@@ -14607,3 +14607,35 @@ html body #weatherCard .dh-wf-empty {grid-column:1/-1!important;display:block!im
  html body #weatherCard .dh-weather-forecast {gap:2px!important;}
 }
 </style>
+
+<style id="dailyhub-weather-solar-badges-no-clip">
+/* Compact phone landscape: allow the three solar badges to wrap their own content.
+   The previous nowrap rules forced the daylight duration outside its narrow grid cell. */
+@media screen and (orientation:landscape) and (max-height:600px) and (max-width:1100px) {
+  html body #weatherCard .dh-weather-astronomy > .weather-sun-item,
+  html body #weatherCard .dh-weather-astronomy > .weather-daylight {
+    min-width:0!important;width:100%!important;max-width:100%!important;
+    padding:3px 1px!important;gap:2px!important;overflow:hidden!important;
+    box-sizing:border-box!important;
+  }
+  html body #weatherCard .weather-sun-label,
+  html body #weatherCard #daylightLabel {
+    display:flex!important;justify-content:center!important;align-items:center!important;
+    max-width:100%!important;min-width:0!important;
+    font-size:clamp(7px,1.65vw,9px)!important;line-height:1.05!important;
+    white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;
+    text-align:center!important;
+  }
+  html body #weatherCard .dh-weather-astronomy strong,
+  html body #weatherCard #daylightDurationBadge {
+    display:block!important;max-width:100%!important;min-width:0!important;
+    font-size:clamp(8px,1.9vw,10px)!important;line-height:1.05!important;
+    white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;
+    text-align:center!important;
+  }
+  html body #weatherCard .dh-weather-astronomy svg,
+  html body #weatherCard .dh-weather-astronomy .icon {
+    flex:0 0 auto!important;width:8px!important;height:8px!important;
+  }
+}
+</style>

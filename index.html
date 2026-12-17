@@ -14294,3 +14294,66 @@ html:not(.tv-mode) body #fuelCard.market-hidden {display:none!important;}
   window.addEventListener("resize", () => requestAnimationFrame(syncWeatherCardRadius), {passive:true});
 })();
 </script>
+
+<style id="dailyhub-weather-compact-landscape-readable">
+/* Compact landscape: keep the feels-like line readable and give the weather art a real footprint. */
+@media screen and (orientation:landscape) and (max-height:600px) and (max-width:1100px) {
+  html body #weatherCard .dh-weather-shell {
+    grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)!important;
+    grid-template-rows:14px minmax(0,1fr) auto!important;
+    grid-template-areas:"head head" "hero astro" "bottom bottom"!important;
+    gap:5px 9px!important;
+  }
+  html body #weatherCard .dh-weather-hero {
+    min-width:0!important;min-height:0!important;max-height:none!important;
+    height:100%!important;gap:5px!important;overflow:visible!important;
+  }
+  html body #weatherCard .dh-weather-reading {
+    flex:1 1 auto!important;width:auto!important;min-width:0!important;
+    gap:3px!important;overflow:visible!important;
+  }
+  html body #weatherCard .weather-temp-main {
+    font-size:clamp(40px,9vh,52px)!important;line-height:.92!important;
+  }
+  html body #weatherCard .weather-condition {
+    font-size:clamp(10px,2.3vh,13px)!important;line-height:1.12!important;
+  }
+  html body #weatherCard .dh-weather-feels {
+    display:block!important;visibility:visible!important;opacity:1!important;
+    width:auto!important;max-width:100%!important;min-height:17px!important;
+    margin:1px 0 0!important;padding:0!important;
+    font-size:14px!important;line-height:1.2!important;font-weight:500!important;
+    white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;
+  }
+  html body #weatherCard .dh-weather-art-wrap {
+    flex:0 0 58px!important;width:58px!important;min-width:58px!important;
+    height:58px!important;max-width:58px!important;max-height:58px!important;
+  }
+  html body #weatherCard .dh-weather-astronomy {
+    grid-area:astro!important;align-self:center!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:4px!important;min-width:0!important;
+  }
+  html body #weatherCard .dh-weather-astronomy > .weather-sun-item,
+  html body #weatherCard .dh-weather-astronomy > .weather-daylight {
+    min-width:0!important;padding:4px 2px!important;
+  }
+  html body #weatherCard .weather-sun-label,
+  html body #weatherCard #daylightLabel {
+    font-size:9px!important;line-height:1.1!important;
+  }
+  html body #weatherCard .dh-weather-astronomy strong,
+  html body #weatherCard #daylightDurationBadge {
+    font-size:11px!important;line-height:1.1!important;
+  }
+  html body #weatherCard .dh-weather-bottom {
+    grid-area:bottom!important;display:block!important;
+    min-height:0!important;width:100%!important;padding:0!important;
+    overflow:visible!important;
+  }
+  html body #weatherCard .dh-weather-forecast {
+    display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    gap:3px!important;width:100%!important;min-width:0!important;
+  }
+}
+</style>

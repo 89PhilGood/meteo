@@ -14856,4 +14856,30 @@ html[data-theme="light"] {
     letter-spacing: 0.005em;
   }
 }
+
+/* Readability refinement for short landscape screens (phones and compact tablets). */
+@media screen and (orientation:landscape) and (max-height:520px) and (min-width:600px) and (max-width:1100px) {
+  html body .section-label,
+  html body .weather-updated,
+  html body #weatherUpdated,
+  html body .rate-label,
+  html body .calendar-week-number {
+    font-size: 12px !important;
+  }
+  html body .day-name {
+    font-size: 11px !important;
+  }
+  html body #weatherCard .dh-weather-feels {
+    font-size: 12px !important;
+    line-height: 1.35 !important;
+    color: var(--text-primary, #f4f7fb) !important;
+  }
+  html body .ticker-track .custom-message {
+    font-size: 14px !important;
+  }
+  html body .rate-value-row,
+  html body .rate-value-row .rate-value {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+}
 </style>

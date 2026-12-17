@@ -99,7 +99,7 @@ def fetch_district(key, name, homepage):
             fresh = filter_items(items)
             if fresh:
                 print(f"{name}: Google News site search: {len(fresh)} fresh headlines")
-                time.sleep(2)
+                time.sleep(4)
                 return {"name": name, "url": homepage, "stale": False, "items": fresh}
             errors.append("Google News: no fresh Ukrainian headlines")
             break
@@ -112,7 +112,7 @@ def fetch_district(key, name, homepage):
             errors.append(f"Google News: {exc}")
             break
     print(f"WARNING {name}: " + " | ".join(errors))
-    time.sleep(2)
+    time.sleep(4)
     return {"name": name, "url": homepage, "stale": True, "items": [], "error": " | ".join(errors)[:500]}
 
 def self_test():

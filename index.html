@@ -14191,12 +14191,12 @@ html:not(.tv-mode) body #fuelCard.market-hidden {display:none!important;}
       }
     }
 
-    /* Match the dashboard card geometry and keep the feels-like line readable. */
-    html body #weatherCard { border-radius:clamp(18px,1.1vw,34px)!important; }
-    html.device-mobile body #weatherCard { border-radius:18px!important; }
-    html.device-tablet body #weatherCard { border-radius:22px!important; }
-    html.device-tv body #weatherCard { border-radius:12px!important; }
-    html.device-mobile.orientation-landscape body #weatherCard { border-radius:16px!important; }
+    /* Keep weather geometry identical to the dashboard cards on each device class. */
+    html body #weatherCard { border-radius:clamp(20px,1.1vw,34px)!important; }
+    html.device-mobile body #weatherCard { border-radius:10px!important; }
+    html.device-tablet body #weatherCard { border-radius:19px!important; }
+    html.device-tv body #weatherCard { border-radius:clamp(18px,1.1vw,34px)!important; }
+    html.device-mobile.orientation-landscape body #weatherCard { border-radius:10px!important; }
     html body #weatherCard .dh-weather-feels {
       display:block!important;visibility:visible!important;opacity:1!important;
       font-size:12px!important;line-height:1.25!important;min-height:15px!important;
@@ -14204,6 +14204,9 @@ html:not(.tv-mode) body #fuelCard.market-hidden {display:none!important;}
       color:var(--text-muted)!important;
     }
     @media screen and (orientation:landscape) and (max-height:600px) and (max-width:1100px) {
+      html.device-mobile body #weatherCard .dh-weather-art-wrap {
+        flex:0 0 54px!important;width:54px!important;min-width:54px!important;
+      }
       html.device-mobile body #weatherCard .dh-weather-feels {
         font-size:11px!important;line-height:1.2!important;min-height:13px!important;
       }

@@ -13223,6 +13223,29 @@ html body #financeCard {justify-content:center!important;align-content:center!im
   html body #weatherCard .dh-wf-day > strong {font-size:clamp(10px,2vh,12px)!important;}
   html body #weatherCard .dh-wf-day > strong small {font-size:clamp(8px,1.6vh,10px)!important;}
 }
+/* Final compact-landscape solar badge fit: wrap labels and duration instead of clipping. */
+<style id="dailyhub-weather-solar-badge-fit">
+@media screen and (orientation:landscape) and (max-height:600px) and (max-width:1100px) {
+  html body #weatherCard .dh-weather-astronomy > .weather-sun-item,
+  html body #weatherCard .dh-weather-astronomy > .weather-daylight {
+    overflow:visible!important;min-width:0!important;padding:3px 1px!important;
+  }
+  html body #weatherCard .dh-weather-astronomy .weather-sun-label,
+  html body #weatherCard .dh-weather-astronomy #daylightLabel {
+    max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;
+    gap:2px!important;font-size:clamp(7px,1.8vh,9px)!important;line-height:1.05!important;
+  }
+  html body #weatherCard .dh-weather-astronomy .weather-sun-item strong {
+    max-width:100%!important;white-space:nowrap!important;font-size:clamp(9px,2vh,11px)!important;
+    letter-spacing:-.055em!important;line-height:1.05!important;
+  }
+  html body #weatherCard .dh-weather-astronomy #daylightDurationBadge {
+    max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;
+    text-align:center!important;font-size:clamp(8px,1.8vh,10px)!important;
+    letter-spacing:-.055em!important;line-height:1.05!important;
+  }
+}
+</style>
 </style>
 </body>
 </html>

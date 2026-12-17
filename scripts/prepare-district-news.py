@@ -21,7 +21,7 @@ DISTRICTS = {
     "desn": ("Деснянський", "https://desn.kyivcity.gov.ua/"),
     "dnipro": ("Дніпровський", "https://dnipr.kyivcity.gov.ua/"),
     "obolon": ("Оболонський", "https://obolon.kyivcity.gov.ua/"),
-    "pechersk": ("Печерський", "https://pechersk.kyivcity.gov.ua/"),
+    "pechersk": ("Печерський", "https://pechersk.kyivcity.gov.ua/?mode=news"),
     "podil": ("Подільський", "https://podil.kyivcity.gov.ua/"),
     "svyatoshyn": ("Святошинський", "https://svyat.kyivcity.gov.ua/"),
     "solomianskyi": ("Солом'янський", "https://solom.kyivcity.gov.ua/"),

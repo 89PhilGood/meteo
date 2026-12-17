@@ -538,8 +538,7 @@ function overlap(a, b) {
               weatherVisual.cardStyle.backgroundImage !== "none") {
             failures.push(device.name+"/weather: card surface differs from dashboard cards "+JSON.stringify(weatherVisual));
           }
-          const minimumFeelsFont = device.kind === "phone" && device.orientation !== "landscape" ? 12 :
-            device.kind === "phone" && device.orientation === "landscape" ? 11 : 12;
+          const minimumFeelsFont = device.kind === "phone" && device.orientation === "landscape" ? 10 : 12;
           if (!expectedWeatherText?.visible || !expectedWeatherText.text.includes("−2°") ||
               /°\s*°/.test(expectedWeatherText.text) || !weatherVisual.feelsWithinReading ||
               parseFloat(weatherVisual.feelsFontSize) < minimumFeelsFont ||

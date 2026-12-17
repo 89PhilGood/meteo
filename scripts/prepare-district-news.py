@@ -272,8 +272,15 @@ class TelegramChannelParser(HTMLParser):
             if "tgme_widget_message_text" in classes:
                 self.text_depth = depth
             if tag.lower() == "time" and attrs.get("datetime"):
-                self.current["pubDate"] = attrs["datetime"]
-        self.stack.append((tag.lower(), classes))
+                try:
+                    published = dt.datetime.fromisoformat(attrs["datetime"].replace("Z", "+00:00"))
+                    if published.tzinfo is None:
+                        published = published.replace(tzinfo=ZoneInfo("Europe/Kyiv"))
+                    self.current["pubDate"] = email.utils.format_datetime(published.astimezone(dt.timezone.utc))
+                except ValueError:
+                    self.current["pubDate"] = ""
+        if tag.lower() not in {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}:
+            self.stack.append((tag.lower(), classes))
 
     def handle_data(self, data):
         if self.current is not None and self.text_depth is not None and len(self.stack) >= self.text_depth:
@@ -444,6 +451,7 @@ def self_test():
     telegram_parser = TelegramChannelParser()
     telegram_parser.feed('<div class="tgme_widget_message_wrap"><div class="tgme_widget_message"><div class="tgme_widget_message_text">Офіційне повідомлення Печерської РДА про важливу подію</div><time datetime="2026-12-17T12:03:00+02:00"></time></div></div>')
     assert len(telegram_parser.items) == 1 and telegram_parser.items[0]["title"].startswith("Офіційне повідомлення"), telegram_parser.items
+    assert email.utils.parsedate_to_datetime(telegram_parser.items[0]["pubDate"]) == dt.datetime(2026, 12, 17, 10, 3, tzinfo=dt.timezone.utc), telegram_parser.items
     article_date = parse_article_date("<p>Опубліковано 17 грудня 2026 року о 12:03</p>")
     assert article_date == dt.datetime(2026, 12, 17, 10, 3, tzinfo=dt.timezone.utc), article_date
     now = dt.datetime(2026, 12, 17, 12, 0, tzinfo=dt.timezone.utc)

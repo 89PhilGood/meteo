@@ -399,6 +399,19 @@ def fetch_district(key, name, homepage):
                                     known.add(key_title)
                         except Exception as exc:
                             errors.append(f"official timeline reader: {exc}")
+                    # The Pechersk RDA also publishes through its verified
+                    # Telegram channel. Treat it as a supplemental source when
+                    # indexed media coverage is sparse, not only as last resort.
+                    if key == "pechersk" and len(combined) < 3:
+                        try:
+                            telegram_items = fetch_official_telegram_channel("pechersk_rda", name)
+                            for item in telegram_items:
+                                key_title = normalize_title(item["title"])
+                                if key_title and key_title not in known:
+                                    combined.append(item)
+                                    known.add(key_title)
+                        except Exception as exc:
+                            errors.append(f"official Telegram channel: {exc}")
                     combined.sort(key=lambda item: email.utils.parsedate_to_datetime(item["pubDate"]), reverse=True)
                     fresh = combined[:12]
                     print(f"{name}: sparse-feed enrichment: {len(fresh)} total fresh headlines")

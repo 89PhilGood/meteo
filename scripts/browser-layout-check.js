@@ -110,6 +110,10 @@ function overlap(a, b) {
           const url = route.request().url();
           if (url.startsWith(base)) return route.continue();
           if (url.startsWith("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange")) {
+            const isFallback=url.includes("/exchangenew?");
+            if(device.name==="desktop-laptop"&&!isFallback&&!url.includes("?date=")){
+              return route.fulfill({status:503,contentType:"text/plain",body:"Simulated primary NBU outage"});
+            }
             const fixture = [
               {cc:"USD",rate:42.10,exchangedate:"17.12.2026",txt:"Долар США"},
               {cc:"EUR",rate:49.25,exchangedate:"17.12.2026",txt:"Євро"}
@@ -509,6 +513,9 @@ function overlap(a, b) {
               const eur = document.getElementById("eurRate")?.textContent || "";
               return /42\.10/.test(usd) && /49\.25/.test(eur);
             }, {timeout:5000});
+            const source=await page.locator("#usdNote").getAttribute("data-source");
+            if(device.name==="desktop-laptop"&&source!=="fallback")failures.push(device.name+"/"+marketView+": fallback API was not used after simulated primary outage (source="+source+")");
+            if(device.name!=="desktop-laptop"&&source!=="primary")failures.push(device.name+"/"+marketView+": primary API should be used in the normal success case (source="+source+")");
           } catch (_) {
             const values = await page.evaluate(() => ({
               usd:document.getElementById("usdRate")?.textContent || "",

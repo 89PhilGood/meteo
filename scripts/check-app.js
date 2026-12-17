@@ -213,7 +213,6 @@ assert(appleTouchIcon.readUInt32BE(16) === 180 && appleTouchIcon.readUInt32BE(20
 const serviceWorker = fs.readFileSync("service-worker.js", "utf8");
 assert(/dailyhub-philgood-shell-v22/.test(serviceWorker), "Service worker cache version was not updated");
 assert(/fuel-prices\|kyiv-news\|kyiv-district-news/.test(serviceWorker) && /dataRequest/.test(serviceWorker), "Offline data cache must include city and district news snapshots");
-assert(/\/(fuel-prices|kyiv-news|kyiv-district-news)\.json$/.test(serviceWorker), "Offline data cache must include city and district news snapshots");
 assert(/key\.startsWith\("dailyhub-philgood-shell-"\)/.test(serviceWorker), "Service worker cleanup must be limited to the DailyHub cache namespace");
 assert(/\["meteo-shell-v16", "meteo-shell-v17", "meteo-shell-v18"\]\.includes\(key\)/.test(serviceWorker), "Legacy cleanup must target only known DailyHub cache versions");
 assert(!/key\.startsWith\("meteo-shell-"\)/.test(serviceWorker), "Service worker must not delete unrelated origin-wide caches");

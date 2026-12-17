@@ -281,17 +281,17 @@ jobs:
               file.write(html)
           print("Stamped DailyHub build:", os.environ["BUILD_ID"][:12])
           PY
-      - name: Build Safari 12 compatible application
-        run: npm run build:legacy
-
       - name: Install Chromium for responsive layout tests
         run: npx playwright install chromium firefox webkit
 
       - name: Render updated PG favicon assets
         run: node scripts/render-icons.js
 
-      - name: Run application regression checks
+      - name: Run application regression checks against original source
         run: npm test
+
+      - name: Build Safari 12 compatible application
+        run: npm run build:legacy
 
       - name: Verify responsive layouts on phones, tablets and desktops
         run: npm run test:layout

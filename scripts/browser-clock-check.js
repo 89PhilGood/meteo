@@ -75,6 +75,10 @@ const expected = {
           let saved = {};
           try { saved = JSON.parse(localStorage.getItem("meteoBentoSettings") || "{}"); } catch (_) {}
           localStorage.setItem("meteoBentoSettings", JSON.stringify({ ...saved, clockStyle, marketView: "rates", lang: "ru" }));
+          if (!sessionStorage.getItem("__dailyhubAlarmTestSeeded")) {
+            localStorage.setItem("meteoAlarm", JSON.stringify({ enabled: true, time: "07:35", sound: "classic" }));
+            sessionStorage.setItem("__dailyhubAlarmTestSeeded", "1");
+          }
           window.__dailyhubClockBarRafRequests=0;
           window.__dailyhubAnalogRafRequests=0;
           const nativeRaf=window.requestAnimationFrame.bind(window);
@@ -109,6 +113,8 @@ const expected = {
           const timeBlockRect = timeBlock.getBoundingClientRect();
           return {
             clockStyle: document.documentElement.dataset.clockStyle,
+            alarmIndicator: visible("#alarmIndicator"),
+            alarmIndicatorText: document.getElementById("alarmIndicatorTime")?.textContent || "",
             card: rect(card),
             cardScrollWidth: card.scrollWidth,
             cardClientWidth: card.clientWidth,
@@ -128,6 +134,8 @@ const expected = {
           };
         });
         const want = expected[style];
+        if (!layout.alarmIndicator) failures.push(device.name + "/" + style + ": enabled alarm indicator is hidden");
+        if (layout.alarmIndicatorText !== "07:35") failures.push(device.name + "/" + style + ": alarm indicator time mismatch (" + layout.alarmIndicatorText + ")");
         for (const key of ["time", "flip", "analog", "split", "bar"]) {
           if (layout[key] !== want[key]) failures.push(device.name + "/" + style + ": unexpected visibility for " + key + " " + JSON.stringify(layout));
         }
@@ -315,8 +323,19 @@ const expected = {
         const file = path.join(screenshotDir, "clock-" + device.name + "-" + style + ".png");
         await page.screenshot({ path: file, fullPage: true });
         screenshots++;
+        await page.evaluate(() => localStorage.setItem("meteoAlarm", JSON.stringify({ enabled: false, time: "07:35", sound: "classic" })));
+        await page.reload({ waitUntil: "domcontentloaded", timeout: 20000 });
+        await page.waitForTimeout(350);
+        const disabledIndicatorVisible = await page.evaluate(() => {
+          const element = document.getElementById("alarmIndicator");
+          if (!element) return true;
+          const style = getComputedStyle(element);
+          return !element.hidden && style.display !== "none" && style.visibility !== "hidden" && element.getClientRects().length > 0;
+        });
+        if (disabledIndicatorVisible) failures.push(device.name + "/" + style + ": alarm indicator remains visible when alarm is disabled");
+        if (pageErrors.length) failures.push(device.name + "/" + style + ": JavaScript errors after alarm state reload " + pageErrors.join(" | "));
         await context.close();
-        console.log("PASS", device.name, style, JSON.stringify({ width: layout.card.width, height: layout.card.height, bar: layout.bar, analog: layout.analog }));
+        console.log("PASS", device.name, style, JSON.stringify({ width: layout.card.width, height: layout.card.height, bar: layout.bar, analog: layout.analog, alarmTime: layout.alarmIndicatorText, alarmHiddenWhenDisabled: !disabledIndicatorVisible }));
       }
     }
   } finally {

@@ -106,9 +106,43 @@ function overlap(a, b) {
           try { saved = JSON.parse(localStorage.getItem("meteoBentoSettings") || "{}"); } catch (_) {}
           localStorage.setItem("meteoBentoSettings", JSON.stringify({ ...saved, marketView: view }));
         }, marketView);
-        await page.route("**/*", route => {
+        await page.route("**/*", async route => {
           const url = route.request().url();
           if (url.startsWith(base)) return route.continue();
+          if (url.startsWith("https://api.open-meteo.com/v1/forecast")) {
+            const start = new Date();
+            start.setHours(0, 0, 0, 0);
+            const dates = Array.from({length:5}, (_, i) => {
+              const day = new Date(start);
+              day.setDate(day.getDate() + i);
+              return day.getFullYear() + "-" + String(day.getMonth()+1).padStart(2,"0") + "-" + String(day.getDate()).padStart(2,"0");
+            });
+            const now = new Date();
+            const hour = String(now.getHours()).padStart(2,"0");
+            const fixture = {
+              current: {
+                time: dates[0] + "T" + hour + ":00",
+                temperature_2m: 6, apparent_temperature: -2,
+                relative_humidity_2m: 78, wind_speed_10m: 12,
+                wind_direction_10m: 45, pressure_msl: 1015,
+                precipitation: 0, weather_code: 3, is_day: 1
+              },
+              hourly: {
+                time: [dates[0] + "T" + hour + ":00", dates[0] + "T" + String((now.getHours()+1)%24).padStart(2,"0") + ":00"],
+                temperature_2m: [6, 5], apparent_temperature: [-2, -3],
+                precipitation_probability: [10, 15], weather_code: [3, 3]
+              },
+              daily: {
+                time: dates,
+                sunrise: dates.map(() => "2026-12-17T07:45"),
+                sunset: dates.map(() => "2026-12-17T15:55"),
+                temperature_2m_max: [7, 6, 5, 4, 6],
+                temperature_2m_min: [1, 0, -1, -2, 0],
+                weather_code: [3, 2, 61, 71, 1]
+              }
+            };
+            return route.fulfill({status:200, contentType:"application/json", body:JSON.stringify(fixture)});
+          }
           return route.abort();
         });
 

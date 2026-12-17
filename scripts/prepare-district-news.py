@@ -25,7 +25,7 @@ DISTRICTS = {
     "solomianskyi": ("Солом'янський", "https://solom.kyivcity.gov.ua/"),
     "shevchenkivskyi": ("Шевченківський", "https://shev.kyivcity.gov.ua/"),
 }
-MAX_AGE = dt.timedelta(hours=48)
+MAX_AGE = dt.timedelta(days=7)
 FUTURE_TOLERANCE = dt.timedelta(hours=1)
 
 
@@ -119,7 +119,7 @@ def self_test():
     assert len(DISTRICTS) == 10, "Expected all ten Kyiv districts"
     now = dt.datetime(2026, 12, 17, 12, 0, tzinfo=dt.timezone.utc)
     fresh = email.utils.format_datetime(now - dt.timedelta(hours=2))
-    old = email.utils.format_datetime(now - dt.timedelta(days=4))
+    old = email.utils.format_datetime(now - dt.timedelta(days=9))
     future = email.utils.format_datetime(now + dt.timedelta(hours=3))
     items = [
         {"title": "У Деснянському районі ремонтують важливу ділянку дороги", "pubDate": fresh},

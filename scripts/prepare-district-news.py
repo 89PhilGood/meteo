@@ -271,6 +271,44 @@ def fetch_district(key, name, homepage):
                 if len(fresh) < 3:
                     combined = list(fresh)
                     known = {normalize_title(item["title"]) for item in combined}
+                    # Broaden sparse feeds beyond the district website domain.
+                    # Keep only headlines that explicitly identify this district.
+                    district_stems = {
+                        "holosiiv": ("голосіїв", "голосеев"),
+                        "darn": ("дарницьк", "дарниц"),
+                        "desn": ("деснян", "троєщин", "троещин"),
+                        "dnipro": ("дніпровськ", "днепровск"),
+                        "obolon": ("оболон",),
+                        "pechersk": ("печерськ", "печерск"),
+                        "podil": ("подільськ", "подольск", "поділ", "подол"),
+                        "svyatoshyn": ("святошин",),
+                        "solomianskyi": ("солом'ян", "соломян", "соломен"),
+                        "shevchenkivskyi": ("шевченківськ", "шевченковск"),
+                    }
+                    stems = district_stems.get(key, ())
+                    district_query = urllib.parse.urlencode({
+                        "q": f'"{name} район" Київ', "hl": "uk", "gl": "UA", "ceid": "UA:uk"
+                    })
+                    try:
+                        broad_request = urllib.request.Request(
+                            "https://news.google.com/rss/search?" + district_query,
+                            headers={"User-Agent": "Mozilla/5.0 (compatible; DailyHub/1.0)",
+                                     "Accept": "application/rss+xml, application/xml, text/xml"},
+                        )
+                        with urllib.request.urlopen(broad_request, timeout=20) as response:
+                            broad_raw = response.read(4 * 1024 * 1024 + 1)
+                        broad_items = filter_items(parse_items(broad_raw))
+                        for item in broad_items:
+                            title_folded = item["title"].casefold()
+                            if stems and any(stem in title_folded for stem in stems):
+                                title_key = normalize_title(item["title"])
+                                if title_key and title_key not in known:
+                                    combined.append(item)
+                                    known.add(title_key)
+                        if len(combined) > len(fresh):
+                            print(f"{name}: district-keyword Google News enrichment: {len(combined)} total fresh headlines")
+                    except Exception as exc:
+                        errors.append(f"Google News district keyword search: {exc}")
                     try:
                         official_items = fetch_official_homepage(homepage, name)
                         for item in official_items:

@@ -14725,3 +14725,36 @@ html body #weatherCard .dh-wf-empty {grid-column:1/-1!important;display:block!im
   }
 }
 </style>
+
+
+<style id="dailyhub-iphone-landscape-weather-readable-v2">
+/* iPhone landscape: enlarge the forecast and supporting labels without changing card geometry. */
+@media screen and (orientation:landscape) and (max-height:600px) and (max-width:900px) {
+  html.device-mobile body #weatherCard .weather-condition {
+    font-size:12px!important;line-height:1.15!important;
+  }
+  html.device-mobile body #weatherCard .dh-weather-feels {
+    font-size:13px!important;line-height:1.2!important;min-height:16px!important;
+  }
+  html.device-mobile body #weatherCard .dh-weather-astronomy .weather-sun-label,
+  html.device-mobile body #weatherCard .dh-weather-astronomy #daylightLabel {
+    font-size:9px!important;line-height:1.1!important;
+  }
+  html.device-mobile body #weatherCard .dh-weather-astronomy .weather-sun-item strong,
+  html.device-mobile body #weatherCard .dh-weather-astronomy #daylightDurationBadge {
+    font-size:11px!important;line-height:1.1!important;
+  }
+  html.device-mobile body #weatherCard .dh-weather-forecast .dh-wf-day > span {
+    font-size:11px!important;line-height:1.15!important;
+  }
+  html.device-mobile body #weatherCard .dh-weather-forecast .dh-wf-day > strong {
+    font-size:13px!important;line-height:1.15!important;
+  }
+  html.device-mobile body #weatherCard .dh-weather-forecast .dh-wf-day > strong small {
+    font-size:10px!important;
+  }
+  html.device-mobile body #weatherCard .dh-weather-forecast .dh-wf-day > b {
+    width:27px!important;height:27px!important;
+  }
+}
+</style>

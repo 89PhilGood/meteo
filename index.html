@@ -9010,17 +9010,18 @@ html body #weatherCard .dh-weather-feels {
        const districtKeys=cfg.district==="all"?Object.keys(districts):[cfg.district];
        districtKeys.forEach(key=>{
         const district=districts[key];if(!district||!Array.isArray(district.items))return;
-        district.items.forEach(item=>districtItems.push({title:cfg.district==="all"?(district.name+": "+item.title):item.title,pubDate:item.pubDate||""}));
+        district.items.forEach(item=>districtItems.push({title:cfg.district==="all"?(district.name+": "+item.title):item.title,dedupeKey:item.title,pubDate:item.pubDate||""}));
        });
       }
      }catch(districtError){}
     }
     if(requestId!==newsRequestId)return;
+    districtItems.sort((a,b)=>Date.parse(b.pubDate)-Date.parse(a.pubDate));
     const now=Date.now(),seen=new Set(),combined=[];
     results.concat(districtItems.length?[{status:"fulfilled",items:districtItems}]:[]).forEach(result=>{
      if(result.status!=="fulfilled")return;
      result.items.forEach(item=>{
-      const title=String(item.title||"").replace(/\s+/g," ").trim(),key=newsTitleKey(title);
+      const title=String(item.title||"").replace(/\s+/g," ").trim(),key=newsTitleKey(item.dedupeKey||title);
       if(title.length<18||!key||seen.has(key))return;
       const published=Date.parse(item.pubDate);
       if(!Number.isFinite(published)||published>now+60*60*1000||now-published>48*60*60*1000)return;

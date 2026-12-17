@@ -10,7 +10,14 @@ const ENDPOINTS = [
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage();
-    await page.goto(SITE, { waitUntil: "domcontentloaded", timeout: 30000 });
+    page.on("framenavigated", (frame) => {
+      if (frame === page.mainFrame()) console.log("[NBU LIVE] page origin ready:", frame.url());
+    });
+    await page.goto(SITE, { waitUntil: "load", timeout: 30000 });
+    // GitHub Pages may complete a canonical redirect after DOMContentLoaded.
+    // Wait for the final document to settle before running cross-origin fetches.
+    await page.waitForLoadState("load");
+    await page.waitForTimeout(750);
     const results = await page.evaluate(async (endpoints) => {
       const output = [];
       for (const [name, url] of endpoints) {

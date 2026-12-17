@@ -9013,7 +9013,7 @@ html body #weatherCard .dh-weather-feels {
       const districtKeys=cfg.district==="all"?Object.keys(districts):[cfg.district];
       districtKeys.forEach(key=>{
        const district=districts[key];if(!district||!Array.isArray(district.items))return;
-       (cfg.district==="all"?district.items.slice(0,3):district.items).forEach(item=>districtItems.push({title:cfg.district==="all"?(district.name+": "+item.title):item.title,dedupeKey:item.title,pubDate:item.pubDate||""}));
+       (cfg.district==="all"?district.items.slice(0,3):district.items).forEach(item=>districtItems.push({title:cfg.district==="all"?(district.name+": "+item.title):item.title,dedupeKey:item.title,pubDate:item.pubDate||"",districtNews:true}));
       });
      }
     }catch(districtError){}
@@ -9026,7 +9026,8 @@ html body #weatherCard .dh-weather-feels {
       const title=String(item.title||"").replace(/\s+/g," ").trim(),key=newsTitleKey(item.dedupeKey||title);
       if(title.length<18||!key||seen.has(key))return;
       const published=Date.parse(item.pubDate);
-      if(!Number.isFinite(published)||published>now+60*60*1000||now-published>48*60*60*1000)return;
+      const maxAge=item.districtNews?7*24*60*60*1000:48*60*60*1000;
+      if(!Number.isFinite(published)||published>now+60*60*1000||now-published>maxAge)return;
       seen.add(key);combined.push({title,published});
      });
     });

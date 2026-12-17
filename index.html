@@ -7776,22 +7776,32 @@ html body #weatherCard .dh-weather-feels {
       }
 
       async function fetchNbuRates() {
-        let list=null,usedCache=false;
-        try{
-          const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
+        let list=null,usedCache=false,usedFallback=false;
+        const hasRequiredRates=(rows)=>Array.isArray(rows)&&["USD","EUR"].every(code=>rows.some(item=>item&&item.cc===code&&Number.isFinite(item.rate)&&item.rate>0));
+        const requestNbuList=async(url)=>{
+          const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
           try{
-            const resp=await fetch("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json",{cache:"no-store",signal:controller.signal});
-            if(!resp.ok)throw new Error("NBU HTTP "+resp.status);
-            list=await resp.json();
-            if(!Array.isArray(list))throw new Error("NBU bad format");
-            if(!list.some(item=>item&&item.cc==="USD"&&Number.isFinite(item.rate)&&item.rate>0)||!list.some(item=>item&&item.cc==="EUR"&&Number.isFinite(item.rate)&&item.rate>0))throw new Error("NBU response is missing valid USD/EUR rates");
-          }finally{clearTimeout(timeout)}
-          try{localStorage.setItem("meteoNbuRatesCache",JSON.stringify({savedAt:Date.now(),list}))}catch(e){}
-        }catch(error){
-          let cached=null;try{cached=JSON.parse(localStorage.getItem("meteoNbuRatesCache")||"null")}catch(e){}
-          if(cached&&Array.isArray(cached.list)&&cached.list.some(item=>item&&item.cc==="USD"&&Number.isFinite(item.rate)&&item.rate>0)&&cached.list.some(item=>item&&item.cc==="EUR"&&Number.isFinite(item.rate)&&item.rate>0)&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<72*60*60*1000){list=cached.list;usedCache=true;}
-          else throw error;
-        }
+            const response=await fetch(url,{cache:"no-store",signal:controller.signal});
+            if(!response.ok)throw new Error("NBU HTTP "+response.status);
+            const rows=await response.json();
+            if(!hasRequiredRates(rows))throw new Error("NBU response has invalid or missing USD/EUR rates");
+            return rows;
+          }finally{clearTimeout(timeout);}
+        };
+        try{
+          try{list=await requestNbuList("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json");}
+          catch(primaryError){
+            try{
+              list=await requestNbuList("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchangenew?json");
+              usedFallback=true;
+            }catch(fallbackError){
+              let cached=null;try{cached=JSON.parse(localStorage.getItem("meteoNbuRatesCache")||"null")}catch(e){}
+              if(cached&&hasRequiredRates(cached.list)&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<72*60*60*1000){list=cached.list;usedCache=true;}
+              else throw new Error("NBU primary and fallback APIs failed: "+String(fallbackError&&fallbackError.message||primaryError&&primaryError.message||"unknown error"));
+            }
+          }
+          if(!usedCache)try{localStorage.setItem("meteoNbuRatesCache",JSON.stringify({savedAt:Date.now(),list}))}catch(e){}
+        }catch(error){throw error;}
 
         const usd = list.find((item) => item && item.cc === "USD");
         const eur = list.find((item) => item && item.cc === "EUR");
@@ -7820,9 +7830,10 @@ html body #weatherCard .dh-weather-feels {
         const setRateNote = (id,dateText) => {
           const el=document.getElementById(id);
           if(!el)return;
-          const cachedPrefix=usedCache?(en?"Cached • ":ru?"Кэш • ":"Кеш • "):"";
-          el.textContent=cachedPrefix+rateNote(dateText);
+          const sourcePrefix=usedCache?(en?"Cached • ":ru?"Кэш • ":"Кеш • "):usedFallback?(en?"Backup NBU • ":ru?"Резерв НБУ • ":"Резерв НБУ • "):"";
+          el.textContent=sourcePrefix+rateNote(dateText);
           el.dataset.cached=usedCache?"true":"false";
+          el.dataset.source=usedCache?"cache":usedFallback?"fallback":"primary";
         };
 
         if (usd && typeof usd.rate === "number") {

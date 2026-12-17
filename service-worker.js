@@ -1,4 +1,4 @@
-const CACHE_NAME = "dailyhub-philgood-shell-v21";
+const CACHE_NAME = "dailyhub-philgood-shell-v22";
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
@@ -24,7 +24,7 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
 
-  const dataRequest = url.pathname.endsWith("/fuel-prices.json");
+  const dataRequest = /\/(fuel-prices|kyiv-news|kyiv-district-news)\.json$/.test(url.pathname);
   const appAsset = /\/(manifest\.webmanifest|favicon\.svg|favicon-32\.png|apple-touch-icon\.png|android-icon-192\.png|android-icon-512\.png)$/.test(url.pathname);
   if (appAsset) {
     event.respondWith((async () => {

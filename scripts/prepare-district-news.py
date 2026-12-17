@@ -5,6 +5,7 @@ import email.utils
 import json
 import re
 import sys
+import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -82,32 +83,40 @@ def filter_items(items, now=None):
 
 def fetch_district(key, name, homepage):
     host = urllib.parse.urlparse(homepage).netloc
+    query = urllib.parse.urlencode({
+        "q": f"site:{host}", "hl": "uk", "gl": "UA", "ceid": "UA:uk"
+    })
+    url = "https://news.google.com/rss/search?" + query
     errors = []
-    for url, label in (
-        (urllib.parse.urljoin(homepage, "rss/"), "official RSS"),
-        ("https://news.google.com/rss/search?" + urllib.parse.urlencode({
-            "q": f"site:{host}/news", "hl": "uk", "gl": "UA", "ceid": "UA:uk"
-        }), "Google News"),
-    ):
+    for attempt in range(3):
         try:
             request = urllib.request.Request(url, headers={
                 "User-Agent": "Mozilla/5.0 (compatible; DailyHub/1.0)",
                 "Accept": "application/rss+xml, application/xml, text/xml",
             })
-            with urllib.request.urlopen(request, timeout=25) as response:
+            with urllib.request.urlopen(request, timeout=30) as response:
                 items = parse_items(response.read(4 * 1024 * 1024 + 1))
             fresh = filter_items(items)
             if fresh:
-                print(f"{name}: {label}: {len(fresh)} fresh headlines")
+                print(f"{name}: Google News site search: {len(fresh)} fresh headlines")
+                time.sleep(2)
                 return {"name": name, "url": homepage, "stale": False, "items": fresh}
-            errors.append(f"{label}: no fresh Ukrainian headlines")
+            errors.append("Google News: no fresh Ukrainian headlines")
+            break
         except Exception as exc:
-            errors.append(f"{label}: {exc}")
+            if getattr(exc, "code", None) == 429 and attempt < 2:
+                delay = 3 * (attempt + 1)
+                print(f"{name}: Google News rate-limited; retrying in {delay}s")
+                time.sleep(delay)
+                continue
+            errors.append(f"Google News: {exc}")
+            break
     print(f"WARNING {name}: " + " | ".join(errors))
+    time.sleep(2)
     return {"name": name, "url": homepage, "stale": True, "items": [], "error": " | ".join(errors)[:500]}
 
-
 def self_test():
+    assert len(DISTRICTS) == 10, "Expected all ten Kyiv districts"
     now = dt.datetime(2026, 12, 17, 12, 0, tzinfo=dt.timezone.utc)
     fresh = email.utils.format_datetime(now - dt.timedelta(hours=2))
     old = email.utils.format_datetime(now - dt.timedelta(days=4))

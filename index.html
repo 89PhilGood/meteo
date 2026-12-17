@@ -14190,4 +14190,22 @@ html:not(.tv-mode) body #fuelCard.market-hidden {display:none!important;}
         height:clamp(70px,14vh,92px)!important;
       }
     }
+
+    /* Match the dashboard card geometry and keep the feels-like line readable. */
+    html body #weatherCard { border-radius:clamp(18px,1.1vw,34px)!important; }
+    html.device-mobile body #weatherCard { border-radius:18px!important; }
+    html.device-tablet body #weatherCard { border-radius:22px!important; }
+    html.device-tv body #weatherCard { border-radius:12px!important; }
+    html.device-mobile.orientation-landscape body #weatherCard { border-radius:16px!important; }
+    html body #weatherCard .dh-weather-feels {
+      display:block!important;visibility:visible!important;opacity:1!important;
+      font-size:12px!important;line-height:1.25!important;min-height:15px!important;
+      white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+      color:var(--text-muted)!important;
+    }
+    @media screen and (orientation:landscape) and (max-height:600px) and (max-width:1100px) {
+      html.device-mobile body #weatherCard .dh-weather-feels {
+        font-size:11px!important;line-height:1.2!important;min-height:13px!important;
+      }
+    }
 </style>

@@ -9038,7 +9038,7 @@ html body #weatherCard .dh-weather-feels {
     if(requestId!==newsRequestId)return;
     let cached=readNewsCache(lang,feed);
     if(cached&&cached.feed===feed&&cached.lang===lang&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<12*60*60*1000){
-     if(applyNewsTitles(cached.titles|| (typeof cached.text==="string"?cached.text.split(" • "):[]),feed)){newsUsingCache=true;}
+     if(applyNewsTitles(cached.titles|| (typeof cached.text==="string"?cached.text.split(" • "):[]),feed+":"+cfg.district)){newsUsingCache=true;}
     }else{
      newsUsingCache=false;
      const fallback=lang==="en"?"News temporarily unavailable":lang==="ru"?"Новости временно недоступны":"Новини тимчасово недоступні";

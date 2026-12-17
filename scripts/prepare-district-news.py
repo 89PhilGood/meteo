@@ -463,7 +463,7 @@ def self_test():
     assert len(link_parser.links) == 1 and link_parser.links[0][0].endswith("/news/test-article")
     telegram_parser = TelegramChannelParser()
     telegram_parser.feed('<div class="tgme_widget_message_wrap"><div class="tgme_widget_message"><div class="tgme_widget_message_text">Офіційне   повідомлення Печерської РДА про важливу подію</div><time datetime="2026-12-17T12:03:00+02:00"></time></div></div>')
-    assert len(telegram_parser.items) == 1 and telegram_parser.items[0]["title"].startswith("Офіційне повідомлення"), telegram_parser.items
+    assert len(telegram_parser.items) == 1 and telegram_parser.items[0]["title"].startswith("Офіційне повідомлення") and "  " not in telegram_parser.items[0]["title"], telegram_parser.items
     assert email.utils.parsedate_to_datetime(telegram_parser.items[0]["pubDate"]) == dt.datetime(2026, 12, 17, 10, 3, tzinfo=dt.timezone.utc), telegram_parser.items
     article_date = parse_article_date("<p>Опубліковано 17 грудня 2026 року о 12:03</p>")
     assert article_date == dt.datetime(2026, 12, 17, 10, 3, tzinfo=dt.timezone.utc), article_date

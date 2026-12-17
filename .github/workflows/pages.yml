@@ -214,7 +214,7 @@ jobs:
           filtered = []
           seen = set()
           for item in items:
-              title = re.sub(r"\\s+", " ", str(item.get("title") or "")).strip()
+              title = re.sub(r"\s+", " ", str(item.get("title") or "")).strip()
               raw_date = str(item.get("pubDate") or "").strip()
               try:
                   published = email.utils.parsedate_to_datetime(raw_date)
@@ -229,7 +229,7 @@ jobs:
               cyrillic = re.findall(r"[А-Яа-яІіЇїЄєҐґ]", title)
               if not letters or len(cyrillic) / len(letters) < 0.45:
                   continue
-              title = re.sub(r"\\s*\\|\\s*Kyiv\\. Highlights of the week.*$", "", title, flags=re.IGNORECASE).strip()
+              title = re.sub(r"\s*\|\s*Kyiv\. Highlights of the week.*$", "", title, flags=re.IGNORECASE).strip()
               for suffix in publisher_suffixes:
                   ending = " - " + suffix
                   if title.endswith(ending):
@@ -273,7 +273,7 @@ jobs:
           path = "index.html"
           with open(path, encoding="utf-8") as file:
               html = file.read()
-          pattern = r'(<meta\\s+name=["\\']meteo-build["\\']\\s+content=["\\'])[^"\\']+(["\\']\\s*/?>)'
+          pattern = r'(<meta\s+name=["\']meteo-build["\']\s+content=["\'])[^"\']+(["\']\s*/?>)'
           html, count = re.subn(pattern, lambda match: match.group(1) + os.environ["BUILD_ID"][:12] + match.group(2), html, count=1, flags=re.IGNORECASE)
           if count != 1:
               raise SystemExit("Could not stamp meteo-build metadata")

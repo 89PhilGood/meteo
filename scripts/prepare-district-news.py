@@ -200,6 +200,54 @@ def fetch_official_homepage(homepage, name):
     return fresh
 
 
+def fetch_official_reader(homepage, name):
+    """Read the official timeline through Jina Reader when CI is blocked by the origin."""
+    host = urllib.parse.urlparse(homepage).netloc.lower()
+    timeline_url = urllib.parse.urljoin(homepage, "timeline")
+    reader_url = "https://r.jina.ai/" + timeline_url
+    request = urllib.request.Request(reader_url, headers={
+        "User-Agent": "Mozilla/5.0 (compatible; DailyHub/1.0)",
+        "Accept": "text/plain",
+    })
+    with urllib.request.urlopen(request, timeout=35) as response:
+        raw = response.read(2 * 1024 * 1024 + 1)
+    if len(raw) > 2 * 1024 * 1024:
+        raise ValueError("Official timeline reader response exceeds 2 MiB")
+    markdown = raw.decode("utf-8", errors="replace")
+    links = re.findall(r"\\[([^\\]]{18,300})\\]\\((https?://[^)]+)\\)", markdown)
+    result, seen = [], set()
+    for title, article_url in links:
+        parsed = urllib.parse.urlparse(article_url)
+        if parsed.netloc.lower() != host or not re.search(r"/news/[^/?#]+", parsed.path):
+            continue
+        article_url = urllib.parse.urlunparse((parsed.scheme, parsed.netloc, parsed.path, "", "", ""))
+        if article_url in seen:
+            continue
+        seen.add(article_url)
+        try:
+            article_reader = "https://r.jina.ai/" + article_url
+            article_request = urllib.request.Request(article_reader, headers={
+                "User-Agent": "Mozilla/5.0 (compatible; DailyHub/1.0)",
+                "Accept": "text/plain",
+            })
+            with urllib.request.urlopen(article_request, timeout=25) as response:
+                article_raw = response.read(1024 * 1024 + 1)
+            if len(article_raw) > 1024 * 1024:
+                continue
+            published = parse_article_date(article_raw.decode("utf-8", errors="replace"))
+            if published:
+                result.append({"title": re.sub(r"\\s+", " ", title).strip(),
+                               "pubDate": email.utils.format_datetime(published)})
+        except Exception:
+            continue
+        if len(result) >= 12:
+            break
+        time.sleep(0.2)
+    fresh = filter_items(result)
+    if fresh:
+        print(f"{name}: official timeline reader fallback: {len(fresh)} fresh headlines")
+    return fresh
+
 def fetch_district(key, name, homepage):
     host = urllib.parse.urlparse(homepage).netloc
     query = urllib.parse.urlencode({
@@ -238,6 +286,14 @@ def fetch_district(key, name, homepage):
         errors.append("official homepage: no fresh news")
     except Exception as exc:
         errors.append(f"official homepage: {exc}")
+    try:
+        reader_items = fetch_official_reader(homepage, name)
+        if reader_items:
+            time.sleep(4)
+            return {"name": name, "url": homepage, "stale": False, "items": reader_items}
+        errors.append("official timeline reader: no fresh news")
+    except Exception as exc:
+        errors.append(f"official timeline reader: {exc}")
     print(f"WARNING {name}: " + " | ".join(errors))
     time.sleep(4)
     return {"name": name, "url": homepage, "stale": True, "items": [], "error": " | ".join(errors)[:500]}

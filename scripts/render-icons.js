@@ -32,7 +32,18 @@ const path = require("path");
           + " (" + actualWidth + "x" + actualHeight + ")");
       }
     }
-    console.log("Rendered matching DailyHub favicon, iOS touch icon and Android launcher icon from favicon.svg.");
+    // Android TV launchers display the 16:9 banner, not the square launcher icon.
+    const bannerPage = await browser.newPage({ viewport: { width: 320, height: 180 }, deviceScaleFactor: 1 });
+    await bannerPage.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;width:320px;height:180px;overflow:hidden;background:linear-gradient(135deg,#171719,#05070d 55%,#101a2d);display:flex;align-items:center;gap:18px;padding:14px 22px;box-sizing:border-box;color:#f2dfb7;font-family:Arial,sans-serif"><img src="data:image/svg+xml;base64,${svg}" style="width:142px;height:142px;object-fit:contain;flex:none"/><div style="min-width:0"><div style="font-size:31px;font-weight:700;letter-spacing:-1px;color:#fff">DailyHub</div><div style="font-size:15px;letter-spacing:1.5px;color:#ffcf45;margin-top:5px">BY PHILGOOD</div><div style="height:3px;width:130px;background:#f5b82e;margin-top:13px;border-radius:2px"></div></div></body></html>`);
+    await bannerPage.locator("img").evaluate(image => image.decode());
+    const bannerPath = "android-tv/app/src/main/res/drawable-nodpi/tv_banner_brand.png";
+    await bannerPage.screenshot({ path: bannerPath, type: "png" });
+    const banner = fs.readFileSync(bannerPath);
+    if (banner.length < 500 || banner.readUInt32BE(16) !== 320 || banner.readUInt32BE(20) !== 180) {
+      throw new Error("Generated Android TV banner is invalid or has incorrect dimensions.");
+    }
+    await bannerPage.close();
+    console.log("Rendered matching DailyHub favicon, iOS touch icon, Android launcher icon and branded Android TV banner from favicon.svg.");
   } finally {
     await browser.close();
   }

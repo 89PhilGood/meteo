@@ -590,13 +590,15 @@ function overlap(a, b) {
             // highlight. The TV layout test deliberately assigns initial focus,
             // which adds a yellow border/shadow to the focused peer card.
             const activeElement=document.activeElement;
-            const activeCard=[peer,calendar].includes(activeElement)?activeElement:null;
-            // Removing the helper class is not enough: :focus-visible still paints
-            // the remote-focus ring. Temporarily blur the focused peer while reading
-            // its base surface, then restore focus without changing app state.
-            if(activeCard) activeCard.blur();
+            const activeCard=[peer,calendar].find(element=>element &&
+              (element===activeElement || element.contains(activeElement))) || null;
+            // TV navigation focuses a control inside the card, not the card itself.
+            // Blur that actual control so :focus-visible cannot contaminate the
+            // base border comparison, then restore the exact focused element.
+            const restoreFocus=activeCard && activeElement && activeElement!==document.body ? activeElement : null;
+            if(restoreFocus) restoreFocus.blur();
             const cardStyle=card?style(card):null, peerStyle=peer?style(peer):null, calendarStyle=calendar?style(calendar):null;
-            if(activeCard) activeCard.focus({preventScroll:true});
+            if(restoreFocus && restoreFocus.isConnected) restoreFocus.focus({preventScroll:true});
             return {cardStyle,peerStyle,calendarStyle,parts,sections,sectionOverlaps,partOverlaps,
               feelsWithinReading:!!(feels&&readingRect&&rect(feels).left>=readingRect.left-1&&rect(feels).right<=readingRect.right+1&&
                 rect(feels).top>=readingRect.top-1&&rect(feels).bottom<=readingRect.bottom+1),

@@ -12406,7 +12406,8 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
 (function(){
   if(!document.documentElement.classList.contains("tv-mode"))return;
   var focusSelector='button:not([disabled]),a[href],input:not([type="hidden"]):not([disabled]),select:not([disabled]),textarea:not([disabled]),[role="button"],[tabindex]:not([tabindex="-1"])';
-  var calendarMode=false;\n  var selectMenuActive=false;
+  var calendarMode=false;
+  var selectMenuActive=false;
   function visible(el){
     if(!el||el.disabled||el.getAttribute("aria-hidden")==="true")return false;
     var r=el.getBoundingClientRect(),cs=getComputedStyle(el);

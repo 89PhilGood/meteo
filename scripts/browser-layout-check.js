@@ -586,7 +586,13 @@ function overlap(a, b) {
               const r=rect(element);
               return {text:element.textContent.trim(),width:r.width,scrollWidth:element.scrollWidth,clientWidth:element.clientWidth};
             });
+            // Compare the base card surface, not the temporary TV remote-focus
+            // highlight. The TV layout test deliberately assigns initial focus,
+            // which adds a yellow border/shadow to the focused peer card.
+            const focusedCards=[peer,calendar].filter(element=>element?.classList.contains("tv-card-focused"));
+            focusedCards.forEach(element=>element.classList.remove("tv-card-focused"));
             const cardStyle=card?style(card):null, peerStyle=peer?style(peer):null, calendarStyle=calendar?style(calendar):null;
+            focusedCards.forEach(element=>element.classList.add("tv-card-focused"));
             return {cardStyle,peerStyle,calendarStyle,parts,sections,sectionOverlaps,partOverlaps,
               feelsWithinReading:!!(feels&&readingRect&&rect(feels).left>=readingRect.left-1&&rect(feels).right<=readingRect.right+1&&
                 rect(feels).top>=readingRect.top-1&&rect(feels).bottom<=readingRect.bottom+1),

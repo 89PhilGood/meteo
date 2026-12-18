@@ -12476,7 +12476,7 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
     if(box&&box.scrollHeight>box.clientHeight+4&&(dir==="down"||dir==="up")){
       var amount=Math.max(180,Math.round(box.clientHeight*.68))*(dir==="down"?1:-1);
       var before=box.scrollTop;box.scrollBy({top:amount,behavior:"smooth"});
-      if(box.scrollTop!==before)return true;
+      if(box.scrollTop!==before||((dir==="down"&&box.scrollTop+box.clientHeight<box.scrollHeight)||(dir==="up"&&box.scrollTop>0)))return true;
       var visibleNext=candidates().find(function(el){var r=el.getBoundingClientRect(),b=box.getBoundingClientRect();return r.top>=b.top-2&&r.bottom<=b.bottom+2;});
       if(visibleNext){visibleNext.focus({preventScroll:true});return true;}
     }
@@ -13460,7 +13460,7 @@ html.tv-mode #globalSettings .settings-sheet{
   border-radius:24px!important;
 }
 html.tv-mode #globalSettings .settings-top{
-  top:calc(clamp(22px,2vw,42px) * -1)!important;
+  top:-42px!important;
   padding:14px 0 20px!important;
 }
 html.tv-mode #globalSettings h3{font-size:clamp(20px,1.35vw,30px)!important;margin:24px 0 12px!important}

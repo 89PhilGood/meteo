@@ -12406,6 +12406,7 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
 (function(){
   if(!document.documentElement.classList.contains("tv-mode"))return;
   var focusSelector='button:not([disabled]),a[href],input:not([type="hidden"]):not([disabled]),select:not([disabled]),textarea:not([disabled]),[role="button"],[tabindex]:not([tabindex="-1"])';
+  var calendarMode=false;
   function visible(el){
     if(!el||el.disabled||el.getAttribute("aria-hidden")==="true")return false;
     var r=el.getBoundingClientRect(),cs=getComputedStyle(el);
@@ -12420,17 +12421,6 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
     if(alarm)return alarm;
     return document.querySelector(".dashboard");
   }
-  function candidates(){
-    var scope=activeScope();
-    if(!scope)return [];
-    var list=Array.prototype.slice.call(scope.querySelectorAll(focusSelector)).filter(visible);
-    if(scope.matches(".dashboard")){
-      Array.prototype.slice.call(scope.querySelectorAll(":scope > .card")).forEach(function(card){
-        if(visible(card)&&!card.hasAttribute("tabindex")){card.setAttribute("tabindex","0");list.unshift(card);}
-      });
-    }
-    return list;
-  }
   function scrollBox(scope){
     var node=scope;
     while(node&&node!==document.body){
@@ -12439,16 +12429,49 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
     }
     return scope;
   }
+  function inScrollViewport(el,box){
+    if(!box||box===document.body)return true;
+    var r=el.getBoundingClientRect(),b=box.getBoundingClientRect();
+    return r.bottom>b.top+8&&r.top<b.bottom-8;
+  }
+  function candidates(){
+    var scope=activeScope();
+    if(!scope)return [];
+    if(scope.matches(".dashboard")){
+      if(calendarMode){
+        return ["calendarPrevMonth","calendarNextMonth"].map(function(id){return document.getElementById(id)}).filter(visible);
+      }
+      return Array.prototype.slice.call(scope.querySelectorAll(":scope > .card")).filter(visible);
+    }
+    var box=scrollBox(scope);
+    return Array.prototype.slice.call(scope.querySelectorAll(focusSelector))
+      .filter(function(el){return visible(el)&&inScrollViewport(el,box);});
+  }
   function focusInitial(){
     var list=candidates();if(!list.length)return false;
-    var current=document.activeElement;if(list.indexOf(current)>=0)return true;
-    var preferred=settingsOpen()?list.find(function(el){return el.id==="closeGlobalSettings";})||list[0]:
-      list.find(function(el){return el.classList&&el.classList.contains("card-clock");})||list[0];
-    preferred.focus({preventScroll:true});return true;
+    var preferred=settingsOpen()
+      ?document.getElementById("gsLang")
+      :document.getElementById("card-clock")||list.find(function(el){return el.classList&&el.classList.contains("card-clock");})||list[0];
+    if(list.indexOf(preferred)<0)preferred=list[0];
+    preferred.focus({preventScroll:true});
+    preferred.scrollIntoView({block:"nearest",inline:"nearest"});
+    return true;
+  }
+  function focusAfterScroll(box,dir,current){
+    requestAnimationFrame(function(){
+      var list=candidates().filter(function(el){return el!==current;});
+      if(!list.length)return;
+      var b=box.getBoundingClientRect();
+      list.sort(function(a,c){
+        var ar=a.getBoundingClientRect(),cr=c.getBoundingClientRect();
+        return dir==="down"?ar.top-cr.top:cr.bottom-ar.bottom;
+      });
+      list[0].focus({preventScroll:true});
+    });
   }
   function move(dir){
     var list=candidates(),current=document.activeElement;
-    if(!list.length)return false;
+    if(!list.length){focusInitial();return true;}
     if(list.indexOf(current)<0){focusInitial();return true;}
     var a=current.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;
     var best=null,scoreBest=Infinity;
@@ -12461,22 +12484,23 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
       else {if(dy>-8)return;p=-dy;sec=Math.abs(dx);}
       var score=p+sec*1.8;if(score<scoreBest){scoreBest=score;best=el;}
     });
-    if(best){best.focus({preventScroll:true});var box=scrollBox(activeScope()),br=best.getBoundingClientRect(),sr=box.getBoundingClientRect();
-      if(br.bottom>sr.bottom-18)box.scrollBy({top:br.bottom-sr.bottom+40,behavior:"smooth"});
-      else if(br.top<sr.top+18)box.scrollBy({top:br.top-sr.top-40,behavior:"smooth"});
+    if(best){
+      best.focus({preventScroll:true});
+      if(!settingsOpen())best.scrollIntoView({block:"nearest",inline:"nearest",behavior:"smooth"});
       return true;
     }
-    var scope=activeScope(),box=scrollBox(scope);
-    if(box&&box.scrollHeight>box.clientHeight+4&&(dir==="down"||dir==="up")){
-      var amount=Math.max(180,Math.round(box.clientHeight*.68))*(dir==="down"?1:-1);
-      var before=box.scrollTop;box.scrollBy({top:amount,behavior:"smooth"});
-      if(box.scrollTop!==before||((dir==="down"&&box.scrollTop+box.clientHeight<box.scrollHeight)||(dir==="up"&&box.scrollTop>0)))return true;
-      var visibleNext=candidates().find(function(el){var r=el.getBoundingClientRect(),b=box.getBoundingClientRect();return r.top>=b.top-2&&r.bottom<=b.bottom+2;});
-      if(visibleNext){visibleNext.focus({preventScroll:true});return true;}
+    if(settingsOpen()&&(dir==="down"||dir==="up")){
+      var box=scrollBox(activeScope());
+      if(!box||box.scrollHeight<=box.clientHeight+4)return true;
+      var before=box.scrollTop;
+      box.scrollBy({top:(dir==="down"?1:-1)*Math.max(160,Math.round(box.clientHeight*.62)),behavior:"auto"});
+      if(box.scrollTop!==before)focusAfterScroll(box,dir,current);
+      return true;
     }
     return false;
   }
   function closeTopModal(){
+    if(calendarMode){calendarMode=false;var card=document.getElementById("calendarCard");if(card)card.focus();return true;}
     if(settingsOpen()){var b=document.getElementById("closeGlobalSettings");if(b)b.click();return true;}
     var weather=document.getElementById("closeWeatherDetails");if(weather&&document.getElementById("weatherDetailsModal")?.classList.contains("open")){weather.click();return true;}
     var alarm=document.querySelector("#alarmModal .close, #alarmModal [data-close]");if(alarm&&document.getElementById("alarmModal")?.classList.contains("open")){alarm.click();return true;}
@@ -12492,7 +12516,17 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
     var dir=dirs[key]||({19:"up",20:"down",21:"left",22:"right"})[code];
     if(dir&&move(dir)){e.preventDefault();e.stopImmediatePropagation();return;}
     var activate=key==="Enter"||key===" "||key==="Spacebar"||code===23||code===66||code===62;
-    if(activate&&target&&target.matches&&target.matches(".card-calendar") ){e.preventDefault();var next=document.getElementById("calendarNextMonth");if(next)next.focus();return;}
+    if(activate&&target&&target.matches&&target.matches(".card-calendar")){
+      e.preventDefault();calendarMode=true;
+      var next=document.getElementById("calendarNextMonth");if(next)next.focus();
+      return;
+    }
+    if(activate&&calendarMode&&target&&target.matches&&target.matches("#calendarPrevMonth,#calendarNextMonth")){
+      e.preventDefault();target.click();return;
+    }
+    if(activate&&target&&target.classList&&target.classList.contains("card")){
+      e.preventDefault();target.click();
+    }
   },true);
   document.addEventListener("focusin",function(e){
     if(!document.documentElement.classList.contains("tv-mode"))return;
@@ -12507,7 +12541,7 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
   if(window.MutationObserver)new MutationObserver(prepare).observe(document.body,{childList:true,subtree:true});
   window.addEventListener("load",function(){prepare();requestAnimationFrame(focusInitial);});
   window.addEventListener("dailyhub-tv-focus-request",function(){prepare();requestAnimationFrame(focusInitial);});
-  document.getElementById("globalSettingsBtn")?.addEventListener("click",function(){setTimeout(focusInitial,80);});
+  document.getElementById("globalSettingsBtn")?.addEventListener("click",function(){calendarMode=false;setTimeout(focusInitial,100);});
 })();
 </script>
 <style id="dailyhub-tv-focus-style">
@@ -12518,6 +12552,22 @@ html.tv-mode :focus-visible{
 }
 html.tv-mode button,html.tv-mode [role="button"],html.tv-mode [onclick]{
  cursor:pointer;
+}
+
+html.tv-mode #globalSettings .settings-sheet :is(button,select,input,textarea,[role="button"]):focus-visible{
+ outline:3px solid #ffd34e!important;outline-offset:4px!important;
+ animation:dailyhubTvControlPulse 1.9s ease-in-out infinite!important;
+}
+@keyframes dailyhubTvControlPulse{
+ 0%,100%{filter:brightness(1);box-shadow:0 0 0 3px rgba(255,211,78,.12)}
+ 50%{filter:brightness(1.12);box-shadow:0 0 0 7px rgba(255,211,78,.24)}
+}
+html.tv-mode #globalSettings .settings-sheet{
+ scroll-behavior:auto!important;
+ overscroll-behavior-y:contain!important;
+}
+html.tv-mode #globalSettings .settings-sheet .setting-row{
+ min-height:54px!important;
 }
 </style>
 

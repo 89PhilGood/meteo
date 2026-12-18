@@ -8155,14 +8155,6 @@ html body #weatherCard .dh-weather-feels {
       let selectedCalendarDate = null;
       let calendarViewDate = new Date();
 
-      function shiftCalendarMonth(delta) {
-        calendarViewDate = new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() + delta, 1);
-        selectedCalendarDate = null;
-        renderCalendar(new Date());
-      }
-      document.getElementById("calendarPrevMonth").addEventListener("click", () => shiftCalendarMonth(-1));
-      document.getElementById("calendarNextMonth").addEventListener("click", () => shiftCalendarMonth(1));
-
       function renderCalendar(now) {
         const ru = getLang() === "ru";
         const en = getLang() === "en";
@@ -8366,6 +8358,8 @@ html body #weatherCard .dh-weather-feels {
         selectedCalendarDate=null;
         renderCalendar(new Date());
       };
+      document.getElementById("calendarPrevMonth")?.addEventListener("click",()=>shiftCalendarMonth(-1));
+      document.getElementById("calendarNextMonth")?.addEventListener("click",()=>shiftCalendarMonth(1));
       const calendarGrid=document.getElementById("weekGrid");
       if(calendarGrid){
         let swipeStartX=0,swipeStartY=0,swipeTracking=false;

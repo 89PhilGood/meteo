@@ -12406,7 +12406,7 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
 (function(){
   if(!document.documentElement.classList.contains("tv-mode"))return;
   var focusSelector='button:not([disabled]),a[href],input:not([type="hidden"]):not([disabled]),select:not([disabled]),textarea:not([disabled]),[role="button"],[tabindex]:not([tabindex="-1"])';
-  var calendarMode=false;
+  var calendarMode=false;\n  var selectMenuActive=false;
   function visible(el){
     if(!el||el.disabled||el.getAttribute("aria-hidden")==="true")return false;
     var r=el.getBoundingClientRect(),cs=getComputedStyle(el);
@@ -12500,7 +12500,7 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
     return false;
   }
   function closeTopModal(){
-    if(calendarMode){calendarMode=false;var card=document.getElementById("calendarCard");if(card)card.focus();return true;}
+    if(calendarMode){calendarMode=false;var card=document.querySelector(".dashboard > .card-calendar");if(card)card.focus();return true;}
     if(settingsOpen()){var b=document.getElementById("closeGlobalSettings");if(b)b.click();return true;}
     var weather=document.getElementById("closeWeatherDetails");if(weather&&document.getElementById("weatherDetailsModal")?.classList.contains("open")){weather.click();return true;}
     var alarm=document.querySelector("#alarmModal .close, #alarmModal [data-close]");if(alarm&&document.getElementById("alarmModal")?.classList.contains("open")){alarm.click();return true;}
@@ -12510,8 +12510,9 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
     var key=e.key||"",code=e.keyCode||e.which||0;
     if(key==="Escape"||key==="Backspace"||code===4||code===27){if(closeTopModal()){e.preventDefault();e.stopImmediatePropagation();return;}}
     var target=e.target,tag=(target&&target.tagName||"").toLowerCase();
-    var editing=tag==="input"||tag==="textarea"||tag==="select"||(target&&target.isContentEditable);
-    if(editing)return;
+    if(tag==="select"&&(key==="Enter"||key===" "||code===23||code===66))selectMenuActive=true;
+    if(tag==="select"&&selectMenuActive)return;
+    if((tag==="input"&&/^(text|search|email|url|password|number)$/i.test(target.type))||tag==="textarea"||(target&&target.isContentEditable))return;
     var dirs={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"};
     var dir=dirs[key]||({19:"up",20:"down",21:"left",22:"right"})[code];
     if(dir&&move(dir)){e.preventDefault();e.stopImmediatePropagation();return;}
@@ -12528,6 +12529,8 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
       e.preventDefault();target.click();
     }
   },true);
+  document.addEventListener("change",function(e){if(e.target&&e.target.tagName==="SELECT")selectMenuActive=false;},true);
+  document.addEventListener("focusout",function(e){if(e.target&&e.target.tagName==="SELECT")selectMenuActive=false;},true);
   document.addEventListener("focusin",function(e){
     if(!document.documentElement.classList.contains("tv-mode"))return;
     var el=e.target;

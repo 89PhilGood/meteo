@@ -15110,3 +15110,16 @@ html body.air-alert-active .bottom-bar__left #airAlertStatus {
   html body.air-alert-active .bottom-bar__left #airAlertStatus { animation:none!important; }
 }
 </style>
+
+<style id="dailyhub-tv-weather-card-surface-unify">
+/* TV dashboard cards share one outer geometry; weather keeps its own inner layout. */
+html.tv-mode body .dashboard > #weatherCard {
+  border-radius:20px!important;
+}
+@media screen and (max-width:1400px) and (min-width:1001px) and (max-height:800px) {
+  html.tv-mode body .dashboard > #weatherCard { border-radius:16px!important; }
+}
+@media screen and (max-width:1000px) and (max-height:600px) {
+  html.tv-mode body .dashboard > #weatherCard { border-radius:12px!important; }
+}
+</style>

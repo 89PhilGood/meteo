@@ -596,8 +596,14 @@ function overlap(a, b) {
             // Blur that actual control so :focus-visible cannot contaminate the
             // base border comparison, then restore the exact focused element.
             const restoreFocus=activeCard && activeElement && activeElement!==document.body ? activeElement : null;
+            // TV focus is represented both by DOM focus and by a persistent
+            // tv-card-focused class. Remove both transient states while reading
+            // the baseline card styles, then restore them exactly.
+            const focusedCards=[peer,calendar].filter(element=>element?.classList.contains("tv-card-focused"));
             if(restoreFocus) restoreFocus.blur();
+            focusedCards.forEach(element=>element.classList.remove("tv-card-focused"));
             const cardStyle=card?style(card):null, peerStyle=peer?style(peer):null, calendarStyle=calendar?style(calendar):null;
+            focusedCards.forEach(element=>element.classList.add("tv-card-focused"));
             if(restoreFocus && restoreFocus.isConnected) restoreFocus.focus({preventScroll:true});
             return {cardStyle,peerStyle,calendarStyle,parts,sections,sectionOverlaps,partOverlaps,
               feelsWithinReading:!!(feels&&readingRect&&rect(feels).left>=readingRect.left-1&&rect(feels).right<=readingRect.right+1&&

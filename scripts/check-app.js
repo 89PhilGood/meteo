@@ -572,6 +572,12 @@ async function testServiceWorkerOfflineNavigationAndAssets() {
   assert.strictEqual(await response.text(), "cached-icon", "Offline static asset fallback returned the wrong cached asset");
 }
 
+
+assert(html.includes('id="dailyhub-alert-visibility-laptop"'), "Laptop air-alert visibility styles are missing");
+assert(/air-alert-yellow\\s+\\.ticker-card\\.bottom-bar/.test(html) && /border-left:5px solid #facc15/.test(html), "Yellow air-alert state must visibly highlight the full status bar");
+assert(/air-alert-active\\s+\\.ticker-card\\.bottom-bar/.test(html) && /border-left:5px solid #ef4444/.test(html), "Red air-alert state must visibly highlight the full status bar");
+assert(/bottom-bar__left #airAlertStatus[\\s\\S]*?max-width:none!important/.test(html), "Air-alert label must not be clipped to the old narrow width");
+
 testAlarmSchedulerBehavior();
 testFuelPriceOfflineFallback().then(testServiceWorkerCacheIsolation).then(testServiceWorkerOfflineNavigationAndAssets).then(() => {
   console.log("DailyHub checks passed:", scriptCount, "scripts;", styleCount, "styles;", ids.length, "unique IDs; fuel offline fallback verified.");

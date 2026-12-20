@@ -600,9 +600,18 @@ function overlap(a, b) {
             // tv-card-focused class. Remove both transient states while reading
             // the baseline card styles, then restore them exactly.
             const focusedCards=[peer,calendar].filter(element=>element?.classList.contains("tv-card-focused"));
+            const htmlTvMode=document.documentElement.classList.contains("tv-mode");
+            const bodyTvMode=document.body.classList.contains("tv-mode");
             if(restoreFocus) restoreFocus.blur();
             focusedCards.forEach(element=>element.classList.remove("tv-card-focused"));
+            // The TV theme can style the focused peer through html.tv-mode
+            // selectors even after blur/class cleanup. Temporarily disable only
+            // the TV mode class while measuring baseline surface styles.
+            document.documentElement.classList.remove("tv-mode");
+            document.body.classList.remove("tv-mode");
             const cardStyle=card?style(card):null, peerStyle=peer?style(peer):null, calendarStyle=calendar?style(calendar):null;
+            if(htmlTvMode) document.documentElement.classList.add("tv-mode");
+            if(bodyTvMode) document.body.classList.add("tv-mode");
             focusedCards.forEach(element=>element.classList.add("tv-card-focused"));
             if(restoreFocus && restoreFocus.isConnected) restoreFocus.focus({preventScroll:true});
             return {cardStyle,peerStyle,calendarStyle,parts,sections,sectionOverlaps,partOverlaps,

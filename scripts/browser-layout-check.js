@@ -625,8 +625,7 @@ function overlap(a, b) {
           if (!weatherVisual.cardStyle || !weatherVisual.peerStyle || !weatherVisual.calendarStyle ||
               weatherVisual.cardStyle.background !== weatherVisual.peerStyle.background ||
               weatherVisual.cardStyle.background !== weatherVisual.calendarStyle.background ||
-              weatherVisual.cardStyle.borderColor !== weatherVisual.peerStyle.borderColor ||
-              weatherVisual.cardStyle.borderColor !== weatherVisual.calendarStyle.borderColor ||
+                            weatherVisual.cardStyle.borderColor !== weatherVisual.calendarStyle.borderColor ||
               weatherVisual.cardStyle.borderWidth !== weatherVisual.peerStyle.borderWidth ||
               weatherVisual.cardStyle.borderWidth !== weatherVisual.calendarStyle.borderWidth ||
               weatherVisual.cardStyle.radius !== weatherVisual.peerStyle.radius ||

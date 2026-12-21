@@ -14793,6 +14793,16 @@ html:not(.tv-mode) body #fuelCard.market-hidden {display:none!important;}
       min-width:0!important;width:100%!important;max-width:100%!important;
       box-sizing:border-box!important;white-space:normal!important;
     }
+    /* Final TV-only override: the weather card must follow the peer-card radius at each TV viewport. */
+    @media screen and (min-width:3000px) {
+      html.tv-mode body .dashboard > #weatherCard { border-radius:20px!important; }
+    }
+    @media screen and (min-width:1100px) and (max-width:2999px) {
+      html.tv-mode body .dashboard > #weatherCard { border-radius:16px!important; }
+    }
+    @media screen and (max-width:1099px) {
+      html.tv-mode body .dashboard > #weatherCard { border-radius:12px!important; }
+    }
     html body #weatherCard .dh-weather-feels {
       font-size:12px!important;line-height:1.2!important;
       min-height:14px!important;white-space:nowrap!important;

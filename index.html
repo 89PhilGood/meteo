@@ -13577,7 +13577,9 @@ html body .dashboard > #weatherCard {
     }
     if (!peer) return;
     var radius = window.getComputedStyle(peer).borderTopLeftRadius;
-    if (radius && radius !== "0px") {
+    if (radius && radius !== "0px" &&
+        (weather.style.getPropertyValue("border-radius") !== radius ||
+         weather.style.getPropertyPriority("border-radius") !== "important")) {
       weather.style.setProperty("border-radius", radius, "important");
     }
   }

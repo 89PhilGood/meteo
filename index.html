@@ -12355,7 +12355,11 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
 </style>
 <script id="three-finger-clock-only-gesture">
 (function(){
-  var active=false,tracking=false,consumed=false,startDistance=0,threshold=88;
+  /* Three-finger spread enters the clock-only night screen; pinch-in exits. */
+  var active=document.documentElement.classList.contains("clock-only-mode") ||
+             document.body.classList.contains("clock-only-mode");
+  var tracking=false,consumed=false,startDistance=0;
+  var threshold=36;
   function distanceOfThree(touches){
     var total=0,count=0;
     for(var i=0;i<3;i++)for(var j=i+1;j<3;j++){
@@ -12366,30 +12370,33 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
     return count?total/count:0;
   }
   function setMode(enabled){
-    active=enabled;
-    document.body.classList.toggle("clock-only-mode",enabled);
-    document.documentElement.classList.toggle("clock-only-mode",enabled);
+    active=!!enabled;
+    document.documentElement.classList.toggle("clock-only-mode",active);
+    document.body.classList.toggle("clock-only-mode",active);
     window.dispatchEvent(new Event("dailyhub-clock-mode-change"));
   }
   function reset(){tracking=false;consumed=false;startDistance=0;}
   window.addEventListener("touchstart",function(e){
     if(consumed)return;
     if(!e.touches||e.touches.length!==3){tracking=false;return;}
-    tracking=true;startDistance=distanceOfThree(e.touches);
+    tracking=true;
+    startDistance=distanceOfThree(e.touches);
     if(e.cancelable)e.preventDefault();
   },{capture:true,passive:false});
   window.addEventListener("touchmove",function(e){
     if(!tracking||consumed)return;
-    if(!e.touches||e.touches.length!==3){tracking=false;return;}
+    if(!e.touches||e.touches.length<3){tracking=false;return;}
     if(e.cancelable)e.preventDefault();
     var delta=distanceOfThree(e.touches)-startDistance;
     if((!active&&delta>=threshold)||(active&&delta<=-threshold)){
-      consumed=true;tracking=false;setMode(!active);
+      consumed=true;
+      tracking=false;
+      setMode(!active);
     }
   },{capture:true,passive:false});
   window.addEventListener("touchend",function(e){
     if(!e.touches||e.touches.length===0)reset();
-    else if(e.touches.length!==3)tracking=false;
+    else if(e.touches.length<3)tracking=false;
   },{capture:true,passive:true});
   window.addEventListener("touchcancel",reset,{capture:true,passive:true});
   window.addEventListener("gesturestart",function(e){
@@ -15129,3 +15136,46 @@ html body.air-alert-active .bottom-bar__left #airAlertStatus {
 </style>
 
 
+
+
+<style id="clock-only-ipad-viewport-guard">
+/* Night clock must cover the entire iPad viewport, not inherit the dashboard grid. */
+html.clock-only-mode,
+html.clock-only-mode body {
+  width:100%!important;height:100%!important;min-height:0!important;
+  max-height:100%!important;margin:0!important;padding:0!important;
+  overflow:hidden!important;background:#000!important;
+}
+html.clock-only-mode body .dashboard {
+  position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;
+  min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;
+  display:block!important;overflow:hidden!important;
+}
+html.clock-only-mode body .dashboard>.card:not(.card-clock) {display:none!important}
+html.clock-only-mode body .dashboard>.card-clock {
+  position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;
+  min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+  margin:0!important;padding:clamp(12px,3vw,36px)!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:center!important;gap:clamp(8px,2vh,20px)!important;
+  overflow:hidden!important;border:0!important;border-radius:0!important;
+  background:#000!important;box-shadow:none!important;transform:none!important;
+}
+html.clock-only-mode body .dashboard>.card-clock .time-block {
+  width:100%!important;max-width:94vw!important;min-width:0!important;
+  flex:0 1 auto!important;justify-content:center!important;align-items:center!important;
+}
+html.clock-only-mode body .dashboard>.card-clock .time-hm {
+  width:100%!important;max-width:94vw!important;min-width:0!important;
+  box-sizing:border-box!important;text-align:center!important;
+  font-size:clamp(90px,min(31vw,37vh),300px)!important;
+  line-height:.94!important;letter-spacing:-.055em!important;white-space:nowrap!important;
+}
+html.clock-only-mode body .dashboard>.card-clock .clock-progress-wrap,
+html.clock-only-mode body .dashboard>.card-clock .date-line {
+  flex:0 0 auto!important;max-width:94vw!important;margin-left:auto!important;margin-right:auto!important;
+}
+@media(prefers-reduced-motion:reduce) {
+  html.clock-only-mode body .dashboard>.card-clock {transition:none!important;animation:none!important}
+}
+</style>

@@ -12355,42 +12355,44 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
 </style>
 <script id="three-finger-clock-only-gesture">
 (function(){
-  /* Three-finger spread enters the clock-only night screen; pinch-in exits. */
-  var active=document.documentElement.classList.contains("clock-only-mode") ||
-             document.body.classList.contains("clock-only-mode");
+  /* Three-finger spread enters fullscreen clock; pinch-in exits. */
+  var root=document.documentElement,body=document.body;
+  var active=root.classList.contains("clock-only-mode")||body.classList.contains("clock-only-mode");
   var tracking=false,consumed=false,startDistance=0;
-  var threshold=36;
+  var threshold=34;
   function distanceOfThree(touches){
     var total=0,count=0;
-    for(var i=0;i<3;i++)for(var j=i+1;j<3;j++){
-      var dx=touches[i].clientX-touches[j].clientX;
-      var dy=touches[i].clientY-touches[j].clientY;
-      total+=Math.sqrt(dx*dx+dy*dy);count++;
+    for(var i=0;i<3;i++){
+      for(var j=i+1;j<3;j++){
+        var dx=touches[i].clientX-touches[j].clientX;
+        var dy=touches[i].clientY-touches[j].clientY;
+        total+=Math.hypot(dx,dy);count++;
+      }
     }
     return count?total/count:0;
   }
   function setMode(enabled){
     active=!!enabled;
-    document.documentElement.classList.toggle("clock-only-mode",active);
-    document.body.classList.toggle("clock-only-mode",active);
+    root.classList.toggle("clock-only-mode",active);
+    body.classList.toggle("clock-only-mode",active);
     window.dispatchEvent(new Event("dailyhub-clock-mode-change"));
   }
-  function reset(){tracking=false;consumed=false;startDistance=0;}
+  function reset(){
+    tracking=false;consumed=false;startDistance=0;
+  }
   window.addEventListener("touchstart",function(e){
     if(consumed)return;
     if(!e.touches||e.touches.length!==3){tracking=false;return;}
     tracking=true;
     startDistance=distanceOfThree(e.touches);
-    if(e.cancelable)e.preventDefault();
-  },{capture:true,passive:false});
+  },{capture:true,passive:true});
   window.addEventListener("touchmove",function(e){
     if(!tracking||consumed)return;
-    if(!e.touches||e.touches.length<3){tracking=false;return;}
-    if(e.cancelable)e.preventDefault();
+    if(!e.touches||e.touches.length!==3){tracking=false;return;}
     var delta=distanceOfThree(e.touches)-startDistance;
     if((!active&&delta>=threshold)||(active&&delta<=-threshold)){
-      consumed=true;
-      tracking=false;
+      consumed=true;tracking=false;
+      if(e.cancelable)e.preventDefault();
       setMode(!active);
     }
   },{capture:true,passive:false});
@@ -12403,7 +12405,7 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
     if(tracking&&e.cancelable)e.preventDefault();
   },{capture:true,passive:false});
   window.addEventListener("keydown",function(e){
-    if(e.key==="Escape"&&active)setMode(false);
+    if((e.key==="Escape"||e.key==="Backspace")&&active)setMode(false);
   });
 })();
 </script>
@@ -14735,7 +14737,7 @@ html:not(.tv-mode) body #fuelCard.market-hidden {display:none!important;}
     html.device-mobile body #weatherCard { border-radius:18px!important; }
     html.device-mobile.orientation-landscape body #weatherCard { border-radius:10px!important; }
     html.device-tablet.orientation-portrait body #weatherCard { border-radius:22px!important; }
-    html.device-tablet.orientation-landscape body #weatherCard { border-radius:16px!important; }
+    html.device-tablet.orientation-landscape body #weatherCard { border-radius:18px!important; }
     html.device-tv body #weatherCard { border-radius:14px!important; }
     @media screen and (min-width:1100px) and (max-width:1599px) {
       html.device-tv body #weatherCard { border-radius:16px!important; }
@@ -15139,27 +15141,30 @@ html body.air-alert-active .bottom-bar__left #airAlertStatus {
 
 
 <style id="clock-only-ipad-viewport-guard">
-/* Night clock must cover the entire iPad viewport, not inherit the dashboard grid. */
-html.clock-only-mode,
-html.clock-only-mode body {
-  width:100%!important;height:100%!important;min-height:0!important;
-  max-height:100%!important;margin:0!important;padding:0!important;
+/* Fullscreen clock uses the real viewport and ignores every dashboard grid constraint. */
+html.clock-only-mode,html.clock-only-mode body {
+  position:fixed!important;inset:0!important;width:100%!important;height:100%!important;
+  min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;
   overflow:hidden!important;background:#000!important;
 }
 html.clock-only-mode body .dashboard {
-  position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;
-  min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;
-  display:block!important;overflow:hidden!important;
+  position:fixed!important;inset:0!important;width:100%!important;height:100%!important;
+  height:100dvh!important;min-width:0!important;min-height:0!important;max-width:none!important;
+  max-height:none!important;margin:0!important;padding:0!important;display:block!important;
+  overflow:hidden!important;transform:none!important;animation:none!important;
 }
-html.clock-only-mode body .dashboard>.card:not(.card-clock) {display:none!important}
+html.clock-only-mode body .dashboard>.card:not(.card-clock),
+html.clock-only-mode body .dashboard>:not(.card-clock) {display:none!important}
 html.clock-only-mode body .dashboard>.card-clock {
-  position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;
-  min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
-  margin:0!important;padding:clamp(12px,3vw,36px)!important;
+  position:fixed!important;inset:0!important;width:100%!important;height:100%!important;
+  height:100dvh!important;min-width:0!important;min-height:0!important;
+  max-width:none!important;max-height:none!important;margin:0!important;
+  padding:clamp(12px,3vw,36px)!important;box-sizing:border-box!important;
   display:flex!important;flex-direction:column!important;align-items:center!important;
   justify-content:center!important;gap:clamp(8px,2vh,20px)!important;
   overflow:hidden!important;border:0!important;border-radius:0!important;
   background:#000!important;box-shadow:none!important;transform:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
 }
 html.clock-only-mode body .dashboard>.card-clock .time-block {
   width:100%!important;max-width:94vw!important;min-width:0!important;

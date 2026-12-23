@@ -12355,18 +12355,20 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
 </style>
 <script id="three-finger-clock-only-gesture">
 (function(){
-  /* Three-finger spread enters fullscreen clock; pinch-in exits. */
+  /* Capture the complete three-touch sequence before Safari can treat it as page zoom. */
   var root=document.documentElement,body=document.body;
   var active=root.classList.contains("clock-only-mode")||body.classList.contains("clock-only-mode");
   var tracking=false,consumed=false,startDistance=0;
-  var threshold=34;
+  var threshold=32;
+
   function distanceOfThree(touches){
     var total=0,count=0;
     for(var i=0;i<3;i++){
       for(var j=i+1;j<3;j++){
         var dx=touches[i].clientX-touches[j].clientX;
         var dy=touches[i].clientY-touches[j].clientY;
-        total+=Math.hypot(dx,dy);count++;
+        total+=Math.sqrt(dx*dx+dy*dy);
+        count++;
       }
     }
     return count?total/count:0;
@@ -12375,37 +12377,76 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
     active=!!enabled;
     root.classList.toggle("clock-only-mode",active);
     body.classList.toggle("clock-only-mode",active);
+    syncViewport();
     window.dispatchEvent(new Event("dailyhub-clock-mode-change"));
   }
-  function reset(){
-    tracking=false;consumed=false;startDistance=0;
+  function syncViewport(){
+    var viewport=window.visualViewport;
+    var width=viewport&&viewport.width?viewport.width:window.innerWidth;
+    var height=viewport&&viewport.height?viewport.height:window.innerHeight;
+    var left=viewport&&typeof viewport.offsetLeft==="number"?viewport.offsetLeft:0;
+    var top=viewport&&typeof viewport.offsetTop==="number"?viewport.offsetTop:0;
+    if(width>0)root.style.setProperty("--dailyhub-clock-vw",width+"px");
+    if(height>0)root.style.setProperty("--dailyhub-clock-vh",height+"px");
+    root.style.setProperty("--dailyhub-clock-left",left+"px");
+    root.style.setProperty("--dailyhub-clock-top",top+"px");
   }
+  function reset(){
+    tracking=false;
+    consumed=false;
+    startDistance=0;
+  }
+
+  syncViewport();
+  window.addEventListener("resize",syncViewport,{passive:true});
+  window.addEventListener("orientationchange",function(){window.setTimeout(syncViewport,80);},{passive:true});
+  if(window.visualViewport){
+    window.visualViewport.addEventListener("resize",syncViewport,{passive:true});
+    window.visualViewport.addEventListener("scroll",syncViewport,{passive:true});
+  }
+
   window.addEventListener("touchstart",function(e){
     if(consumed)return;
-    if(!e.touches||e.touches.length!==3){tracking=false;return;}
+    if(!e.touches||e.touches.length!==3){
+      tracking=false;
+      return;
+    }
     tracking=true;
     startDistance=distanceOfThree(e.touches);
-  },{capture:true,passive:true});
+    if(e.cancelable)e.preventDefault();
+  },{capture:true,passive:false});
+
   window.addEventListener("touchmove",function(e){
     if(!tracking||consumed)return;
-    if(!e.touches||e.touches.length!==3){tracking=false;return;}
+    if(!e.touches||e.touches.length!==3){
+      tracking=false;
+      return;
+    }
+    if(e.cancelable)e.preventDefault();
     var delta=distanceOfThree(e.touches)-startDistance;
     if((!active&&delta>=threshold)||(active&&delta<=-threshold)){
-      consumed=true;tracking=false;
-      if(e.cancelable)e.preventDefault();
+      consumed=true;
+      tracking=false;
       setMode(!active);
     }
   },{capture:true,passive:false});
+
   window.addEventListener("touchend",function(e){
     if(!e.touches||e.touches.length===0)reset();
     else if(e.touches.length<3)tracking=false;
-  },{capture:true,passive:true});
-  window.addEventListener("touchcancel",reset,{capture:true,passive:true});
-  window.addEventListener("gesturestart",function(e){
-    if(tracking&&e.cancelable)e.preventDefault();
   },{capture:true,passive:false});
+  window.addEventListener("touchcancel",reset,{capture:true,passive:false});
+
+  ["gesturestart","gesturechange"].forEach(function(type){
+    window.addEventListener(type,function(e){
+      if(tracking&&e.cancelable)e.preventDefault();
+    },{capture:true,passive:false});
+  });
   window.addEventListener("keydown",function(e){
-    if((e.key==="Escape"||e.key==="Backspace")&&active)setMode(false);
+    if((e.key==="Escape"||e.key==="Backspace")&&active){
+      if(e.cancelable)e.preventDefault();
+      setMode(false);
+    }
   });
 })();
 </script>
@@ -13564,6 +13605,99 @@ html body .dashboard > #weatherCard {
 
 <!-- Removed dynamic weather-radius copying: it captured transient focus/zoom styles. -->
 
+<style id="ipad-mini-clock-viewport-final">
+/* Use Safari's live visual viewport, not the stale layout viewport, in clock-only mode. */
+html.clock-only-mode,
+body.clock-only-mode {
+  width:var(--dailyhub-clock-vw,100vw)!important;
+  height:var(--dailyhub-clock-vh,100vh)!important;
+  min-height:0!important;
+  overflow:hidden!important;
+}
+body.clock-only-mode .dashboard {
+  position:fixed!important;
+  left:var(--dailyhub-clock-left,0px)!important;
+  top:var(--dailyhub-clock-top,0px)!important;
+  right:auto!important;
+  bottom:auto!important;
+  width:var(--dailyhub-clock-vw,100vw)!important;
+  height:var(--dailyhub-clock-vh,100vh)!important;
+  min-height:0!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  transform:none!important;
+}
+body.clock-only-mode .card-clock {
+  position:fixed!important;
+  left:var(--dailyhub-clock-left,0px)!important;
+  top:var(--dailyhub-clock-top,0px)!important;
+  right:auto!important;
+  bottom:auto!important;
+  width:var(--dailyhub-clock-vw,100vw)!important;
+  height:var(--dailyhub-clock-vh,100vh)!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  box-sizing:border-box!important;
+  padding:clamp(12px,3vw,44px)!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+  overflow:hidden!important;
+}
+body.clock-only-mode .card-clock .clock-heading,
+body.clock-only-mode .card-clock .clock-progress-wrap,
+body.clock-only-mode .card-clock .date-line {
+  width:100%!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  text-align:center!important;
+  justify-content:center!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+}
+body.clock-only-mode .card-clock .time-block,
+body.clock-only-mode .card-clock .flip-clock,
+body.clock-only-mode .card-clock .split-clock,
+body.clock-only-mode .card-clock .analog-clock {
+  min-width:0!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+  justify-content:center!important;
+  align-items:center!important;
+}
+body.clock-only-mode .card-clock .time-hm {
+  display:block!important;
+  width:100%!important;
+  max-width:94vw!important;
+  box-sizing:border-box!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+  font-size:27vw!important;
+  font-size:clamp(88px,27vw,320px)!important;
+  line-height:.94!important;
+  letter-spacing:-.055em!important;
+}
+@media (orientation:landscape) {
+  body.clock-only-mode .card-clock .time-hm {
+    font-size:40vh!important;
+    font-size:clamp(88px,40vh,320px)!important;
+  }
+}
+@media (orientation:portrait) {
+  body.clock-only-mode .card-clock .time-hm {
+    font-size:27vw!important;
+    font-size:clamp(88px,27vw,240px)!important;
+  }
+}
+</style>
 </body>
 </html>
 

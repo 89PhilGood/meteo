@@ -354,11 +354,11 @@ jobs:
       - name: Build Safari 12 compatible application
         run: npm run build:legacy
 
-      - name: Verify responsive layouts on phones, tablets and desktops
-        run: npm run test:layout
-
       - name: Verify all clock styles and motion on phones, tablets and desktops
         run: npm run test:clocks
+
+      - name: Verify responsive layouts on phones, tablets and desktops
+        run: npm run test:layout
 
       - name: Verify responsive layouts across browser engines
         run: npm run test:engines

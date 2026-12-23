@@ -15258,3 +15258,132 @@ html.clock-only-mode body .dashboard>.card-clock .date-line {
   }
 }
 </style>
+
+
+<style id="dailyhub-clock-only-ipad-final">
+/* iPad night clock: override every normal clock-style rule and fill the actual screen. */
+html.clock-only-mode,
+html.clock-only-mode body,
+html.clock-only-mode body #app,
+html.clock-only-mode body main {
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  background:#000!important;
+}
+html.clock-only-mode body .dashboard {
+  position:fixed!important;
+  inset:0!important;
+  width:100vw!important;
+  height:100vh!important;
+  height:100dvh!important;
+  min-height:0!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  display:block!important;
+  overflow:hidden!important;
+  transform:none!important;
+}
+html.clock-only-mode body .dashboard > .card-clock {
+  position:fixed!important;
+  inset:0!important;
+  width:100vw!important;
+  height:100vh!important;
+  height:100dvh!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:clamp(18px,3.5vw,54px)!important;
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:clamp(12px,2.5vh,28px)!important;
+  overflow:hidden!important;
+  border:0!important;
+  border-radius:0!important;
+  background:#000!important;
+  box-shadow:none!important;
+  transform:none!important;
+}
+html.clock-only-mode body .dashboard > .card-clock .clock-heading {
+  display:none!important;
+}
+html.clock-only-mode body .dashboard > .card-clock .time-block,
+html.clock-only-mode body .dashboard > .card-clock .flip-clock,
+html.clock-only-mode body .dashboard > .card-clock .split-clock {
+  width:100%!important;
+  max-width:96vw!important;
+  min-width:0!important;
+  flex:0 1 auto!important;
+  justify-content:center!important;
+  align-items:center!important;
+  box-sizing:border-box!important;
+  overflow:visible!important;
+}
+html.clock-only-mode body .dashboard > .card-clock .time-hm {
+  display:block!important;
+  flex:0 1 auto!important;
+  width:100%!important;
+  max-width:96vw!important;
+  min-width:0!important;
+  padding:0!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+  font-size:30vw!important;
+  font-size:clamp(100px,min(34vw,42vh),430px)!important;
+  line-height:.94!important;
+  letter-spacing:-.065em!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+  font-variant-numeric:tabular-nums!important;
+}
+html.clock-only-mode body .dashboard > .card-clock .clock-progress-wrap {
+  width:82vw!important;
+  max-width:900px!important;
+  margin:0 auto!important;
+  flex:0 0 auto!important;
+}
+html.clock-only-mode body .dashboard > .card-clock .date-line {
+  width:100%!important;
+  max-width:94vw!important;
+  margin:0 auto!important;
+  padding:0!important;
+  flex:0 0 auto!important;
+  text-align:center!important;
+  font-size:clamp(20px,3vw,38px)!important;
+  line-height:1.2!important;
+}
+html.clock-only-mode body .dashboard > .card-clock .alarm-indicator {
+  z-index:5!important;
+}
+@media screen and (min-width:768px) and (orientation:landscape) {
+  html.clock-only-mode body .dashboard > .card-clock .time-hm {
+    font-size:34vw!important;
+    font-size:clamp(120px,min(35vw,43vh),460px)!important;
+  }
+}
+@media screen and (min-width:768px) and (orientation:portrait) {
+  html.clock-only-mode body .dashboard > .card-clock .time-hm {
+    font-size:31vw!important;
+    font-size:clamp(110px,min(32vw,36vh),360px)!important;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  html.clock-only-mode body .dashboard > .card-clock,
+  html.clock-only-mode body .dashboard > .card-clock * {
+    animation:none!important;
+    transition:none!important;
+  }
+}
+</style>

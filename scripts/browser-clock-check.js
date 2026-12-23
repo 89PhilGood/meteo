@@ -214,11 +214,17 @@ const expected = {
             const event = new Event(type, { bubbles:true, cancelable:true });
             Object.defineProperty(event, "touches", { value:touches });
             window.dispatchEvent(event);
+            return event.defaultPrevented;
           };
           const gesture = (from, to) => {
-            dispatchTouches("touchstart", points(from));
-            dispatchTouches("touchmove", points(to));
+            const start = points(from);
+            /* Model iOS Safari's real sequence: one finger, then two, then three. */
+            dispatchTouches("touchstart", [start[0]]);
+            dispatchTouches("touchstart", start.slice(0,2));
+            const startPrevented = dispatchTouches("touchstart", start);
+            const movePrevented = dispatchTouches("touchmove", points(to));
             dispatchTouches("touchend", []);
+            return { startPrevented, movePrevented };
           };
           const visible = selector => {
             const element = document.querySelector(selector);
@@ -258,7 +264,7 @@ const expected = {
                     :parseFloat(getComputedStyle(hm).fontSize)
             };
           };
-          gesture(1,2.5);
+          const spreadEvents = gesture(1,2.5);
           await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
           const expanded = snapshot();
           const barRafInClockOnly=window.__dailyhubClockBarRafRequests||0;
@@ -285,16 +291,18 @@ const expected = {
             ringingClosedDisplay=getComputedStyle(alarmRinging).display;
           }
 
-          gesture(2.5,1);
+          const pinchEvents = gesture(2.5,1);
           await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
           const restored = {
             mode:document.body.classList.contains("clock-only-mode"),
             rootMode:document.documentElement.classList.contains("clock-only-mode")
           };
           const barRafAfterRestore=window.__dailyhubClockBarRafRequests||0;
-          return {expanded,restored,alertBorder,alarmOpenDisplay,alarmClosedDisplay,ringingOpenDisplay,ringingClosedDisplay,barRafInClockOnly,barRafAfterRestore};
+          return {expanded,restored,spreadEvents,pinchEvents,alertBorder,alarmOpenDisplay,alarmClosedDisplay,ringingOpenDisplay,ringingClosedDisplay,barRafInClockOnly,barRafAfterRestore};
         });
         const full = clockOnly.expanded;
+        if (!clockOnly.spreadEvents.startPrevented || !clockOnly.spreadEvents.movePrevented) failures.push(device.name + "/" + style + ": Safari three-finger spread was not captured before native zoom " + JSON.stringify(clockOnly.spreadEvents));
+        if (!clockOnly.pinchEvents.startPrevented || !clockOnly.pinchEvents.movePrevented) failures.push(device.name + "/" + style + ": Safari three-finger pinch was not captured before native zoom " + JSON.stringify(clockOnly.pinchEvents));
         if (!full.mode) failures.push(device.name + "/" + style + ": three-finger spread did not enable clock-only mode " + JSON.stringify(clockOnly));
         if (clockOnly.restored.mode || clockOnly.restored.rootMode) failures.push(device.name + "/" + style + ": three-finger pinch did not restore the dashboard " + JSON.stringify(clockOnly.restored));
         if (full.visibleFaces !== 1 || !full.selectedVisible) failures.push(device.name + "/" + style + ": full-screen mode must show exactly the selected clock face " + JSON.stringify(full));

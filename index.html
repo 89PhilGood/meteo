@@ -13562,56 +13562,7 @@ html body .dashboard > #weatherCard {
 </style>
 
 
-<script id="dailyhub-sync-weather-card-radius">
-(function () {
-  function syncWeatherCardRadius() {
-    var weather = document.getElementById("weatherCard");
-    if (!weather || !weather.parentElement) return;
-    var peers = weather.parentElement.querySelectorAll(":scope > .card:not(#weatherCard)");
-    var peer = null;
-    for (var i = 0; i < peers.length; i++) {
-      if (peers[i] && peers[i].getBoundingClientRect().width > 0) {
-        peer = peers[i];
-        break;
-      }
-    }
-    if (!peer) return;
-    var radius = window.getComputedStyle(peer).borderTopLeftRadius;
-    if (radius && radius !== "0px" &&
-        (weather.style.getPropertyValue("border-radius") !== radius ||
-         weather.style.getPropertyPriority("border-radius") !== "important")) {
-      weather.style.setProperty("border-radius", radius, "important");
-    }
-  }
-  function scheduleSync() {
-    window.requestAnimationFrame(syncWeatherCardRadius);
-  }
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", scheduleSync, { once: true });
-  } else {
-    scheduleSync();
-  }
-  window.addEventListener("resize", scheduleSync, { passive: true });
-  window.addEventListener("orientationchange", scheduleSync, { passive: true });
-  window.addEventListener("pageshow", scheduleSync);
-  if (window.MutationObserver && document.documentElement) {
-    var observer = new MutationObserver(function (records) {
-      for (var i = 0; i < records.length; i++) {
-        if (records[i].target === document.getElementById("weatherCard") ||
-            (records[i].target && records[i].target.id === "weatherCard")) {
-          scheduleSync();
-          break;
-        }
-      }
-    });
-    observer.observe(document.documentElement, {
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["style", "class"]
-    });
-  }
-})();
-</script>
+<!-- Removed dynamic weather-radius copying: it captured transient focus/zoom styles. -->
 
 </body>
 </html>
@@ -15395,6 +15346,17 @@ html.clock-only-mode body .dashboard > .card-clock .alarm-indicator {
   body.orientation-landscape #weatherCard,
   html.orientation-landscape body .dashboard > #weatherCard,
   body.orientation-landscape .dashboard > #weatherCard {
+    border-radius:20px!important;
+  }
+}
+</style>
+
+<style id="dailyhub-weather-tv-radius-authoritative">
+/* TV landscape cards use a stable 20px outer radius; never copy transient focus radii. */
+@media screen and (orientation:landscape) and (min-width:1401px) {
+  html body #weatherCard,
+  html.tv-mode body .dashboard > #weatherCard,
+  body.tv-mode .dashboard > #weatherCard {
     border-radius:20px!important;
   }
 }

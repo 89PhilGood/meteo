@@ -15387,3 +15387,15 @@ html.clock-only-mode body .dashboard > .card-clock .alarm-indicator {
   }
 }
 </style>
+
+<style id="dailyhub-tv-weather-radius-final">
+/* Match the weather surface radius to the other dashboard cards on wide TV canvases. */
+@media screen and (orientation:landscape) and (min-width:1401px) {
+  html.orientation-landscape body #weatherCard,
+  body.orientation-landscape #weatherCard,
+  html.orientation-landscape body .dashboard > #weatherCard,
+  body.orientation-landscape .dashboard > #weatherCard {
+    border-radius:20px!important;
+  }
+}
+</style>

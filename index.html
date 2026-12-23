@@ -12353,20 +12353,46 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
   }
 }
 </style>
+<style id="ipad-mini-clock-fit">
+/* Keep the five-character digital time inside the half-width dashboard card on iPad mini. */
+@media screen and (min-width:700px) and (max-width:1100px) and (orientation:landscape) {
+  body .card-clock .time-block {
+    width:100%!important;max-width:100%!important;min-width:0!important;
+    justify-content:center!important;gap:clamp(2px,.35vw,6px)!important;
+    overflow:hidden!important;
+  }
+  body .card-clock .time-hm {
+    flex:0 1 auto!important;width:100%!important;max-width:100%!important;
+    min-width:0!important;box-sizing:border-box!important;
+    font-size:clamp(48px,8.8vw,92px)!important;
+    letter-spacing:-.075em!important;white-space:nowrap!important;
+    text-align:center!important;
+  }
+  body .card-clock .time-sec {
+    flex:0 0 auto!important;font-size:clamp(17px,2.4vw,26px)!important;
+  }
+}
+</style>
 <script id="three-finger-clock-only-gesture">
 (function(){
-  /* Three-finger spread enters fullscreen clock; pinch-in exits. */
+  /* Track three simultaneous touches reliably in older iOS Safari.
+     Suppress Safari's native multi-touch gesture while the app gesture is active. */
   var root=document.documentElement,body=document.body;
+  if(!body)return;
   var active=root.classList.contains("clock-only-mode")||body.classList.contains("clock-only-mode");
   var tracking=false,consumed=false,startDistance=0;
-  var threshold=34;
+  function gestureThreshold(){
+    var side=Math.min(window.innerWidth||768,window.innerHeight||600);
+    return Math.max(28,Math.min(48,side*.055));
+  }
   function distanceOfThree(touches){
+    if(!touches||touches.length<3)return 0;
     var total=0,count=0;
     for(var i=0;i<3;i++){
       for(var j=i+1;j<3;j++){
         var dx=touches[i].clientX-touches[j].clientX;
         var dy=touches[i].clientY-touches[j].clientY;
-        total+=Math.hypot(dx,dy);count++;
+        total+=Math.sqrt(dx*dx+dy*dy);count++;
       }
     }
     return count?total/count:0;
@@ -12382,17 +12408,18 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
   }
   window.addEventListener("touchstart",function(e){
     if(consumed)return;
-    if(!e.touches||e.touches.length!==3){tracking=false;return;}
+    if(!e.touches||e.touches.length<3){tracking=false;return;}
     tracking=true;
     startDistance=distanceOfThree(e.touches);
   },{capture:true,passive:true});
   window.addEventListener("touchmove",function(e){
     if(!tracking||consumed)return;
-    if(!e.touches||e.touches.length!==3){tracking=false;return;}
+    if(!e.touches||e.touches.length<3){tracking=false;return;}
+    if(e.cancelable)e.preventDefault();
     var delta=distanceOfThree(e.touches)-startDistance;
+    var threshold=gestureThreshold();
     if((!active&&delta>=threshold)||(active&&delta<=-threshold)){
       consumed=true;tracking=false;
-      if(e.cancelable)e.preventDefault();
       setMode(!active);
     }
   },{capture:true,passive:false});

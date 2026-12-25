@@ -386,18 +386,55 @@ function overlap(a, b) {
             await page.evaluate(() => window.scrollTo(0,0));
             await page.waitForTimeout(60);
             const touchSession = await context.newCDPSession(page);
-            const x = Math.round(device.width/2);
             const startY = Math.round(device.height*.78);
             const endY = Math.round(device.height*.28);
-            const beforeTouch = await page.evaluate(() => window.scrollY);
-            await touchSession.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{id:1,x,y:startY}]});
-            for (let step=1;step<=3;step++) {
-              const y = Math.round(startY+(endY-startY)*step/3);
-              await touchSession.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{id:1,x,y}]});
-              await page.waitForTimeout(35);
+            // The holiday list deliberately scrolls independently (two visible rows).
+            // Probe page scrolling outside nested scroll areas, and verify the nested
+            // area separately instead of treating its own scroll as a page failure.
+            const probe = await page.evaluate(({width,startY}) => {
+              const nestedScroller = x => {
+                let el = document.elementFromPoint(x,startY);
+                while(el && el !== document.body && el !== document.documentElement) {
+                  const overflow = getComputedStyle(el).overflowY;
+                  if (/(auto|scroll|overlay)/.test(overflow) && el.scrollHeight > el.clientHeight+2) return el;
+                  el = el.parentElement;
+                }
+                return null;
+              };
+              const center = Math.round(width/2);
+              const nested = nestedScroller(center);
+              if(nested){
+                nested.setAttribute("data-dailyhub-scroll-probe", "true");
+                nested.scrollTop=0;
+              }
+              const x = [.5,.06,.94,.2,.8].map(f=>Math.round(width*f)).find(x=>!nestedScroller(x));
+              return {x, nested:!!nested, center};
+            }, {width:device.width,startY});
+            const swipe = async x => {
+              await touchSession.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{id:1,x,y:startY}]});
+              for (let step=1;step<=3;step++) {
+                const y = Math.round(startY+(endY-startY)*step/3);
+                await touchSession.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{id:1,x,y}]});
+                await page.waitForTimeout(35);
+              }
+              await touchSession.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+              await page.waitForTimeout(250);
+            };
+            if(probe.nested){
+              await swipe(probe.center);
+              const nestedMoved = await page.evaluate(() => {
+                const el = document.querySelector("[data-dailyhub-scroll-probe]");
+                const moved = !!el && el.scrollTop > 1;
+                if(el){el.scrollTop=0;el.removeAttribute("data-dailyhub-scroll-probe");}
+                window.scrollTo(0,0);
+                return moved;
+              });
+              if(!nestedMoved) failures.push(device.name+"/"+marketView+": nested portrait scroll area did not respond to touch swipe");
+              await page.waitForTimeout(100);
             }
-            await touchSession.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
-            await page.waitForTimeout(250);
+            const beforeTouch = await page.evaluate(() => window.scrollY);
+            if(probe.x !== undefined) await swipe(probe.x);
+            else failures.push(device.name+"/"+marketView+": no page swipe target outside nested scroll areas");
             const afterTouch = await page.evaluate(() => window.scrollY);
             await touchSession.detach();
             if (afterTouch <= beforeTouch+1) {

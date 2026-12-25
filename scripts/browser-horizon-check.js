@@ -96,17 +96,17 @@ async function geometry(page){
   const dashboard=document.querySelector(".dashboard");const cards=Array.from(dashboard.children).filter(x=>x.classList.contains("card")&&visible(x));
   const tiny=document.querySelector(".card-calendar");const grid=document.getElementById("weekGrid");const dayClips=Array.from(grid.querySelectorAll(".day-cell .day-num")).filter(n=>{const a=r(n),b=r(n.parentElement);return a.top<b.top-1||a.bottom>b.bottom+1||a.left<b.left-1||a.right>b.right+1}).length;
   const rects=cards.map(c=>[c.id||c.className,r(c)]),clock=document.getElementById("clockHM"),seconds=document.getElementById("horizonSeconds"),weather=document.getElementById("weatherCard"),temp=document.getElementById("weatherTempMain"),art=document.querySelector(".dh-weather-art-wrap"),feel=document.getElementById("gwFeelsLike"),condition=document.getElementById("weatherCondition"),astro=document.querySelector(".dh-weather-astronomy");
-  return {layout:document.documentElement.dataset.dashboardLayout,width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight,rects,grid:r(grid),dayClips,forecastPoints:document.getElementById("horizonForecast").getAttribute("data-horizon-points"),footer:r(document.querySelector(".ticker-card")),gear:r(document.getElementById("globalSettingsBtn")),clock:r(clock),seconds:r(seconds),clockCard:r(document.getElementById("card-clock")),weather:r(weather),temp:r(temp),art:r(art),feel:r(feel),condition:r(condition),astro:r(astro),legacyEffects:getComputedStyle(document.getElementById("weatherLayer")).display,backdropFilter:getComputedStyle(tiny).backdropFilter};
+  return {layout:document.documentElement.dataset.dashboardLayout,width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight,rects,grid:r(grid),dayClips,forecastPoints:document.getElementById("horizonHourlyModalSummary").getAttribute("data-horizon-points"),footer:r(document.querySelector(".ticker-card")),gear:r(document.getElementById("globalSettingsBtn")),clock:r(clock),seconds:r(seconds),clockCard:r(document.getElementById("card-clock")),weather:r(weather),temp:r(temp),art:r(art),feel:r(feel),condition:r(condition),astro:r(astro),legacyEffects:getComputedStyle(document.getElementById("weatherLayer")).display,backdropFilter:getComputedStyle(tiny).backdropFilter};
  });
 }
 function within(a,b,t=2){return a.left>=b.left-t&&a.right<=b.right+t&&a.top>=b.top-t&&a.bottom<=b.bottom+t}
 async function testGeometry(page,device,marketView){
  const g=await geometry(page),tag=device.name+"/"+marketView;
- assert.equal(g.layout,"horizon",tag+" mode");assert.ok(g.scrollWidth<=device.width+2,tag+" horizontal overflow "+g.scrollWidth);
+ assert.equal(g.layout,"horizon",tag+" mode");assert.equal(await page.locator("#horizonHeader strong").textContent(),"Daily Hub",tag+" clean title");assert.equal(await page.locator("#horizonHeader small").textContent(),"by PhilGood",tag+" brand credit");assert.equal(await page.locator("#horizonHeader button,#horizonHeader nav,#horizonLive").count(),0,tag+" header controls removed");assert.ok(g.scrollWidth<=device.width+2,tag+" horizontal overflow "+g.scrollWidth);
  if(device.orientation!=="portrait")assert.ok(g.footer.bottom<=device.height+2,tag+" footer clipped "+g.footer.bottom);
  for(let i=0;i<g.rects.length;i++)for(let j=i+1;j<g.rects.length;j++)assert.ok(!overlap(g.rects[i][1],g.rects[j][1]),tag+" overlapping cards "+g.rects[i][0]+" "+g.rects[j][0]);
  assert.ok(g.dayClips===0,tag+" clipped calendar dates: "+g.dayClips+" grid="+JSON.stringify(g.grid));
- assert.equal(g.forecastPoints,"12",tag+" hourly provider data");
+ assert.equal(g.forecastPoints,"12",tag+" hourly provider data");assert.equal(await page.locator("#horizonForecast").count(),0,tag+" redundant forecast removed");
  assert.ok(within(g.clock,g.clockCard),tag+" clock overflow");assert.ok(within(g.seconds,g.clockCard),tag+" seconds overflow");
  assert.ok(within(g.temp,g.weather),tag+" weather temp outside card");assert.ok(within(g.feel,g.weather),tag+" feels outside card");
  assert.ok(!overlap(g.art,g.temp),tag+" weather art/temp overlap");
@@ -134,7 +134,7 @@ async function pinch(page,out){
   await page.addInitScript(view=>{if(!localStorage.getItem("meteoBentoSettings"))localStorage.setItem("meteoBentoSettings",JSON.stringify({marketView:view,lang:"uk",theme:"dark",palette:"cyan",news:false,facts:false}));localStorage.setItem("meteoAlarm",JSON.stringify({enabled:true,time:"07:35",sound:"classic"}));},marketView);
   await setup(page,base);
   try{
-   await page.goto(base+(device.query||""),{waitUntil:"domcontentloaded"});await page.waitForFunction(()=>document.getElementById("horizonForecast").getAttribute("data-horizon-points")==="12");
+   await page.goto(base+(device.query||""),{waitUntil:"domcontentloaded"});await page.waitForFunction(()=>document.getElementById("horizonHourlyModalSummary").getAttribute("data-horizon-points")==="12");
    await page.waitForTimeout(180);
    await testGeometry(page,device,marketView);
    await page.screenshot({path:path.join(screenshotDir,"horizon-"+device.name+"-"+marketView+".png"),fullPage:true});
@@ -142,28 +142,28 @@ async function pinch(page,out){
    if(device.name==="ipad-mini-2-landscape-ios12"&&marketView==="rates"){
     // Same real controls, alarm indicator, orientation and two settings formats.
     assert.ok(await page.locator("#alarmIndicator").isVisible(),"enabled alarm must be visible");
-    await page.locator("#horizonFullClock").click();assert.ok(await page.evaluate(()=>document.documentElement.classList.contains("clock-only-mode")));
+    await page.locator("#globalSettingsBtn").click();await page.locator("#horizonFullClock").click();assert.ok(await page.evaluate(()=>document.documentElement.classList.contains("clock-only-mode")));
     assert.ok(await page.locator("#alarmIndicator").isVisible(),"full-screen alarm");
     const border=await page.evaluate(()=>{document.body.classList.add("air-alert-active");const w=getComputedStyle(document.body,"::after").borderTopWidth;document.body.classList.remove("air-alert-active");return w;});assert.equal(border,"3px","full-screen air-alert frame");
     const full=await page.locator("#card-clock").boundingBox();assert.ok(full.width>=device.width-2&&full.height>=device.height-2,"fullscreen clock coverage");
     await page.locator("#horizonClockReturn").click();await pinch(page,true);assert.ok(await page.evaluate(()=>document.documentElement.classList.contains("clock-only-mode")));await pinch(page,false);assert.ok(!await page.evaluate(()=>document.documentElement.classList.contains("clock-only-mode")));
     await page.locator("#card-clock").click();assert.ok(await page.locator("#alarmModal").isVisible());await page.locator("#alarmClose").click();
-    await page.locator("#horizonForecast").click();assert.ok(await page.locator("#weatherDetailsModal").isVisible());assert.match(await page.locator("#horizonHourlyModalSummary").textContent(),/\d{2}:\d{2}/);await page.locator("#closeWeatherDetails").click();
+    await page.locator("#openWeatherDetails").click();assert.ok(await page.locator("#weatherDetailsModal").isVisible());assert.match(await page.locator("#horizonHourlyModalSummary").textContent(),/\d{2}:\d{2}/);assert.equal(await page.locator("#dailyForecast .daily-item").count(),5);await page.locator("#closeWeatherDetails").click();
     const month=await page.locator("#calendarMonthLabel").textContent();await page.locator("#calendarNextMonth").click();assert.notEqual(await page.locator("#calendarMonthLabel").textContent(),month);await page.locator("#calendarPrevMonth").click();
     await page.locator("#globalSettingsBtn").click();await page.locator("#gsDashboardLayout").selectOption("classic");assert.ok(!await page.locator("#horizonHeader").isVisible());await page.locator("#closeGlobalSettings").click();await page.reload({waitUntil:"domcontentloaded"});await page.waitForFunction(()=>document.documentElement.dataset.dashboardLayout==="classic");await page.locator("#globalSettingsBtn").click();await page.locator("#gsDashboardLayout").selectOption("horizon");await page.locator("#closeGlobalSettings").click();
     for(const style of ["flip","analog","roman","split","studio","minimal","classic"]){
       await page.locator("#globalSettingsBtn").click();await page.locator("#gsClockStyle").selectOption(style);await page.locator("#closeGlobalSettings").click();
       const vis=await page.evaluate(()=>[".time-block","#flipClock","#analogClock","#splitClock"].filter(s=>document.querySelector(s).getClientRects().length>0));assert.equal(vis.length,1,"only one clock face "+style);
-      await page.locator("#horizonFullClock").click();assert.ok(await page.locator("#alarmIndicator").isVisible());await page.locator("#horizonClockReturn").click();
+      await page.locator("#globalSettingsBtn").click();await page.locator("#horizonFullClock").click();assert.ok(await page.locator("#alarmIndicator").isVisible());await page.locator("#horizonClockReturn").click();
     }
     await page.setViewportSize({width:768,height:1024});await page.waitForTimeout(220);await testGeometry(page,{...device,width:768,height:1024,orientation:"portrait"},marketView);await page.setViewportSize({width:1024,height:768});await page.waitForTimeout(220);await testGeometry(page,device,marketView);
     const cfg=await page.evaluate(()=>JSON.parse(localStorage.getItem("meteoBentoSettings")));assert.equal(cfg.dashboardLayout,"horizon");assert.equal(cfg.marketView,"rates");assert.equal(cfg.lang,"uk");
    }
    if(device.name==="android-tv-720p"&&marketView==="rates"){
      await page.locator("#card-clock").focus();await page.keyboard.press("ArrowRight");assert.equal(await page.evaluate(()=>document.activeElement.id),"weatherCard");await page.keyboard.press("ArrowDown");
-     assert.ok(["horizonForecast","financeCard","fuelCard"].includes(await page.evaluate(()=>document.activeElement.id)));
+     assert.ok(["financeCard","fuelCard","card-calendar"].includes(await page.evaluate(()=>document.activeElement.id)));
      await page.keyboard.press("ArrowDown");for(let i=0;i<5&&await page.evaluate(()=>document.activeElement.id)!=="globalSettingsBtn";i++)await page.keyboard.press("ArrowRight");
-     assert.equal(await page.evaluate(()=>document.activeElement.id),"globalSettingsBtn");await page.keyboard.press("Enter");await page.waitForFunction(()=>document.activeElement.id==="gsLang");await page.keyboard.press("ArrowDown");assert.equal(await page.evaluate(()=>document.activeElement.id),"gsDashboardLayout");assert.equal(await page.evaluate(()=>window.dailyhubHandleBack()),true);
+     assert.equal(await page.evaluate(()=>document.activeElement.id),"globalSettingsBtn");await page.keyboard.press("Enter");await page.waitForFunction(()=>document.activeElement.id==="gsLang");await page.keyboard.press("ArrowDown");assert.equal(await page.evaluate(()=>document.activeElement.id),"gsDashboardLayout");await page.keyboard.press("ArrowDown");assert.equal(await page.evaluate(()=>document.activeElement.id),"horizonPanel");await page.keyboard.press("ArrowDown");assert.equal(await page.evaluate(()=>document.activeElement.id),"horizonFullClock");await page.keyboard.press("Enter");assert.ok(await page.locator("#horizonClockReturn").isVisible());assert.equal(await page.evaluate(()=>window.dailyhubHandleBack()),true);assert.ok(!await page.locator("#horizonClockReturn").isVisible());
    }
    count++;console.log("PASS Horizon",device.name,marketView);
   }catch(e){failures.push(device.name+"/"+marketView+": "+e.message);console.error(failures.at(-1));}
@@ -174,7 +174,7 @@ async function pinch(page,out){
   const other=await engine.launch({headless:true});
   try{for(const [width,height] of [[1024,768],[768,1024]]){
    const device=devices.find(d=>d.name==="ipad-mini-2-"+(width>height?"landscape":"portrait")+"-ios12");const ctx=await other.newContext({viewport:{width,height},userAgent:device.ua,hasTouch:true,serviceWorkers:"block",reducedMotion:"reduce"}),page=await ctx.newPage();
-   await setup(page,base);await page.goto(base,{waitUntil:"domcontentloaded"});await page.waitForFunction(()=>document.getElementById("horizonForecast").getAttribute("data-horizon-points")==="12");await testGeometry(page,device,"rates");await ctx.close();console.log("PASS Horizon",name,width+"x"+height);
+   await setup(page,base);await page.goto(base,{waitUntil:"domcontentloaded"});await page.waitForFunction(()=>document.getElementById("horizonHourlyModalSummary").getAttribute("data-horizon-points")==="12");await testGeometry(page,device,"rates");await ctx.close();console.log("PASS Horizon",name,width+"x"+height);
   }}finally{await other.close();}
  }
  }finally{await browser.close();await new Promise(r=>server.close(r));}

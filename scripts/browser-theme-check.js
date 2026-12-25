@@ -96,7 +96,7 @@ async function geometry(page){
   const dashboard=document.querySelector(".dashboard");const cards=Array.from(dashboard.children).filter(x=>x.classList.contains("card")&&visible(x));
   const tiny=document.querySelector(".card-calendar");const grid=document.getElementById("weekGrid");const dayClips=Array.from(grid.querySelectorAll(".day-cell .day-num")).filter(n=>{const a=r(n),b=r(n.parentElement);return a.top<b.top-1||a.bottom>b.bottom+1||a.left<b.left-1||a.right>b.right+1}).length;
   const rects=cards.map(c=>[c.id||c.className,r(c)]),clock=document.getElementById("clockHM"),seconds=document.getElementById("horizonSeconds"),weather=document.getElementById("weatherCard"),temp=document.getElementById("weatherTempMain"),art=document.querySelector(".dh-weather-art-wrap"),feel=document.getElementById("gwFeelsLike"),condition=document.getElementById("weatherCondition"),astro=document.querySelector(".dh-weather-astronomy");
-  return {layout:document.documentElement.dataset.dashboardLayout,width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight,rects,grid:r(grid),dayClips,forecastPoints:document.getElementById("horizonForecast").getAttribute("data-horizon-points"),footer:r(document.querySelector(".ticker-card")),gear:r(document.getElementById("globalSettingsBtn")),clock:r(clock),seconds:r(seconds),clockCard:r(document.getElementById("card-clock")),weather:r(weather),temp:r(temp),art:r(art),feel:r(feel),condition:r(condition),astro:r(astro),legacyEffects:getComputedStyle(document.getElementById("weatherLayer")).display,backdropFilter:getComputedStyle(tiny).backdropFilter};
+  return {layout:document.documentElement.dataset.dashboardLayout,width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight,rects,grid:r(grid),dayClips,forecastPoints:document.getElementById("horizonHourlyModalSummary").getAttribute("data-horizon-points"),footer:r(document.querySelector(".ticker-card")),gear:r(document.getElementById("globalSettingsBtn")),clock:r(clock),seconds:r(seconds),clockCard:r(document.getElementById("card-clock")),weather:r(weather),temp:r(temp),art:r(art),feel:r(feel),condition:r(condition),astro:r(astro),legacyEffects:getComputedStyle(document.getElementById("weatherLayer")).display,backdropFilter:getComputedStyle(tiny).backdropFilter};
  });
 }
 function within(a,b,t=2){return a.left>=b.left-t&&a.right<=b.right+t&&a.top>=b.top-t&&a.bottom<=b.bottom+t}
@@ -136,17 +136,17 @@ async function themeSnapshot(page){
   const grid=sel("weekGrid"),holiday=sel("holidayNext"),list=sel("holidayList"),first=list.querySelector(".holiday-item");
   return {layout:root.dataset.dashboardLayout,theme:root.dataset.theme,palette:root.dataset.palette,tone:root.dataset.heroTone,
    accent:getComputedStyle(root).getPropertyValue("--hz-accent").trim(),sky:getComputedStyle(document.querySelector(".hz-sky-top")).stopColor,
-   chart:getComputedStyle(document.querySelector(".hz-chart-stop")).stopColor,bar:css("clockSecBar","backgroundColor"),
+   bar:css("clockSecBar","backgroundColor"),
    clockInk:css("clockHM","color"),tempInk:css("weatherTempMain","color"),buttonBg:css("horizonPanel","backgroundColor"),buttonInk:css("horizonPanel","color"),
    tvBg:css("horizonTV","backgroundColor"),tvInk:css("horizonTV","color"),
    bg:getComputedStyle(document.body).backgroundColor,cardBg:css("financeCard","backgroundColor"),
    textPicker:sel("gsTextColor").value,bgPicker:sel("gsBgColor").value,mainInk:getComputedStyle(root).getPropertyValue("--text-main").trim(),
-   font:getComputedStyle(document.body).fontFamily,clockFont:parseFloat(css("clockHM","fontSize")),forecastFont:parseFloat(getComputedStyle(document.querySelector(".horizon-graph-summary strong")).fontSize),
+   font:getComputedStyle(document.body).fontFamily,clockFont:parseFloat(css("clockHM","fontSize")),rateFont:parseFloat(getComputedStyle(document.querySelector("#financeCard .rate-main")).fontSize),
    photo:document.body.classList.contains("has-custom-photo"),bgImage:getComputedStyle(document.body).backgroundImage,skyVisible:getComputedStyle(document.querySelector(".horizon-sky")).display!=="none",heroBg:getComputedStyle(document.querySelector(".horizon-backdrop")).backgroundColor,
    cards:cards.map(c=>[c.id||c.className,rect(c)]),scrollWidth:root.scrollWidth,width:innerWidth,height:innerHeight,footer:rect(document.querySelector(".ticker-card")),clock:rect(sel("clockHM")),clockCard:rect(sel("card-clock")),temp:rect(sel("weatherTempMain")),weather:rect(sel("weatherCard")),
    dayClips:Array.from(grid.querySelectorAll(".day-cell .day-num")).filter(n=>{const a=rect(n),b=rect(n.parentElement);return a.top<b.top-1||a.bottom>b.bottom+1||a.left<b.left-1||a.right>b.right+1}).length,
    headerVisible:sel("horizonHeader").getClientRects().length>0,firstRow:first?rect(first):null,holidayList:rect(list),holidayBox:rect(holiday),holidayOverflow:getComputedStyle(list).overflowY,
-   graphPoints:sel("horizonForecast").getAttribute("data-horizon-points")
+   graphPoints:sel("horizonHourlyModalSummary").getAttribute("data-horizon-points")
   };
  });
 }
@@ -178,7 +178,7 @@ function assertTheme(g,d,layout,theme,palette,tag){
   await page.addInitScript(mode=>{if(!localStorage.getItem("meteoBentoSettings"))localStorage.setItem("meteoBentoSettings",JSON.stringify({dashboardLayout:mode,marketView:"rates",lang:"uk",theme:"dark",palette:"cyan",news:false,facts:false}));},layout);
   await setup(page,base);
   try{
-   await page.goto(base+(device.query||""),{waitUntil:"domcontentloaded"});await page.waitForFunction(()=>document.getElementById("horizonForecast").getAttribute("data-horizon-points")==="12");
+   await page.goto(base+(device.query||""),{waitUntil:"domcontentloaded"});await page.waitForFunction(()=>document.getElementById("horizonHourlyModalSummary").getAttribute("data-horizon-points")==="12");
    await page.locator("#globalSettingsBtn").click();
    const signatures={dark:new Set(),light:new Set()};
    for(const theme of ["dark","light"]){
@@ -211,7 +211,7 @@ function assertTheme(g,d,layout,theme,palette,tag){
    await page.locator("#gsFont").selectOption("system");
    const range=page.locator("#gsScale");await range.evaluate(el=>{el.value="0.85";el.dispatchEvent(new Event("input",{bubbles:true}));});const small=await themeSnapshot(page);
    await range.evaluate(el=>{el.value="1.25";el.dispatchEvent(new Event("input",{bubbles:true}));});const big=await themeSnapshot(page);
-   if(layout==="horizon"){assert.ok(big.clockFont>=small.clockFont,"scale should not make clock smaller");assert.ok(big.forecastFont>=small.forecastFont,"scale should not shrink forecast");assertTheme(big,device,layout,"dark","emerald",device.name+" maximum scale");}
+   if(layout==="horizon"){assert.ok(big.clockFont>=small.clockFont,"scale should not make clock smaller");assert.ok(big.rateFont>=small.rateFont,"scale should not shrink rates");assertTheme(big,device,layout,"dark","emerald",device.name+" maximum scale");}
    await range.evaluate(el=>{el.value="1";el.dispatchEvent(new Event("input",{bubbles:true}));});
    if(device.kind!=="tv"){await page.locator("#gsMarketView").selectOption("fuel");assert.ok(await page.locator("#fuelCard").isVisible()&&!await page.locator("#financeCard").isVisible());await page.locator("#gsMarketView").selectOption("rates");}
    await page.locator("#gsLang").selectOption("en");assert.equal(await page.evaluate(()=>document.documentElement.lang),"en");

@@ -199,7 +199,7 @@ const gearHoverRules = [...html.matchAll(/#weatherCard #globalSettingsBtn:hover,
 assert(gearHoverRules.length >= 2 && gearHoverRules.every(rule => /outline:\s*2px solid var\(--accent\)!important/.test(rule) && /border-color:\s*var\(--accent\)!important/.test(rule) && !/rgba\(56,189,248|rgba\(14,165,233/.test(rule)), "High-specificity settings gear hover rules must use the active accent palette");
 assert(html.includes("0 0 22px color-mix(in srgb,var(--accent) 28%,transparent)!important;"), "Settings gear hover glow is not theme-aware");
 assert(manifest.name === "Daily Hub by PhilGood" && manifest.short_name === "Daily Hub", "PWA manifest name is incorrect");
-assert(html.includes("<title>Daily Hub by PhilGood</title>") && html.includes('<p class="settings-brand-credit">Daily Hub by PhilGood</p>') && html.includes("Daily Hub <span>/ Horizon</span>"), "Approved branding must appear in the browser and both dashboard modes");
+assert(html.includes("<title>Daily Hub by PhilGood</title>") && html.includes('<p class="settings-brand-credit">Daily Hub by PhilGood</p>') && html.includes("<strong>Daily Hub</strong><small>by PhilGood</small>"), "Approved branding must appear in the browser and both dashboard modes");
 assert(manifest.icons.some(icon => icon.src.split("?")[0] === "brand-full.svg" && icon.type === "image/svg+xml" && icon.sizes === "any"), "Any-size PWA vector must use full brand; browser favicon uses the compact mark");
 assert(manifest.icons.some(icon => icon.src.split("?")[0] === "android-icon-maskable-512.png" && icon.sizes === "512x512" && icon.purpose === "maskable"), "Android PWA install must have the safe-area maskable icon");
 const maskable = fs.readFileSync("android-icon-maskable-512.png");
@@ -217,7 +217,7 @@ const appleTouchIcon = fs.readFileSync("apple-touch-icon.png");
 assert(appleTouchIcon.length > 100 && appleTouchIcon.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])), "Apple touch icon is not a valid PNG");
 assert(appleTouchIcon.readUInt32BE(16) === 180 && appleTouchIcon.readUInt32BE(20) === 180, "Apple touch icon must be exactly 180x180 pixels");
 const serviceWorker = fs.readFileSync("service-worker.js", "utf8");
-assert(/dailyhub-philgood-shell-v24/.test(serviceWorker), "Service worker cache version was not updated");
+assert(/dailyhub-philgood-shell-v25/.test(serviceWorker), "Service worker cache version was not updated");
 assert(/fuel-prices\|kyiv-news\|kyiv-district-news/.test(serviceWorker) && /dataRequest/.test(serviceWorker), "Offline data cache must include city and district news snapshots");
 assert(/key\.startsWith\("dailyhub-philgood-shell-"\)/.test(serviceWorker), "Service worker cleanup must be limited to the DailyHub cache namespace");
 assert(/\["meteo-shell-v16", "meteo-shell-v17", "meteo-shell-v18"\]\.includes\(key\)/.test(serviceWorker), "Legacy cleanup must target only known DailyHub cache versions");

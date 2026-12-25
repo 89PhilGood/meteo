@@ -8283,7 +8283,7 @@ html body #weatherCard .dh-weather-feels {
         const weekCount=Math.ceil((firstOffset+daysInMonth)/7);
         weekGrid.dataset.weekCount=String(weekCount);
         const gridStart=new Date(viewDate.getFullYear(),viewDate.getMonth(),1-firstOffset);
-        weekGrid.style.setProperty("grid-template-rows",`repeat(${weekCount+1},minmax(0,1fr))`,"important");
+        weekGrid.style.setProperty("grid-template-rows",`var(--calendar-weekday-row,minmax(0,1fr)) repeat(${weekCount},minmax(0,1fr))`,"important");
         for(let i=0;i<weekCount*7;i++){
           const d=new Date(gridStart.getFullYear(),gridStart.getMonth(),gridStart.getDate()+i);
           const isToday=d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()&&d.getDate()===now.getDate();
@@ -8349,7 +8349,7 @@ html body #weatherCard .dh-weather-feels {
           holidayList.innerHTML="";
           const holidayNext=document.getElementById("holidayNext");
           // Keep the panel only when there is something useful to show.
-          if(holidayNext)holidayNext.hidden=!displayEvents.length;
+          if(holidayNext){holidayNext.hidden=!displayEvents.length;holidayNext.parentElement.setAttribute("data-holidays-visible",String(!!displayEvents.length));}
           if(displayEvents.length){
             const todayDate=new Date(now.getFullYear(),now.getMonth(),now.getDate());
             displayEvents.forEach(event=>{
@@ -16042,7 +16042,7 @@ html[data-dashboard-layout="horizon"].device-mobile:not(.clock-only-mode) body #
   html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .calendar-add-date{font-size:11px!important}
   html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .calendar-week-number{font-size:10px!important}
   @media(orientation:portrait){
-    html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard{grid-template-rows:auto minmax(220px,auto) minmax(230px,auto) minmax(270px,auto) minmax(220px,auto) minmax(210px,auto) auto!important}
+    html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard{grid-template-rows:auto minmax(220px,auto) minmax(230px,auto) minmax(270px,auto) minmax(210px,auto) auto!important}
     html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #card-clock .time-hm{font-size:25vw!important}
     html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard #weatherTempMain{font-size:11vw!important}
   }
@@ -16329,5 +16329,257 @@ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard #w
  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar #holidayList{max-height:110px!important}
  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .day-num{font-size:clamp(15px,1.6vh,23px)!important}
  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar #weekGrid[data-week-count="6"] .day-num{font-size:clamp(12px,1.3vh,20px)!important}
+}
+</style>
+
+<style id="horizon-balanced-calendar-markets">
+/* Preserve the existing calendar, holiday, and market DOM. Give the lower row
+   usable vertical space, not just wider cards. All changes are local to Horizon. */
+@media (orientation:landscape) and (min-height:601px) {
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard {
+   grid-template-rows:38px minmax(0,1.13fr) minmax(0,1fr) 32px!important;
+   grid-template-rows:clamp(34px,4.4vh,62px) minmax(0,1.13fr) minmax(0,1fr) clamp(26px,3.8vh,50px)!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar,
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#financeCard {
+   padding:12px!important;padding:clamp(12px,1.1vw,25px)!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar #weekGrid{
+   --calendar-weekday-row:20px;grid-gap:4px!important;gap:4px!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .day-cell{
+   border:1px solid transparent!important;border-radius:8px!important;box-sizing:border-box!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .day-cell.selected{
+   border-color:var(--hz-accent,var(--accent))!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .day-cell:not(.outside-month):not(.today){
+   background:var(--chip-bg)!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .day-num{
+   font-size:16px!important;font-size:clamp(13px,calc(1.9vh * var(--ui-scale,1)),23px)!important;line-height:1!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar #weekGrid[data-week-count="6"] .day-num{
+   font-size:14px!important;font-size:clamp(12px,calc(1.65vh * var(--ui-scale,1)),20px)!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .month-weekday{
+   font-size:12px!important;font-size:clamp(10px,1.3vh,15px)!important;line-height:1!important;letter-spacing:.03em;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .calendar-day-indicators{
+   left:0!important;right:0!important;bottom:2px!important;top:auto!important;justify-content:center!important;
+   height:4px!important;max-width:100%!important;transform:none!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .calendar-day-dot{
+   height:4px!important;width:4px!important;min-height:4px!important;min-width:4px!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .day-cell.has-holiday .day-num,
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .day-cell.has-personal-date .day-num{
+   transform:translateY(-2px)!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar #holidayNext{
+   padding:6px 0 0!important;max-height:none!important;min-height:0!important;overflow:hidden!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar #holidayList{
+   max-height:82px!important;overflow-y:auto!important;overflow-x:hidden!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .holiday-item{
+   min-height:31px!important;height:auto!important;max-height:none!important;padding:4px 0!important;
+   gap:7px!important;grid-gap:7px!important;box-sizing:border-box!important;overflow:visible!important;align-items:center!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .holiday-item-icon{
+   flex:0 0 20px!important;width:20px!important;min-width:20px!important;font-size:15px!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .holiday-item-copy{
+   width:auto!important;flex:1 1 0!important;min-width:0!important;overflow:visible!important;
+   display:flex!important;flex-direction:column!important;justify-content:center!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .holiday-item-name{
+   font-size:13px!important;font-size:clamp(12px,1.45vh,17px)!important;
+   line-height:1.15!important;overflow-wrap:break-word!important;word-break:normal!important;white-space:normal!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .holiday-item-category,
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .holiday-item-countdown{
+   font-size:10px!important;font-size:clamp(9px,1.05vh,13px)!important;line-height:1.15!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .holiday-item-date{
+   font-size:11px!important;line-height:1.15!important;margin-left:0!important;padding:4px 6px!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#financeCard{
+   display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:10px!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode):not(.tv-mode) body .dashboard>#financeCard.market-hidden{display:none!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#financeCard .section-label{
+   flex:0 0 auto!important;line-height:1.3!important;font-size:14px!important;font-size:clamp(12px,1.05vw,19px)!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#financeCard .rates-grid{
+   flex:1 1 0!important;height:auto!important;min-height:0!important;display:grid!important;
+   grid-template-columns:minmax(0,1fr)!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;
+   align-items:stretch!important;justify-items:stretch!important;grid-gap:8px!important;gap:8px!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#financeCard .rates-grid>div,
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#financeCard .rates-grid>div:last-child{
+   min-width:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;
+   border:1px solid var(--horizon-line)!important;border-radius:12px!important;background:var(--chip-bg)!important;
+   box-sizing:border-box!important;padding:6px 12px!important;display:flex!important;flex-direction:column!important;
+   justify-content:center!important;align-items:flex-start!important;text-align:left!important;gap:5px!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#financeCard .rate-caption{
+   text-align:left!important;justify-content:flex-start!important;align-items:center!important;line-height:1.15!important;
+   font-size:14px!important;font-size:clamp(12px,1.2vw,19px)!important;white-space:nowrap!important;min-width:0!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#financeCard .currency-badge{
+   color:var(--hz-accent,var(--accent))!important;background:var(--card-bg)!important;border:1px solid var(--horizon-line)!important;
+   width:26px!important;height:26px!important;flex:0 0 26px!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#financeCard .rate-value-row{
+   margin:0!important;min-width:0!important;width:100%!important;justify-content:flex-start!important;
+   flex-wrap:wrap!important;align-items:baseline!important;gap:4px 8px!important;line-height:1!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#financeCard .rate-main{
+   font-size:26px!important;font-size:clamp(20px,calc(2.1vw * var(--ui-scale,1)),43px)!important;text-align:left!important;
+   margin:0!important;line-height:1.1!important;letter-spacing:-.04em!important;font-weight:700!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#financeCard .rate-trend{
+   margin:0!important;font-size:12px!important;font-size:clamp(10px,.85vw,14px)!important;line-height:1.15!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#financeCard .sub-line{
+   font-size:11px!important;font-size:clamp(10px,.85vw,14px)!important;text-align:left!important;
+   line-height:1.2!important;white-space:normal!important;margin:0!important;
+ }
+}
+/* Desktops and larger TV viewports: date grid + holiday rail, 7 and 5 columns
+   for calendar and selected market. TV retains both market cards. */
+@media (orientation:landscape) and (min-width:900px) and (min-height:601px) {
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar{
+   display:grid!important;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)!important;
+   grid-template-rows:auto minmax(0,1fr)!important;grid-auto-rows:auto!important;grid-gap:10px 16px!important;gap:10px 16px!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .calendar-head{grid-column:1/-1!important;grid-row:1!important;}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar #calendarStorageStatus{grid-column:1/-1!important;grid-row:3!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar #weekGrid{
+   grid-column:1!important;grid-row:2!important;height:100%!important;--calendar-weekday-row:22px;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar[data-holidays-visible="false"] #weekGrid{grid-column:1/-1!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar #holidayNext{
+   grid-column:2!important;grid-row:2!important;display:flex!important;flex-direction:column!important;
+   border:0!important;border-left:1px solid var(--horizon-line)!important;border-radius:0!important;
+   padding:4px 0 0 13px!important;height:100%!important;min-height:0!important;max-height:none!important;
+   box-sizing:border-box!important;overflow:hidden!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar #holidayNext[hidden]{display:none!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar #holidayCaption{
+   flex:0 0 auto!important;line-height:1.2!important;margin-bottom:6px!important;
+   font-size:12px!important;font-size:clamp(10px,.8vw,15px)!important;white-space:normal!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar #holidayList{
+   flex:1 1 0!important;min-height:0!important;max-height:none!important;height:auto!important;overflow-y:auto!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .holiday-item{
+   min-height:52px!important;padding:8px 0!important;gap:7px!important;
+ }
+}
+@media (orientation:landscape) and (min-width:1150px) and (min-height:601px) {
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode):not(.tv-mode) body .dashboard>.card-calendar{grid-column:1/span 7!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode):not(.tv-mode) body .dashboard>#financeCard,
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode):not(.tv-mode) body .dashboard>#fuelCard{grid-column:8/-1!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode):not(.tv-mode) body .dashboard>#financeCard .rates-grid{
+   grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:minmax(0,1fr)!important;grid-gap:12px!important;gap:12px!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode):not(.tv-mode) body .dashboard>#financeCard .rates-grid>div{
+   padding:14px!important;padding:clamp(12px,1.15vw,24px)!important;gap:12px!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode):not(.tv-mode) body .dashboard>#financeCard .rate-value-row{
+   flex-direction:column!important;align-items:flex-start!important;gap:9px!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode):not(.tv-mode) body .dashboard>#financeCard .rate-main{
+   font-size:32px!important;font-size:clamp(27px,calc(2.6vw * var(--ui-scale,1)),54px)!important;line-height:1.05!important;
+ }
+}
+/* Smaller laptop / TV heights: prioritize a full calendar month, readable
+   date markers, and complete holiday names rather than oversized typography. */
+@media (orientation:landscape) and (min-height:601px) and (max-height:740px) {
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar #weekGrid{
+   --calendar-weekday-row:17px;grid-gap:2px!important;gap:2px!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .calendar-day-dot{
+   width:3px!important;height:3px!important;min-width:3px!important;min-height:3px!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .calendar-day-indicators{height:3px!important;bottom:1px!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .holiday-item{padding:4px 0!important;min-height:32px!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#financeCard .rates-grid>div{gap:3px!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#financeCard .rate-caption{font-size:12px!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#financeCard .currency-badge{width:20px!important;height:20px!important;flex:0 0 20px!important;font-size:12px!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#financeCard .sub-line{font-size:10px!important}
+}
+@media (orientation:landscape) and (min-height:601px) and (max-width:1149px) {
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .holiday-item-category{display:none!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .holiday-item-countdown{font-size:10px!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .day-num{font-size:13px!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar #weekGrid[data-week-count="6"] .day-num{font-size:11px!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#financeCard .rate-main{font-size:25px!important;font-size:clamp(20px,calc(25px * var(--ui-scale,1)),30px)!important}
+}
+@media (orientation:portrait) {
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar{min-height:330px!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar #weekGrid{
+   --calendar-weekday-row:18px;grid-gap:3px!important;gap:3px!important;min-height:195px!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .day-cell:not(.outside-month):not(.today){background:var(--chip-bg)!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .calendar-day-indicators{left:0!important;right:0!important;bottom:1px!important;justify-content:center!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar #holidayList{max-height:140px!important}
+}
+</style>
+
+<style id="horizon-calendar-marker-and-hero-fit">
+@media (orientation:landscape) and (min-height:601px) {
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .day-cell{
+   display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) 5px!important;
+   align-items:center!important;justify-items:center!important;align-content:stretch!important;
+   border:0!important;gap:0!important;grid-gap:0!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .day-cell.selected{
+   box-shadow:inset 0 0 0 1px var(--hz-accent,var(--accent))!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .day-cell .day-num{
+   position:static!important;transform:none!important;align-self:center!important;justify-self:center!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .calendar-day-indicators{
+   grid-row:2!important;position:static!important;transform:none!important;height:4px!important;min-height:0!important;
+   align-self:start!important;justify-self:center!important;width:auto!important;max-width:100%!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard #weatherTempMain{
+   font-size:7vw!important;font-size:clamp(34px,min(7vw,11vh),125px)!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-weather-shell{
+   gap:5px!important;grid-gap:5px!important;grid-template-rows:auto minmax(0,1fr) auto auto!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-weather-reading{
+   min-height:0!important;max-height:100%!important;gap:2px!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard #weatherEmoji,
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard #weatherEmoji svg{
+   max-height:11vh!important;
+ }
+}
+@media (orientation:landscape) and (min-height:601px) and (max-height:740px) {
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#weatherCard{padding:12px 16px!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-weather-shell{gap:3px!important;grid-gap:3px!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard #weatherTempMain{font-size:10vh!important;font-size:clamp(35px,min(6vw,9.5vh),76px)!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard #weatherCondition{font-size:13px!important;line-height:1.1!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-weather-feels{font-size:11px!important;line-height:1.1!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-weather-astronomy{padding:3px 0 0!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-weather-astronomy strong{font-size:12px!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard #weatherEmoji,
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard #weatherEmoji svg{max-height:9vh!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #card-clock .time-hm{font-size:25vh!important;font-size:clamp(58px,min(calc(12vw * var(--ui-scale,1)),23vh),190px)!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #card-clock .date-line{font-size:18px!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .day-cell{grid-template-rows:minmax(0,1fr) 4px!important}
+}
+@media (orientation:landscape) and (min-width:900px) and (max-width:1149px) and (min-height:601px){
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)!important;grid-gap:8px!important;gap:8px!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar #holidayNext{padding:4px 0 0 7px!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .holiday-item{gap:3px!important;padding:5px 0!important;align-items:flex-start!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .holiday-item-icon{width:13px!important;min-width:13px!important;flex:0 0 13px!important;font-size:11px!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .holiday-item-name{font-size:11px!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .holiday-item-date{font-size:9px!important;padding:3px 4px!important}
 }
 </style>

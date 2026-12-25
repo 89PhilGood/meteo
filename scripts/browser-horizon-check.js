@@ -55,6 +55,8 @@ const devices = [
   { name: "android-tablet", width: 1280, height: 800, kind: "tablet", fitViewport: true, ua: "Mozilla/5.0 (Linux; Android 15; SM-X900) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" },
   { name: "very-short-landscape", width: 568, height: 240, kind: "phone", fitViewport: true, ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" },
   { name: "desktop-laptop", width: 1366, height: 768, kind: "desktop", orientation: "landscape", fitViewport: true, ua: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" },
+  { name: "desktop-win-browser-1916x919", width: 1916, height: 919, kind: "desktop", orientation: "landscape", fitViewport: true, ua: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" },
+  { name: "laptop-browser-1366x625", width: 1366, height: 625, kind: "desktop", orientation: "landscape", fitViewport: true, ua: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" },
   { name: "desktop-full-hd", width: 1920, height: 1080, kind: "desktop", orientation: "landscape", fitViewport: true, ua: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" },
   { name: "desktop-compact", width: 1280, height: 800, kind: "desktop", orientation: "landscape", fitViewport: true, ua: "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15" },
   { name: "android-tv-compact-540p", width: 960, height: 540, kind: "tv", orientation: "landscape", fitViewport: true, query: "?tv=1", ua: "Mozilla/5.0 (Linux; Android 14; Google TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" },
@@ -113,6 +115,22 @@ async function testGeometry(page,device,marketView){
  assert.ok(!overlap(g.temp,g.condition),tag+" weather condition/temp overlap");
  assert.ok(g.gear.width>0&&within(g.gear,g.footer,4),tag+" gear inaccessible");
  if(device.kind==="tablet"||device.kind==="phone"){assert.equal(g.legacyEffects,"none",tag+" extra ambient layer");assert.ok(!g.backdropFilter||g.backdropFilter==="none",tag+" expensive blur");}
+ // Inspect the inner content, not just outer card borders. A fully visible
+ // calendar means its actual dates, markers and first two holidays are readable.
+ if(device.width>=1150&&device.height>=601&&device.orientation!=="portrait"){
+   const inner=await page.evaluate(()=>{
+     const box=e=>{const q=e.getBoundingClientRect();return {left:q.left,right:q.right,top:q.top,bottom:q.bottom,width:q.width,height:q.height}};
+     const grid=document.getElementById("weekGrid"),list=document.getElementById("holidayList");
+     return {weatherHead:box(document.querySelector(".dh-weather-topline")),condition:box(document.getElementById("weatherCondition")),weatherArt:box(document.querySelector(".dh-weather-art-wrap")),feels:box(document.getElementById("gwFeelsLike")),astro:box(document.querySelector(".dh-weather-astronomy")),grid:box(grid),calendar:box(document.querySelector(".card-calendar")),days:Array.from(grid.querySelectorAll(".day-cell")).map(c=>({cell:box(c),num:box(c.querySelector(".day-num")),dots:Array.from(c.querySelectorAll(".calendar-day-dot")).map(box)})),
+       list:box(list),holidays:Array.from(list.querySelectorAll(".holiday-item")).slice(0,2).map(e=>({row:box(e),name:box(e.querySelector(".holiday-item-name")),date:box(e.querySelector(".holiday-item-date"))})),
+       rates:Array.from(document.querySelectorAll("#financeCard .rates-grid>div")).filter(e=>e.getClientRects().length).map(e=>({tile:box(e),caption:box(e.querySelector(".rate-caption")),main:box(e.querySelector(".rate-main")),note:box(e.querySelector(".sub-line"))}))};
+   });
+   assert.ok(within(inner.grid,inner.calendar),tag+" calendar grid bounds");
+   if(device.name==="desktop-win-browser-1916x919"||device.name==="laptop-browser-1366x625"){assert.ok(!overlap(inner.weatherHead,inner.condition),tag+" weather header/condition overlap");assert.ok(!overlap(inner.feels,inner.astro)&&!overlap(inner.weatherArt,inner.astro),tag+" weather overlaps astronomy");}
+   for(const d of inner.days){assert.ok(d.cell.height>=18,tag+" cramped calendar row "+d.cell.height);assert.ok(within(d.num,d.cell,1),tag+" calendar number clipped");for(const dot of d.dots){assert.ok(within(dot,d.cell,1),tag+" holiday dot outside cell");assert.ok(!overlap(dot,d.num),tag+" holiday dot overlaps date")}}
+   if(device.kind!=="tv")for(const h of inner.holidays){assert.ok(within(h.row,inner.list,2),tag+" holiday row clipped");assert.ok(within(h.name,h.row,1),tag+" holiday name clipped");assert.ok(!overlap(h.name,h.date),tag+" holiday name/date overlap")}
+   for(const rate of inner.rates){for(const k of ["caption","main","note"])assert.ok(within(rate[k],rate.tile,2),tag+" rate "+k+" clipped");assert.ok(!overlap(rate.caption,rate.main)&&!overlap(rate.main,rate.note),tag+" rates text overlap")}
+ }
  return g;
 }
 async function pinch(page,out){
@@ -136,9 +154,19 @@ async function pinch(page,out){
   try{
    await page.goto(base+(device.query||""),{waitUntil:"domcontentloaded"});await page.waitForFunction(()=>document.getElementById("horizonHourlyModalSummary").getAttribute("data-horizon-points")==="12");
    await page.waitForTimeout(180);
+   if(device.name==="desktop-win-browser-1916x919"||device.name==="laptop-browser-1366x625"){
+     await page.locator("#globalSettingsBtn").click();await page.locator("#gsPalette").selectOption("emerald");await page.locator("#closeGlobalSettings").click();
+   }
    await testGeometry(page,device,marketView);
    await page.screenshot({path:path.join(screenshotDir,"horizon-"+device.name+"-"+marketView+".png"),fullPage:true});
    assert.deepEqual(errors,[]);
+   if(marketView==="rates"&&["desktop-win-browser-1916x919","laptop-browser-1366x625","ipad-mini-2-landscape-ios12","android-tv-720p"].includes(device.name)){
+     let steps=0;while(await page.locator("#weekGrid").getAttribute("data-week-count")!=="6"&&steps<12){await page.locator("#calendarNextMonth").click();steps++}
+     assert.equal(await page.locator("#weekGrid").getAttribute("data-week-count"),"6","six-week calendar month");
+     await testGeometry(page,device,marketView);
+     for(let i=0;i<steps;i++)await page.locator("#calendarPrevMonth").click();
+   }
+
    if(device.name==="ipad-mini-2-landscape-ios12"&&marketView==="rates"){
     // Same real controls, alarm indicator, orientation and two settings formats.
     assert.ok(await page.locator("#alarmIndicator").isVisible(),"enabled alarm must be visible");

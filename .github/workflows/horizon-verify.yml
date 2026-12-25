@@ -27,6 +27,18 @@ jobs:
         run: npx playwright install --with-deps chromium firefox webkit
       - name: Render brand assets
         run: node scripts/render-icons.js
+      - name: Stamp staging build version
+        run: |
+          python - <<'PY'
+          import os, re
+          path = "index.html"
+          with open(path, encoding="utf-8") as file:
+              html = file.read()
+          html, count = re.subn(r'(<meta name="meteo-build" content=")[^"]+(")', lambda m: m.group(1) + os.environ["GITHUB_SHA"][:12] + m.group(2), html, count=1)
+          assert count == 1
+          with open(path, "w", encoding="utf-8") as file:
+              file.write(html)
+          PY
       - name: Static regression checks
         run: npm test
       - name: Safari 12 compatibility build

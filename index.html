@@ -10127,7 +10127,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(draftSound)?6200:
   const box=$("fuelFavoriteList"),heading=$("fuelFavoritesHeading");if(!box)return;
   const ru=isRu(),favorites=getFavorites(),loc=weatherLoc();box.innerHTML="";
   if(heading){
-   heading.textContent=isEn()?"FAVORITE STATIONS":ru?"ИЗБРАННЫЕ АЗС":"ОБРАНІ АЗС";
+   heading.textContent=(isEn()?"FAVORITE STATIONS":ru?"ИЗБРАННЫЕ АЗС":"ОБРАНІ АЗС")+(favorites.length?" · "+favorites.length:"");
    heading.hidden=!favorites.length;
   }
   if(!favorites.length)return;
@@ -10159,7 +10159,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(draftSound)?6200:
   const shortDate=str=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(str||""));return m?m[3]+"."+m[2]+"."+m[1]:"";};
   box.classList.remove("has-network-prices");
   const favorites=getFavorites();
-  if(favorites.length){box.classList.add("fuel-network-muted");box.innerHTML='<div class="fuel-sub">'+(en?"Average prices for selected fuel station networks are shown below.":ru?"Ниже показаны средние цены по выбранным сетям.":"Нижче показані середні ціни за обраними мережами.")+'</div>'}
+  if(favorites.length){box.classList.add("fuel-network-muted");box.innerHTML=""}
   else{box.classList.remove("fuel-network-muted");box.innerHTML=""}
   const names=selected(),rows=priceRows.filter(x=>x.fuel===fuel&&names.includes(x.network)&&Number.isFinite(Number(x.avg_uah))).sort((a,b)=>Number(a.avg_uah)-Number(b.avg_uah));
   if(!loaded){const loading=document.createElement("div");loading.className="fuel-sub";loading.textContent=en?"Loading fuel prices…":ru?"Загрузка цен на топливо…":"Завантаження цін на пальне…";box.append(loading);renderFavoriteStations();return}
@@ -17742,6 +17742,26 @@ html[data-theme][data-dashboard-layout]:not(.clock-only-mode) body .dashboard>#f
 @media(min-width:1700px) and (min-height:800px){html[data-theme][data-dashboard-layout]:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-network-name>span:last-child{font-size:calc(19px * var(--ui-scale,1))!important}html[data-theme][data-dashboard-layout]:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-network-price{font-size:calc(28px * var(--ui-scale,1))!important}}
 @media(orientation:landscape) and (max-height:560px){html[data-theme][data-dashboard-layout]:not(.clock-only-mode) body .dashboard>#fuelCard #fuelNetworkList.has-network-prices:not(.fuel-network-muted){grid-auto-rows:minmax(21px,1fr)!important;}html[data-theme][data-dashboard-layout]:not(.clock-only-mode) body .dashboard>#fuelCard #fuelTypeCaption{font-size:10px!important;}}
 @media(min-width:2560px){html[data-theme][data-dashboard-layout].tv-mode:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-network-name>span:last-child{font-size:clamp(24px,.8vw,32px)!important}html[data-theme][data-dashboard-layout].tv-mode:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-network-price{font-size:clamp(38px,1.4vw,54px)!important}html[data-theme][data-dashboard-layout].tv-mode:not(.clock-only-mode) body .dashboard>#fuelCard #fuelTypeCaption{font-size:clamp(21px,.66vw,26px)!important}}
+/* With favorites, reserve a complete row and a scrollable list rather than clipping network text on short phones. */
+html[data-theme][data-dashboard-layout]:not(.clock-only-mode) body .dashboard>#fuelCard #fuelNetworkList.has-network-prices.fuel-network-muted{opacity:1!important;flex:1 1 auto!important;grid-auto-rows:minmax(28px,1fr)!important;align-content:stretch!important;overflow:auto!important;}
+html[data-theme][data-dashboard-layout]:not(.clock-only-mode) body .dashboard>#fuelCard #fuelFavoriteList{display:flex!important;flex-direction:column!important;flex:0 1 auto!important;min-height:0!important;max-height:38%!important;overflow-y:auto!important;overflow-x:hidden!important;gap:4px!important;grid-gap:4px!important;}
+html[data-theme][data-dashboard-layout]:not(.clock-only-mode) body .dashboard>#fuelCard #fuelFavoriteList:empty{display:none!important;}
+html[data-theme][data-dashboard-layout]:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-favorite-card{flex:0 0 auto!important;min-height:34px!important;padding:6px 10px!important;grid-template-columns:minmax(0,1fr) auto!important;gap:8px!important;grid-gap:8px!important;}
+html[data-theme][data-dashboard-layout]:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-favorite-name{font-size:13px!important;font-weight:650!important;line-height:1.15!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;}
+html[data-theme][data-dashboard-layout]:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-favorite-meta{font-size:10px!important;line-height:1.15!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;}
+html[data-theme][data-dashboard-layout]:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-favorite-price{font-size:19px!important;line-height:1.1!important;font-weight:650!important;white-space:nowrap!important;}
+@media(orientation:landscape) and (max-height:560px){
+ html[data-theme][data-dashboard-layout]:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-favorites-heading{font-size:9px!important;line-height:1.1!important;margin:2px 0 1px!important;flex:0 0 auto!important;}
+ html[data-theme][data-dashboard-layout]:not(.clock-only-mode) body .dashboard>#fuelCard #fuelFavoriteList{max-height:29px!important;min-height:0!important;flex:0 0 auto!important;margin:0!important;gap:0!important;grid-gap:0!important;scroll-snap-type:y mandatory;}
+ html[data-theme][data-dashboard-layout]:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-favorite-card{min-height:29px!important;height:29px!important;padding:3px 6px!important;border-radius:6px!important;scroll-snap-align:start!important;}
+ html[data-theme][data-dashboard-layout]:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-favorite-name{font-size:10px!important;}
+ html[data-theme][data-dashboard-layout]:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-favorite-meta{font-size:8px!important;}
+ html[data-theme][data-dashboard-layout]:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-favorite-price{font-size:14px!important;}
+ html[data-theme][data-dashboard-layout]:not(.clock-only-mode) body .dashboard>#fuelCard #fuelNetworkList.has-network-prices.fuel-network-muted{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:minmax(21px,1fr)!important;margin-top:3px!important;gap:3px!important;grid-gap:3px!important;}
+ html[data-theme][data-dashboard-layout]:not(.clock-only-mode) body .dashboard>#fuelCard #fuelNetworkList.fuel-network-muted .fuel-network-card{padding:4px!important;}
+ html[data-theme][data-dashboard-layout]:not(.clock-only-mode) body .dashboard>#fuelCard #fuelNetworkList.fuel-network-muted .fuel-network-row{gap:3px!important;grid-gap:3px!important;}
+}
+@media(min-width:2560px){html[data-theme][data-dashboard-layout].tv-mode:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-favorite-card{min-height:65px!important;padding:10px 18px!important;}html[data-theme][data-dashboard-layout].tv-mode:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-favorite-name{font-size:26px!important;}html[data-theme][data-dashboard-layout].tv-mode:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-favorite-meta{font-size:19px!important;}html[data-theme][data-dashboard-layout].tv-mode:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-favorite-price{font-size:41px!important;}}
 </style>
 
 <style id="dailyhub-settings-category-layout">

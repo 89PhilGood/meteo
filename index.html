@@ -7691,6 +7691,34 @@ html body #weatherCard .dh-weather-feels {
       let alertRegions = [];
       let alertRequestId = 0;
       let alertController = null;
+      const ALERT_CLEAR_TTL_MS=60*1000;
+      let alertFreshUntil=0,alertExpiryTimer=null,alertPendingSlug=null,alertLastRequestAt=0,alertCurrentRenderer=null;
+      // A clear state is evidence of the last successful poll, not a promise of
+      // continued safety. Expiration only changes the UI; it does not fetch.
+      function expireAlertStatus(){
+        const el=document.getElementById("airAlertStatus");
+        if(!el||!alertFreshUntil)return false;
+        const state=el.classList.contains("active")?"active":el.classList.contains("yellow")?"yellow":el.classList.contains("safe")?"safe":null;
+        if(!state)return false;
+        const remaining=alertFreshUntil-Date.now();
+        if(remaining>0)return false;
+        const lang=getLang(),label=lang==="en"?"⚠ DATA OUTDATED":lang==="ru"?"⚠ ДАННЫЕ УСТАРЕЛИ":"⚠ ДАНІ ЗАСТАРІЛІ";
+        if(alertCurrentRenderer)alertCurrentRenderer(state==="safe"?"unknown":state,label);
+        return true;
+      }
+      function noteAlertFreshness(state,stale){
+        if(alertExpiryTimer!==null){clearTimeout(alertExpiryTimer);alertExpiryTimer=null}
+        alertFreshUntil=0;
+        if(!stale&&["safe","active","yellow"].includes(state)){
+          alertFreshUntil=Date.now()+ALERT_CLEAR_TTL_MS;
+          const check=()=>{alertExpiryTimer=null;if(!expireAlertStatus()&&alertFreshUntil>Date.now())alertExpiryTimer=setTimeout(check,alertFreshUntil-Date.now())};
+          alertExpiryTimer=setTimeout(check,ALERT_CLEAR_TTL_MS);
+        }
+      }
+      function refreshAlertOnResume(){
+        expireAlertStatus();
+        if(!document.hidden&&(!alertLastRequestAt||Date.now()-alertLastRequestAt>=ALERT_CLEAR_TTL_MS))fetchAirAlert();
+      }
       let alertRegionsLoadId=0,alertRegionsController=null;
       const alertRegionStorageKey = "meteoAlertRegion";
       let alertRegionSelection=null;
@@ -7771,10 +7799,12 @@ html body #weatherCard .dh-weather-feels {
         const slug=selectedAlertRegion();
         const region=alertRegions.find(x=>x.slug===slug);
         const regionName=region?(en?(region.name_en||region.name_uk||region.name):ru?(region.name_ru||region.name_uk||region.name):(region.name_uk||region.name)): (slug==="kyiv"?(en?"Kyiv":ru?"Киев":"Київ"):slug);
+        expireAlertStatus();
+        if(navigator.onLine!==false&&alertController&&alertPendingSlug===slug)return;
         const requestId=++alertRequestId;
         if(alertController)alertController.abort();
         const controller=new AbortController();
-        alertController=controller;
+        alertController=controller;alertPendingSlug=slug;alertLastRequestAt=Date.now();
         let requestTimeout=null;
         const setState=(state,label)=>{
           if(requestId!==alertRequestId)return;
@@ -7787,6 +7817,7 @@ html body #weatherCard .dh-weather-feels {
           document.body.classList.toggle("air-alert-active",state==="active");
           document.body.classList.toggle("air-alert-yellow",state==="yellow");
           const stale=/DATA OUTDATED|ДАННЫЕ УСТАРЕЛИ|ДАНІ ЗАСТАРІЛІ/.test(String(label||""));
+          noteAlertFreshness(state,stale);
           const shortLabel = stale
             ? state==="active"
               ? (en?"⚠ ALERT*":ru?"⚠ ТРЕВОГА*":"⚠ ТРИВОГА*")
@@ -7814,6 +7845,7 @@ html body #weatherCard .dh-weather-feels {
           const note=document.getElementById("alertRegionNote");
           if(note)note.textContent=en?"Informational source only, not an official alert channel. If data is outdated or unavailable, check official alerts and local sirens.":ru?"Только информационный источник, не официальный канал оповещения. Если данные устарели или недоступны, проверяйте официальные уведомления и сирены.":"Лише інформаційне джерело, не офіційний канал оповіщення. Якщо дані застарілі або недоступні, перевіряйте офіційні сповіщення та сирени.";
         };
+        alertCurrentRenderer=setState;
         const markUnavailable=()=>{
           let previous=el.dataset.alertRegion===slug?(el.classList.contains("active")?"active":el.classList.contains("yellow")?"yellow":null):null;
           if(!previous)try{const saved=JSON.parse(sessionStorage.getItem("dailyhubLastThreat")||"null");if(saved&&saved.slug===slug&&["active","yellow"].includes(saved.state))previous=saved.state}catch(e){}
@@ -7858,7 +7890,7 @@ html body #weatherCard .dh-weather-feels {
           return requestId===alertRequestId?false:undefined;
         }finally{
           if(requestTimeout)clearTimeout(requestTimeout);
-          if(alertController===controller)alertController=null;
+          if(alertController===controller){alertController=null;alertPendingSlug=null;}
         }
       }
 
@@ -8647,15 +8679,17 @@ html body #weatherCard .dh-weather-feels {
 
       document.addEventListener("visibilitychange", function () {
         if (!document.hidden) {
+          refreshAlertOnResume();
           tick();
           refreshAllData(true);
         }
       });
       window.addEventListener("pageshow", function () {
+        refreshAlertOnResume();
         refreshAllData(true);
       });
       window.addEventListener("focus", function () {
-        if (!document.hidden) refreshAllData(true);
+        if (!document.hidden){refreshAlertOnResume();refreshAllData(true)}
       });
 
       // Preserve the in-memory city when browser storage is unavailable.
@@ -8670,6 +8704,7 @@ html body #weatherCard .dh-weather-feels {
       setInterval(() => { if (!document.hidden) refreshAllData(true); }, REFRESH_INTERVAL_MS);
       setInterval(fetchAirAlert, 60 * 1000);
       window.addEventListener("online", () => refreshAllData(true));
+      window.addEventListener("online",()=>fetchAirAlert());
     })();
   </script>
 

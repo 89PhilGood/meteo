@@ -274,6 +274,42 @@ async function verifyOfflineCacheAndAlert(browser,base){
   }finally{await context.close()}
  }
 }
+async function verifyAlertFreshness(browser,base){
+ const d=devices.find(x=>x.name==="ipad-mini-2-landscape-ios12"),context=await browser.newContext({viewport:{width:d.width,height:d.height},userAgent:d.ua,isMobile:true,hasTouch:true,serviceWorkers:"block",reducedMotion:"reduce"}),page=await context.newPage();
+ try{
+  await setup(page,base);let mode="safe",requests=0,held=[];
+  await page.route("https://tryvoha.online/api/v1/alerts/**",r=>{
+   requests++;
+   if(mode==="stall"){held.push(r);return new Promise(()=>{})}
+   return r.fulfill({status:200,json:{active_anywhere:mode==="red",active:mode==="red",level:mode==="red"?"red":null,stale:false,alerts:[]}})
+  });
+  await page.addInitScript(()=>{localStorage.setItem("meteoBentoSettings",JSON.stringify({dashboardLayout:"horizon",theme:"dark",palette:"cyan",lang:"uk",news:false,facts:false}))});
+  await page.clock.install({time:new Date()});await page.goto(base,{waitUntil:"load"});await page.waitForFunction(()=>document.getElementById("airAlertStatus").classList.contains("safe"));await page.waitForTimeout(300);
+  await page.locator("#globalSettingsBtn").click();await page.locator("#horizonFullClock").click();
+  assert.ok(!await page.locator("#clockAlertNotice").isVisible(),"fresh clear must not show an uncertainty notice");
+  mode="stall";const countBefore=requests;
+  // The provider is online but a poll handler never responds. At the end of
+  // the last clear validity window the UI must become unknown regardless.
+  await page.clock.fastForward(61000);
+  await page.waitForFunction(()=>document.getElementById("airAlertStatus").classList.contains("unknown"));
+  assert.ok(await page.locator("#clockAlertNotice").isVisible(),"expired clear uncertainty is visible in clock mode");
+  assert.ok(!await page.locator("body").evaluate(e=>e.classList.contains("air-alert-active")||e.classList.contains("air-alert-yellow")));
+  assert.ok(requests<=countBefore+1,"freshness timer must not issue extra network requests: "+requests+" vs "+countBefore);
+  // Allow the existing request timeout, then a new fresh response.
+  await page.clock.fastForward(11000);mode="safe";await page.evaluate(()=>window.fetchAirAlert());await page.waitForFunction(()=>document.getElementById("airAlertStatus").classList.contains("safe"));
+  // Simulate a delayed background callback / wall-clock jump without
+  // running the timer. Foreground focus must invalidate synchronously.
+  mode="stall";await page.evaluate(()=>{const real=Date.now;Date.now=()=>real.call(Date)+61000;window.dispatchEvent(new Event("focus"))});
+  assert.ok(await page.locator("#airAlertStatus").evaluate(e=>e.classList.contains("unknown")),"foreground resume must never retain expired safe state");
+  await page.clock.fastForward(11000);mode="red";await page.evaluate(()=>window.fetchAirAlert());await page.waitForFunction(()=>document.body.classList.contains("air-alert-active"));
+  // Expired last active threat stays marked stale with its red frame.
+  mode="stall";await page.clock.fastForward(61000);await page.waitForFunction(()=>document.getElementById("airAlertStatus").textContent.includes("*"));
+  assert.ok(await page.locator("body").evaluate(e=>e.classList.contains("air-alert-active")));
+  assert.ok(await page.locator("#clockAlertNotice").evaluate(e=>e.classList.contains("stale-threat")));
+  await page.clock.fastForward(11000);mode="safe";await page.evaluate(()=>window.fetchAirAlert());await page.waitForFunction(()=>document.getElementById("airAlertStatus").classList.contains("safe"));
+  assert.ok(!await page.locator("#clockAlertNotice").isVisible());console.log("PASS alert freshness deadline, stalled provider, foreground, last threat and fresh recovery");
+ }finally{await context.close()}
+}
 async function verifyClockSession(browser,base){
  for(const name of ["ipad-mini-2-landscape-ios12","iphone-17-pro-max-portrait","android-tv-720p"])for(const layout of ["horizon","classic"]){
   const d=devices.find(x=>x.name===name),touch=d.kind==="tablet"||d.kind==="phone",context=await browser.newContext({viewport:{width:d.width,height:d.height},userAgent:d.ua,hasTouch:touch,isMobile:touch,serviceWorkers:"block",reducedMotion:"reduce"}),page=await context.newPage();
@@ -441,6 +477,7 @@ async function verifyPersonalCalendar(browser,base){
  await verifyClockWeatherStyles(browser,base);
  await verifyOfflineCacheAndAlert(browser,base);
  await verifyClockSession(browser,base);
+ await verifyAlertFreshness(browser,base);
  // Verify actual engines on the two legacy-device layouts. Browser identity is a profile, not a physical iPad.
  if(!process.env.HORIZON_SKIP_OTHER_ENGINES)for(const [name,engine] of [["Firefox",firefox],["WebKit",webkit]]){
   const other=await engine.launch({headless:true});

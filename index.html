@@ -7145,11 +7145,19 @@ html body #weatherCard .dh-weather-feels {
         none: "✨"
       };
 
+      const WEATHER_MODE_KEY = "meteoWeatherAnimationMode";
+      const OLED_SHIFT_KEY = "meteoOledShiftEnabled";
+      const readAnimationPreference = key => { try { return localStorage.getItem(key); } catch(e) { return null; } };
+      const saveAnimationPreference = (key,value) => { try { localStorage.setItem(key,value); } catch(e) {} };
+      const savedWeatherMode = readAnimationPreference(WEATHER_MODE_KEY);
+      const initialWeatherMode = WEATHER_MODES.includes(savedWeatherMode) ? savedWeatherMode : "auto";
       let currentMode = null;
       let autoDetectedMode = "clear";
-      let isManualWeatherMode = false;
+      let isManualWeatherMode = initialWeatherMode !== "auto";
+      weatherModeSelect.value = initialWeatherMode;
       const compactDeviceMode = window.matchMedia("(max-width:1050px)").matches;
-      let oledEnabled = !compactDeviceMode;
+      const savedOled = readAnimationPreference(OLED_SHIFT_KEY);
+      let oledEnabled = savedOled === "1" ? true : savedOled === "0" ? false : !compactDeviceMode;
       const WEATHER_UPDATED_KEY = "meteoWeatherUpdatedAt";
       const WEATHER_CACHE_STATUS_KEY = "meteoWeatherUsingCache";
       function renderWeatherUpdated(timestamp, isCached = false) {
@@ -8474,44 +8482,35 @@ html body #weatherCard .dh-weather-feels {
       }
 
       weatherModeSelect.addEventListener("change", function () {
-        if (this.value === "auto") {
-          isManualWeatherMode = false;
-          applyWeatherMode(autoDetectedMode);
-        } else {
-          isManualWeatherMode = true;
-          applyWeatherMode(this.value);
-        }
+        const mode = WEATHER_MODES.includes(this.value) ? this.value : "auto";
+        isManualWeatherMode = mode !== "auto";
+        saveAnimationPreference(WEATHER_MODE_KEY,mode);
+        applyWeatherMode(isManualWeatherMode ? mode : autoDetectedMode);
       });
 
       const motionPreference=window.matchMedia("(prefers-reduced-motion: reduce)");
       const motionIsReduced=()=>!!motionPreference.matches;
       const updateOledButton=()=>{
         const ru=getLang()==="ru",en=getLang()==="en";
-        if(motionIsReduced())oledEnabled=false;
-        toggleOledBtn.disabled=motionIsReduced();
-        toggleOledBtn.setAttribute("aria-disabled",motionIsReduced()?"true":"false");
-        toggleOledBtn.title=motionIsReduced()
+        const reduced=motionIsReduced(),effectiveOled=oledEnabled&&!reduced;
+        const dashboard=document.querySelector(".dashboard");
+        if(dashboard)dashboard.style.animation=effectiveOled?"oledShift 28s ease-in-out infinite alternate":"none";
+        toggleOledBtn.disabled=reduced;
+        toggleOledBtn.setAttribute("aria-disabled",reduced?"true":"false");
+        toggleOledBtn.setAttribute("aria-pressed",effectiveOled?"true":"false");
+        toggleOledBtn.title=reduced
           ?(en?"Disabled by Reduce Motion":ru?"Отключено настройкой уменьшения движения":"Вимкнено налаштуванням зменшення руху"):"";
-        toggleOledBtn.textContent="OLED Shift: "+(en?(oledEnabled?"on":"off"):ru?(oledEnabled?"активен":"выключен"):(oledEnabled?"активний":"вимкнено"));
+        toggleOledBtn.textContent="OLED Shift: "+(en?(effectiveOled?"on":"off"):ru?(effectiveOled?"активен":"выключен"):(effectiveOled?"активний":"вимкнено"));
       };
       window.addEventListener("meteo-language-change",updateOledButton);
       toggleOledBtn.addEventListener("click", function () {
-        if(motionIsReduced()){oledEnabled=false;updateOledButton();return;}
+        // Reduce Motion temporarily suppresses OLED shifting, not the saved choice.
+        if(motionIsReduced()){updateOledButton();return;}
         oledEnabled = !oledEnabled;
-        const dashboard=document.querySelector(".dashboard");
-        if(dashboard)dashboard.style.animation = oledEnabled
-          ? "oledShift 28s ease-in-out infinite alternate"
-          : "none";
+        saveAnimationPreference(OLED_SHIFT_KEY,oledEnabled?"1":"0");
         updateOledButton();
       });
-      const onMotionPreferenceChange=()=>{
-        if(motionIsReduced()){
-          oledEnabled=false;
-          const dashboard=document.querySelector(".dashboard");
-          if(dashboard)dashboard.style.animation="none";
-        }
-        updateOledButton();
-      };
+      const onMotionPreferenceChange=updateOledButton;
       if(typeof motionPreference.addEventListener==="function")motionPreference.addEventListener("change",onMotionPreferenceChange);
       else if(typeof motionPreference.addListener==="function")motionPreference.addListener(onMotionPreferenceChange);
 
@@ -8535,10 +8534,7 @@ html body #weatherCard .dh-weather-feels {
       // Preserve the in-memory city when browser storage is unavailable.
       window.addEventListener("meteo-weather-location-change",()=>{weatherRequestId++;if(weatherController)weatherController.abort();refreshAllData(true);});
       window.addEventListener("meteo-calendar-date-change",()=>{renderCalendar(new Date());});
-      applyWeatherMode("clear");
-      if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)oledEnabled=false;
-      const dashboard=document.querySelector(".dashboard");
-      if(dashboard)dashboard.style.animation=oledEnabled?"oledShift 28s ease-in-out infinite alternate":"none";
+      applyWeatherMode(isManualWeatherMode ? initialWeatherMode : autoDetectedMode);
       updateOledButton();
       tick();
       setInterval(() => { if (!document.hidden) tick(); }, 60 * 1000);

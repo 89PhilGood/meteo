@@ -168,6 +168,52 @@ function assertTheme(g,d,layout,theme,palette,tag){
    }
  }
 }
+// Reload the actual settings UI, including a low-load iPad and a reversible
+// system Reduce Motion preference. API fixtures keep the auto weather check deterministic.
+async function checkAnimationPreferences(browser,base){
+ for(const device of [devices.find(d=>d.name==="desktop-full-hd"),devices.find(d=>d.name==="ipad-mini-2-landscape-ios12")]){
+  const compact=device.kind==="tablet";
+  const context=await browser.newContext({viewport:{width:device.width,height:device.height},deviceScaleFactor:1,hasTouch:compact,isMobile:compact,userAgent:device.ua,serviceWorkers:"block",reducedMotion:"no-preference"});
+  const page=await context.newPage(),errors=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  try{
+   await setup(page,base);
+   await page.addInitScript(layout=>{if(!localStorage.getItem("meteoBentoSettings"))localStorage.setItem("meteoBentoSettings",JSON.stringify({dashboardLayout:layout,lang:"en",news:false,facts:false}));},compact?"classic":"horizon");
+   const weather=page.locator("#weatherModeSelect"),oled=page.locator("#toggleOledBtn");
+   // OLED shifting intentionally moves the gear slightly; click without waiting for animation stability.
+   const open=async()=>{await page.locator("#globalSettingsBtn").click({force:true});await page.locator("#globalSettings").waitFor({state:"visible"});};
+   const reload=async()=>{await page.reload({waitUntil:"domcontentloaded"});await page.waitForFunction(()=>document.getElementById("horizonHourlyModalSummary").getAttribute("data-horizon-points")==="12");};
+   const snapshot=()=>page.evaluate(()=>({weather:document.getElementById("weatherModeSelect").value,mode:Array.from(document.body.classList).filter(x=>/^weather-(clear|night|partly|clouds|fog|rain|snow|storm|none)$/.test(x)),oled:document.getElementById("toggleOledBtn").getAttribute("aria-pressed"),disabled:document.getElementById("toggleOledBtn").disabled,animation:document.querySelector(".dashboard").style.animationName}));
+   const verify=async(mode,effective,disabled=false,weatherClass=mode==="auto"?"clouds":mode)=>{
+    const actual=await snapshot();
+    assert.equal(actual.weather,mode,device.name+" chosen weather mode");
+    assert.deepEqual(actual.mode,["weather-"+weatherClass],device.name+" active weather mode");
+    assert.equal(actual.oled,String(effective),device.name+" OLED control");
+    assert.equal(actual.disabled,disabled,device.name+" OLED reduced motion lock");
+    assert.equal(actual.animation,effective?"oledShift":"none",device.name+" active OLED animation");
+   };
+   await page.goto(base,{waitUntil:"domcontentloaded"});
+   await page.waitForFunction(()=>document.getElementById("horizonHourlyModalSummary").getAttribute("data-horizon-points")==="12");
+   // Unsaved defaults must stay automatic weather and no OLED shifting on a small iPad.
+   await verify("auto",!compact);
+   await open();await weather.selectOption("rain");await oled.click();
+   await verify("rain",compact);
+   await reload();await open();await verify("rain",compact);
+   await page.emulateMedia({reducedMotion:"reduce"});
+   await page.waitForFunction(()=>document.getElementById("toggleOledBtn").disabled);
+   await verify("rain",false,true);
+   await reload();await open();await verify("rain",false,true);
+   await page.emulateMedia({reducedMotion:"no-preference"});
+   await page.waitForFunction(()=>!document.getElementById("toggleOledBtn").disabled);
+   await verify("rain",compact);
+   // Explicit auto and reversed OLED state must overwrite the prior choices.
+   await weather.selectOption("auto");await oled.click();await verify("auto",!compact);
+   await reload();await open();await verify("auto",!compact);
+   assert.deepEqual(errors,[],device.name+" page errors");
+   console.log("PASS ANIMATION PREFERENCES",device.name,"manual/automatic weather and OLED choice survive reload and Reduce Motion");
+  }finally{await context.close();}
+ }
+}
 (async()=>{
  await new Promise(r=>server.listen(0,"127.0.0.1",r));const base="http://127.0.0.1:"+server.address().port+"/";
  const browser=await chromium.launch({headless:true});let checks=0;const failures=[];
@@ -224,6 +270,7 @@ function assertTheme(g,d,layout,theme,palette,tag){
   }catch(e){failures.push(device.name+"/"+layout+": "+e.message);console.error(failures.at(-1));}
   finally{await context.close();}
  }
+ await checkAnimationPreferences(browser,base);
  }finally{await browser.close();await new Promise(r=>server.close(r));}
  assert.equal(failures.length,0,failures.join("\n"));console.log("Theme preset checks passed:",checks);
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});

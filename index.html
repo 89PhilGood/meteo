@@ -9852,7 +9852,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
   $("alarmTimeHint").textContent=t("24-годинний формат","24-часовой формат","24-hour format");
  }
  window.addEventListener("meteo-language-change",render);
- function show(){if(modal.classList.contains("open"))return;render();modal.classList.add("open");modal.setAttribute("aria-hidden","false");const touchPointer=arguments[0]===true;alarmFocusRelease=window.meteoTrapFocus(modal,touchPointer?$("alarmHourDown"):hourInput,card)}
+ function show(){if(modal.classList.contains("open"))return;render();modal.classList.add("open");modal.setAttribute("aria-hidden","false");const stepperFirst=arguments[0]===true||document.documentElement.classList.contains("tv-mode");alarmFocusRelease=window.meteoTrapFocus(modal,stepperFirst?$("alarmHourDown"):hourInput,card)}
  function hide(){if(previewTimer!==null&&!ring.classList.contains("open"))stopSound();modal.classList.remove("open");modal.setAttribute("aria-hidden","true");if(alarmFocusRelease){const release=alarmFocusRelease;alarmFocusRelease=null;release();}}
  function save(){
   try{

@@ -357,6 +357,9 @@ jobs:
       - name: Verify all clock styles and motion on phones, tablets and desktops
         run: npm run test:clocks
 
+      - name: Verify Android TV D-pad navigation and modal Back
+        run: npm run test:tv-remote
+
       - name: Verify responsive layouts on phones, tablets and desktops
         run: npm run test:layout
 

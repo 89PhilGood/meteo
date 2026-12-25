@@ -12454,77 +12454,87 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
 
 <script id="dailyhub-tv-remote-navigation">
 (function(){
-  if(!document.documentElement.classList.contains("tv-mode"))return;
+  var isTV=document.documentElement.classList.contains("tv-mode");
   var focusSelector='button:not([disabled]),a[href],input:not([type="hidden"]):not([disabled]),select:not([disabled]),textarea:not([disabled]),[role="button"],[tabindex]:not([tabindex="-1"])';
   var calendarMode=false;
-  var selectMenuActive=false;
   function visible(el){
-    if(!el||el.disabled||el.getAttribute("aria-hidden")==="true")return false;
+    if(!el||el.disabled||el.closest('[hidden],[aria-hidden="true"]'))return false;
     var r=el.getBoundingClientRect(),cs=getComputedStyle(el);
     return r.width>0&&r.height>0&&cs.display!=="none"&&cs.visibility!=="hidden"&&cs.opacity!=="0";
   }
-  function settingsOpen(){return document.getElementById("globalSettings")?.classList.contains("open");}
+  function modalOpen(id){var el=document.getElementById(id);return !!el&&el.classList.contains("open");}
+  function settingsOpen(){return modalOpen("globalSettings");}
   function activeScope(){
+    var ring=document.querySelector("#alarmRinging.open");
+    if(ring)return ring;
     if(settingsOpen())return document.querySelector("#globalSettings .settings-sheet");
     var weather=document.querySelector("#weatherDetailsModal.open .weather-modal-sheet");
     if(weather)return weather;
     var alarm=document.querySelector("#alarmModal.open .alarm-sheet");
     if(alarm)return alarm;
+    var personal=document.querySelector("#personalDateModal.open .personal-date-sheet");
+    if(personal)return personal;
     return document.querySelector(".dashboard");
-  }
-  function scrollBox(scope){
-    var node=scope;
-    while(node&&node!==document.body){
-      if(node.scrollHeight>node.clientHeight+4&&/(auto|scroll)/.test(getComputedStyle(node).overflowY))return node;
-      node=node.parentElement;
-    }
-    return scope;
-  }
-  function inScrollViewport(el,box){
-    if(!box||box===document.body)return true;
-    var r=el.getBoundingClientRect(),b=box.getBoundingClientRect();
-    return r.bottom>b.top+8&&r.top<b.bottom-8;
   }
   function candidates(){
     var scope=activeScope();
     if(!scope)return [];
     if(scope.matches(".dashboard")){
       if(calendarMode){
-        return ["calendarPrevMonth","calendarNextMonth"].map(function(id){return document.getElementById(id)}).filter(visible);
+        return ["calendarPrevMonth","calendarNextMonth","calendarAddDate"].map(function(id){return document.getElementById(id)}).filter(visible);
       }
-      return Array.prototype.slice.call(scope.querySelectorAll(":scope > .card")).filter(visible);
+      return Array.prototype.slice.call(scope.querySelectorAll(":scope > .card,#airAlertStatus,#refreshNowBtn,#globalSettingsBtn")).filter(visible);
     }
-    var box=scrollBox(scope);
-    return Array.prototype.slice.call(scope.querySelectorAll(focusSelector))
-      .filter(function(el){return visible(el)&&inScrollViewport(el,box);});
+    // Include controls below the fold. scrollIntoView reveals the next control,
+    // including controls inside nested scroll panes, instead of trapping a D-pad.
+    return Array.prototype.slice.call(scope.querySelectorAll(focusSelector)).filter(visible);
+  }
+  function focusElement(el){
+    if(!el)return false;
+    el.focus({preventScroll:true});
+    el.scrollIntoView({block:"nearest",inline:"nearest",behavior:"auto"});
+    return true;
   }
   function focusInitial(){
     var list=candidates();if(!list.length)return false;
     var preferred=settingsOpen()
       ?document.getElementById("gsLang")
-      :document.getElementById("card-clock")||list.find(function(el){return el.classList&&el.classList.contains("card-clock");})||list[0];
+      :document.getElementById("card-clock")||list[0];
     if(list.indexOf(preferred)<0)preferred=list[0];
-    preferred.focus({preventScroll:true});
-    preferred.scrollIntoView({block:"nearest",inline:"nearest"});
-    return true;
-  }
-  function focusAfterScroll(box,dir,current){
-    requestAnimationFrame(function(){
-      var list=candidates().filter(function(el){return el!==current;});
-      if(!list.length)return;
-      var b=box.getBoundingClientRect();
-      list.sort(function(a,c){
-        var ar=a.getBoundingClientRect(),cr=c.getBoundingClientRect();
-        return dir==="down"?ar.top-cr.top:cr.bottom-ar.bottom;
-      });
-      list[0].focus({preventScroll:true});
-    });
+    return focusElement(preferred);
   }
   function move(dir){
-    var list=candidates(),current=document.activeElement;
+    var scope=activeScope(),list=candidates(),current=document.activeElement;
     if(!list.length){focusInitial();return true;}
     if(list.indexOf(current)<0){focusInitial();return true;}
+    // Settings and dialogs use vertical reading order; every control is reachable
+    // without relying on whether a row happens to fit into the current viewport.
+    if(!scope.matches(".dashboard")&&(dir==="down"||dir==="up")){
+      var index=list.indexOf(current)+(dir==="down"?1:-1);
+      if(index>=0&&index<list.length)focusElement(list[index]);
+      return true;
+    }
+    if(calendarMode&&scope.matches(".dashboard")){
+      if(dir==="left")return focusElement(document.getElementById("calendarPrevMonth"));
+      if(dir==="right")return focusElement(document.getElementById("calendarNextMonth"));
+      if(dir==="down")return focusElement(document.getElementById("calendarAddDate"));
+      if(dir==="up")return focusElement(document.getElementById("calendarNextMonth"));
+    }
     var a=current.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;
+    if(scope.matches(".dashboard")&&current.classList.contains("card")){
+      var peers=list.filter(function(el){
+        if(el===current||!el.classList.contains("card"))return false;
+        var r=el.getBoundingClientRect(),dx=r.left+r.width/2-ax,dy=r.top+r.height/2-ay;
+        if(dir==="down")return dy>=8;
+        if(dir==="up")return dy<=-8;
+        // Keep horizontal movement within the same grid row, rather than
+        // jumping diagonally to the footer or a different card row.
+        return Math.abs(dy)<Math.min(a.height,r.height)/2&&(dir==="left"?dx<=-8:dx>=8);
+      });
+      if(peers.length)list=peers;
+      else if(dir!=="down")return true;
+      else list=list.filter(function(el){return !el.classList.contains("card")});
+    }
     var best=null,scoreBest=Infinity;
     list.forEach(function(el){
       if(el===current)return;
@@ -12535,42 +12545,53 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
       else {if(dy>-8)return;p=-dy;sec=Math.abs(dx);}
       var score=p+sec*1.8;if(score<scoreBest){scoreBest=score;best=el;}
     });
-    if(best){
-      best.focus({preventScroll:true});
-      if(!settingsOpen())best.scrollIntoView({block:"nearest",inline:"nearest",behavior:"smooth"});
-      return true;
-    }
-    if(settingsOpen()&&(dir==="down"||dir==="up")){
-      var box=scrollBox(activeScope());
-      if(!box||box.scrollHeight<=box.clientHeight+4)return true;
-      var before=box.scrollTop;
-      box.scrollBy({top:(dir==="down"?1:-1)*Math.max(160,Math.round(box.clientHeight*.62)),behavior:"auto"});
-      if(box.scrollTop!==before)focusAfterScroll(box,dir,current);
-      return true;
-    }
-    return false;
+    return best?focusElement(best):true;
   }
   function closeTopModal(){
-    if(calendarMode){calendarMode=false;var card=document.querySelector(".dashboard > .card-calendar");if(card)card.focus();return true;}
-    if(settingsOpen()){var b=document.getElementById("closeGlobalSettings");if(b)b.click();return true;}
-    var weather=document.getElementById("closeWeatherDetails");if(weather&&document.getElementById("weatherDetailsModal")?.classList.contains("open")){weather.click();return true;}
-    var alarm=document.querySelector("#alarmModal .close, #alarmModal [data-close]");if(alarm&&document.getElementById("alarmModal")?.classList.contains("open")){alarm.click();return true;}
+    var modals=[["alarmRinging","alarmStop"],["personalDateModal","personalDateClose"],["globalSettings","closeGlobalSettings"],["weatherDetailsModal","closeWeatherDetails"],["alarmModal","alarmClose"]];
+    for(var i=0;i<modals.length;i++){
+      var pair=modals[i],button=document.getElementById(pair[1]);
+      if(modalOpen(pair[0])&&button){
+        button.click();
+        // The weather panel otherwise restores focus to an inner CTA rather than
+        // a dashboard remote candidate.
+        if(isTV&&pair[0]==="weatherDetailsModal")focusElement(document.getElementById("weatherCard"));
+        return true;
+      }
+    }
+    if(isTV&&calendarMode){calendarMode=false;focusElement(document.querySelector(".dashboard > .card-calendar"));return true;}
     return false;
   }
+  // Android delivers KEYCODE_BACK to its Activity instead of forwarding Escape
+  // to a WebView. Native code calls this hook first, retaining system Back when
+  // there is no open web panel to close.
+  window.dailyhubHandleBack=function(){
+    if(closeTopModal())return true;
+    if(document.body.classList.contains("clock-only-mode")){
+      window.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",cancelable:true}));
+      return !document.body.classList.contains("clock-only-mode");
+    }
+    return false;
+  };
+  if(!isTV)return;
   document.addEventListener("keydown",function(e){
     var key=e.key||"",code=e.keyCode||e.which||0;
-    if(key==="Escape"||key==="Backspace"||code===4||code===27){if(closeTopModal()){e.preventDefault();e.stopImmediatePropagation();return;}}
     var target=e.target,tag=(target&&target.tagName||"").toLowerCase();
-    if(tag==="select"&&(key==="Enter"||key===" "||code===23||code===66))selectMenuActive=true;
-    if(tag==="select"&&selectMenuActive)return;
-    if((tag==="input"&&/^(text|search|email|url|password|number)$/i.test(target.type))||tag==="textarea"||(target&&target.isContentEditable))return;
+    var back=key==="Escape"||key==="Backspace"||code===4||code===27;
+    var textField=(tag==="input"&&/^(text|search|email|url|password|number)$/i.test(target.type))||tag==="textarea"||(target&&target.isContentEditable);
+    if(back&&!(key==="Backspace"&&textField)&&window.dailyhubHandleBack()){e.preventDefault();e.stopImmediatePropagation();return;}
+    var activate=key==="Enter"||key===" "||key==="Spacebar"||code===23||code===66||code===62;
+    // Native select popups handle their own keys; do not leave a sticky
+    // flag when the user cancels or confirms the same option.
     var dirs={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"};
     var dir=dirs[key]||({19:"up",20:"down",21:"left",22:"right"})[code];
+    // Horizontal arrows retain native caret/range behavior. Up/Down always
+    // leave a text/range field so a remote cannot become trapped in it.
+    if((textField||(tag==="input"&&target.type==="range"))&&(dir==="left"||dir==="right"))return;
     if(dir&&move(dir)){e.preventDefault();e.stopImmediatePropagation();return;}
-    var activate=key==="Enter"||key===" "||key==="Spacebar"||code===23||code===66||code===62;
     if(activate&&target&&target.matches&&target.matches(".card-calendar")){
       e.preventDefault();calendarMode=true;
-      var next=document.getElementById("calendarNextMonth");if(next)next.focus();
+      focusElement(document.getElementById("calendarNextMonth"));
       return;
     }
     if(activate&&calendarMode&&target&&target.matches&&target.matches("#calendarPrevMonth,#calendarNextMonth")){
@@ -12580,10 +12601,7 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
       e.preventDefault();target.click();
     }
   },true);
-  document.addEventListener("change",function(e){if(e.target&&e.target.tagName==="SELECT")selectMenuActive=false;},true);
-  document.addEventListener("focusout",function(e){if(e.target&&e.target.tagName==="SELECT")selectMenuActive=false;},true);
   document.addEventListener("focusin",function(e){
-    if(!document.documentElement.classList.contains("tv-mode"))return;
     var el=e.target;
     if(el&&el.classList&&el.classList.contains("card"))el.classList.add("tv-card-focused");
   });
@@ -13568,7 +13586,8 @@ html.tv-mode #globalSettings select,
 html.tv-mode #globalSettings button,
 html.tv-mode #globalSettings input,
 html.tv-mode #globalSettings textarea{font-size:clamp(17px,1vw,24px)!important;min-height:48px!important}
-html.tv-mode .card-calendar .calendar-heading{display:flex!important;align-items:center!important;gap:clamp(8px,.6vw,16px)!important}
+html.tv-mode body .card-calendar .calendar-heading{display:flex!important;flex-direction:row!important;align-items:center!important;gap:clamp(4px,.6vw,16px)!important}
+html.tv-mode body .card-calendar #calendarMonthLabel{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important}
 html.tv-mode .calendar-month-nav{width:clamp(34px,2.5vw,56px)!important;height:clamp(34px,2.5vw,56px)!important;flex-basis:clamp(34px,2.5vw,56px)!important;font-size:clamp(26px,1.8vw,40px)!important;border-radius:12px!important}
 html.tv-mode #calendarMonthLabel{font-size:clamp(22px,1.55vw,38px)!important}
 @media(prefers-reduced-motion:reduce){

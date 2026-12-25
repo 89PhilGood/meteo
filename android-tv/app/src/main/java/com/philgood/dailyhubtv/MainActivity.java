@@ -35,6 +35,7 @@ public final class MainActivity extends Activity {
     private boolean isAndroidTv;
     private boolean pageLoaded;
     private boolean mainFrameHttpError;
+    private boolean webBackPending;
     private final Runnable loadTimeout = () -> { if (!pageLoaded) showLoadError(); };
 
     @Override protected void onCreate(Bundle state) {
@@ -262,7 +263,25 @@ public final class MainActivity extends Activity {
         if (errorPanel != null && errorPanel.getVisibility() == View.VISIBLE) {
             errorPanel.setVisibility(View.GONE);
             if (webView != null) webView.requestFocus();
-        } else if (webView != null && webView.canGoBack()) {
+            return;
+        }
+        if (webView != null && pageLoaded) {
+            if (webBackPending) return;
+            webBackPending = true;
+            webView.evaluateJavascript(
+                    "(function(){return !!(window.dailyhubHandleBack && window.dailyhubHandleBack());})();",
+                    result -> {
+                        webBackPending = false;
+                        if (isFinishing() || isDestroyed()) return;
+                        if (!"true".equals(result)) navigateBackOrExit();
+                    });
+        } else {
+            navigateBackOrExit();
+        }
+    }
+
+    private void navigateBackOrExit() {
+        if (webView != null && webView.canGoBack()) {
             webView.goBack();
         } else {
             super.onBackPressed();

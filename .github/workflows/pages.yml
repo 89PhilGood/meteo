@@ -366,6 +366,9 @@ jobs:
       - name: Verify Horizon design, live graph, responsive geometry and legacy gestures
         run: npm run test:horizon
 
+      - name: Verify all Horizon and Classic themes and appearance controls
+        run: npm run test:themes
+
       - name: Verify responsive layouts across browser engines
         run: npm run test:engines
 

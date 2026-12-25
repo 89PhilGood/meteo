@@ -51,6 +51,9 @@ jobs:
         run: npm run test:layout
       - name: Horizon live layout, interactions and three engines
         run: npm run test:horizon
+      - name: Verify all Horizon and Classic themes and appearance controls
+        run: npm run test:themes
+
       - name: Existing cross-browser checks
         run: npm run test:engines
       - name: Upload preview and regression screenshots

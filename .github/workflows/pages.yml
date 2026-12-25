@@ -365,6 +365,8 @@ jobs:
 
       - name: Verify Horizon design, live graph, responsive geometry and legacy gestures
         run: npm run test:horizon
+      - name: Explicit nearest fuel station and location privacy
+        run: node scripts/browser-nearby-fuel-check.js
 
       - name: Verify all Horizon and Classic themes and appearance controls
         run: npm run test:themes

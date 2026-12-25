@@ -191,15 +191,21 @@ async function checkAnimationPreferences(browser,base){
   page.on("pageerror",e=>errors.push(e.message));
   try{
    await setup(page,base);
-   await page.addInitScript(layout=>{if(!localStorage.getItem("meteoBentoSettings"))localStorage.setItem("meteoBentoSettings",JSON.stringify({dashboardLayout:layout,lang:"en",news:false,facts:false}));},compact?"classic":"horizon");
+   let fixtureCode=3,fixtureDay=1;
+   await page.route("https://api.open-meteo.com/v1/forecast**",route=>{const f=weatherFixture();f.current.weather_code=fixtureCode;f.current.is_day=fixtureDay;return route.fulfill({status:200,json:f});});
+   await page.addInitScript(layout=>{if(!localStorage.getItem("meteoBentoSettings")){localStorage.setItem("meteoBentoSettings",JSON.stringify({dashboardLayout:layout,lang:"en",news:false,facts:false}));localStorage.setItem("meteoWeatherAnimationMode","rain");}},compact?"classic":"horizon");
    const weather=page.locator("#weatherModeSelect"),oled=page.locator("#toggleOledBtn");
    // OLED shifting intentionally moves the gear slightly; click without waiting for animation stability.
    const open=async()=>{await page.locator("#globalSettingsBtn").click({force:true});await page.locator("#globalSettings").waitFor({state:"visible"});await settingsControl(page,"#weatherModeSelect");};
    const reload=async()=>{await page.reload({waitUntil:"domcontentloaded"});await page.waitForFunction(()=>document.getElementById("horizonHourlyModalSummary").getAttribute("data-horizon-points")==="12");};
-   const snapshot=()=>page.evaluate(()=>({weather:document.getElementById("weatherModeSelect").value,mode:Array.from(document.body.classList).filter(x=>/^weather-(clear|night|partly|clouds|fog|rain|snow|storm|none)$/.test(x)),oled:document.getElementById("toggleOledBtn").getAttribute("aria-pressed"),disabled:document.getElementById("toggleOledBtn").disabled,animation:document.querySelector(".dashboard").style.animationName}));
-   const verify=async(mode,effective,disabled=false,weatherClass=mode==="auto"?"clouds":mode)=>{
+   const snapshot=()=>page.evaluate(()=>({weather:document.getElementById("weatherModeSelect").value,mode:Array.from(document.body.classList).filter(x=>/^weather-(clear|night|partly|clouds|fog|rain|snow|storm|none)$/.test(x)),oled:document.getElementById("toggleOledBtn").getAttribute("aria-pressed"),disabled:document.getElementById("toggleOledBtn").disabled,fxOff:document.body.classList.contains("weather-effects-off"),art:document.getElementById("weatherEmoji").getAttribute("data-weather-art"),particles:document.querySelectorAll("#weatherLayer .particle").length,transform:getComputedStyle(document.querySelector(".dashboard")).transform,animation:document.querySelector(".dashboard").style.animationName}));
+   const verify=async(mode,effective,disabled=false,weatherClass="clouds")=>{
     const actual=await snapshot();
     assert.equal(actual.weather,mode,device.name+" chosen weather mode");
+    assert.equal(actual.fxOff,mode==="none"||disabled,device.name+" actual effect enablement");
+    assert.equal(actual.transform,"none",device.name+" integer OLED movement");
+    assert.equal(actual.art,weatherClass,device.name+" real weather artwork");
+    if(actual.fxOff)assert.equal(actual.particles,0,device.name+" no particles with effects disabled");
     assert.deepEqual(actual.mode,["weather-"+weatherClass],device.name+" active weather mode");
     assert.equal(actual.oled,String(effective),device.name+" OLED control");
     assert.equal(actual.disabled,disabled,device.name+" OLED reduced motion lock");
@@ -209,21 +215,30 @@ async function checkAnimationPreferences(browser,base){
    await page.waitForFunction(()=>document.getElementById("horizonHourlyModalSummary").getAttribute("data-horizon-points")==="12");
    // Unsaved defaults must stay automatic weather and no OLED shifting on a small iPad.
    await verify("auto",!compact);
-   await open();await weather.selectOption("rain");await oled.click();
-   await verify("rain",compact);
-   await reload();await open();await verify("rain",compact);
+   assert.deepEqual(await weather.locator("option").evaluateAll(options=>options.map(o=>o.value)),["auto","none"]);
+   await open();await weather.selectOption("none");await oled.click();
+   await verify("none",compact,false,"clouds");
+   await page.locator("#closeGlobalSettings").click();
+   fixtureCode=73;await page.locator("#refreshNowBtn").click({force:true});await page.waitForFunction(()=>document.body.classList.contains("weather-snow"));await verify("none",compact,false,"snow");
+   await reload();await open();await verify("none",compact,false,"snow");
    await page.emulateMedia({reducedMotion:"reduce"});
    await page.waitForFunction(()=>document.getElementById("toggleOledBtn").disabled);
-   await verify("rain",false,true);
-   await reload();await open();await verify("rain",false,true);
+   await verify("none",false,true,"snow");
+   await reload();await open();await verify("none",false,true,"snow");
    await page.emulateMedia({reducedMotion:"no-preference"});
    await page.waitForFunction(()=>!document.getElementById("toggleOledBtn").disabled);
-   await verify("rain",compact);
+   await verify("none",compact,false,"snow");
    // Explicit auto and reversed OLED state must overwrite the prior choices.
-   await weather.selectOption("auto");await oled.click();await verify("auto",!compact);
-   await reload();await open();await verify("auto",!compact);
+   await weather.selectOption("auto");await oled.click();await verify("auto",!compact,false,"snow");
+   await reload();await open();await verify("auto",!compact,false,"snow");
+   await page.locator("#closeGlobalSettings").click();
+   for(const [code,day,expected] of [[0,1,"clear"],[0,0,"night"],[45,1,"fog"],[61,1,"rain"],[95,1,"storm"],[3,1,"clouds"]]){
+    fixtureCode=code;fixtureDay=day;await page.locator("#refreshNowBtn").click({force:true});
+    await page.waitForFunction(expected=>document.body.classList.contains("weather-"+expected),expected);
+    await verify("auto",!compact,false,expected);
+   }
    assert.deepEqual(errors,[],device.name+" page errors");
-   console.log("PASS ANIMATION PREFERENCES",device.name,"manual/automatic weather and OLED choice survive reload and Reduce Motion");
+   console.log("PASS ANIMATION PREFERENCES",device.name,"automatic/off weather and OLED choice survive reload and Reduce Motion");
   }finally{await context.close();}
  }
 }

@@ -172,7 +172,7 @@ const alarmLifecycle=html.slice(html.indexOf("function checkAlarm()"),html.index
 assert(/setInterval\(checkAlarm,1000\)/.test(alarmLifecycle) && /document\.addEventListener\("visibilitychange",\(\)=>\{if\(!document\.hidden\)checkAlarm\(\)\}\)/.test(alarmLifecycle) && /window\.addEventListener\("pageshow",checkAlarm\)/.test(alarmLifecycle) && /window\.addEventListener\("focus",checkAlarm\)/.test(alarmLifecycle), "Alarm must retain its heartbeat and recheck after visibility, page restoration, and focus");
 const alertPollingSection=html.slice(html.indexOf("setInterval(fetchAirAlert"),html.indexOf("})();",html.indexOf("setInterval(fetchAirAlert")));
 assert(/setInterval\(fetchAirAlert,\s*60\s*\*\s*1000\)/.test(alertPollingSection), "Air-alert polling must remain independent of clock-only mode and background data refresh");
-assert(/document\.addEventListener\("visibilitychange",\s*function\s*\(\)\s*\{\s*if\s*\(!document\.hidden\)\s*\{[\s\S]*?refreshAllData\(true\)/.test(html), "Dashboard data must refresh when the page becomes visible");
+assert(/document\.addEventListener\("visibilitychange",\s*function\s*\(\)\s*\{\s*applyWeatherMode\(autoDetectedMode\);\s*if\s*\(!document\.hidden\)\s*\{[\s\S]*?refreshAllData\(true\)/.test(html), "Dashboard data must refresh when the page becomes visible");
 assert(/window\.addEventListener\("online",\s*\(\)\s*=>\s*refreshAllData\(true\)\)/.test(html), "Dashboard weather and rates must retry after network connectivity returns");
 const fuelStart=html.indexOf("/* Fuel prices, nearby stations and local favorites */");
 const nextClockInit=html.indexOf("let lastCalendarDate",fuelStart);
@@ -217,7 +217,7 @@ const appleTouchIcon = fs.readFileSync("apple-touch-icon.png");
 assert(appleTouchIcon.length > 100 && appleTouchIcon.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])), "Apple touch icon is not a valid PNG");
 assert(appleTouchIcon.readUInt32BE(16) === 180 && appleTouchIcon.readUInt32BE(20) === 180, "Apple touch icon must be exactly 180x180 pixels");
 const serviceWorker = fs.readFileSync("service-worker.js", "utf8");
-assert(/dailyhub-philgood-shell-v35/.test(serviceWorker), "Service worker cache version was not updated");
+assert(/dailyhub-philgood-shell-v36/.test(serviceWorker), "Service worker cache version was not updated");
 assert(/fuel-prices\|kyiv-news\|kyiv-district-news/.test(serviceWorker) && /dataRequest/.test(serviceWorker), "Offline data cache must include city and district news snapshots");
 assert(/key\.startsWith\("dailyhub-philgood-shell-"\)/.test(serviceWorker), "Service worker cleanup must be limited to the DailyHub cache namespace");
 assert(/\["meteo-shell-v16", "meteo-shell-v17", "meteo-shell-v18"\]\.includes\(key\)/.test(serviceWorker), "Legacy cleanup must target only known DailyHub cache versions");

@@ -76,7 +76,7 @@ const server = http.createServer((req,res)=>{
         last="";
         for(let i=0;i<100;i++){
           const active=await focus();seen.add(active);
-          if(["gsFuelNetworksToggle","gsFuelStationsTitle","gsAppearanceAdvancedToggle","gsScreenModesToggle"].includes(active)){
+          if(["gsFuelNetworksToggle","gsFuelStationsTitle","gsAppearanceAdvancedToggle","gsScreenModesToggle","gsScreenDiagnosticsToggle"].includes(active)){
             const expanded=await page.locator("#"+active).getAttribute("aria-expanded");if(expanded==="false")await press("Enter");
           }
           const scrollInfo=await page.locator("#globalSettings .settings-sheet").evaluate(el=>({top:el.scrollTop,overflow:el.scrollHeight>el.clientHeight+2}));scroll=Math.max(scroll,scrollInfo.top);overflowSeen=overflowSeen||scrollInfo.overflow;

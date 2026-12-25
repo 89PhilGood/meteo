@@ -353,7 +353,7 @@ async function verifySettingsCategories(browser,base){
   try{await setup(page,base);await page.addInitScript(()=>{if(!localStorage.getItem("meteoBentoSettings"))localStorage.setItem("meteoBentoSettings",JSON.stringify({dashboardLayout:"horizon",marketView:"fuel",lang:"uk",news:false,facts:false}))});await page.goto(base+(d.query||""),{waitUntil:"load"});await page.waitForFunction(()=>document.querySelectorAll("#fuelNetworkList .fuel-network-card").length===6);assert.equal(await page.locator("#fuelCard .fuel-network-brand").count(),0,name+" no logos or initials");
    await page.locator("#globalSettingsBtn").click();assert.ok(await page.locator("#settingsPane-panel").isVisible());assert.ok(!await page.locator("#horizonFullClock").isVisible(),name+" no redundant normal mode selector");
    const checkPane=async(id)=>{await settingsControl(page,id);const g=await page.evaluate(()=>{const s=document.querySelector("#globalSettings .settings-sheet"),r=s.getBoundingClientRect();return {visible:[...s.querySelectorAll("[data-settings-pane]")].filter(x=>!x.hidden).map(x=>x.dataset.settingsPane),width:r.width,bottom:r.bottom,top:r.top,left:r.left,right:r.right,overflow:s.scrollWidth-s.clientWidth,blur:getComputedStyle(document.getElementById("globalSettings")).backdropFilter}});assert.equal(g.visible.length,1,name+" one settings category");assert.ok(g.top>=-1&&g.bottom<=d.height+1&&g.left>=-1&&g.right<=d.width+1&&g.overflow<=1,name+" settings within viewport "+JSON.stringify(g));assert.equal(g.blur,"none");};
-   await checkPane("#gsTheme");await (await settingsControl(page,"#gsPalette")).selectOption("emerald");await checkPane("#gsAlertRegion");await checkPane("#gsChurchOn");await (await settingsControl(page,"#gsChurchOn")).uncheck();await checkPane("#gsNewsMode");await (await settingsControl(page,"#gsNewsMode")).selectOption("districts");await checkPane("#weatherModeSelect");await (await settingsControl(page,"#weatherModeSelect")).selectOption("rain");await checkPane("#gsFuelType");assert.equal(await page.locator("#gsFuelNetworksContent").isVisible(),false);assert.equal(await page.locator("#gsFuelStationsContent").isVisible(),false);await page.locator("#gsFuelType").selectOption("dp");await page.locator("#gsFuelNetworksToggle").click();let option=page.locator("#gsFuelNetworks input").first(),was=await option.isChecked();if(was)await option.uncheck();else await option.check();await page.locator("#gsFuelStationsTitle").click();assert.ok(await page.locator("#gsFuelStationSearch").isVisible());await page.locator("#closeGlobalSettings").click();await page.reload({waitUntil:"load"});await page.locator("#globalSettingsBtn").click();assert.ok(await page.locator("#settingsPane-panel").isVisible());assert.ok(!await page.locator("#horizonFullClock").isVisible());const cfg=await page.evaluate(()=>JSON.parse(localStorage.getItem("meteoBentoSettings")));assert.equal(cfg.palette,"emerald");assert.equal(cfg.church,false);assert.equal(cfg.newsMode,"districts");assert.equal(cfg.fuelType,"dp");await settingsControl(page,"#weatherModeSelect");assert.equal(await page.locator("#weatherModeSelect").inputValue(),"rain");await settingsControl(page,"#gsFuelType");await page.locator("#gsFuelNetworksToggle").click();assert.equal(await page.locator("#gsFuelNetworks input").first().isChecked(),!was);await (await settingsControl(page,"#horizonFullClock")).click();assert.ok(await page.locator("#horizonClockReturn").isVisible(),name+" accessible fullscreen entry retained");await page.locator("#horizonClockReturn").click();assert.deepEqual(errors,[]);console.log("PASS settings categories, fuel selections, preferences and advanced fullscreen",name);
+   await checkPane("#gsTheme");await (await settingsControl(page,"#gsPalette")).selectOption("emerald");await checkPane("#gsAlertRegion");await checkPane("#gsChurchOn");await (await settingsControl(page,"#gsChurchOn")).uncheck();await checkPane("#gsNewsMode");await (await settingsControl(page,"#gsNewsMode")).selectOption("districts");await checkPane("#weatherModeSelect");await (await settingsControl(page,"#weatherModeSelect")).selectOption("none");await checkPane("#gsFuelType");assert.equal(await page.locator("#gsFuelNetworksContent").isVisible(),false);assert.equal(await page.locator("#gsFuelStationsContent").isVisible(),false);await page.locator("#gsFuelType").selectOption("dp");await page.locator("#gsFuelNetworksToggle").click();let option=page.locator("#gsFuelNetworks input").first(),was=await option.isChecked();if(was)await option.uncheck();else await option.check();await page.locator("#gsFuelStationsTitle").click();assert.ok(await page.locator("#gsFuelStationSearch").isVisible());await page.locator("#closeGlobalSettings").click();await page.reload({waitUntil:"load"});await page.locator("#globalSettingsBtn").click();assert.ok(await page.locator("#settingsPane-panel").isVisible());assert.ok(!await page.locator("#horizonFullClock").isVisible());const cfg=await page.evaluate(()=>JSON.parse(localStorage.getItem("meteoBentoSettings")));assert.equal(cfg.palette,"emerald");assert.equal(cfg.church,false);assert.equal(cfg.newsMode,"districts");assert.equal(cfg.fuelType,"dp");await settingsControl(page,"#weatherModeSelect");assert.equal(await page.locator("#weatherModeSelect").inputValue(),"none");await settingsControl(page,"#gsFuelType");await page.locator("#gsFuelNetworksToggle").click();assert.equal(await page.locator("#gsFuelNetworks input").first().isChecked(),!was);await (await settingsControl(page,"#horizonFullClock")).click();assert.ok(await page.locator("#horizonClockReturn").isVisible(),name+" accessible fullscreen entry retained");await page.locator("#horizonClockReturn").click();assert.deepEqual(errors,[]);console.log("PASS settings categories, fuel selections, preferences and advanced fullscreen",name);
   }finally{await context.close()}
  }
 }
@@ -471,10 +471,44 @@ async function verifyPersonalCalendar(browser,base){
   }finally{await context.close();}
  }
 }
+async function verifyDevicePreferenceTransfer(browser,base){
+ const phone=devices.find(d=>d.name==="iphone-14-portrait"),tv=devices.find(d=>d.name==="android-tv-full-hd");
+ const presets=[{dashboardLayout:"horizon",lang:"en",theme:"dark",palette:"emerald",font:"Verdana, sans-serif",scale:1.25,marketView:"fuel",news:false,facts:false},{dashboardLayout:"horizon",lang:"uk",theme:"light",palette:"sand",font:"Georgia, serif",scale:.85,marketView:"rates",news:false,facts:false}];
+ const profiles=[...devices.filter(d=>/iphone-17|iphone-14-|iphone-se-portrait|ipad-mini-2-|android-tablet|android-tv-|desktop-win-browser|laptop-browser/.test(d.name)),
+  {...phone,name:"iphone-320",width:320,height:568},{...phone,name:"iphone-430",width:430,height:932},
+  {...phone,name:"android-handset-app",ua:devices.find(d=>d.name==="android-compact-portrait").ua,query:"?app=android&tv=1"},
+  {...devices.find(d=>d.name==="ipad-portrait"),name:"ipados-desktop-UA",ua:devices.find(d=>d.name==="desktop-compact").ua,desktopUA:true}];
+ for(const preset of presets)for(const device of profiles){
+  const mobile=device.kind==="phone"||device.kind==="tablet",context=await browser.newContext({viewport:{width:device.width,height:device.height},deviceScaleFactor:mobile?2:1,hasTouch:mobile,isMobile:mobile,userAgent:device.ua,serviceWorkers:"block",reducedMotion:"reduce"});
+  try{
+   const page=await context.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));await setup(page,base);
+   await page.addInitScript(({preset,desktopUA})=>{if(desktopUA){Object.defineProperty(navigator,"platform",{get:()=>"MacIntel"});Object.defineProperty(navigator,"maxTouchPoints",{get:()=>5});}if(!localStorage.getItem("meteoBentoSettings"))localStorage.setItem("meteoBentoSettings",JSON.stringify(preset));},{preset,desktopUA:!!device.desktopUA});
+   await page.goto(base+(device.query|| (mobile?"?tv=1":device.kind==="tv"?"":"")),{waitUntil:"domcontentloaded"});
+   await page.waitForFunction(()=>document.getElementById("horizonHourlyModalSummary").getAttribute("data-horizon-points")==="12");
+   const profile=await page.evaluate(()=>({classes:document.documentElement.className,query:location.search,cfg:JSON.parse(localStorage.getItem("meteoBentoSettings"))}));const kind=device.kind==="phone"?"mobile":device.kind;
+   assert.ok(profile.classes.includes("device-"+kind),device.name+" profile "+profile.classes);if(mobile)assert.ok(!new URLSearchParams(profile.query).has("tv"),device.name+" copied TV query");
+   for(const k of ["scale","font","theme","palette","marketView"])assert.equal(profile.cfg[k],preset[k],device.name+" transferred preference "+k);
+   await testGeometry(page,device,preset.marketView);
+   const solar=await page.evaluate(()=>Array.from(document.querySelectorAll(".dh-weather-astronomy > *")).filter(e=>e.getClientRects().length).map(e=>({text:e.textContent,scroll:e.scrollWidth,client:e.clientWidth})));
+   for(const item of solar)assert.ok(item.scroll<=item.client+3,device.name+" solar content clipped "+JSON.stringify(item));
+   if(["iphone-17-pro-max-landscape","ipad-mini-2-landscape-ios12","android-tv-full-hd","android-tv-4k"].includes(device.name)&&preset.scale===1.25){
+    await page.screenshot({path:path.join(screenshotDir,"profile-transfer-"+device.name+".png")});
+    await page.locator("#globalSettingsBtn").click();await (await settingsControl(page,"#gsScreenDiagnosticsToggle")).click();
+    assert.equal(await page.locator("#diagViewport").textContent(),device.width+" × "+device.height);
+    assert.equal(await page.locator("#diagDpr").textContent(),mobile?"2":"1");
+    assert.equal(await page.locator("#diagBacking").textContent(),device.width*(mobile?2:1)+" × "+device.height*(mobile?2:1));
+    if(mobile){await page.setViewportSize({width:device.height,height:device.width});await page.waitForTimeout(180);assert.equal(await page.locator("#diagViewport").textContent(),device.height+" × "+device.width);assert.ok((await page.evaluate(()=>document.documentElement.className)).includes("device-"+kind));}
+   }
+   assert.deepEqual(errors,[],device.name);
+   console.log("PASS transferred display settings",device.name,preset.scale,preset.font);
+  }finally{await context.close()}
+ }
+}
 (async()=>{
  await new Promise(r=>server.listen(0,"127.0.0.1",r));const base="http://127.0.0.1:"+server.address().port+"/";
  const browser=await chromium.launch({headless:true});const failures=[];let count=0;
  try{
+ if(process.env.HORIZON_TRANSFER_ONLY){await verifyDevicePreferenceTransfer(browser,base);return;}
  for(const device of devices)for(const marketView of ["rates","fuel"]){
   const context=await browser.newContext({viewport:{width:device.width,height:device.height},deviceScaleFactor:1,hasTouch:device.kind==="tablet"||device.kind==="phone",isMobile:device.kind==="tablet"||device.kind==="phone",userAgent:device.ua,serviceWorkers:"block",reducedMotion:"reduce"});
   const page=await context.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));
@@ -536,6 +570,7 @@ async function verifyPersonalCalendar(browser,base){
  await verifyAlarmRedesign(browser,base);
  await verifyScheduledAlarm(browser,base);
  await verifySettingsCategories(browser,base);
+ await verifyDevicePreferenceTransfer(browser,base);
  await verifyFavoriteFuelRows(browser,base);
  await verifyAlertFreshness(browser,base);
  // Verify actual engines on the two legacy-device layouts. Browser identity is a profile, not a physical iPad.

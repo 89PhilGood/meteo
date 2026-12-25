@@ -42,22 +42,33 @@
       var touchPoints = navigator.maxTouchPoints || 0;
       var coarsePointer = !!(window.matchMedia &&
         window.matchMedia("(pointer: coarse)").matches);
-      var hasTouch = ("ontouchstart" in window) || touchPoints > 0 || coarsePointer;
-
-      var isTvMode = new URLSearchParams(window.location.search).get("tv") === "1" ||
-        /Android TV|GoogleTV|AFT[A-Z]/i.test(ua);
-      var ipadLike = /iPad/i.test(ua) ||
-        (platform === "MacIntel" && touchPoints > 1);
+      // Device identity is distinct from the shared URL and current viewport.
+      // Touch API presence alone is not proof of touchscreen hardware (TV WebViews can expose it).
+      var hardwareTouch = touchPoints > 0 || coarsePointer;
+      var params = new URLSearchParams(window.location.search);
+      var tvUA = /Android\s*TV|Google\s*TV|AFT[A-Z]|SMART-TV|HbbTV|webOS\.TV/i.test(ua);
+      var android = /Android/i.test(ua);
+      var explicitIPad = /iPad/i.test(ua);
+      var ipadDesktopUA = platform === "MacIntel" && touchPoints > 1;
       var phoneLike = /iPhone|iPod|Android.*Mobile|Windows Phone/i.test(ua);
+      var androidHandsetWrapper = android && params.get("app") === "android";
+      var portableHardware = phoneLike || explicitIPad || ipadDesktopUA || androidHandsetWrapper || (android && hardwareTouch);
+      var requestedTv = params.get("tv") === "1";
+      // A copied TV URL is not allowed to turn a real phone or tablet into a TV.
+      // Keep the legacy native Android TV launch query on non-touch TV WebViews,
+      // and keep explicit preview on a desktop. Actual TV UA always wins.
+      var isTvMode = tvUA || (requestedTv && !portableHardware);
+      if (requestedTv && portableHardware && !tvUA) {
+        try { var cleanUrl = new URL(window.location.href); cleanUrl.searchParams.delete("tv"); window.history.replaceState(window.history.state, "", cleanUrl.href); } catch(e) {}
+      }
+      root.dataset.tvSource = isTvMode ? (tvUA ? "native" : android ? "native-query" : "preview") : "";
       var deviceType = isTvMode ? "tv" : "desktop";
-
       if (!isTvMode) {
-        if (phoneLike || (hasTouch && minSide <= 600)) {
-          deviceType = "mobile";
-        } else if (ipadLike || (/Android/i.test(ua) && !phoneLike) ||
-                   (hasTouch && width <= 1200)) {
-          deviceType = "tablet";
-        }
+        if (phoneLike) deviceType = "mobile";
+        else if (explicitIPad) deviceType = "tablet";
+        else if (ipadDesktopUA) deviceType = minSide <= 600 ? "mobile" : "tablet";
+        else if (android) deviceType = (androidHandsetWrapper || hardwareTouch) && minSide <= 600 ? "mobile" : "tablet";
+        else if (coarsePointer && hardwareTouch && !/Windows NT|Macintosh|X11/i.test(ua)) deviceType = minSide <= 600 ? "mobile" : "tablet";
       }
 
       var isLandscape = width > height;
@@ -416,11 +427,11 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      animation: oledShift 28s ease-in-out infinite alternate;
+      animation: oledShift 28s steps(1,end) infinite alternate;
     }
 
     /* Automatic night dimming and whole-dashboard air-alert frame */
-    .dashboard{transition:transform 1.4s ease-in-out}
+    .dashboard{transition:none;}
     /* A fixed dim layer is more reliable than filtering a transformed container on iOS */
     #nightDimOverlay{
       position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.25);
@@ -455,9 +466,9 @@
     }
 
     @keyframes oledShift {
-      0% { transform: translate(-2px, -1px); }
-      50% { transform: translate(2px, 1px); }
-      100% { transform: translate(-1px, 2px); }
+      0% { left:0px; top:0px; }
+      50% { left:1px; top:1px; }
+      100% { left:-1px; top:1px; }
     }
 
     .chips-row {
@@ -769,6 +780,14 @@
     .fuel-station-option-meta {font-size:10px;font-size:calc((10px) * var(--ui-scale, 1));color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
     .fuel-station-star {border:0;background:transparent;color:var(--text-muted);font-size:19px;font-size:calc((19px) * var(--ui-scale, 1));line-height:1;padding:2px 5px;cursor:pointer}
     .fuel-station-star.active {color:#f5b942}
+    .fuel-find-btn[aria-pressed="true"] {border-color:var(--accent, #64c8b0);box-shadow:inset 0 0 0 1px var(--accent, #64c8b0)}
+    #gsFuelNearPrivacy {margin:0 0 6px}
+    #gsFuelStationsContent > .fuel-station-hint a {color:var(--text-muted);text-decoration:underline}
+    .fuel-station-option.nearby .fuel-station-option-name,.fuel-station-option.nearby .fuel-station-option-meta {white-space:normal;word-break:break-word}
+    .fuel-station-option-price {font-size:11px;font-size:calc((11px) * var(--ui-scale, 1));line-height:1.3;margin-top:4px;color:var(--text);word-break:break-word}
+    .fuel-station-option-price small {display:block;color:var(--text-muted);font-size:10px;font-size:calc((10px) * var(--ui-scale, 1))}
+    .fuel-station-route {display:inline-block;max-width:100%;padding:5px 0;color:var(--text);font-size:11px;font-size:calc((11px) * var(--ui-scale, 1));text-decoration:underline}
+    .fuel-station-option.nearby .fuel-station-star {min-width:36px;min-height:44px;flex-shrink:0}
     .fuel-favorites-heading {font-size:11px;font-size:calc((11px) * var(--ui-scale, 1));font-weight:800;color:var(--text-muted);letter-spacing:.06em;margin:7px 0 5px}
     .fuel-favorite-list {display:flex;flex-direction:column;gap:5px;max-height:112px;overflow:auto}
     .fuel-favorite-row {display:flex;align-items:center;gap:6px;min-width:0}
@@ -7073,6 +7092,10 @@ html body #weatherCard .dh-weather-feels {
   <div class="setting-row"><span id="gsClearBgLabel">Убрать фото и свои цвета</span><button type="button" id="gsResetAppearance">Сбросить</button></div>
   <p class="settings-note" id="gsBackgroundNote">Фото и цвета сохраняются только в этом браузере. Изображение автоматически уменьшается для экономии памяти.</p>
    </div>
+   <button type="button" class="settings-disclosure" id="gsScreenDiagnosticsToggle" aria-expanded="false" aria-controls="gsScreenDiagnosticsContent">Экран / диагностика</button><div id="gsScreenDiagnosticsContent" hidden>
+    <dl class="screen-diagnostics"><div><dt id="diagProfileLabel">Профиль</dt><dd id="diagProfile"></dd></div><div><dt id="diagViewportLabel">Область браузера (CSS)</dt><dd id="diagViewport"></dd></div><div><dt id="diagScreenLabel">Экран (CSS)</dt><dd id="diagScreen"></dd></div><div><dt id="diagDprLabel">Плотность (DPR)</dt><dd id="diagDpr"></dd></div><div><dt id="diagBackingLabel">Оценка пикселей рендера</dt><dd id="diagBacking"></dd></div></dl>
+    <p class="settings-note" id="diagResolutionNote">Это оценка браузера, а не измерение физической матрицы телевизора или HDMI.</p>
+   </div>
    <button type="button" class="settings-disclosure" id="gsScreenModesToggle" aria-expanded="false" aria-controls="gsScreenModesAdvanced">Дополнительные режимы экрана</button><div id="gsScreenModesAdvanced" hidden>
   <div class="setting-row display-mode-row"><span id="gsDisplayModeLabel">Режим відображення</span><div role="group" class="horizon-modes" id="horizonModes" aria-label="Режим відображення"><button id="horizonPanel" type="button" aria-pressed="true">Панель</button><button id="horizonFullClock" type="button">Годинник</button><button id="horizonTV" type="button">TV</button></div></div>
    </div>
@@ -7091,11 +7114,14 @@ html body #weatherCard .dh-weather-feels {
    </div>
    <button type="button" class="fuel-disclosure" id="gsFuelStationsTitle" aria-expanded="false" aria-controls="gsFuelStationsContent">Избранные заправки</button>
    <div id="gsFuelStationsContent" hidden>
-    <button type="button" class="fuel-find-btn" id="gsFuelFindStations">Найти АЗС возле города погоды</button>
+    <button type="button" class="fuel-find-btn" id="gsFuelNearMe" aria-pressed="false">Поруч зі мною</button>
+    <p id="gsFuelNearPrivacy" class="fuel-station-hint">Точна позиція потрібна лише для відстані на пристрої. Джерело отримує приблизну область, а не точку GPS.</p>
+    <button type="button" class="fuel-find-btn" id="gsFuelFindStations" aria-pressed="true">Найти АЗС возле города погоды</button>
    <input id="gsFuelStationSearch" class="fuel-station-search" type="search" aria-label="Поиск АЗС по названию или адресу" placeholder="Поиск по названию или адресу">
-   <div id="gsFuelStationHint" class="fuel-station-hint">Список АЗС ещё не загружен.</div>
+   <div id="gsFuelStationHint" class="fuel-station-hint" role="status" aria-live="polite">Список АЗС ещё не загружен.</div>
    <div id="gsFuelStations" class="fuel-stations-list"></div>
     <p class="settings-note" id="gsFuelNote">Цены отдельных станций показываются только если источник их предоставляет. Иначе используется средняя цена сети.</p>
+    <p class="fuel-station-hint"><a href="https://20.com.ua/metodolohiya/" target="_blank" rel="noopener noreferrer">Пальне UA</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors · ODbL</a></p>
    </div>
   </div>
      </div>
@@ -7143,10 +7169,8 @@ html body #weatherCard .dh-weather-feels {
   <div class="card weather-settings" id="weatherSettingsPanel">
     <div class="section-label">Анімація погоди та OLED Shift</div>
     <div class="controls-bar">
-      <select id="weatherModeSelect" aria-label="Режим погоди">
-        <option value="auto">🔄 Авто за погодою</option><option value="snow">❄️ Сніг</option><option value="rain">🌧️ Дощ</option>
-        <option value="clear">☀️ Ясно</option><option value="partly">⛅ Мінлива хмарність</option><option value="clouds">☁️ Хмарно</option><option value="fog">🌫️ Туман</option>
-        <option value="storm">⛈️ Гроза</option><option value="night">🌙 Ніч</option><option value="none">Без анімації</option>
+      <select id="weatherModeSelect" aria-label="Анімація погоди">
+        <option value="auto">Авто за погодою</option><option value="none">Вимкнено</option>
       </select>
       <button type="button" class="mini-btn" id="toggleOledBtn">OLED Shift: активний</button>
     </div>
@@ -7208,10 +7232,13 @@ html body #weatherCard .dh-weather-feels {
       const readAnimationPreference = key => { try { return localStorage.getItem(key); } catch(e) { return null; } };
       const saveAnimationPreference = (key,value) => { try { localStorage.setItem(key,value); } catch(e) {} };
       const savedWeatherMode = readAnimationPreference(WEATHER_MODE_KEY);
-      const initialWeatherMode = WEATHER_MODES.includes(savedWeatherMode) ? savedWeatherMode : "auto";
-      let currentMode = null;
-      let autoDetectedMode = "clear";
-      let isManualWeatherMode = initialWeatherMode !== "auto";
+      // Automatic real weather is the only normal mode. Preserve an explicit Off,
+      // and migrate old forced rain/snow/etc. choices without changing other preferences.
+      const initialWeatherMode = savedWeatherMode === "none" ? "none" : "auto";
+      if(savedWeatherMode!==null&&savedWeatherMode!==initialWeatherMode)saveAnimationPreference(WEATHER_MODE_KEY,initialWeatherMode);
+      let currentMode = null, currentWeatherEffects = null;
+      let autoDetectedMode = "none", weatherDataStale = true;
+      let weatherEffectsOff = initialWeatherMode === "none";
       weatherModeSelect.value = initialWeatherMode;
       const compactDeviceMode = window.matchMedia("(max-width:1050px)").matches;
       const savedOled = readAnimationPreference(OLED_SHIFT_KEY);
@@ -7345,18 +7372,23 @@ html body #weatherCard .dh-weather-feels {
       }
 
       function applyWeatherMode(mode) {
-        const validMode = WEATHER_MODES.includes(mode) ? mode : "clear";
-        if (currentMode !== validMode) {
-          document.body.classList.remove(...WEATHER_MODES.map((m) => "weather-" + m));
-          document.body.classList.add("weather-" + validMode);
+        const validMode = WEATHER_MODES.includes(mode) ? mode : "none";
+        const reduce=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+        const effects=!weatherEffectsOff&&!weatherDataStale&&!reduce&&!document.hidden&&!document.body.classList.contains("clock-only-mode");
+        document.body.classList.toggle("weather-effects-off",!effects);
+        if (currentMode !== validMode || currentWeatherEffects !== effects) {
+          if(currentMode!==validMode){document.body.classList.remove(...WEATHER_MODES.map(m=>"weather-"+m));document.body.classList.add("weather-"+validMode);}
           clearParticles();
           const compactEffects = window.matchMedia("(max-width:1050px)").matches;
           const legacyTabletEffects = document.documentElement.classList.contains("device-tablet") && compactEffects;
-          if (validMode === "rain") spawnParticles("rain", legacyTabletEffects ? 5 : compactEffects ? 8 : 28);
-          else if (validMode === "snow") spawnParticles("snow", legacyTabletEffects ? 6 : compactEffects ? 10 : 30);
-          else if (validMode === "storm") spawnParticles("rain", legacyTabletEffects ? 6 : compactEffects ? 10 : 32);
-          currentMode = validMode;
+          if(effects){
+           if (validMode === "rain") spawnParticles("rain", legacyTabletEffects ? 5 : compactEffects ? 8 : 28);
+           else if (validMode === "snow") spawnParticles("snow", legacyTabletEffects ? 6 : compactEffects ? 10 : 30);
+           else if (validMode === "storm") spawnParticles("rain", legacyTabletEffects ? 6 : compactEffects ? 10 : 32);
+          }
+          currentMode=validMode;currentWeatherEffects=effects;
         }
+        // Always retain the actual condition icon, even when animations are off.
         renderGlassWeatherIcon(validMode);
       }
 
@@ -7368,7 +7400,6 @@ html body #weatherCard .dh-weather-feels {
           const lower = trimmed.toLowerCase();
           if (WEATHER_MODES.includes(lower)) {
             mode = lower;
-            isManualWeatherMode = true;
           } else {
             label = trimmed;
           }
@@ -7378,7 +7409,6 @@ html body #weatherCard .dh-weather-feels {
         } else if (optionsOrCondition && typeof optionsOrCondition === "object") {
           if (optionsOrCondition.mode && WEATHER_MODES.includes(String(optionsOrCondition.mode).toLowerCase())) {
             mode = String(optionsOrCondition.mode).toLowerCase();
-            isManualWeatherMode = true;
           }
           const parts = [];
           if (optionsOrCondition.city) parts.push(String(optionsOrCondition.city).trim());
@@ -7683,8 +7713,8 @@ html body #weatherCard .dh-weather-feels {
         const current=data.current||{},ru=getLang()==="ru",en=getLang()==="en";
         updateWeatherAtmosphere(current,data.daily||{});
         const temp=weatherTemp(current.temperature_2m)+"C",code=current.weather_code,desc=mapWeatherCodeToText(code);
-        autoDetectedMode=mapWeatherCodeToMode(code,current.is_day);
-        if(!isManualWeatherMode&&!document.body.classList.contains("clock-only-mode"))applyWeatherMode(autoDetectedMode);
+        autoDetectedMode=mapWeatherCodeToMode(code,current.is_day);weatherDataStale=usedWeatherCache;
+        applyWeatherMode(autoDetectedMode);
         const displayCity=en&&/^(київ|kyiv)$/i.test(loc.name)?"Kyiv":loc.name;
         weatherTextEl.textContent=displayCity+" • "+temp+" • "+desc;
         const cityEl=document.getElementById("weatherCity"),tempEl=document.getElementById("weatherTempMain"),conditionEl=document.getElementById("weatherCondition"),emojiEl=document.getElementById("weatherEmoji");
@@ -8074,7 +8104,7 @@ html body #weatherCard .dh-weather-feels {
       let refreshQueued = false;
       let refreshRetryTimer = null;
       function clearUnavailableWeather(){
-        latestWeatherData=null;renderClockWeather(null);renderHorizonForecast(null);
+        latestWeatherData=null;renderClockWeather(null);renderHorizonForecast(null);autoDetectedMode="none";weatherDataStale=true;applyWeatherMode(autoDetectedMode);
         const en=getLang()==="en",ru=getLang()==="ru",set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
         set("weatherTempMain","--°");set("weatherCondition",en?"Weather unavailable":ru?"Погода недоступна":"Погода недоступна");set("weatherText",en?"Weather unavailable":ru?"Погода недоступна":"Погода недоступна");
         set("gwFeelsLike",(en?"Feels like ":ru?"Ощущается как ":"Відчувається як ")+"--°");
@@ -8693,10 +8723,8 @@ html body #weatherCard .dh-weather-feels {
       }
 
       weatherModeSelect.addEventListener("change", function () {
-        const mode = WEATHER_MODES.includes(this.value) ? this.value : "auto";
-        isManualWeatherMode = mode !== "auto";
-        saveAnimationPreference(WEATHER_MODE_KEY,mode);
-        applyWeatherMode(isManualWeatherMode ? mode : autoDetectedMode);
+        const mode = this.value === "none" ? "none" : "auto";
+        weatherEffectsOff=mode==="none";this.value=mode;saveAnimationPreference(WEATHER_MODE_KEY,mode);applyWeatherMode(autoDetectedMode);
       });
 
       const motionPreference=window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -8705,7 +8733,7 @@ html body #weatherCard .dh-weather-feels {
         const ru=getLang()==="ru",en=getLang()==="en";
         const reduced=motionIsReduced(),effectiveOled=oledEnabled&&!reduced;
         const dashboard=document.querySelector(".dashboard");
-        if(dashboard)dashboard.style.animation=effectiveOled?"oledShift 28s ease-in-out infinite alternate":"none";
+        if(dashboard)dashboard.style.animation=effectiveOled?"oledShift 28s steps(1,end) infinite alternate":"none";
         toggleOledBtn.disabled=reduced;
         toggleOledBtn.setAttribute("aria-disabled",reduced?"true":"false");
         toggleOledBtn.setAttribute("aria-pressed",effectiveOled?"true":"false");
@@ -8721,7 +8749,7 @@ html body #weatherCard .dh-weather-feels {
         saveAnimationPreference(OLED_SHIFT_KEY,oledEnabled?"1":"0");
         updateOledButton();
       });
-      const onMotionPreferenceChange=updateOledButton;
+      const onMotionPreferenceChange=()=>{updateOledButton();applyWeatherMode(autoDetectedMode);};
       if(typeof motionPreference.addEventListener==="function")motionPreference.addEventListener("change",onMotionPreferenceChange);
       else if(typeof motionPreference.addListener==="function")motionPreference.addListener(onMotionPreferenceChange);
 
@@ -8730,6 +8758,7 @@ html body #weatherCard .dh-weather-feels {
       });
 
       document.addEventListener("visibilitychange", function () {
+        applyWeatherMode(autoDetectedMode);
         if (!document.hidden) {
           refreshAlertOnResume();
           tick();
@@ -8747,8 +8776,8 @@ html body #weatherCard .dh-weather-feels {
       // Preserve the in-memory city when browser storage is unavailable.
       window.addEventListener("meteo-weather-location-change",()=>{weatherRequestId++;if(weatherController)weatherController.abort();refreshAllData(true);});
       window.addEventListener("meteo-calendar-date-change",()=>{renderCalendar(new Date());});
-      window.addEventListener("dailyhub-clock-mode-change",()=>{if(!document.body.classList.contains("clock-only-mode")&&!isManualWeatherMode)applyWeatherMode(autoDetectedMode);});
-      applyWeatherMode(isManualWeatherMode ? initialWeatherMode : autoDetectedMode);
+      window.addEventListener("dailyhub-clock-mode-change",()=>applyWeatherMode(autoDetectedMode));
+      applyWeatherMode(autoDetectedMode);
       updateOledButton();
       tick();
       setInterval(() => { if (!document.hidden) tick(); }, 60 * 1000);
@@ -8931,8 +8960,9 @@ html body #weatherCard .dh-weather-feels {
     const v=opt.value;
     if(opt.parentElement.id==="gsTheme") opt.textContent=en?(v==="dark"?"Dark":"Light"):ru?(v==="dark"?"Тёмная":"Светлая"):(v==="dark"?"Темна":"Світла");
     if(opt.parentElement.id==="gsFont") opt.textContent=en?({system:"System",monospace:"Monospace"}[v]||opt.textContent):ru?({system:"Системный",monospace:"Моноширинный"}[v]||opt.textContent):({system:"Системний",monospace:"Моноширинний"}[v]||opt.textContent);
-    if(opt.parentElement.id==="weatherModeSelect") opt.textContent=(en?{auto:"🔄 Automatic",snow:"❄️ Snow",rain:"🌧️ Rain",clear:"☀️ Clear",partly:"⛅ Partly cloudy",clouds:"☁️ Cloudy",fog:"🌫️ Fog",storm:"⛈️ Thunderstorm",night:"🌙 Night",none:"No animation"}:ru?{auto:"🔄 Авто по погоде",snow:"❄️ Снег",rain:"🌧️ Дождь",clear:"☀️ Ясно",partly:"⛅ Переменная облачность",clouds:"☁️ Облачно",fog:"🌫️ Туман",storm:"⛈️ Гроза",night:"🌙 Ночь",none:"Без анимации"}:{auto:"🔄 Авто за погодою",snow:"❄️ Сніг",rain:"🌧️ Дощ",clear:"☀️ Ясно",partly:"⛅ Мінлива хмарність",clouds:"☁️ Хмарно",fog:"🌫️ Туман",storm:"⛈️ Гроза",night:"🌙 Ніч",none:"Без анімації"})[v]||opt.textContent;
+    if(opt.parentElement.id==="weatherModeSelect") opt.textContent=en?(v==="none"?"Off":"Automatic"):ru?(v==="none"?"Выключено":"Авто по погоде"):(v==="none"?"Вимкнено":"Авто за погодою");
   });
+  $("weatherModeSelect").setAttribute("aria-label",en?"Weather animation":ru?"Анимация погоды":"Анімація погоди");
   $("globalSettingsBtn").title=en?"Settings":ru?"Настройки":"Налаштування";
   $("globalSettingsBtn").setAttribute("aria-label",en?"Settings":ru?"Настройки":"Налаштування");
   $("refreshNowBtn").title=en?"Refresh now":ru?"Обновить сейчас":"Оновити зараз";
@@ -9605,12 +9635,20 @@ html body #weatherCard .dh-weather-feels {
  const panel=$("globalSettings"),settingsSheet=panel.querySelector(".settings-sheet"),settingsCategorySelect=$("gsSettingsCategory");
  const settingsCategories={panel:["Панель","Панель","Dashboard"],appearance:["Вигляд","Внешний вид","Appearance"],fuel:["Пальне","Топливо","Fuel"],calendar:["Календар","Календарь","Calendar"],alert:["Сповіщення","Оповещения","Alerts"],news:["Новини","Новости","News"],weather:["Погода","Погода","Weather"]};
  const settingsLabelIndex=()=>cfg.lang==="en"?2:cfg.lang==="ru"?1:0;
- function localizeSettingsNavigation(){const i=settingsLabelIndex();panel.querySelectorAll("[data-settings-category]").forEach(b=>{b.querySelector("span").textContent=settingsCategories[b.dataset.settingsCategory][i]});Array.from(settingsCategorySelect.options).forEach(o=>{o.textContent=settingsCategories[o.value][i]});$("settingsCategoryLabel").textContent=["Розділ","Раздел","Section"][i];panel.querySelector(".settings-category-nav").setAttribute("aria-label",["Розділи налаштувань","Разделы настроек","Settings sections"][i]);$("gsAppearanceAdvancedToggle").textContent=["Власні кольори та фон","Свои цвета и фон","Custom colors and background"][i];$("gsScreenModesToggle").textContent=["Додаткові режими екрана","Дополнительные режимы экрана","Advanced display modes"][i];}
+ function localizeSettingsNavigation(){const i=settingsLabelIndex();panel.querySelectorAll("[data-settings-category]").forEach(b=>{b.querySelector("span").textContent=settingsCategories[b.dataset.settingsCategory][i]});Array.from(settingsCategorySelect.options).forEach(o=>{o.textContent=settingsCategories[o.value][i]});$("settingsCategoryLabel").textContent=["Розділ","Раздел","Section"][i];panel.querySelector(".settings-category-nav").setAttribute("aria-label",["Розділи налаштувань","Разделы настроек","Settings sections"][i]);$("gsAppearanceAdvancedToggle").textContent=["Власні кольори та фон","Свои цвета и фон","Custom colors and background"][i];$("gsScreenModesToggle").textContent=["Додаткові режими екрана","Дополнительные режимы экрана","Advanced display modes"][i];$("gsScreenDiagnosticsToggle").textContent=["Екран / діагностика","Экран / диагностика","Screen / diagnostics"][i];renderScreenDiagnostics();}
+ function renderScreenDiagnostics(){
+  const content=$("gsScreenDiagnosticsContent");if(!content||content.hidden)return;
+  const i=settingsLabelIndex(),root=document.documentElement,w=Math.round(innerWidth||root.clientWidth),h=Math.round(innerHeight||root.clientHeight),dpr=Number(window.devicePixelRatio)||1,screenW=window.screen&&Number.isFinite(Number(screen.width))?Math.round(screen.width):0,screenH=window.screen&&Number.isFinite(Number(screen.height))?Math.round(screen.height):0;
+  const values={diagProfileLabel:["Профіль","Профиль","Profile"],diagViewportLabel:["Область браузера (CSS)","Область браузера (CSS)","Browser viewport (CSS)"],diagScreenLabel:["Екран (CSS)","Экран (CSS)","Screen (CSS)"],diagDprLabel:["Щільність (DPR)","Плотность (DPR)","Device pixel ratio (DPR)"],diagBackingLabel:["Оцінка пікселів рендеру","Оценка пикселей рендера","Estimated render pixels"],diagResolutionNote:["Оцінка: CSS-розмір × DPR. Це не вимірювання фізичної матриці або HDMI; телевізор 4K може відображати браузер у 1080p.","Оценка: CSS-размер × DPR. Это не измерение физической матрицы или HDMI; телевизор 4K может отображать браузер в 1080p.","Estimate: CSS viewport × DPR. This does not measure the physical panel or HDMI output; a 4K TV may render its browser at 1080p."]};Object.keys(values).forEach(id=>$(id).textContent=values[id][i]);
+  const kind=root.classList.contains("device-tv")?["TV","TV","TV"]:root.classList.contains("device-mobile")?["Телефон","Телефон","Phone"]:root.classList.contains("device-tablet")?["Планшет","Планшет","Tablet"]:["Комп’ютер","Компьютер","Desktop"];
+  $("diagProfile").textContent=kind[i]+" · "+(w>h?["альбомна","альбомная","landscape"][i]:["портретна","портретная","portrait"][i]);$("diagViewport").textContent=w+" × "+h;$("diagScreen").textContent=screenW&&screenH?screenW+" × "+screenH:"—";$("diagDpr").textContent=String(Math.round(dpr*100)/100);$("diagBacking").textContent=Math.round(w*dpr)+" × "+Math.round(h*dpr);
+ }
+ window.addEventListener("resize",renderScreenDiagnostics);window.addEventListener("orientationchange",renderScreenDiagnostics);
  function showSettingsCategory(key){if(!settingsCategories[key])key="panel";panel.querySelectorAll("[data-settings-pane]").forEach(p=>p.hidden=p.dataset.settingsPane!==key);panel.querySelectorAll("[data-settings-category]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.settingsCategory===key)));settingsCategorySelect.value=key;settingsSheet.scrollTop=0;}
  panel.querySelectorAll("[data-settings-category]").forEach(b=>b.addEventListener("click",()=>showSettingsCategory(b.dataset.settingsCategory)));
  settingsCategorySelect.addEventListener("change",()=>showSettingsCategory(settingsCategorySelect.value));
- [["gsAppearanceAdvancedToggle","gsAppearanceAdvancedContent"],["gsScreenModesToggle","gsScreenModesAdvanced"]].forEach(([buttonId,contentId])=>{const b=$(buttonId),c=$(contentId);b.addEventListener("click",()=>{const open=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",String(open));c.hidden=!open;});});
- function resetSettingsDisclosure(){[["gsAppearanceAdvancedToggle","gsAppearanceAdvancedContent"],["gsScreenModesToggle","gsScreenModesAdvanced"],["gsFuelNetworksToggle","gsFuelNetworksContent"],["gsFuelStationsTitle","gsFuelStationsContent"]].forEach(([buttonId,contentId])=>{const b=$(buttonId),c=$(contentId);if(b&&c){b.setAttribute("aria-expanded","false");c.hidden=true;}});}
+ [["gsAppearanceAdvancedToggle","gsAppearanceAdvancedContent"],["gsScreenDiagnosticsToggle","gsScreenDiagnosticsContent"],["gsScreenModesToggle","gsScreenModesAdvanced"]].forEach(([buttonId,contentId])=>{const b=$(buttonId),c=$(contentId);b.addEventListener("click",()=>{const open=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",String(open));c.hidden=!open;if(contentId==="gsScreenDiagnosticsContent"&&open)renderScreenDiagnostics();});});
+ function resetSettingsDisclosure(){[["gsAppearanceAdvancedToggle","gsAppearanceAdvancedContent"],["gsScreenDiagnosticsToggle","gsScreenDiagnosticsContent"],["gsScreenModesToggle","gsScreenModesAdvanced"],["gsFuelNetworksToggle","gsFuelNetworksContent"],["gsFuelStationsTitle","gsFuelStationsContent"]].forEach(([buttonId,contentId])=>{const b=$(buttonId),c=$(contentId);if(b&&c){b.setAttribute("aria-expanded","false");c.hidden=true;}});}
  localizeSettingsNavigation();window.addEventListener("meteo-language-change",localizeSettingsNavigation);
  let settingsFocusRelease=null;
  $("globalSettingsBtn").addEventListener("click",()=>{if(panel.classList.contains("open"))return;showSettingsCategory("panel");resetSettingsDisclosure();localizeSettingsNavigation();panel.classList.add("open");panel.setAttribute("aria-hidden","false");settingsFocusRelease=window.meteoTrapFocus(panel,$("closeGlobalSettings"),$("globalSettingsBtn"))});
@@ -10008,6 +10046,9 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(draftSound)?6200:
  const API="https://20.com.ua/api/v1/stations/bbox";
  const fuels={a95:{ru:"А-95",uk:"А-95"},a95plus:{ru:"А-95+",uk:"А-95+"},dp:{ru:"Дизель",uk:"Дизель"},dpplus:{ru:"Дизель+",uk:"Дизель+"},gaz:{ru:"Автогаз",uk:"Автогаз"}};
  let settings={},priceRows=[],stations=[],loaded=false,priceDataStale=false,stationDataStale=false,stationLoading=false,stationRequestId=0,stationController=null,priceController=null,loadingPrices=false,pricesRefreshQueued=false,outdatedRowsHidden=0,fuelDiagnosticMessage="модуль запускается";
+ // Nearby mode is opt-in. Its GPS coordinates, distances and search results
+ // are kept only in this page session, never in localStorage or city cache.
+ let stationMode="city",nearby={status:"idle",origin:null,rows:[],truncated:false,time:0},nearbyRequestId=0,nearbyController=null,nearbyTimer=null,cityError=false;
  const readSettingsRecord=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");return value&&typeof value==="object"&&!Array.isArray(value)?value:null}catch(e){return null}};
  const readSettings=()=>{const backup=readSettingsRecord(SETTINGS_KEY+"Backup")||{},primary=readSettingsRecord(SETTINGS_KEY)||{},merged={...backup,...primary};if(!fuels[primary.fuelType])merged.fuelType=fuels[backup.fuelType]?backup.fuelType:"a95";const validNetworks=value=>Array.isArray(value)&&value.every(name=>typeof name==="string");if(!validNetworks(primary.fuelNetworks))merged.fuelNetworks=validNetworks(backup.fuelNetworks)?backup.fuelNetworks:undefined;const supportedLanguages=["uk","ru","en"];if(!supportedLanguages.includes(primary.lang))merged.lang=supportedLanguages.includes(backup.lang)?backup.lang:"uk";return merged};
  const fuelStorageStatus=(state)=>{
@@ -10041,7 +10082,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(draftSound)?6200:
   }catch(e){fuelStorageStatus("failed");return false}
  };
  const weatherLoc=()=>{const valid=x=>x&&typeof x.name==="string"&&Number.isFinite(x.latitude)&&x.latitude>=-90&&x.latitude<=90&&Number.isFinite(x.longitude)&&x.longitude>=-180&&x.longitude<=180;try{const primary=JSON.parse(localStorage.getItem("meteoWeatherLocation")||"null");if(valid(primary))return primary}catch(e){}try{const backup=JSON.parse(localStorage.getItem("meteoWeatherLocationBackup")||"null");if(valid(backup))return backup}catch(e){}return {name:"Київ",latitude:50.4501,longitude:30.5234}};
- const haversine=(a,b)=>{const r=6371,rad=x=>x*Math.PI/180,dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon),v=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return 2*r*Math.asin(Math.sqrt(v))};
+ const haversine=(a,b)=>{const r=6371,rad=x=>x*Math.PI/180,dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon),v=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return 2*r*Math.asin(Math.sqrt(Math.max(0,Math.min(1,v))))};
  function availableNetworks(){return [...new Set(priceRows.map(x=>x.network).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"uk"))}
  function setDefaultsIfNeeded(){
   const names=availableNetworks(),saved=Array.isArray(settings.fuelNetworks)?settings.fuelNetworks:null;
@@ -10077,22 +10118,55 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(draftSound)?6200:
   return null;
  }
  function stationPrice(st){
+  const quote=st.priceData?.providerQuote;
+  if(quote&&quote.fuel===currentFuel())return quote;
   const source=st.priceData&&typeof st.priceData==="object"?st.priceData:st;
   const candidates=[source.prices,source.fuel_prices,source.current_prices,source.fuels,source.price_by_fuel,source.pricing];
   for(const obj of candidates){if(Array.isArray(obj)){const item=obj.find(x=>{const code=String(x.fuel??x.code??x.fuel_code??x.slug??"").toLowerCase(),fuel=currentFuel();return code===fuel||(code.includes(fuel)&&!((fuel==="a95"||fuel==="dp")&&code.includes("plus")))});if(item){const n=Number(item.price??item.price_uah??item.value??item.avg_uah??item.uah);if(Number.isFinite(n)&&n>0)return {price:n,level:String(item.level??item.price_level??item.type??"source")}}}else{const p=valueForFuel(obj,currentFuel());if(p)return p}}
   for(const key of [currentFuel(),"price_"+currentFuel(),currentFuel()+"_price"]){const n=Number(source[key]);if(Number.isFinite(n)&&n>0)return {price:n,level:String(source.price_level??source.level??"source")}}
   return null;
  }
- function normalizeStations(data){
+ // Exact station prices are only accepted from a recognized, recently
+ // confirmed station-level price. All aggregate levels stay explicitly labeled.
+ function providerQuote(raw,meta){
+  if(!raw||typeof raw!=="object")return null;
+  const price=Number(raw.price),level=String(raw.level||"").toLowerCase(),updatedAt=String(raw.updated_at||"");
+  if(!Number.isFinite(price)||price<=0||!level)return null;
+  return {price,level,fuel:currentFuel(),updatedAt,confirmations:Number(raw.confirmations)||0,
+   sourceStale:!!(meta?.freshness?.source_status&&meta.freshness.source_status!=="fresh")};
+ }
+ function shownStationQuote(st){
+  const p=stationPrice(st)||(st.priceFuel===currentFuel()?st.price:null);
+  const level=String(p?.level||"").toLowerCase(),age=Date.now()-Date.parse(p?.updatedAt||""),dated=Number.isFinite(age)&&age>=-3600000;
+  const networkLevels=["network_region","network_country","network_ukraine","network_national","network"],regionLevels=["region"],countryLevels=["country","national","ukraine"];
+  if(p&&Number.isFinite(Number(p.price))&&Number(p.price)>0&&dated&&age<=14*86400000){
+   const acceptableExact=/^station(?:_confirmed|_verified)?$/.test(level)&&p.confirmations>=2&&!p.sourceStale&&age<=24*3600000;
+   const kind=acceptableExact?"station":networkLevels.includes(level)?(level==="network_region"?"network_region":"network"):regionLevels.includes(level)?"region":countryLevels.includes(level)?"country":"";
+   if(kind)return {price:Number(p.price),kind,updatedAt:p.updatedAt,stale:!!p.sourceStale||age>48*3600000};
+  }
+  const fallback=networkPrice(st.network);
+  if(fallback&&isFreshPriceRow(fallback))return {price:Number(fallback.avg_uah),kind:"network",updatedAt:fallback.date,stale:priceDataStale};
+  return null;
+ }
+ function quoteLabel(q){
+  const en=isEn(),ru=isRu();
+  if(!q)return en?"Price unavailable":ru?"Цена не указана":"Ціну не вказано";
+  const names=en?{station:"Confirmed station price",network_region:"Network average in region",network:"Network average",region:"Regional average",country:"Ukraine average"}:ru?{station:"Подтверждённая цена АЗС",network_region:"Средняя сети в области",network:"Средняя цена сети",region:"Средняя по области",country:"Средняя по Украине"}:{station:"Підтверджена ціна АЗС",network_region:"Середня мережі в області",network:"Середня ціна мережі",region:"Середня по області",country:"Середня по Україні"};
+  const date=/^(\d{4})-(\d{2})-(\d{2})/.exec(q.updatedAt||"");
+  return names[q.kind]+(q.stale?(en?" · may be outdated":ru?" · возможно устарела":" · може бути застарілою"):"")+(date?" · "+date[3]+"."+date[2]+"."+date[1]:"");
+ }
+ function normalizeStations(data,origin,providerMeta){
   let arr=Array.isArray(data)?data:(data.stations||data.items||data.results||data.features||data.data?.stations||data.data?.items||data.data||[]);
   if(!Array.isArray(arr))return [];
-  const loc=weatherLoc();
+  const loc=origin||weatherLoc();
   return arr.map(raw=>{
    if(!raw||typeof raw!=="object")return null;
    const st=raw.properties&&typeof raw.properties==="object"?{...raw.properties,geometry:raw.geometry}:raw;
    const coords=st.geometry?.coordinates||st.coordinates;
-   const lat=Number(st.lat??st.latitude??st.y??(Array.isArray(coords)?coords[1]:NaN));
-   const lon=Number(st.lon??st.lng??st.longitude??st.x??(Array.isArray(coords)?coords[0]:NaN));
+   const rawLat=st.lat??st.latitude??st.y??(Array.isArray(coords)?coords[1]:null);
+   const rawLon=st.lon??st.lng??st.longitude??st.x??(Array.isArray(coords)?coords[0]:null);
+   if(rawLat===null||rawLon===null||typeof rawLat==="boolean"||typeof rawLon==="boolean"||String(rawLat).trim()===""||String(rawLon).trim()==="")return null;
+   const lat=Number(rawLat),lon=Number(rawLon);
    if(!Number.isFinite(lat)||lat < -90||lat > 90||!Number.isFinite(lon)||lon < -180||lon > 180)return null;
    const network=String(st.network??st.brand??st.operator??st.chain??st.company??"").trim();
    const address=String(st.address??st.addr_full??st.full_address??[st.street,st.house_number].filter(Boolean).join(" ")??"").trim();
@@ -10100,28 +10174,52 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(draftSound)?6200:
    const id=String(st.id??st.station_id??st.osm_id??st.ref??(lat.toFixed(5)+","+lon.toFixed(5)));
    const priceData={};
    ["prices","fuel_prices","current_prices","fuels","price_by_fuel","pricing","price_level","level","a95","a95plus","a95_plus","dp","diesel","dieselplus","dpplus","dp_plus","gaz","lpg","autogas","price_a95","price_a95plus","price_dp","price_dpplus","price_gaz"].forEach(key=>{if(st[key]!==undefined)priceData[key]=st[key]});
-   return {id,name,network:network||name,address,lat,lon,dist:haversine({lat:loc.latitude,lon:loc.longitude},{lat,lon}),price:stationPrice(st),priceFuel:currentFuel(),priceData,city:String(st.city??st.locality??loc.name),sourceUrl:st.url??st.page_url??""};
+   const quote=providerQuote(st.price,providerMeta);if(quote)priceData.providerQuote=quote;
+   return {id,name,network:network||name,address,lat,lon,dist:haversine({lat:loc.latitude,lon:loc.longitude},{lat,lon}),price:quote||stationPrice(st),priceFuel:currentFuel(),priceData,city:String(st.city??st.locality??st.region_name??loc.name??""),sourceUrl:st.url??st.page_url??""};
   }).filter(Boolean).sort((a,b)=>a.dist-b.dist);
  }
+ function getNearbyRows(){return nearby.status==="ready"&&nearby.rows.length>0?nearby.rows:[]}
  function renderStationPicker(){
   const box=$("gsFuelStations"),hint=$("gsFuelStationHint");if(!box||!hint)return;
-  const ru=isRu(),en=isEn(),query=($("gsFuelStationSearch")?.value||"").trim().toLocaleLowerCase("uk"),fav=new Set(getFavorites().map(x=>x.id));
-  const loc=weatherLoc(),city=fuelCity();
-  const stationPrefix=stationDataStale?(en?"Cached station list (may be outdated) near ":ru?"Кешированный список АЗС (может быть устаревшим) возле ":"Кешований список АЗС (може бути застарілим) біля "):(en?"Found stations near ":ru?"Найдено АЗС рядом с ":"Знайдено АЗС поблизу ");
-  hint.textContent=stationLoading?(en?"Searching for stations near ":ru?"Ищем АЗС возле ":"Шукаємо АЗС біля ")+city+"…":stations.length?stationPrefix+city+": "+stations.length:(en?"Tap to load fuel stations near ":ru?"Нажмите кнопку, чтобы загрузить заправки возле ":"Натисніть кнопку, щоб завантажити АЗС поблизу ")+city+".";
+  const ru=isRu(),en=isEn(),query=($("gsFuelStationSearch")?.value||"").trim().toLocaleLowerCase("uk"),fav=new Set(getFavorites().map(x=>String(x.id))),city=fuelCity();
+  const nearMode=stationMode==="nearby",nearRows=nearMode?getNearbyRows():[],pending=nearMode&&(nearby.status==="locating"||nearby.status==="loading");
+  $("gsFuelNearMe").setAttribute("aria-pressed",String(nearMode));$("gsFuelFindStations").setAttribute("aria-pressed",String(!nearMode));
+  const cityHint=stationLoading?(en?"Searching near ":ru?"Ищем АЗС возле ":"Шукаємо АЗС біля ")+city+"…":cityError?(en?"Could not load stations near ":ru?"Не удалось загрузить АЗС возле ":"Не вдалося завантажити АЗС біля ")+city+".":stations.length?(stationDataStale?(en?"Cached station list (may be outdated) near ":ru?"Кешированный список АЗС (может быть устаревшим) возле ":"Кешований список АЗС (може бути застарілим) біля "):(en?"Stations near ":ru?"АЗС возле ":"АЗС біля "))+city+": "+stations.length:(en?"No stations found near ":ru?"АЗС не найдены возле ":"АЗС не знайдено біля ")+city+".";
+  if(!nearMode)hint.textContent=cityHint;
+  else if(pending)hint.textContent=nearby.status==="locating"?(en?"Waiting for location permission…":ru?"Ожидаем разрешение на геолокацию…":"Очікуємо дозвіл на геолокацію…"):(en?"Finding stations in your approximate area…":ru?"Ищем АЗС в вашем приблизительном районе…":"Шукаємо АЗС у вашому приблизному районі…");
+  else if(nearRows.length){
+   const prefix=en?"Nearest in the returned area · straight-line distance":ru?"Ближайшие в полученной области · расстояние по прямой":"Найближчі в отриманій області · відстань по прямій";
+   const stale=Date.now()-nearby.time>15*60000,uncertain=nearby.origin.accuracy>1000;
+   hint.textContent=prefix+" · "+(nearRows.length>30?"30 / ":"")+nearRows.length+(nearby.truncated?(en?" · source returned a partial list":ru?" · список источника неполный":" · список джерела неповний"):"")+(stale?(en?" · refresh location":ru?" · обновите местоположение":" · оновіть місцеположення"):"")+(uncertain?(en?" · location is approximate":ru?" · геолокация приблизительная":" · геолокація приблизна"):"")+".";
+  }else{
+   const msg=en?{denied:"Location permission denied.",unsupported:"Location unavailable on this device.",timeout:"Location request timed out.",unavailable:"Could not determine your location.",expired:"Location needs to be refreshed. Tap Near me.",error:"Could not load nearby stations.",empty:"No stations with coordinates in the returned area."}:ru?{denied:"Доступ к геолокации запрещён.",unsupported:"Геолокация недоступна на этом устройстве.",timeout:"Время определения местоположения истекло.",unavailable:"Не удалось определить местоположение.",expired:"Обновите местоположение кнопкой «Рядом со мной».",error:"Не удалось загрузить ближайшие АЗС.",empty:"В полученной области нет АЗС с координатами."}:{denied:"Доступ до геолокації заборонено.",unsupported:"Геолокація недоступна на цьому пристрої.",timeout:"Час визначення місцеположення вичерпано.",unavailable:"Не вдалося визначити місцеположення.",expired:"Оновіть місцеположення кнопкою «Поруч зі мною».",error:"Не вдалося завантажити найближчі АЗС.",empty:"В отриманій області немає АЗС з координатами."};
+   hint.textContent=(msg[nearby.status]||"")+" "+(en?"Weather city fallback, not your location: ":ru?"Вместо вашего местоположения — город погоды: ":"Замість вашого місцеположення — місто погоди: ")+cityHint;
+  }
+  const focused=box.contains(document.activeElement)?document.activeElement:null,focusId=focused?.dataset.stationId,focusClass=focused?.classList.contains("fuel-station-star")?"fuel-station-star":"fuel-station-route";
   box.innerHTML="";
-  const shown=stations.filter(x=>(x.name+" "+x.network+" "+x.address).toLocaleLowerCase("uk").includes(query)).slice(0,120);
-  if(!shown.length){if(!stationLoading){const empty=document.createElement("div");empty.className="fuel-station-hint";empty.textContent=en?"No stations found. Refresh the list or change the weather location in settings.":ru?"Заправки не найдены. Попробуйте обновить список или изменить город в настройках погоды.":"АЗС не знайдено. Спробуйте оновити список або змінити місто в налаштуваннях погоди.";box.append(empty)}return}
+  const list=pending?[]:nearRows.length?nearRows:stations;
+  const shown=list.filter(x=>(x.name+" "+x.network+" "+x.address).toLocaleLowerCase("uk").includes(query)).slice(0,nearRows.length?30:120);
+  if(!shown.length){if(!pending&&!stationLoading&&query){const empty=document.createElement("div");empty.className="fuel-station-hint";empty.textContent=en?"No stations match this search.":ru?"По этому запросу АЗС не найдены.":"За цим запитом АЗС не знайдено.";box.append(empty)}return}
   shown.forEach(st=>{
-   const row=document.createElement("div");row.className="fuel-station-option";
+   const row=document.createElement("div");row.className="fuel-station-option"+(nearRows.length?" nearby":"");
    const main=document.createElement("div");main.className="fuel-station-option-main";
    const name=document.createElement("div");name.className="fuel-station-option-name";name.textContent=st.name+(st.network&&st.network!==st.name?" · "+st.network:"");
-   const meta=document.createElement("div");meta.className="fuel-station-option-meta";meta.textContent=[st.address,st.dist.toFixed(1)+(en?" km":" км")].filter(Boolean).join(" · ");
+   const meta=document.createElement("div");meta.className="fuel-station-option-meta";
+   const distance=st.dist<1?(Math.round(st.dist*1000/10)*10)+(en?" m":" м"):st.dist.toFixed(1)+(en?" km":" км");
+   meta.textContent=[st.address|| (nearRows.length?(en?"Address unavailable":ru?"Адрес не указан":"Адресу не вказано"):""),nearRows.length?(en?"≈ "+distance: "≈ "+distance):distance].filter(Boolean).join(" · ");
    main.append(name,meta);
-   const star=document.createElement("button");star.type="button";star.className="fuel-station-star"+(fav.has(st.id)?" active":"");star.textContent=fav.has(st.id)?"★":"☆";star.title=fav.has(st.id)?(en?"Remove from favorites":ru?"Убрать из избранного":"Прибрати з обраного"):(en?"Add to favorites":ru?"Добавить в избранное":"Додати в обране");
-   star.addEventListener("click",()=>{let list=getFavorites();if(list.some(x=>x.id===st.id))list=list.filter(x=>x.id!==st.id);else list.push(st);setFavorites(list);renderStationPicker();renderFavoriteStations()});
+   if(nearRows.length){
+    const price=shownStationQuote(st),priceLine=document.createElement("div"),priceMeta=document.createElement("small");priceLine.className="fuel-station-option-price";
+    if(price){const priceValue=document.createElement("strong");priceValue.textContent=fmt(price.price)+(en?" UAH/L":" ₴/л");priceLine.append(priceValue)}
+    priceMeta.textContent=quoteLabel(price);priceLine.append(priceMeta);main.append(priceLine);
+    const route=document.createElement("a");route.className="fuel-station-route";route.dataset.stationId=st.id;route.textContent=en?"Route":ru?"Маршрут":"Маршрут";
+    route.href="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(st.lat+","+st.lon);route.target="_blank";route.rel="noopener noreferrer";route.setAttribute("aria-label",route.textContent+" "+st.name);main.append(route);
+   }
+   const star=document.createElement("button");star.type="button";star.dataset.stationId=st.id;star.className="fuel-station-star"+(fav.has(st.id)?" active":"");star.textContent=fav.has(st.id)?"★":"☆";star.title=fav.has(st.id)?(en?"Remove from favorites":ru?"Убрать из избранного":"Прибрати з обраного"):(en?"Add to favorites":ru?"Добавить в избранное":"Додати в обране");star.setAttribute("aria-label",star.title+" "+st.name);
+   star.addEventListener("click",()=>{let list=getFavorites();if(list.some(x=>String(x.id)===st.id))list=list.filter(x=>String(x.id)!==st.id);else{const saved={...st};delete saved.dist;list.push(saved)}if(setFavorites(list)){renderStationPicker();renderFavoriteStations()}});
    row.append(main,star);box.append(row);
   });
+  if(focusId){const next=Array.from(box.querySelectorAll("."+focusClass)).find(b=>b.dataset.stationId===focusId);if(next)next.focus({preventScroll:true})}
  }
  function renderFavoriteStations(){
   const box=$("fuelFavoriteList"),heading=$("fuelFavoritesHeading");if(!box)return;
@@ -10131,16 +10229,15 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(draftSound)?6200:
    heading.hidden=!favorites.length;
   }
   if(!favorites.length)return;
-  const rows=favorites.map(saved=>stations.find(x=>x.id===saved.id)||saved).map(st=>{
-   const p=stationPrice(st)||(st.priceFuel===currentFuel()?st.price:null);
-   const fallback=networkPrice(st.network);
-   return {...st,shownPrice:p&&Number(p.price)>0?p.price:(fallback?Number(fallback.avg_uah):null),priceKind:p?(String(p.level||"").toLowerCase().match(/station|точн|individual|АЗС/i)?"station":"source"):(fallback?"network":"none"),priceDate:fallback?.date||""};
+  const rows=favorites.map(saved=>getNearbyRows().find(x=>x.id===String(saved.id))||stations.find(x=>x.id===String(saved.id))||saved).map(st=>{
+   const quote=shownStationQuote(st);
+   return {...st,quote,shownPrice:quote?.price??null};
   }).sort((a,b)=>(a.shownPrice??Infinity)-(b.shownPrice??Infinity));
   rows.slice(0,5).forEach(st=>{
    const row=document.createElement("div");row.className="fuel-favorite-row fuel-favorite-card";
    const info=document.createElement("div");info.className="fuel-favorite-info";
    const name=document.createElement("div");name.className="fuel-favorite-name";name.textContent=st.name||st.network||"АЗС";
-   const meta=document.createElement("div");meta.className="fuel-favorite-meta";meta.textContent=[st.address,st.priceKind==="network"?(isEn()?"network average":ru?"средняя цена сети":"середня ціна мережі"):st.priceKind==="station"?(isEn()?"station price":ru?"цена станции":"ціна станції"):(isEn()?"price unavailable":ru?"цена не указана":"ціну не вказано")].filter(Boolean).join(" · ");
+   const meta=document.createElement("div");meta.className="fuel-favorite-meta";meta.textContent=[st.address,quoteLabel(st.quote)].filter(Boolean).join(" · ");meta.title=meta.textContent;
    info.append(name,meta);
    const price=document.createElement("strong");price.className="fuel-favorite-price";price.textContent=st.shownPrice?fmt(st.shownPrice)+" ₴":"—";
    row.append(info,price);box.append(row);
@@ -10187,10 +10284,12 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(draftSound)?6200:
   $("gsFuelTypeLabel").textContent=en?"Fuel type":ru?"Вид топлива":"Вид пального";
   $("gsFuelNetworksLabel").textContent=en?"Compare networks":ru?"Сети для сравнения":"Мережі для порівняння";
   $("gsFuelStationsTitle").textContent=en?"Individual stations and favorites":ru?"Отдельные АЗС и избранное":"Окремі АЗС та обране";
+  $("gsFuelNearMe").textContent=en?"Near me":ru?"Рядом со мной":"Поруч зі мною";
+  $("gsFuelNearPrivacy").textContent=en?"Exact position stays on this device; the station provider receives an approximate area.":ru?"Точная позиция остаётся на устройстве; источник АЗС получает приблизительную область.":"Точна позиція залишається на пристрої; джерело АЗС отримує приблизну область.";
   $("gsFuelFindStations").textContent=en?"Find stations near weather location":ru?"Найти АЗС возле города погоды":"Знайти АЗС біля міста погоди";
   $("gsFuelStationSearch").placeholder=en?"Search by name or address":ru?"Поиск по названию или адресу":"Пошук за назвою або адресою";
   $("gsFuelStationSearch").setAttribute("aria-label",en?"Search fuel stations by name or address":ru?"Поиск АЗС по названию или адресу":"Пошук АЗС за назвою або адресою");
-  $("gsFuelNote").textContent=en?"Individual station prices are shown only when available. Otherwise, the network average is displayed.":ru?"Точная цена станции отображается только при наличии таких данных. В остальных случаях показывается средняя цена сети.":"Точна ціна станції відображається лише за наявності таких даних. В інших випадках показується середня ціна мережі.";
+  $("gsFuelNote").textContent=en?"Palne UA / OpenStreetMap. Station price only when confirmed and recent; averages are estimates, not pump prices.":ru?"Пальне UA / OpenStreetMap. Цена АЗС только при свежем подтверждении; средние цены ориентировочные.":"Пальне UA / OpenStreetMap. Ціна АЗС лише за свіжого підтвердження; середні ціни орієнтовні.";
   $("gsFuelType").options[2].text=en?"Diesel":"Дизель";
   $("gsFuelType").options[3].text=en?"Diesel+":"Дизель+";
   $("gsFuelType").options[4].text=en?"Autogas":"Автогаз";
@@ -10258,7 +10357,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(draftSound)?6200:
      setDefaultsIfNeeded();
      $("gsFuelType").value=currentFuel();
      renderNetworkOptions();
-     renderPrices();
+     renderPrices();renderStationPicker();
      return;
     }catch(e){
      lastError=e&&e.name==="AbortError"?new Error("Fuel data request timed out"):e;
@@ -10283,7 +10382,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(draftSound)?6200:
     loaded=true;
     setDefaultsIfNeeded();
     renderNetworkOptions();
-    renderPrices();
+    renderPrices();renderStationPicker();
     const stamp=$("fuelUpdated");
     if(stamp){stamp.textContent=(isEn()?"Cached network averages · ":isRu()?"Кеш средних цен · ":"Кеш середніх цін · ")+(cached.time?new Date(cached.time).toLocaleDateString():"");}
     return;
@@ -10308,6 +10407,56 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(draftSound)?6200:
   if(data?.data){if(Array.isArray(data.data))return data.data;for(const k of ["stations","items","results","features"])if(Array.isArray(data.data[k]))return data.data[k]}
   return [];
  }
+ // Round to a coarse 0.1° grid and expand one whole cell on each
+ // side. Only this public bounding area is sent; exact GPS never leaves the device.
+ function coarseBounds(origin){
+  const grid=x=>Math.floor(x*10)/10,lat=grid(origin.latitude),lon=grid(origin.longitude);
+  return {south:Math.max(-90,lat-0.1),west:Math.max(-180,lon-0.1),north:Math.min(90,lat+0.2),east:Math.min(180,lon+0.2)};
+ }
+ function cancelNearby(){
+  nearbyRequestId++;if(nearbyController)nearbyController.abort();nearbyController=null;if(nearbyTimer)clearTimeout(nearbyTimer);nearbyTimer=null;
+  nearby={status:"idle",origin:null,rows:[],truncated:false,time:0};
+ }
+ function showCityStations(){
+  stationMode="city";cancelNearby();renderStationPicker();loadStations(true);
+ }
+ function nearbyFailure(id,status){
+  if(id!==nearbyRequestId)return;
+  if(nearbyTimer)clearTimeout(nearbyTimer);nearbyTimer=null;nearby={status,origin:null,rows:[],truncated:false,time:0};renderStationPicker();
+  if(!stations.length&&!stationLoading)loadStations();
+ }
+ async function loadNearby(id,origin){
+  if(id!==nearbyRequestId)return;
+  nearby={status:"loading",origin,rows:[],truncated:false,time:0};renderStationPicker();
+  if(nearbyController)nearbyController.abort();
+  const controller=new AbortController();nearbyController=controller;let timer=null;
+  try{
+   const b=coarseBounds(origin),fuel=currentFuel(),params={south:b.south.toFixed(1),west:b.west.toFixed(1),north:b.north.toFixed(1),east:b.east.toFixed(1),fuel};
+   const url=API+"?"+new URLSearchParams(params);
+   // No precise location in URL, body, referrer, logs or cache.
+   const data=await Promise.race([(async()=>{const response=await fetch(url,{headers:{Accept:"application/json"},cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",signal:controller.signal});if(!response.ok)throw new Error("HTTP "+response.status);return response.json()})(),new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(new Error("timeout"))},12000)})]);
+   if(id!==nearbyRequestId)return;
+   if(!data||!Array.isArray(data.stations)&&!Array.isArray(data.items)&&!Array.isArray(data.results)&&!Array.isArray(data.features)&&!Array.isArray(data)&&!data.data)throw new Error("Invalid station data");
+   const seen=new Set(),rows=normalizeStations(unwrapStationData(data),origin,data.meta).filter(st=>{if(st.lat<b.south-0.00001||st.lat>b.north+0.00001||st.lon<b.west-0.00001||st.lon>b.east+0.00001||seen.has(st.id))return false;seen.add(st.id);return true});
+   if(!rows.length){nearbyFailure(id,"empty");return;}
+   nearby={status:"ready",origin,rows,truncated:data.truncated===true,time:Date.now()};
+   renderStationPicker();renderFavoriteStations();
+  }catch(e){nearbyFailure(id,"error")}finally{if(timer)clearTimeout(timer);if(nearbyController===controller)nearbyController=null}
+ }
+ function findNearby(){
+  stationMode="nearby";cancelNearby();const id=nearbyRequestId;
+  if(window.isSecureContext===false||!navigator.geolocation||typeof navigator.geolocation.getCurrentPosition!=="function"){nearbyFailure(id,"unsupported");return}
+  nearby.status="locating";renderStationPicker();
+  // One explicit click only; no watchPosition, no automatic permission request.
+  nearbyTimer=setTimeout(()=>{if(id===nearbyRequestId){nearbyRequestId++;nearbyFailure(nearbyRequestId,"timeout")}},16000);
+  try{navigator.geolocation.getCurrentPosition(position=>{
+   if(id!==nearbyRequestId)return;if(nearbyTimer)clearTimeout(nearbyTimer);nearbyTimer=null;
+   const c=position&&position.coords||{},latitude=c.latitude,longitude=c.longitude,accuracy=c.accuracy;
+   if(!Number.isFinite(latitude)||latitude< -90||latitude>90||!Number.isFinite(longitude)||longitude< -180||longitude>180){nearbyFailure(id,"unavailable");return}
+   loadNearby(id,{latitude,longitude,accuracy:Number.isFinite(accuracy)&&accuracy>=0?accuracy:Infinity});
+  },error=>nearbyFailure(id,error?.code===1?"denied":error?.code===3?"timeout":"unavailable"),{enableHighAccuracy:false,timeout:12000,maximumAge:0})}
+  catch(e){nearbyFailure(id,"unavailable")}
+ }
  async function loadStations(force=false){
   if(document.hidden||document.body.classList.contains("clock-only-mode"))return;
   if(stationLoading&&!force)return;const loc=weatherLoc();
@@ -10315,13 +10464,13 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(draftSound)?6200:
    const c=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");
    if(c&&c.name===loc.name&&c.latitude===loc.latitude&&c.longitude===loc.longitude&&Number.isFinite(c.time)&&c.time<=Date.now()&&Date.now()-c.time<30*60*1000&&Array.isArray(c.stations)){
     const valid=c.stations.every(st=>st&&typeof st.id==="string"&&typeof st.name==="string"&&typeof st.network==="string"&&typeof st.address==="string"&&Number.isFinite(st.lat)&&st.lat>=-90&&st.lat<=90&&Number.isFinite(st.lon)&&st.lon>=-180&&st.lon<=180&&(st.price===null||st.price===undefined||(st.price&&Number.isFinite(st.price.price)&&st.price.price>0)));
-    if(valid){stations=c.stations.map(st=>({...st,dist:haversine({lat:loc.latitude,lon:loc.longitude},{lat:st.lat,lon:st.lon}),price:stationPrice(st),priceFuel:currentFuel()}));stationDataStale=false;renderStationPicker();renderFavoriteStations();return;}
+    if(valid){stations=c.stations.map(st=>({...st,dist:haversine({lat:loc.latitude,lon:loc.longitude},{lat:st.lat,lon:st.lon}),price:stationPrice(st),priceFuel:currentFuel()}));stationDataStale=false;cityError=false;renderStationPicker();renderFavoriteStations();return;}
    }
   }catch(e){}}
   const requestId=++stationRequestId;
   if(stationController)stationController.abort();
   const controller=new AbortController();stationController=controller;
-  stationLoading=true;renderStationPicker();
+  stationLoading=true;cityError=false;renderStationPicker();
   let requestTimeout=null;
   try{
    const dLat=0.075,dLon=0.11,south=Math.max(-90,loc.latitude-dLat),north=Math.min(90,loc.latitude+dLat),west=Math.max(-180,loc.longitude-dLon),east=Math.min(180,loc.longitude+dLon);
@@ -10331,7 +10480,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(draftSound)?6200:
    if(!response.ok)throw new Error("HTTP "+response.status);
    const data=await response.json();
    if(requestId!==stationRequestId)return;
-   stations=normalizeStations(unwrapStationData(data));
+   stations=normalizeStations(unwrapStationData(data),loc,data?.meta);
    stationDataStale=false;
    try{localStorage.setItem(CACHE_KEY,JSON.stringify({name:loc.name,latitude:loc.latitude,longitude:loc.longitude,time:Date.now(),stations}))}catch(e){}
    renderStationPicker();renderFavoriteStations();
@@ -10347,21 +10496,15 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(draftSound)?6200:
     renderFavoriteStations();
    }else{
     stations=[];
-    stationDataStale=false;
+    stationDataStale=false;cityError=true;
    }
-   const box=$("gsFuelStationHint");
-   if(box&&!validCached)box.textContent=isEn()
-    ?"Could not load stations. Check your connection and try again."
-    :isRu()
-     ?"Не удалось получить список АЗС. Проверьте соединение и повторите попытку."
-     :"Не вдалося отримати список АЗС. Перевірте з'єднання та повторіть спробу.";
   }finally{
    if(requestTimeout)clearTimeout(requestTimeout);
    if(requestId===stationRequestId){stationLoading=false;if(stationController===controller)stationController=null;renderStationPicker()}
   }
  }
  settings=readSettings();if(!settings.fuelType)settings.fuelType="a95";
- const fuelTypeSelect=$("gsFuelType");if(fuelTypeSelect){fuelTypeSelect.value=currentFuel();fuelTypeSelect.addEventListener("change",e=>{const previous=currentFuel();settings.fuelType=e.target.value;if(!writeSettings()){settings.fuelType=previous;e.target.value=previous;}stations=stations.map(st=>({...st,price:stationPrice(st),priceFuel:currentFuel()}));renderPrices();renderFavoriteStations();loadStations(true)})}
+ const fuelTypeSelect=$("gsFuelType");if(fuelTypeSelect){fuelTypeSelect.value=currentFuel();fuelTypeSelect.addEventListener("change",e=>{const previous=currentFuel();settings.fuelType=e.target.value;if(!writeSettings()){settings.fuelType=previous;e.target.value=previous;}stations=stations.map(st=>({...st,price:stationPrice(st),priceFuel:currentFuel()}));if(stationMode==="nearby"&&nearby.origin&&Date.now()-nearby.time<=15*60000){const origin=nearby.origin;const id=++nearbyRequestId;loadNearby(id,origin)}else if(stationMode==="nearby"){cancelNearby();nearby.status="expired";renderStationPicker()}renderPrices();renderFavoriteStations();loadStations(true)})}
  window.addEventListener("meteo-language-change",updateLabels);
  $("gsLang")?.addEventListener("change",()=>setTimeout(updateLabels,0));
  // The legacy market-view selector no longer controls fuel visibility or loading.
@@ -10369,7 +10512,8 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(draftSound)?6200:
   const button=$(buttonId),content=$(contentId);if(!button||!content)return;
   button.addEventListener("click",()=>{const expanded=button.getAttribute("aria-expanded")!=="true";button.setAttribute("aria-expanded",String(expanded));content.hidden=!expanded;});
  });
- $("gsFuelFindStations")?.addEventListener("click",()=>loadStations(true));
+ $("gsFuelFindStations")?.addEventListener("click",showCityStations);
+ $("gsFuelNearMe")?.addEventListener("click",findNearby);
  $("gsFuelStationSearch")?.addEventListener("input",renderStationPicker);
  window.addEventListener("meteo-weather-location-change",()=>{stations=[];stationDataStale=false;loadStations(true)});
  window.addEventListener("meteo-market-view-change",()=>{const card=$("fuelCard");if(card&&!card.classList.contains("market-hidden")){loadPrices();loadStations();}});
@@ -10389,6 +10533,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(draftSound)?6200:
     pricesRefreshQueued=false;
     if(priceController)priceController.abort();
     if(stationController){stationRequestId++;stationController.abort();stationController=null;stationLoading=false;}
+    stationMode="city";cancelNearby();renderStationPicker();
    }else{
     loadPrices();loadStations();
    }
@@ -15941,12 +16086,12 @@ html.clock-only-mode body .dashboard > .card-clock .alarm-indicator {
   $("horizonFullClock").addEventListener("click",function(){closeSettings();fullClock(true);$("horizonClockReturn").focus();});
   $("horizonClockReturn").addEventListener("click",function(e){e.stopPropagation();fullClock(false);$("globalSettingsBtn").focus();});
   $("horizonPanel").addEventListener("click",function(){
-    if(root.classList.contains("tv-mode")&&/[?&]tv=1(?:&|$)/.test(location.search)&&!/Android TV|GoogleTV|Google TV|AFT[A-Z]/i.test(navigator.userAgent)){
+    if(root.classList.contains("tv-mode")&&root.dataset.tvSource==="preview") {
       var url=new URL(location.href);url.searchParams.delete("tv");location.href=url.href;
     }else {closeSettings();fullClock(false);}
   });
-  $("horizonTV").addEventListener("click",function(){if(root.classList.contains("tv-mode")){closeSettings();return;}var url=new URL(location.href);url.searchParams.set("tv","1");location.href=url.href;});
-  function flags(){var tv=root.classList.contains("tv-mode");$("horizonPanel").setAttribute("aria-pressed",String(!tv));$("horizonTV").setAttribute("aria-pressed",String(tv));}
+  $("horizonTV").addEventListener("click",function(){if(root.classList.contains("tv-mode")){closeSettings();return;}if(root.classList.contains("device-mobile")||root.classList.contains("device-tablet"))return;var url=new URL(location.href);url.searchParams.set("tv","1");location.href=url.href;});
+  function flags(){var tv=root.classList.contains("tv-mode"),portable=root.classList.contains("device-mobile")||root.classList.contains("device-tablet");$("horizonPanel").setAttribute("aria-pressed",String(!tv));$("horizonTV").setAttribute("aria-pressed",String(tv));$("horizonTV").hidden=portable&&!tv;}
   flags();window.addEventListener("load",flags);
 })();</script>
 
@@ -17826,3 +17971,54 @@ html.tv-mode #globalSettings .settings-category-nav button:focus,html.tv-mode #g
 }
 </style>
 
+
+<style id="dailyhub-device-mode-guard">#horizonTV[hidden]{display:none!important}</style>
+
+<style id="dailyhub-automatic-weather-and-text-clarity">
+body.weather-effects-off .weather-layer,body.weather-effects-off .lightning-flash{display:none!important;animation:none!important;}
+body.weather-effects-off #weatherEmoji *,body.weather-effects-off .horizon-sky *,body.weather-effects-off .dh-weather-art-wrap *{animation:none!important;transition:none!important;}
+@media(min-width:1366px){
+ html.device-desktop body #card-clock .time-hm,html.tv-mode body #card-clock .time-hm,
+ html.device-desktop body #weatherCard #weatherTempMain,html.tv-mode body #weatherCard #weatherTempMain,
+ html.device-desktop body #financeCard .rate-main,html.tv-mode body #financeCard .rate-main,
+ html.device-desktop body #fuelCard .fuel-network-price,html.tv-mode body #fuelCard .fuel-network-price,
+ html.device-desktop body #fuelCard .fuel-favorite-price,html.tv-mode body #fuelCard .fuel-favorite-price{
+  font-weight:600!important;text-shadow:none!important;filter:none!important;font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"tnum" 1,"lnum" 1;
+ }
+ html.device-desktop body .dashboard .section-label,html.tv-mode body .dashboard .section-label,
+ html.device-desktop body .dashboard .date-line,html.tv-mode body .dashboard .date-line,
+ html.device-desktop body .dashboard .day-num,html.tv-mode body .dashboard .day-num{
+  font-weight:650!important;text-shadow:none!important;filter:none!important;
+ }
+}
+</style>
+
+<style id="dailyhub-screen-diagnostics-and-solar-readability">
+#gsScreenDiagnosticsContent[hidden]{display:none!important;}
+#gsScreenDiagnosticsContent{margin-top:6px;padding:9px 12px;background:var(--card-bg);border:1px solid var(--card-border);border-radius:10px;}
+#gsScreenDiagnosticsContent .screen-diagnostics{margin:0;display:flex;flex-direction:column;}
+#gsScreenDiagnosticsContent .screen-diagnostics>div{display:flex;justify-content:space-between;align-items:baseline;gap:9px;grid-gap:9px;padding:6px 0;min-width:0;}
+#gsScreenDiagnosticsContent .screen-diagnostics>div+div{border-top:1px solid var(--card-border);}
+#gsScreenDiagnosticsContent dt{font-size:12px;color:var(--text-muted);line-height:1.25;min-width:0;}
+#gsScreenDiagnosticsContent dd{margin:0;font-size:14px;font-weight:650;color:var(--text-main);white-space:nowrap;font-variant-numeric:tabular-nums;}
+@media(min-width:2560px){html.tv-mode #gsScreenDiagnosticsContent dt{font-size:23px;}html.tv-mode #gsScreenDiagnosticsContent dd{font-size:26px;}}
+/* Solar times: keep the three real values legible, with labels subordinate and enough room to wrap. */
+html[data-dashboard-layout]:not(.clock-only-mode) body #weatherCard .dh-weather-astronomy strong,
+html[data-dashboard-layout]:not(.clock-only-mode) body #weatherCard #daylightDurationBadge{font-weight:650!important;font-variant-numeric:tabular-nums!important;line-height:1.14!important;text-shadow:none!important;filter:none!important;}
+@media(min-height:650px){
+ html[data-dashboard-layout].device-tablet:not(.clock-only-mode) body #weatherCard .dh-weather-astronomy strong,html[data-dashboard-layout].device-tablet:not(.clock-only-mode) body #weatherCard #daylightDurationBadge{font-size:16px!important;}
+ html[data-dashboard-layout].device-tablet:not(.clock-only-mode) body #weatherCard .weather-sun-label,html[data-dashboard-layout].device-tablet:not(.clock-only-mode) body #weatherCard #daylightLabel{font-size:12px!important;}
+ html[data-dashboard-layout].device-mobile:not(.clock-only-mode) body #weatherCard .dh-weather-astronomy strong,html[data-dashboard-layout].device-mobile:not(.clock-only-mode) body #weatherCard #daylightDurationBadge{font-size:15px!important;}
+ html[data-dashboard-layout].device-mobile:not(.clock-only-mode) body #weatherCard .weather-sun-label,html[data-dashboard-layout].device-mobile:not(.clock-only-mode) body #weatherCard #daylightLabel{font-size:11px!important;}
+ html[data-dashboard-layout].device-desktop:not(.clock-only-mode) body #weatherCard .dh-weather-astronomy strong,html[data-dashboard-layout].device-desktop:not(.clock-only-mode) body #weatherCard #daylightDurationBadge{font-size:20px!important;font-size:clamp(16px,1.2vw,24px)!important;}
+ html[data-dashboard-layout].device-desktop:not(.clock-only-mode) body #weatherCard .weather-sun-label,html[data-dashboard-layout].device-desktop:not(.clock-only-mode) body #weatherCard #daylightLabel{font-size:13px!important;font-size:clamp(12px,.78vw,16px)!important;}
+}
+@media(orientation:landscape) and (min-width:740px) and (min-height:360px) and (max-height:500px){
+ html[data-dashboard-layout="horizon"].device-mobile:not(.clock-only-mode) body #weatherCard .dh-weather-shell{grid-template-rows:11px minmax(43px,1fr) 29px 35px!important;}
+ html[data-dashboard-layout].device-mobile:not(.clock-only-mode) body #weatherCard .dh-weather-astronomy strong,html[data-dashboard-layout].device-mobile:not(.clock-only-mode) body #weatherCard #daylightDurationBadge{font-size:13px!important;line-height:1.12!important;}
+ html[data-dashboard-layout].device-mobile:not(.clock-only-mode) body #weatherCard .weather-sun-label,html[data-dashboard-layout].device-mobile:not(.clock-only-mode) body #weatherCard #daylightLabel{font-size:10px!important;line-height:1.07!important;}
+}
+@media(min-width:1200px){html[data-dashboard-layout].tv-mode:not(.clock-only-mode) body #weatherCard .dh-weather-astronomy strong,html[data-dashboard-layout].tv-mode:not(.clock-only-mode) body #weatherCard #daylightDurationBadge{font-size:23px!important;font-size:clamp(21px,1.35vw,52px)!important;}html[data-dashboard-layout].tv-mode:not(.clock-only-mode) body #weatherCard .weather-sun-label,html[data-dashboard-layout].tv-mode:not(.clock-only-mode) body #weatherCard #daylightLabel{font-size:17px!important;font-size:clamp(15px,.83vw,32px)!important;}}
+html.clock-only-mode body.clock-only-mode #card-clock .clock-weather-sun strong{font-weight:650!important;}
+@media(min-height:650px){html.clock-only-mode body.clock-only-mode #card-clock .clock-weather-sun strong{font-size:1.08em!important;}}
+</style>

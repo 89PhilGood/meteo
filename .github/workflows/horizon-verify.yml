@@ -51,6 +51,8 @@ jobs:
         run: npm run test:layout
       - name: Horizon live layout, interactions and three engines
         run: npm run test:horizon
+      - name: Explicit nearest fuel station and location privacy
+        run: node scripts/browser-nearby-fuel-check.js
       - name: Verify all Horizon and Classic themes and appearance controls
         run: npm run test:themes
 

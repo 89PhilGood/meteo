@@ -8618,7 +8618,15 @@ html body #weatherCard .dh-weather-feels {
   const blend=(fraction)=>themeMix(base,accent,fraction);
   const onAccent=(themeLum(accent)+.05)/.05>1.05/(themeLum(accent)+.05)?"#111820":"#ffffff";
   const heroAccent=heroLight?themeMix(accent,"#14202c",.18):themeMix(accent,"#ffffff",.18);
+  // Same atmospheric surface and tonal insets for every Horizon widget.
+  // Plain RGB colors are recomputed only when appearance settings change.
+  const surfaceBase=cfg.bgColor?themeMix(base,bg,.30):base;
+  const surfaceStart=themeMix(surfaceBase,accent,heroLight?.07:.075);
+  const surfaceEnd=themeMix(surfaceBase,accent,heroLight?.13:.15);
+  const surfaceTile=themeMix(surfaceBase,accent,heroLight?.10:.17);
+  const surfaceLine=themeMix(surfaceBase,accent,heroLight?.24:.30);
   const tokens={
+   "--hz-surface-start":surfaceStart,"--hz-surface-mid":themeMix(surfaceStart,surfaceEnd,.52),"--hz-surface-end":surfaceEnd,"--hz-surface-tile":surfaceTile,"--hz-surface-line":surfaceLine,
    "--hz-ink":ink,"--hz-accent":accent,"--hz-hero-accent":heroAccent,"--hz-on-accent":onAccent,
    "--hz-muted":heroLight?"#3f4a58":"#c9d4df","--hz-sky-top":blend(heroLight?.11:.14),
    "--hz-sky-mid":blend(heroLight?.19:.30),"--hz-sky-edge":blend(heroLight?.27:.53),
@@ -16577,5 +16585,166 @@ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard #w
  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .holiday-item-icon{width:13px!important;min-width:13px!important;flex:0 0 13px!important;font-size:11px!important}
  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .holiday-item-name{font-size:11px!important}
  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .holiday-item-date{font-size:9px!important;padding:3px 4px!important}
+}
+</style>
+
+<style id="horizon-unified-atmosphere">
+/* One atmospheric canvas, with the existing lightweight skyline and weather art.
+   Calendar / money / fuel share a tonal surface and a single visual rhythm.
+   No extra images, filters, animation, timers, or duplicated data. */
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode){
+  --horizon-shared-radius:22px;
+  --horizon-panel-fill:linear-gradient(140deg,var(--hz-surface-start,var(--horizon-dock)),var(--hz-surface-end,var(--horizon-dock)));
+  --horizon-panel-line:var(--hz-surface-line,var(--horizon-line));
+  --horizon-panel-tile:var(--hz-surface-tile,var(--chip-bg));
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.horizon-backdrop{
+  border-radius:var(--horizon-shared-radius)!important;
+  border:1px solid var(--horizon-panel-line)!important;
+  box-sizing:border-box!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar,
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#financeCard,
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#fuelCard{
+  --text-main:var(--hz-ink,var(--horizon-hero-text));
+  --text-muted:var(--hz-muted,var(--horizon-muted));
+  --accent:var(--hz-hero-accent,var(--horizon-gold));
+  --card-border:var(--horizon-panel-line);
+  --chip-bg:var(--horizon-panel-tile);
+  background-color:var(--hz-surface-start,var(--horizon-dock))!important;
+  background-image:var(--horizon-panel-fill)!important;
+  border:1px solid var(--horizon-panel-line)!important;
+  border-radius:var(--horizon-shared-radius)!important;box-shadow:none!important;
+  color:var(--hz-ink,var(--text-main))!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .calendar-heading,
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#financeCard .section-label,
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#fuelCard .section-label{
+  color:var(--hz-ink,var(--text-main))!important;
+  font-weight:650!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar #calendarWeekNumber,
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .month-weekday,
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .holiday-list-head,
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#financeCard .rate-caption,
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#financeCard .sub-line,
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-updated,
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-network-meta,
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-sub{
+  color:var(--hz-muted,var(--text-muted))!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .day-cell:not(.outside-month):not(.today){
+  background:var(--horizon-panel-tile)!important;border-color:transparent!important;box-shadow:none!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .day-cell.selected{
+  box-shadow:inset 0 0 0 1px var(--hz-accent,var(--accent))!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .day-cell.today{
+  background:var(--hz-accent,var(--horizon-gold))!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .day-cell.today .day-num{
+  color:var(--hz-on-accent,#111820)!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .holiday-next,
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .holiday-item+.holiday-item{
+  border-color:var(--horizon-panel-line)!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#financeCard .rates-grid>div,
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#financeCard .rates-grid>div:last-child{
+  background:var(--horizon-panel-tile)!important;border:0!important;box-shadow:none!important;border-radius:12px!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#financeCard .rate-main,
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-network-price,
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-favorite-price{
+  font-weight:550!important;letter-spacing:-.035em!important;
+  color:var(--hz-ink,var(--text-main))!important;font-variant-numeric:tabular-nums!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#financeCard .currency-badge,
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-network-brand{
+  background:var(--hz-surface-start,var(--horizon-dock))!important;border:0!important;
+  color:var(--hz-hero-accent,var(--horizon-gold))!important;box-shadow:none!important;border-radius:7px!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-network-card,
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-favorite-card{
+  background:var(--horizon-panel-tile)!important;border:0!important;border-radius:10px!important;
+  box-shadow:none!important;transition:none!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-network-meta{
+  border-top-color:var(--horizon-panel-line)!important;
+}
+@media (orientation:landscape) {
+  /* The hero and lower row sit within one continuous atmospheric frame; the
+     skyline occupies only the hero height, and the rest is a quiet flat tint. */
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.horizon-backdrop{
+    grid-row:2/span 2!important;background-image:var(--horizon-panel-fill)!important;
+    --horizon-art-height:calc(53% - 5px);
+  }
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .horizon-backdrop .horizon-sky{
+    height:var(--horizon-art-height)!important;
+  }
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .horizon-backdrop:after{
+    height:var(--horizon-art-height)!important;bottom:auto!important;
+  }
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body:not(.has-custom-color):not(.has-custom-photo) .dashboard>.card-calendar,
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body:not(.has-custom-color):not(.has-custom-photo) .dashboard>#financeCard,
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body:not(.has-custom-color):not(.has-custom-photo) .dashboard>#fuelCard{
+    border-color:transparent!important;
+    background-image:var(--horizon-panel-fill)!important;border-radius:var(--horizon-shared-radius)!important;
+  }
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body.has-custom-photo .dashboard>.horizon-backdrop,
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body.has-custom-color .dashboard>.horizon-backdrop{
+    background-image:none!important;
+  }
+}
+@media (orientation:landscape) and (max-height:600px){
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode){--horizon-shared-radius:15px}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.horizon-backdrop{--horizon-art-height:calc(55.5% - 3px)}
+}
+@media (orientation:landscape) and (max-height:340px){
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.horizon-backdrop{--horizon-art-height:calc(53.5% - 2px)}
+}
+@media (orientation:landscape) and (max-height:280px){
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.horizon-backdrop{--horizon-art-height:calc(42.4% - 2px)}
+}
+</style>
+
+<style id="horizon-seamless-atmosphere">
+@media (orientation:landscape){
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body:not(.has-custom-color):not(.has-custom-photo) .dashboard>.horizon-backdrop{
+   background-image:linear-gradient(180deg,var(--hz-surface-start),var(--hz-surface-end))!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body:not(.has-custom-color):not(.has-custom-photo) .horizon-backdrop:after{
+   background-image:linear-gradient(180deg,transparent 75%,var(--hz-surface-mid)),linear-gradient(90deg,var(--hz-overlay),var(--hz-overlay-end) 76%)!important;
+ }
+ html[data-dashboard-layout="horizon"][data-hero-tone="dark"]:not(.clock-only-mode) body.atmosphere-time-night:not(.has-custom-color):not(.has-custom-photo) .horizon-backdrop:after,
+ html[data-dashboard-layout="horizon"][data-hero-tone="dark"]:not(.clock-only-mode) body.weather-night:not(.has-custom-color):not(.has-custom-photo) .horizon-backdrop:after{
+   background-image:linear-gradient(180deg,transparent 75%,var(--hz-surface-mid)),linear-gradient(90deg,rgba(5,10,16,.78),rgba(5,10,16,.44))!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body:not(.has-custom-color):not(.has-custom-photo) .dashboard>.card-calendar,
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body:not(.has-custom-color):not(.has-custom-photo) .dashboard>#financeCard,
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body:not(.has-custom-color):not(.has-custom-photo) .dashboard>#fuelCard{
+   background-color:transparent!important;background-image:none!important;border-color:transparent!important;
+ }
+}
+</style>
+
+<style id="horizon-fuel-and-weather-readability">
+@media(orientation:landscape) and (min-width:1150px) and (min-height:601px){
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-network-price,
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-favorite-price{
+   font-size:19px!important;font-size:clamp(17px,calc(1.18vw * var(--ui-scale,1)),29px)!important;line-height:1.15!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-network-name>span:last-child{
+   font-size:14px!important;font-size:clamp(12px,calc(.82vw * var(--ui-scale,1)),18px)!important;line-height:1.2!important;
+ }
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-network-meta{
+   font-size:11px!important;font-size:clamp(10px,calc(.65vw * var(--ui-scale,1)),14px)!important;line-height:1.15!important;
+ }
+}
+@media(orientation:landscape) and (min-width:1400px) and (min-height:800px){
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-weather-art-wrap{max-width:174px!important;flex-basis:27%!important;width:27%!important}
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard #weatherEmoji,
+ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard #weatherEmoji svg{max-height:13vh!important}
 }
 </style>

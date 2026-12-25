@@ -123,13 +123,15 @@ async function testGeometry(page,device,marketView){
      const grid=document.getElementById("weekGrid"),list=document.getElementById("holidayList");
      return {weatherHead:box(document.querySelector(".dh-weather-topline")),condition:box(document.getElementById("weatherCondition")),weatherArt:box(document.querySelector(".dh-weather-art-wrap")),feels:box(document.getElementById("gwFeelsLike")),astro:box(document.querySelector(".dh-weather-astronomy")),grid:box(grid),calendar:box(document.querySelector(".card-calendar")),days:Array.from(grid.querySelectorAll(".day-cell")).map(c=>({cell:box(c),num:box(c.querySelector(".day-num")),dots:Array.from(c.querySelectorAll(".calendar-day-dot")).map(box)})),
        list:box(list),holidays:Array.from(list.querySelectorAll(".holiday-item")).slice(0,2).map(e=>({row:box(e),name:box(e.querySelector(".holiday-item-name")),date:box(e.querySelector(".holiday-item-date"))})),
-       rates:Array.from(document.querySelectorAll("#financeCard .rates-grid>div")).filter(e=>e.getClientRects().length).map(e=>({tile:box(e),caption:box(e.querySelector(".rate-caption")),main:box(e.querySelector(".rate-main")),note:box(e.querySelector(".sub-line"))}))};
+       rates:Array.from(document.querySelectorAll("#financeCard .rates-grid>div")).filter(e=>e.getClientRects().length).map(e=>({tile:box(e),caption:box(e.querySelector(".rate-caption")),main:box(e.querySelector(".rate-main")),note:box(e.querySelector(".sub-line"))})),
+       fuelRows:Array.from(document.querySelectorAll("#fuelNetworkList .fuel-network-card")).filter(e=>e.getClientRects().length).map(e=>({tile:box(e),name:box(e.querySelector(".fuel-network-name")),price:box(e.querySelector(".fuel-network-price")),meta:box(e.querySelector(".fuel-network-meta"))}))};
    });
    assert.ok(within(inner.grid,inner.calendar),tag+" calendar grid bounds");
    if(device.name==="desktop-win-browser-1916x919"||device.name==="laptop-browser-1366x625"){assert.ok(!overlap(inner.weatherHead,inner.condition),tag+" weather header/condition overlap");assert.ok(!overlap(inner.feels,inner.astro)&&!overlap(inner.weatherArt,inner.astro),tag+" weather overlaps astronomy");}
    for(const d of inner.days){assert.ok(d.cell.height>=18,tag+" cramped calendar row "+d.cell.height);assert.ok(within(d.num,d.cell,1),tag+" calendar number clipped");for(const dot of d.dots){assert.ok(within(dot,d.cell,1),tag+" holiday dot outside cell");assert.ok(!overlap(dot,d.num),tag+" holiday dot overlaps date")}}
    if(device.kind!=="tv")for(const h of inner.holidays){assert.ok(within(h.row,inner.list,2),tag+" holiday row clipped");assert.ok(within(h.name,h.row,1),tag+" holiday name clipped");assert.ok(!overlap(h.name,h.date),tag+" holiday name/date overlap")}
    for(const rate of inner.rates){for(const k of ["caption","main","note"])assert.ok(within(rate[k],rate.tile,2),tag+" rate "+k+" clipped");assert.ok(!overlap(rate.caption,rate.main)&&!overlap(rate.main,rate.note),tag+" rates text overlap")}
+   for(const fuel of inner.fuelRows){for(const k of ["name","price","meta"])assert.ok(within(fuel[k],fuel.tile,2),tag+" fuel "+k+" clipped");assert.ok(!overlap(fuel.name,fuel.price)&&!overlap(fuel.price,fuel.meta),tag+" fuel text overlap")}
  }
  return g;
 }

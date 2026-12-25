@@ -126,7 +126,7 @@ async function pinch(page,out){
 }
 const profiles=["desktop-full-hd","ipad-mini-2-landscape-ios12","ipad-mini-2-portrait-ios12","iphone-14-landscape","iphone-14-portrait","android-tv-720p","android-tv-4k"].map(n=>devices.find(d=>d.name===n));
 const palettes=["cyan","violet","emerald","coral","sand","mono","burgundy","turquoise","orchid","olive","copper"];
-function color(c){const m=c.match(/\d+(?:\.\d+)?/g);return m&&m.slice(0,3).map(Number)}
+function color(c){if(/^#[0-9a-f]{6}$/i.test(c))return [1,3,5].map(i=>parseInt(c.slice(i,i+2),16));const m=c.match(/\d+(?:\.\d+)?/g);return m&&m.slice(0,3).map(Number)}
 function luminance(c){return c.map(n=>{const x=n/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0)}
 function ratio(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
 async function themeSnapshot(page){
@@ -135,7 +135,14 @@ async function themeSnapshot(page){
   const cards=Array.from(document.querySelector(".dashboard").children).filter(x=>x.classList.contains("card")&&getComputedStyle(x).display!=="none"&&x.getClientRects().length>0);
   const grid=sel("weekGrid"),holiday=sel("holidayNext"),list=sel("holidayList"),first=list.querySelector(".holiday-item");
   return {layout:root.dataset.dashboardLayout,theme:root.dataset.theme,palette:root.dataset.palette,tone:root.dataset.heroTone,
-   accent:getComputedStyle(root).getPropertyValue("--hz-accent").trim(),sky:getComputedStyle(document.querySelector(".hz-sky-top")).stopColor,
+   accent:getComputedStyle(root).getPropertyValue("--hz-accent").trim(),
+   surfaceStart:getComputedStyle(root).getPropertyValue("--hz-surface-start").trim(),
+   surfaceEnd:getComputedStyle(root).getPropertyValue("--hz-surface-end").trim(),
+   surfaceTile:getComputedStyle(root).getPropertyValue("--hz-surface-tile").trim(),
+   calendarBg:getComputedStyle(document.querySelector(".card-calendar")).backgroundImage,
+   financeBg:css("financeCard","backgroundImage"),fuelBg:css("fuelCard","backgroundImage"),
+   calendarInk:getComputedStyle(document.querySelector(".card-calendar")).color,rateInk:css("usdRate","color"),outerBg:getComputedStyle(document.querySelector(".horizon-backdrop")).backgroundImage,
+   sky:getComputedStyle(document.querySelector(".hz-sky-top")).stopColor,
    bar:css("clockSecBar","backgroundColor"),
    clockInk:css("clockHM","color"),tempInk:css("weatherTempMain","color"),buttonBg:css("horizonPanel","backgroundColor"),buttonInk:css("horizonPanel","color"),
    tvBg:css("horizonTV","backgroundColor"),tvInk:css("horizonTV","color"),
@@ -158,7 +165,12 @@ function assertTheme(g,d,layout,theme,palette,tag){
  assert.ok(within(g.clock,g.clockCard,4),tag+" clock outside card");assert.ok(within(g.temp,g.weather,4),tag+" temperature outside card");
  assert.equal(g.graphPoints,"12",tag+" data integration");
  if(layout==="horizon"){
-   assert.equal(g.tone,theme,tag+" hero tone");assert.equal(g.clockInk,g.tempInk,tag+" hero colors not coordinated");assert.ok(g.sky!==null&&g.bar!==null,tag+" hero palette missing");
+   assert.equal(g.tone,theme,tag+" hero tone");
+   assert.equal(g.calendarBg,g.financeBg,tag+" common calendar and rates surface");assert.equal(g.financeBg,g.fuelBg,tag+" common rates and fuel surface");
+   assert.equal(g.calendarInk,g.rateInk,tag+" common widget text ink");assert.equal(g.clockInk,g.rateInk,tag+" common hero and lower text ink");
+   for(const p of ["surfaceStart","surfaceEnd","surfaceTile"])assert.ok(ratio(color(g[p]),color(g.rateInk))>=4.35,tag+" surface text contrast "+p);
+   if(d.orientation!=="portrait"&&d.width>d.height)assert.match(g.outerBg,/linear-gradient/,tag+" common atmospheric frame");
+   assert.equal(g.clockInk,g.tempInk,tag+" hero colors not coordinated");assert.ok(g.sky!==null&&g.bar!==null,tag+" hero palette missing");
    const bg=color(d.kind==="tv"?g.tvBg:g.buttonBg),ink=color(d.kind==="tv"?g.tvInk:g.buttonInk);
    assert.ok(bg&&ink&&ratio(bg,ink)>=4.35,tag+" mode text contrast "+(bg&&ink&&ratio(bg,ink)));
    assert.equal(g.dayClips,0,tag+" clipped calendar dates");
@@ -234,7 +246,7 @@ async function checkAnimationPreferences(browser,base){
       try{
        await page.locator("#gsPalette").selectOption(palette);const g=await themeSnapshot(page);
        assertTheme(g,device,layout,theme,palette,tag);
-       signatures[theme].add(g.sky+"|"+g.bar+"|"+g.accent);
+       signatures[theme].add(g.sky+"|"+g.bar+"|"+g.accent+"|"+g.surfaceEnd);
        assert.equal(g.textPicker.toLowerCase(),g.mainInk.toLowerCase(),tag+" color picker should show applied preset");
        checks++;
       }catch(e){failures.push(tag+": "+e.message);console.error(failures.at(-1));}

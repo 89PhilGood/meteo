@@ -77,7 +77,7 @@ const expected = {
         await page.addInitScript(clockStyle => {
           let saved = {};
           try { saved = JSON.parse(localStorage.getItem("meteoBentoSettings") || "{}"); } catch (_) {}
-          localStorage.setItem("meteoBentoSettings", JSON.stringify({ ...saved, clockStyle, marketView: "rates", lang: "ru" }));
+          localStorage.setItem("meteoBentoSettings", JSON.stringify({ ...saved, clockStyle, dashboardLayout: "classic", marketView: "rates", lang: "ru" }));
           if (!sessionStorage.getItem("__dailyhubAlarmTestSeeded")) {
             localStorage.setItem("meteoAlarm", JSON.stringify({ enabled: true, time: "07:35", sound: "classic" }));
             sessionStorage.setItem("__dailyhubAlarmTestSeeded", "1");

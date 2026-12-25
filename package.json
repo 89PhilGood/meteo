@@ -6,7 +6,8 @@
     "test:layout": "node scripts/browser-layout-check.js",
     "test:engines": "node scripts/browser-engine-check.js",
     "test:clocks": "node scripts/browser-clock-check.js",
-    "test:tv-remote": "node scripts/browser-tv-remote-check.js"
+    "test:tv-remote": "node scripts/browser-tv-remote-check.js",
+    "test:horizon": "node scripts/browser-horizon-check.js"
   },
   "devDependencies": {
     "@babel/core": "7.29.17",

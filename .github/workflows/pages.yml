@@ -363,6 +363,9 @@ jobs:
       - name: Verify responsive layouts on phones, tablets and desktops
         run: npm run test:layout
 
+      - name: Verify Horizon design, live graph, responsive geometry and legacy gestures
+        run: npm run test:horizon
+
       - name: Verify responsive layouts across browser engines
         run: npm run test:engines
 

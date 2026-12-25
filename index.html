@@ -6819,9 +6819,27 @@ html body #weatherCard .dh-weather-feels {
 
 
   <main class="dashboard">
+  <div id="horizonHeader" class="horizon-only horizon-header">
+    <div class="horizon-brand"><img src="favicon.svg" alt="" width="36" height="36"><div><strong>DailyHub <span>/ Horizon</span></strong><small>by PhilGood</small></div></div>
+    <nav class="horizon-modes" id="horizonModes" aria-label="Режим відображення"><button id="horizonPanel" type="button" aria-pressed="true">Панель</button><button id="horizonFullClock" type="button">Годинник</button><button id="horizonTV" type="button">TV</button></nav>
+    <span class="horizon-live" id="horizonLive">HORIZON</span>
+  </div>
+  <div class="horizon-only horizon-backdrop" aria-hidden="true"><svg class="horizon-sky" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="horizonSky" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#243c65"/><stop offset=".51" stop-color="#4c637d"/><stop offset=".82" stop-color="#c18a78"/><stop offset="1" stop-color="#d6a98e"/></linearGradient><radialGradient id="horizonSun"><stop offset="0" stop-color="#ffe9c3" stop-opacity=".8"/><stop offset="1" stop-color="#edbd9a" stop-opacity="0"/></radialGradient><linearGradient id="horizonLand" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#52677b"/><stop offset="1" stop-color="#14283e"/></linearGradient></defs>
+<rect width="1600" height="600" fill="url(#horizonSky)"/>
+<circle cx="1090" cy="180" r="160" fill="url(#horizonSun)"/><circle cx="1090" cy="180" r="70" fill="#fce1ba" opacity=".92"/>
+<g fill="#e9c2aa" opacity=".045"><path d="M450 220Q760 160 1020 240T1600 220L1600 280Q1250 300 1000 259T450 252Z"/><path d="M850 50Q1060 90 1600 48v50Q1240 140 850 80Z"/></g>
+<g stroke="#f9d9bc" opacity=".34" stroke-width="2" fill="none"><path d="M580 302Q1040 290 1460 300"/><path d="M890 317h580"/></g>
+<path d="M0 410Q146 352 270 385T520 368Q680 341 830 400T1060 367Q1195 332 1350 387T1600 370V600H0Z" fill="#435c74"/>
+<path d="M0 444Q210 381 366 427T630 423Q796 385 966 435T1260 410Q1420 383 1600 432V600H0Z" fill="url(#horizonLand)"/>
+<g fill="#253c50" opacity=".8"><path d="M0 478V443H50v-20h18v20h41v-32h29v41h50v-16h24v16h52v-25h33v26h65v25zm640 0v-30h35v-36h43v36h50v-16h23v16h38v-29h58v29h49v-19h58v49zm395 0v-36h20v-27h18v27h14v-46h20v46h27v-62h13v62h24v-18h26v18h20v-33h30v33h39v36zm255 0v-40h35v-17h28v17h50v-42h38v42h33v-28h22v28h35v40z"/><path d="M1280 445v-80l-8-21h-6v-10h-5v10h-5l-8 21v80z"/><path d="M1320 445v-53l-12-19-12 19v53z"/></g>
+<path d="M0 491Q200 460 410 487T800 474Q1020 450 1210 479T1600 463V600H0Z" fill="#182d41"/>
+<g stroke="#91a4b2" stroke-opacity=".2" fill="none" stroke-width="1"><path d="M770 512q199-20 560 0"/><path d="M810 529q160-12 410 0"/><path d="M1000 550h370"/></g>
+<path d="M0 552Q180 520 350 540T700 531Q910 505 1050 538T1600 530V600H0Z" fill="#142538"/>
+</svg></div>
   <section id="card-clock" class="card card-clock">
     <div class="clock-heading"><div class="section-label">ЧАСЫ</div><span id="alarmIndicator" class="alarm-indicator" aria-label="Будильник включён" title="Будильник включён" hidden>🔔 <span id="alarmIndicatorTime" class="alarm-indicator-time">07:00</span></span></div>
-    <div class="time-block"><span id="clockHM" class="time-hm">--:--</span></div>
+    <div class="time-block"><span id="clockHM" class="time-hm">--:--</span><span id="horizonSeconds" class="horizon-only horizon-seconds" aria-hidden="true">00</span></div>
     <div class="flip-clock" id="flipClock" aria-hidden="true"><span class="flip-digit" id="flipH1">0</span><span class="flip-digit" id="flipH2">0</span><span class="flip-separator">:</span><span class="flip-digit" id="flipM1">0</span><span class="flip-digit" id="flipM2">0</span></div>
     <div class="split-clock" id="splitClock" aria-hidden="true"><div class="split-unit"><span class="split-number" id="splitHours">--</span><span class="split-caption">HOURS</span></div><span class="split-divider">:</span><div class="split-unit"><span class="split-number" id="splitMinutes">--</span><span class="split-caption">MINUTES</span></div></div>
     <div class="analog-clock" id="analogClock" aria-hidden="true">
@@ -6859,7 +6877,7 @@ html body #weatherCard .dh-weather-feels {
       </div>
       <div class="clock-bar-ticks" aria-hidden="true"><span class="tick"></span><span class="tick"></span><span class="tick is-mid"></span><span class="tick"></span><span class="tick"></span></div>
     </div>
-    <div id="dateText" class="date-line">Завантаження дати...</div>
+    <div id="dateText" class="date-line">Завантаження дати...</div><button type="button" class="horizon-clock-return" id="horizonClockReturn" aria-label="Повернутися до панелі">↶ Панель</button>
   </section>
 
   <section class="card card-weather" id="weatherCard" tabindex="0" role="button" aria-label="Открыть подробный прогноз">
@@ -6928,6 +6946,14 @@ html body #weatherCard .dh-weather-feels {
     </div>
   </section>
 
+  <section class="card horizon-only horizon-forecast" id="horizonForecast" tabindex="0" role="button" aria-label="Відкрити прогноз">
+    <div class="horizon-graph-head"><strong id="horizonForecastTitle">Температура</strong><span id="horizonForecastSource">Open-Meteo</span></div>
+    <div class="horizon-graph-summary"><strong id="horizonForecastRange">--°</strong><span id="horizonForecastPeriod">Наступні 12 годин</span></div>
+    <div id="horizonChart" class="horizon-chart" aria-hidden="true"><svg viewBox="0 0 360 100" preserveAspectRatio="none"><defs><linearGradient id="horizonChartArea" x2="0" y2="1"><stop stop-color="#ffc477" stop-opacity=".28"/><stop offset="1" stop-color="#ffc477" stop-opacity="0"/></linearGradient></defs><path d="M0 15H360M0 49H360M0 83H360" fill="none" stroke="currentColor" opacity=".16"/><path id="horizonChartAreaPath" fill="url(#horizonChartArea)"/><path id="horizonChartLine" stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke" fill="none"/></svg></div>
+    <div id="horizonChartLabels" class="horizon-chart-labels" aria-hidden="true"></div>
+    <div id="horizonForecastStatus" class="horizon-graph-note" aria-live="polite">Завантаження прогнозу...</div>
+  </section>
+
   <section class="card card-finance" id="financeCard">
     <div class="section-label">КУРСИ НБУ</div>
     <div class="rates-grid">
@@ -6993,7 +7019,7 @@ html body #weatherCard .dh-weather-feels {
     </form>
     <div id="weatherCitySearchResults" class="weather-city-results" aria-live="polite"></div>
     <div class="weather-quick" id="weatherQuick"><span id="weatherFeels">Ощущается: --°</span><span id="weatherHumidity">Влажность: --%</span><span id="weatherWind">Ветер: -- км/ч</span><span id="weatherRain">Осадки: --%</span></div>
-    <h3 id="dailyTitle">Прогноз на 5 днів</h3><div class="daily-forecast" id="dailyForecast"><span class="weather-city-hint">Загрузка прогноза…</span></div>
+    <p class="weather-source-note" id="horizonHourlyModalSummary"></p><h3 id="dailyTitle">Прогноз на 5 днів</h3><div class="daily-forecast" id="dailyForecast"><span class="weather-city-hint">Загрузка прогноза…</span></div>
     <p class="weather-source-note" id="weatherSourceNote">Данные: Open-Meteo. Прогноз может отличаться от фактических условий.</p>
   </div>
 </div>
@@ -7002,6 +7028,7 @@ html body #weatherCard .dh-weather-feels {
   <div class="settings-top"><strong>Настройки панели</strong><button type="button" id="closeGlobalSettings">Готово ✕</button></div>
   <h3>Основные настройки</h3>
   <label class="setting-row"><span>Язык интерфейса</span><select id="gsLang"><option value="uk">Українська</option><option value="ru">Русский</option><option value="en">English</option></select></label>
+  <label class="setting-row"><span id="gsDashboardLayoutLabel">Дизайн панелі</span><select id="gsDashboardLayout"><option value="horizon">Horizon</option><option value="classic">Classic</option></select></label>
   <h3>Информационный блок</h3>
   <label class="setting-row" id="gsMarketViewRow"><span>Показывать в нижнем блоке</span><select id="gsMarketView"><option value="rates">Курсы валют</option><option value="fuel">Цены на топливо</option></select></label>
   <div id="fuelSettingsGroup">
@@ -7404,6 +7431,7 @@ html body #weatherCard .dh-weather-feels {
           const storageWarning=!primarySaved&&!backupSaved?label("Місто вибрано лише до перезавантаження: пам’ять браузера недоступна.","Город выбран только до перезагрузки: хранилище браузера недоступно.","City selected for this session only: browser storage is unavailable."):!primarySaved?label("Основное сохранение недоступно, но резервная копия обновлена.","Основное сохранение недоступно, но резервная копия обновлена.","Primary storage is unavailable, but the backup was updated."):!backupSaved?label("Город сохранён, но резервную копию обновить не удалось.","Город сохранён, но резервную копию обновить не удалось.","City saved, but its backup could not be updated."):"";
           // Never leave the previous city's conditions visible while the new location is loading.
           latestWeatherData=null;
+          renderHorizonForecast(null);
           const lang=getLang(),en=lang==="en",ru=lang==="ru";
           const displayCity=en&&/^(київ|kyiv)$/i.test(city.name)?"Kyiv":city.name;
           const country=city.country||(en?"Ukraine":ru?"Украина":"Україна");
@@ -7465,8 +7493,31 @@ html body #weatherCard .dh-weather-feels {
         window.addEventListener("meteo-language-change",updateSearchLabels);
         updateSearchLabels();
       })();
-      function renderForecast(data){
+      function renderHorizonForecast(data, cached){
+        const modalSummary=document.getElementById("horizonHourlyModalSummary"),chart=document.getElementById("horizonForecast"),line=document.getElementById("horizonChartLine"),area=document.getElementById("horizonChartAreaPath"),labels=document.getElementById("horizonChartLabels"),range=document.getElementById("horizonForecastRange"),status=document.getElementById("horizonForecastStatus");
+        const ru=getLang()==="ru",en=getLang()==="en",hourly=data&&data.hourly||{},times=Array.isArray(hourly.time)?hourly.time:[],temps=Array.isArray(hourly.temperature_2m)?hourly.temperature_2m:[],now=data&&data.current&&data.current.time;
+        // Open-Meteo timestamps are local to the selected city. Compare the same timezone values, including midnight.
+        const start=typeof now==="string"?times.findIndex(t=>typeof t==="string"&&t>=now):-1;
+        const points=[];
+        if(start>=0)for(let i=start;i<Math.min(times.length,start+12);i++){
+          if(typeof times[i]==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(times[i])&&typeof temps[i]==="number"&&Number.isFinite(temps[i])&&temps[i]>=-100&&temps[i]<=70)
+            points.push({time:times[i].slice(11,16),temp:temps[i],slot:i-start});
+        }
+        labels.textContent="";line.setAttribute("d","");area.setAttribute("d","");
+        if(points.length<2){range.textContent="--°";status.textContent=en?"Hourly forecast unavailable":ru?"Почасовой прогноз недоступен":"Погодинний прогноз недоступний";modalSummary.textContent=status.textContent;chart.removeAttribute("data-horizon-points");return;}
+        const values=points.map(p=>p.temp),low=Math.min.apply(null,values),high=Math.max.apply(null,values),span=Math.max(2,high-low),lastSlot=points[points.length-1].slot;
+        const coords=points.map(p=>[Math.round((p.slot/Math.max(1,lastSlot))*360),Math.round(86-(p.temp-low)/span*72)]);
+        const path=coords.map((p,i)=>(i?"L":"M")+p[0]+" "+p[1]).join(" ");
+        line.setAttribute("d",path);area.setAttribute("d",path+" L360 100 L"+coords[0][0]+" 100 Z");
+        range.textContent=weatherTemp(low)+" — "+weatherTemp(high);
+        [0,Math.floor((points.length-1)/3),Math.floor(2*(points.length-1)/3),points.length-1].filter((v,i,a)=>a.indexOf(v)===i).forEach(i=>{const span=document.createElement("span");span.textContent=points[i].time;labels.appendChild(span);});
+        status.textContent=cached?(en?"Cached hourly forecast":ru?"Почасовой прогноз из кеша":"Погодинний прогноз з кешу"):(en?"Hourly forecast • tap for details":ru?"Почасовой прогноз • подробнее":"Погодинний прогноз • детальніше");
+        modalSummary.textContent=(en?"Next hours: ":ru?"Ближайшие часы: ":"Наступні години: ")+points.map(p=>p.time+" "+weatherTemp(p.temp)).join(" · ")+(cached?(en?" • cached":ru?" • из кеша":" • з кешу"):"");
+        chart.setAttribute("data-horizon-points",String(points.length));
+      }
+      function renderForecast(data, cached){
         const ru=getLang()==="ru", en=getLang()==="en", hourly=data.hourly||{}, daily=data.daily||{};
+        renderHorizonForecast(data,cached);
         const names=en?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]:ru?["Вс","Пн","Вт","Ср","Чт","Пт","Сб"]:["Нд","Пн","Вт","Ср","Чт","Пт","Сб"];
         const dates=daily.time||[],max=daily.temperature_2m_max||[],min=daily.temperature_2m_min||[],codes=daily.weather_code||[];
         document.getElementById("dailyForecast").innerHTML=dates.slice(0,5).map((date,i)=>{
@@ -7564,7 +7615,7 @@ html body #weatherCard .dh-weather-feels {
         const currentLocalTime=typeof current.time==="string"?current.time:null;
         const nextIndex=times.findIndex(t=>typeof t==="string"&&(currentLocalTime?t>=currentLocalTime:new Date(t).getTime()>=Date.now()));
         set("weatherRain",en?"Precipitation probability":ru?"Вероятность осадков":"Імовірність опадів",nextIndex>=0&&typeof rain[nextIndex]==="number"?rain[nextIndex]+"%":"--");
-        renderForecast(data);
+        renderForecast(data,usedWeatherCache);
         const daily=data.daily||{},sunriseIso=Array.isArray(daily.sunrise)?daily.sunrise[0]:null,sunsetIso=Array.isArray(daily.sunset)?daily.sunset[0]:null;
         const srMin=parseIsoTimeToMinutes(sunriseIso),ssMin=parseIsoTimeToMinutes(sunsetIso);
         const sunriseEl=document.getElementById("sunriseText"),sunsetEl=document.getElementById("sunsetText"),daylightEl=document.getElementById("daylightDurationBadge");
@@ -7883,6 +7934,7 @@ html body #weatherCard .dh-weather-feels {
           catch (e) {
             anyError = true;
             const el=document.getElementById("weatherUpdated");
+            renderHorizonForecast(null);
             if(el){el.textContent=getLang()==="en"?"Weather service unavailable":getLang()==="ru"?"Нет связи с погодным сервисом":"Немає зв’язку з погодним сервісом";el.title=String(e&&e.message?e.message:e);}
           }
           try { if(await fetchNbuRates())anyError=true; } catch (e) { anyError = true; }
@@ -8424,7 +8476,7 @@ html body #weatherCard .dh-weather-feels {
           if(sunriseLabel)sunriseLabel.textContent=en?"Sunrise":ru?"Восход":"Схід";
           if(sunsetLabel)sunsetLabel.textContent=en?"Sunset":ru?"Закат":"Захід";
           if(daylightLabel)daylightLabel.textContent=en?"Daylight":"День";
-          renderForecast(latestWeatherData);
+          renderForecast(latestWeatherData, document.getElementById("weatherUpdated").getAttribute("data-cached")==="true" || (()=>{try{return localStorage.getItem(WEATHER_CACHE_STATUS_KEY)==="1"}catch(e){return false}})());
         }
       });
 
@@ -8513,10 +8565,10 @@ html body #weatherCard .dh-weather-feels {
 <script>
 (function(){
  const $=id=>document.getElementById(id);
- const defaults={theme:"dark",palette:"cyan",font:"system",scale:1,news:true,facts:true,feed:"all",district:"all",newsMode:"all",speed:100,lang:"uk",church:true,customText:"",textColor:"",bgColor:"",customBg:"",marketView:"rates",clockStyle:"classic"};
+ const defaults={theme:"dark",palette:"cyan",font:"system",scale:1,news:true,facts:true,feed:"all",district:"all",newsMode:"all",speed:100,lang:"uk",church:true,customText:"",textColor:"",bgColor:"",customBg:"",marketView:"rates",clockStyle:"classic",dashboardLayout:"horizon"};
  const SETTINGS_KEY="meteoBentoSettings",SETTINGS_BACKUP_KEY="meteoBentoSettingsBackup";
  const readSettingsRecord=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");return value&&typeof value==="object"&&!Array.isArray(value)?value:null}catch(e){return null}};
- const readAllSettings=()=>{const backup=readSettingsRecord(SETTINGS_BACKUP_KEY)||{},primary=readSettingsRecord(SETTINGS_KEY)||{},merged={...backup,...primary},choose=(key,valid)=>{if(valid(primary[key]))merged[key]=primary[key];else if(valid(backup[key]))merged[key]=backup[key];else delete merged[key]};choose("theme",v=>["dark","light"].includes(v));choose("palette",v=>["cyan","violet","emerald","rose","amber","ocean","mono","lavender","mint","coral","sand","burgundy","turquoise","orchid","olive","copper"].includes(v));choose("lang",v=>["uk","ru","en"].includes(v));choose("feed",v=>["all","suspilne","pravda","ukrinform","rbc","kyiv","bbc"].includes(v));choose("newsMode",v=>["all","sources","districts"].includes(v));choose("district",v=>["all","holosiiv","darn","desn","dnipro","obolon","pechersk","podil","svyatoshyn","solomianskyi","shevchenkivskyi"].includes(v));choose("marketView",v=>["rates","fuel"].includes(v));choose("font",v=>["system","Arial, sans-serif","Verdana, sans-serif","Georgia, serif","monospace"].includes(v));choose("clockStyle",v=>["classic","flip","analog","roman","split","studio","minimal","neon","orbit","hybrid","dial-digital"].includes(v));choose("scale",v=>v!==null&&v!==""&&Number.isFinite(Number(v)));choose("speed",v=>v!==null&&v!==""&&Number.isFinite(Number(v)));["news","facts","church"].forEach(key=>choose(key,v=>typeof v==="boolean"));choose("customText",v=>typeof v==="string");["textColor","bgColor"].forEach(key=>choose(key,v=>typeof v==="string"&&(v===""||/^#[0-9a-f]{6}$/i.test(v))));choose("customBg",v=>typeof v==="string"&&(v===""||new RegExp("^data:image/(jpeg|png|webp);base64,[a-z0-9+/]+=*$","i").test(v)));return merged};
+ const readAllSettings=()=>{const backup=readSettingsRecord(SETTINGS_BACKUP_KEY)||{},primary=readSettingsRecord(SETTINGS_KEY)||{},merged={...backup,...primary},choose=(key,valid)=>{if(valid(primary[key]))merged[key]=primary[key];else if(valid(backup[key]))merged[key]=backup[key];else delete merged[key]};choose("theme",v=>["dark","light"].includes(v));choose("palette",v=>["cyan","violet","emerald","rose","amber","ocean","mono","lavender","mint","coral","sand","burgundy","turquoise","orchid","olive","copper"].includes(v));choose("lang",v=>["uk","ru","en"].includes(v));choose("feed",v=>["all","suspilne","pravda","ukrinform","rbc","kyiv","bbc"].includes(v));choose("newsMode",v=>["all","sources","districts"].includes(v));choose("district",v=>["all","holosiiv","darn","desn","dnipro","obolon","pechersk","podil","svyatoshyn","solomianskyi","shevchenkivskyi"].includes(v));choose("marketView",v=>["rates","fuel"].includes(v));choose("dashboardLayout",v=>["horizon","classic"].includes(v));choose("font",v=>["system","Arial, sans-serif","Verdana, sans-serif","Georgia, serif","monospace"].includes(v));choose("clockStyle",v=>["classic","flip","analog","roman","split","studio","minimal","neon","orbit","hybrid","dial-digital"].includes(v));choose("scale",v=>v!==null&&v!==""&&Number.isFinite(Number(v)));choose("speed",v=>v!==null&&v!==""&&Number.isFinite(Number(v)));["news","facts","church"].forEach(key=>choose(key,v=>typeof v==="boolean"));choose("customText",v=>typeof v==="string");["textColor","bgColor"].forEach(key=>choose(key,v=>typeof v==="string"&&(v===""||/^#[0-9a-f]{6}$/i.test(v))));choose("customBg",v=>typeof v==="string"&&(v===""||new RegExp("^data:image/(jpeg|png|webp);base64,[a-z0-9+/]+=*$","i").test(v)));return merged};
  let cfg={...defaults};
  const initialSettings=readAllSettings();
  if(initialSettings)cfg={...cfg,...initialSettings};
@@ -8528,6 +8580,7 @@ html body #weatherCard .dh-weather-feels {
  cfg.lang=oneOf(cfg.lang,["uk","ru","en"],defaults.lang);
  cfg.feed=oneOf(cfg.feed,["all","suspilne","pravda","ukrinform","rbc","kyiv","bbc"],defaults.feed);cfg.newsMode=oneOf(cfg.newsMode,["all","sources","districts"],defaults.newsMode);cfg.district=oneOf(cfg.district,["all","holosiiv","darn","desn","dnipro","obolon","pechersk","podil","svyatoshyn","solomianskyi","shevchenkivskyi"],defaults.district);
  cfg.marketView=oneOf(cfg.marketView,["rates","fuel"],defaults.marketView);
+ cfg.dashboardLayout=oneOf(cfg.dashboardLayout,["horizon","classic"],defaults.dashboardLayout);
  cfg.font=oneOf(cfg.font,["system","Arial, sans-serif","Verdana, sans-serif","Georgia, serif","monospace"],defaults.font);
  cfg.clockStyle=oneOf(cfg.clockStyle,["classic","flip","analog","roman","split","studio","minimal","neon","orbit","hybrid","dial-digital"],defaults.clockStyle);
  const boundedNumber=(value,min,max,fallback)=>{const n=Number(value);return Number.isFinite(n)?Math.min(max,Math.max(min,n)):fallback};
@@ -8570,6 +8623,8 @@ html body #weatherCard .dh-weather-feels {
   const languageChanged=appliedLang!==cfg.lang;
   appliedLang=cfg.lang;
   document.documentElement.dataset.theme=cfg.theme;
+  document.documentElement.dataset.dashboardLayout=cfg.dashboardLayout;
+  $("gsDashboardLayout").value=cfg.dashboardLayout;
   if(cfg.clockStyle==="neon")cfg.clockStyle="classic";
   if(cfg.clockStyle==="orbit")cfg.clockStyle="analog";
   if(cfg.clockStyle==="hybrid"||cfg.clockStyle==="dial-digital")cfg.clockStyle="analog";
@@ -8602,6 +8657,13 @@ html body #weatherCard .dh-weather-feels {
   document.documentElement.lang=cfg.lang;
   const ru=cfg.lang==="ru";
   const en=cfg.lang==="en";
+  $("gsDashboardLayoutLabel").textContent=en?"Dashboard design":ru?"Дизайн панели":"Дизайн панелі";
+  $("horizonPanel").textContent=en?"Panel":ru?"Панель":"Панель";
+  $("horizonFullClock").textContent=en?"Clock":ru?"Часы":"Годинник";
+  $("horizonClockReturn").textContent=en?"↶ Panel":"↶ Панель";
+  $("horizonForecastTitle").textContent=en?"Temperature":ru?"Температура":"Температура";
+  $("horizonForecastPeriod").textContent=en?"Next 12 hours":ru?"Ближайшие 12 часов":"Наступні 12 годин";
+  $("horizonForecast").setAttribute("aria-label",en?"Open forecast":ru?"Открыть прогноз":"Відкрити прогноз");
   $("gsPersonalBackupNote").textContent=en?"Export the JSON file and save it separately. The local copy will not survive app or Safari data removal.":ru?"Экспортируй JSON-файл и сохрани его отдельно. Локальная копия не переживёт удаление приложения или данных Safari.":"Експортуй JSON-файл і збережи його окремо. Локальна копія не переживе видалення застосунку або даних Safari.";
   const translations={"Цвет текста":ru?"Цвет текста":"Колір тексту","Цвет фона":ru?"Цвет фона":"Колір фону","Свой фон (фото)":ru?"Свой фон (фото)":"Власний фон (фото)","Убрать фото и свои цвета":ru?"Убрать фото и свои цвета":"Прибрати фото та власні кольори","Фото и цвета сохраняются только в этом браузере. Изображение автоматически уменьшается для экономии памяти.":ru?"Фото и цвета сохраняются только в этом браузере. Изображение автоматически уменьшается для экономии памяти.":"Фото та кольори зберігаються лише в цьому браузері. Зображення автоматично зменшується для економії пам’яті.","Сбросить":ru?"Сбросить":"Скинути","Язык интерфейса":ru?"Язык интерфейса":"Мова інтерфейсу","Повітряна тривога":ru?"Воздушная тревога":"Повітряна тривога","Город / область":ru?"Город / область":"Місто / область","Показывать церковные праздники":ru?"Показывать церковные праздники":"Показувати церковні свята","ЧАСЫ":ru?"ЧАСЫ":"ГОДИННИК","ПОГОДА • КИЇВ":ru?"ПОГОДА • КИЕВ":"ПОГОДА • КИЇВ","КАЛЕНДАР":ru?"КАЛЕНДАРЬ":"КАЛЕНДАР","КУРСИ НБУ":ru?"КУРСЫ НБУ":"КУРСИ НБУ","Налаштування":ru?"Настройки":"Налаштування","Анімація погоди та OLED Shift":ru?"Анимация погоды и OLED Shift":"Анімація погоди та OLED Shift","Налаштування анімації погоди":ru?"Настройки анимации погоды":"Налаштування анімації погоди","Размер текста":ru?"Размер текста":"Розмір тексту","Показывать новости":ru?"Показывать новости":"Показувати новини","Источник новостей":ru?"Источник новостей":"Джерело новин","Скорость строки":ru?"Скорость строки":"Швидкість рядка","Свой текст в строке":ru?"Свой текст в строке":"Власний текст у рядку","Введите свой текст…":ru?"Введите свой текст…":"Введіть власний текст…","Текст сохранится на этом устройстве и будет показываться вместе с новостями.":ru?"Текст сохранится на этом устройстве и будет показываться вместе с новостями.":"Текст збережеться на цьому пристрої та показуватиметься нерухомо замість новин.","Обновить новости и данные":ru?"Обновить новости и данные":"Оновити новини та дані","Открыть":ru?"Открыть":"Відкрити","Внешний вид":ru?"Внешний вид":"Зовнішній вигляд","Новости и бегущая строка":ru?"Новости и бегущая строка":"Новини та біжучий рядок","Анимация":ru?"Анимация":"Анімація","Настройки панели":ru?"Настройки панели":"Налаштування панелі","Цветовая схема":ru?"Цветовая схема":"Колірна схема","Информационный блок":ru?"Информационный блок":"Інформаційний блок","Показывать в нижнем блоке":ru?"Показывать в нижнем блоке":"Показувати в нижньому блоці"};
   if(en) Object.assign(translations,{"Цвет текста":"Text color","Цвет фона":"Background color","Свой фон (фото)":"Custom background (photo)","Убрать фото и свои цвета":"Remove photo and custom colors","Фото и цвета сохраняются только в этом браузере. Изображение автоматически уменьшается для экономии памяти.":"Photos and colors are saved in this browser only. Images are resized automatically to save storage.","Сбросить":"Reset","Язык интерфейса":"Interface language","Повітряна тривога":"Air raid alert","Город / область":"City / region","Показывать церковные праздники":"Show religious holidays","ЧАСЫ":"CLOCK","ПОГОДА • КИЇВ":"WEATHER • KYIV","КАЛЕНДАР":"CALENDAR","КУРСИ НБУ":"NBU EXCHANGE RATES","Налаштування":"Settings","Анімація погоди та OLED Shift":"Weather animation and OLED Shift","Налаштування анімації погоди":"Weather animation settings","Размер текста":"Text size","Показывать новости":"Show news","Источник новостей":"News sources","Источники новостей":"News sources","Скорость строки":"Ticker speed","Свой текст в строке":"Custom ticker text","Введите свой текст…":"Enter your text…","Текст сохранится на этом устройстве и будет показываться вместе с новостями.":"Your text will be saved on this device and shown without scrolling, instead of news.","Обновить новости и данные":"Refresh news and data","Открыть":"Open","Внешний вид":"Appearance","Новости и бегущая строка":"News and ticker","Анимация":"Animation","Настройки панели":"Dashboard settings","Цветовая схема":"Color scheme","Информационный блок":"Information panel","Показывать в нижнем блоке":"Show in bottom panel","Основные настройки":"General settings","Тема":"Theme","Шрифт":"Font","Тёмная":"Dark","Светлая":"Light","Темна":"Dark","Світла":"Light","Системный":"System","Системний":"System","Моноширинный":"Monospace","Моноширинний":"Monospace","Курсы валют":"Exchange rates","Курси валют":"Exchange rates","Цены на топливо":"Fuel prices","Ціни на пальне":"Fuel prices"});
@@ -9293,6 +9355,7 @@ html body #weatherCard .dh-weather-feels {
  document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
  $("gsLang").addEventListener("change",e=>{cfg.lang=e.target.value;save();apply();$("refreshNowBtn").click()});
  $("gsClockStyle").addEventListener("change",e=>{cfg.clockStyle=e.target.value;save();apply()});
+ $("gsDashboardLayout").addEventListener("change",e=>{cfg.dashboardLayout=e.target.value;save();apply()});
  $("gsTheme").addEventListener("change",e=>{cfg.theme=e.target.value;save();apply()});
  $("gsMarketView").addEventListener("change",e=>{cfg.marketView=e.target.value;save();apply();loadPrices();loadStations()});
  $("gsPalette").addEventListener("change",e=>{cfg.palette=e.target.value;save();apply()});
@@ -10007,6 +10070,8 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
     const hm=document.getElementById("clockHM");
     const hourText=String(now.getHours()).padStart(2,"0");
     const minuteText=String(now.getMinutes()).padStart(2,"0");
+    const horizonSeconds=document.getElementById("horizonSeconds");
+    if(horizonSeconds&&document.documentElement.dataset.dashboardLayout==="horizon"&& !document.documentElement.classList.contains("clock-only-mode")){const v=String(now.getSeconds()).padStart(2,"0");if(horizonSeconds.textContent!==v)horizonSeconds.textContent=v;}
     function updateClockDigit(id,value,animationClass){
       var node=document.getElementById(id);if(!node||node.textContent===value)return;
       var firstUpdate=!node.dataset.clockReady;node.textContent=value;node.dataset.clockReady="1";
@@ -12380,6 +12445,7 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
     syncViewport();
     window.dispatchEvent(new Event("dailyhub-clock-mode-change"));
   }
+  window.dailyhubSetClockOnly=setMode;
   function syncViewport(){
     var viewport=window.visualViewport;
     var width=viewport&&viewport.width?viewport.width:window.innerWidth;
@@ -12483,7 +12549,7 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
       if(calendarMode){
         return ["calendarPrevMonth","calendarNextMonth","calendarAddDate"].map(function(id){return document.getElementById(id)}).filter(visible);
       }
-      return Array.prototype.slice.call(scope.querySelectorAll(":scope > .card,#airAlertStatus,#refreshNowBtn,#globalSettingsBtn")).filter(visible);
+      return Array.prototype.slice.call(scope.querySelectorAll(":scope > .card,#airAlertStatus,#refreshNowBtn,#globalSettingsBtn,#horizonFullClock,#horizonPanel,#horizonTV,#horizonClockReturn")).filter(visible);
     }
     // Include controls below the fold. scrollIntoView reveals the next control,
     // including controls inside nested scroll panes, instead of trapping a D-pad.
@@ -12532,7 +12598,7 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
         return Math.abs(dy)<Math.min(a.height,r.height)/2&&(dir==="left"?dx<=-8:dx>=8);
       });
       if(peers.length)list=peers;
-      else if(dir!=="down")return true;
+      else if(dir!=="down"&&dir!=="up")return true;
       else list=list.filter(function(el){return !el.classList.contains("card")});
     }
     var best=null,scoreBest=Infinity;
@@ -15522,5 +15588,536 @@ html.clock-only-mode body .dashboard > .card-clock .alarm-indicator {
   body.tv-mode .dashboard > #weatherCard {
     border-radius:20px!important;
   }
+}
+</style>
+
+<script id="horizon-controls">(function(){
+  var root=document.documentElement;
+  function $(id){return document.getElementById(id)}
+  function fullClock(on){if(typeof window.dailyhubSetClockOnly==="function")window.dailyhubSetClockOnly(on);}
+  $("horizonFullClock").addEventListener("click",function(){fullClock(true);});
+  $("horizonClockReturn").addEventListener("click",function(e){e.stopPropagation();fullClock(false);$("horizonFullClock").focus();});
+  $("horizonPanel").addEventListener("click",function(){
+    if(root.classList.contains("tv-mode")&&/[?&]tv=1(?:&|$)/.test(location.search)&&!/Android TV|GoogleTV|Google TV|AFT[A-Z]/i.test(navigator.userAgent)){
+      var url=new URL(location.href);url.searchParams.delete("tv");location.href=url.href;
+    }else fullClock(false);
+  });
+  $("horizonTV").addEventListener("click",function(){if(root.classList.contains("tv-mode"))return;var url=new URL(location.href);url.searchParams.set("tv","1");location.href=url.href;});
+  $("horizonForecast").addEventListener("click",function(){$("openWeatherDetails").click();});
+  $("horizonForecast").addEventListener("keydown",function(e){if(!root.classList.contains("tv-mode")&&(e.key==="Enter"||e.key===" ")){e.preventDefault();$("openWeatherDetails").click();}});
+  function flags(){var tv=root.classList.contains("tv-mode");$("horizonPanel").setAttribute("aria-pressed",String(!tv));$("horizonTV").setAttribute("aria-pressed",String(tv));}
+  flags();window.addEventListener("load",flags);
+})();</script>
+
+<style id="dailyhub-horizon-design">
+/* HORIZON: opt-in/reversible visual mode. The original cards and all data/modal logic
+   remain in place. The skyline is a small static SVG, no new timers, requests or filters. */
+html:not([data-dashboard-layout="horizon"]) body .dashboard>.horizon-only,
+html:not([data-dashboard-layout="horizon"]) body .dashboard .horizon-only,
+.horizon-clock-return {display:none!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) {
+  --horizon-bg:#11151f;--horizon-dock:#1b222e;--horizon-line:rgba(255,255,255,.15);
+  --horizon-gold:#ffc477;--horizon-muted:#a6afbc;--horizon-hero-text:#f6f5f1;
+  --horizon-gap:14px;--horizon-radius:21px;
+}
+html[data-dashboard-layout="horizon"][data-theme="light"]:not(.clock-only-mode) {
+  --horizon-bg:var(--bg-color);--horizon-dock:var(--card-bg);--horizon-line:var(--card-border);
+  --horizon-gold:var(--accent);--horizon-muted:var(--text-muted);
+}
+html[data-dashboard-layout="horizon"][data-theme="dark"]:not([data-palette="cyan"]):not(.clock-only-mode) {
+  --horizon-bg:var(--bg-color);--horizon-dock:var(--card-bg);--horizon-line:var(--card-border);
+  --horizon-gold:var(--accent);
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body:not(.has-custom-background) {
+  background:var(--horizon-bg)!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body {
+  margin:0!important;padding:clamp(8px,1.6vw,36px)!important;
+  box-sizing:border-box!important;width:100%!important;height:100vh!important;
+  height:100dvh!important;min-height:0!important;max-height:none!important;overflow:hidden!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard {
+  display:grid!important;position:relative!important;box-sizing:border-box!important;
+  grid-template-columns:repeat(12,minmax(0,1fr))!important;
+  grid-template-rows:clamp(36px,4.8vh,66px) minmax(0,1.5fr) minmax(0,1fr) clamp(26px,4.2vh,56px)!important;
+  grid-template-areas:none!important;grid-auto-rows:auto!important;
+  width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;max-width:none!important;
+  margin:0 auto!important;padding:0!important;grid-gap:var(--horizon-gap)!important;
+  gap:var(--horizon-gap)!important;align-items:stretch!important;overflow:visible!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.horizon-header {
+  display:flex!important;grid-column:1/-1!important;grid-row:1!important;align-items:center!important;
+  justify-content:space-between!important;min-width:0;position:relative;z-index:2;
+}
+.horizon-brand{display:flex;align-items:center;min-width:0;color:var(--text-main);white-space:nowrap}
+.horizon-brand img{margin-right:10px;width:36px;height:36px;border-radius:10px}
+.horizon-brand strong{display:block;font-size:clamp(17px,1.5vw,28px);font-weight:700;letter-spacing:-.045em;line-height:1.05}
+.horizon-brand strong span{font-weight:400;color:var(--horizon-muted)}
+.horizon-brand small{font-size:9px;text-transform:uppercase;letter-spacing:.16em;color:var(--horizon-muted)}
+.horizon-live{font-size:10px;letter-spacing:.16em;color:var(--horizon-gold);border:1px solid var(--horizon-line);border-radius:8px;padding:7px 10px;white-space:nowrap}
+.horizon-modes{display:flex;align-items:center;padding:3px;border:1px solid var(--horizon-line);border-radius:12px;background:var(--horizon-dock)}
+.horizon-modes button,.horizon-clock-return{border:0;background:transparent;color:var(--text-main);font:inherit;font-size:clamp(11px,.8vw,16px);white-space:nowrap;border-radius:8px;padding:9px 15px;cursor:pointer}
+.horizon-modes button[aria-pressed="true"]{background:var(--horizon-gold);color:#28211a}
+.horizon-modes button:focus,.horizon-clock-return:focus{outline:2px solid var(--horizon-gold);outline-offset:2px}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.horizon-backdrop {
+  display:block!important;grid-column:1/-1!important;grid-row:2!important;position:relative;z-index:0;
+  border-radius:27px;overflow:hidden;background:#26394d;pointer-events:none;min-height:0;
+}
+.horizon-sky{position:absolute;width:100%;height:100%;inset:0;display:block}
+.horizon-backdrop:after{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(90deg,rgba(10,16,28,.83),rgba(10,16,28,.42) 52%,rgba(8,17,28,.08) 80%),linear-gradient(0deg,#0c1c2d,transparent 62%)}
+body.atmosphere-time-dawn .horizon-backdrop:after{background:linear-gradient(90deg,rgba(10,16,28,.82),rgba(10,16,28,.30) 60%,rgba(115,70,20,.05)),linear-gradient(0deg,#14263a,transparent 64%)}
+body.atmosphere-time-night .horizon-backdrop:after,body.weather-night .horizon-backdrop:after{background:linear-gradient(90deg,rgba(7,12,25,.91),rgba(11,20,46,.58)),linear-gradient(0deg,#111a2e,transparent 64%)}
+body.weather-fog .horizon-backdrop:after,body.weather-clouds .horizon-backdrop:after,body.weather-rain .horizon-backdrop:after{background:linear-gradient(90deg,rgba(10,16,28,.86),rgba(42,57,79,.43)),linear-gradient(0deg,#102338,transparent 64%)}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card {
+  position:relative!important;box-sizing:border-box!important;min-width:0!important;min-height:0!important;
+  width:auto!important;height:100%!important;max-width:none!important;max-height:none!important;
+  margin:0!important;overflow:hidden!important;padding:clamp(12px,1.25vw,26px)!important;
+  background:var(--horizon-dock)!important;border:1px solid var(--horizon-line)!important;
+  border-radius:var(--horizon-radius)!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;z-index:1;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#card-clock,
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#weatherCard {
+  background:transparent!important;border-color:transparent!important;color:var(--horizon-hero-text)!important;
+  border-radius:25px!important;overflow:hidden!important;
+  --text-main:var(--horizon-hero-text);--text-muted:#c8d0dd;--accent:#ffc477;--chip-bg:rgba(255,255,255,.08);
+  box-shadow:none!important;filter:none!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#card-clock {
+  grid-column:1/span 7!important;grid-row:2!important;display:flex!important;flex-direction:column!important;
+  justify-content:center!important;align-items:flex-start!important;text-align:left!important;
+  gap:clamp(7px,1.1vh,20px)!important;padding:clamp(18px,2.5vw,60px)!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #card-clock .clock-heading {
+  display:flex!important;align-items:center!important;justify-content:space-between!important;order:0!important;
+  width:100%!important;margin:0!important;min-height:0!important;flex:0 0 auto!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #card-clock .section-label {
+  font-size:clamp(10px,.8vw,16px)!important;color:#ffc477!important;letter-spacing:.18em!important;
+  line-height:1.1!important;text-align:left!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #card-clock .section-label:before {
+  content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ffc477;margin-right:8px;vertical-align:middle;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #card-clock .time-block {
+  order:1!important;flex:0 1 auto!important;align-items:flex-start!important;justify-content:flex-start!important;
+  max-width:100%!important;min-width:0!important;margin:0!important;width:100%!important;
+  overflow:visible!important;height:auto!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #card-clock .time-hm {
+  color:var(--horizon-hero-text)!important;font-weight:380!important;font-size:13vw!important;
+  font-size:clamp(70px,min(13vw,26vh),340px)!important;
+  letter-spacing:-.062em!important;line-height:.92!important;white-space:nowrap!important;
+  width:auto!important;min-width:0!important;max-width:100%!important;text-align:left!important;
+  margin:0!important;padding:0!important;flex:0 1 auto!important;text-shadow:none!important;
+  font-feature-settings:"tnum"!important;font-variant-numeric:tabular-nums!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #card-clock .horizon-seconds {
+  display:block!important;flex:0 0 auto!important;font-size:clamp(14px,2vw,32px)!important;
+  color:#dbe2ee!important;font-weight:500!important;padding:4px 0 0 11px!important;line-height:1!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #card-clock .date-line {
+  order:2!important;flex:0 0 auto!important;margin:0!important;text-align:left!important;
+  color:var(--horizon-hero-text)!important;max-width:100%!important;width:100%!important;
+  line-height:1.25!important;font-size:clamp(13px,1.5vw,30px)!important;letter-spacing:-.02em!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #card-clock .clock-progress-wrap {
+  order:3!important;flex:0 0 auto!important;width:80%!important;max-width:460px!important;
+  margin:8px 0 0!important;padding:0!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #card-clock .clock-bar-track {height:3px!important;background:#ffffff2a!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #card-clock .clock-bar-fill {background:#ffc477!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #card-clock .clock-bar-ticks{display:none!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #card-clock .flip-clock,
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #card-clock .split-clock,
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #card-clock .analog-clock{
+  order:1!important;margin:0!important;flex:0 1 auto!important;min-height:0!important;max-height:70%!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #card-clock .flip-clock,
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #card-clock .split-clock{justify-content:flex-start!important;width:100%!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #card-clock .analog-clock{width:45%!important;max-width:30vh!important;align-self:center!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard {
+  grid-column:8/-1!important;grid-row:2!important;display:flex!important;justify-content:center!important;
+  padding:clamp(16px,2vw,46px)!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-weather-shell{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:auto minmax(0,1fr) auto auto!important;grid-template-areas:"head" "hero" "astro" "bottom"!important;
+  grid-gap:8px!important;gap:8px!important;align-content:center!important;justify-items:stretch!important;
+  width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-weather-topline{
+  grid-area:head!important;width:100%!important;display:flex!important;align-items:center!important;justify-content:space-between!important;
+  min-height:0!important;gap:3px!important;white-space:normal!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard #weatherCity,
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard #weatherUpdated{
+  color:#e8e9ee!important;background:none!important;border:0!important;padding:0!important;font-size:clamp(10px,.8vw,16px)!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-weather-hero{
+  grid-area:hero!important;display:flex!important;flex-direction:row-reverse!important;align-items:center!important;justify-content:flex-start!important;
+  min-height:0!important;max-height:none!important;width:100%!important;height:100%!important;min-width:0!important;
+  padding:0!important;margin:0!important;gap:8px!important;overflow:visible!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-weather-reading{
+  min-width:0!important;flex:1 1 auto!important;text-align:right!important;align-items:flex-end!important;
+  display:flex!important;flex-direction:column!important;justify-content:center!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard #weatherTempMain{
+  order:1!important;color:#fff!important;font-size:clamp(34px,min(7vw,13vh),140px)!important;
+  font-weight:380!important;letter-spacing:-.075em!important;line-height:1!important;
+  white-space:nowrap!important;margin:0!important;padding:0!important;text-shadow:none!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard #weatherCondition{
+  order:0!important;font-size:clamp(13px,1.15vw,24px)!important;color:#eceef3!important;
+  line-height:1.2!important;text-align:right!important;white-space:normal!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-weather-feels{
+  order:2!important;color:#dce1eb!important;display:block!important;font-size:clamp(11px,.85vw,17px)!important;
+  white-space:normal!important;line-height:1.15!important;min-height:0!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-weather-art-wrap{
+  flex:0 0 24%!important;width:24%!important;max-width:140px!important;height:auto!important;max-height:100%!important;
+  min-width:0!important;margin:0!important;background:none!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-weather-art-glow {
+  display:none!important;animation:none!important;filter:none!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard #weatherEmoji {width:100%!important;height:auto!important;max-height:15vh!important;line-height:1!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard #weatherEmoji svg {width:100%!important;height:auto!important;max-height:15vh!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-weather-astronomy{
+  grid-area:astro!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:4px!important;grid-gap:4px!important;padding:7px 0 0!important;margin:0!important;border-top:1px solid #ffffff25;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-weather-astronomy>.weather-sun-item,
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-weather-astronomy>.weather-daylight{
+  background:transparent!important;border:0!important;border-radius:0!important;padding:2px!important;color:#eef1f7!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .weather-sun-label,
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard #daylightLabel{font-size:clamp(9px,.6vw,13px)!important;color:#c8d0dd!important;line-height:1.1!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-weather-astronomy strong{font-size:clamp(11px,1vw,19px)!important;color:#f6f5f1!important;white-space:normal!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-weather-bottom{
+  grid-area:bottom!important;width:100%!important;min-height:0!important;display:block!important;margin:0!important;padding:0!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-weather-forecast{min-height:0!important;gap:2px!important;border:0!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-wf-day{
+  background:transparent!important;border:0!important;color:#f4f4f4!important;border-radius:0!important;padding:2px!important;min-height:0!important
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-wf-day span,
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-wf-day strong {color:#e9edf4!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar{grid-column:1/span 4!important;grid-row:3!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#horizonForecast{grid-column:5/span 5!important;grid-row:3!important;display:flex!important;flex-direction:column!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#financeCard,
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#fuelCard{grid-column:10/-1!important;grid-row:3!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode):not(.tv-mode) body .dashboard>#financeCard.market-hidden,
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode):not(.tv-mode) body .dashboard>#fuelCard.market-hidden{display:none!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode).tv-mode body .dashboard>.card-calendar{grid-column:1/span 4!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode).tv-mode body .dashboard>#horizonForecast{grid-column:5/span 3!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode).tv-mode body .dashboard>#financeCard{grid-column:8/span 2!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode).tv-mode body .dashboard>#fuelCard{grid-column:10/-1!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.ticker-card{
+  grid-column:1/-1!important;grid-row:4!important;min-height:0!important;height:100%!important;max-height:none!important;
+  background:transparent!important;border:0!important;border-radius:0!important;margin:0!important;padding:0!important;overflow:hidden!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard .card-calendar .day-cell.today{
+  background:var(--horizon-gold)!important;color:#241a13!important;border-radius:7px!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard .card-calendar .day-cell.today *{color:#241a13!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard .card-calendar .holiday-next{background:transparent!important;border-color:var(--horizon-line)!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard .card-calendar .week-grid {min-height:0!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard #financeCard .rates-grid {display:flex!important;flex-direction:column!important;justify-content:space-evenly!important;min-height:0!important;height:100%!important;gap:6px!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard #financeCard .rates-grid>div{width:100%!important;min-width:0!important;flex:1 1 auto!important;display:flex!important;flex-direction:column!important;justify-content:center!important;border-bottom:1px solid var(--horizon-line)!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard #financeCard .rates-grid>div:last-child{border:0!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard #financeCard .rate-main{font-size:clamp(17px,2.2vw,42px)!important;font-weight:650!important;letter-spacing:-.05em!important;white-space:nowrap!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard #financeCard .rate-value-row{display:flex!important;flex-wrap:wrap!important;min-width:0!important;align-items:center!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard #financeCard .sub-line{font-size:clamp(9px,.7vw,13px)!important;line-height:1.15!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard #fuelCard{padding:clamp(9px,.9vw,22px)!important}
+.horizon-graph-head,.horizon-graph-summary{display:flex;align-items:baseline;justify-content:space-between;min-width:0}
+.horizon-graph-head strong{font-size:clamp(13px,1.2vw,24px);font-weight:650;line-height:1.15}
+.horizon-graph-head span,.horizon-graph-summary span{font-size:clamp(9px,.65vw,13px);color:var(--horizon-muted);text-align:right;margin-left:8px}
+.horizon-graph-summary{margin-top:9px}
+.horizon-graph-summary strong{font-size:clamp(18px,2vw,36px);font-weight:500;letter-spacing:-.055em;white-space:nowrap}
+.horizon-chart{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:stretch;margin-top:5px;color:var(--horizon-gold)}
+.horizon-chart svg{width:100%;height:100%;min-height:0;overflow:visible}
+.horizon-chart-labels{display:flex;justify-content:space-between;color:var(--horizon-muted);font-size:clamp(9px,.75vw,14px);line-height:1.15}
+.horizon-graph-note{font-size:clamp(9px,.7vw,14px);line-height:1.2;color:var(--horizon-muted);border-top:1px solid var(--horizon-line);padding-top:9px;margin-top:7px;flex:0 0 auto}
+html[data-dashboard-layout="horizon"].clock-only-mode body #card-clock .horizon-clock-return{
+  display:block!important;position:absolute!important;right:18px!important;bottom:16px!important;z-index:8!important;
+  font-size:13px!important;background:#15191f!important;color:#f6f5f1!important;border:1px solid #4c5666!important;opacity:.75!important;
+}
+html.clock-only-mode body .horizon-seconds{display:none!important}
+@media(orientation:portrait){
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body{height:auto!important;min-height:100vh!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;padding:12px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard{
+    height:auto!important;min-height:0!important;max-height:none!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;
+    grid-template-rows:auto minmax(220px,auto) minmax(230px,auto) minmax(220px,auto) minmax(220px,auto) minmax(210px,auto) auto!important;gap:10px!important;grid-gap:10px!important;overflow:visible!important
+  }
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.horizon-header{flex-wrap:wrap!important;min-height:80px!important}
+  .horizon-modes{order:3;width:100%;margin-top:8px}.horizon-modes button{flex:1;padding:9px 4px}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.horizon-backdrop{grid-row:2/span 2!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#card-clock{grid-column:1/-1!important;grid-row:2!important;padding:22px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #card-clock .time-hm{font-size:26vw!important;line-height:.95!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #card-clock .date-line{font-size:clamp(16px,2.8vw,25px)!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#weatherCard{grid-column:1/-1!important;grid-row:3!important;padding:16px 22px!important;border-top:1px solid #ffffff24!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard #weatherTempMain{font-size:clamp(48px,13vw,100px)!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar{grid-column:1/-1!important;grid-row:4!important;min-height:270px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#horizonForecast{grid-column:1/-1!important;grid-row:5!important;min-height:220px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#financeCard,
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#fuelCard{grid-column:1/-1!important;grid-row:6!important;min-height:210px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.ticker-card{grid-row:7!important;min-height:40px!important;overflow:visible!important}
+}
+@media(orientation:landscape) and (max-height:600px){
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode){--horizon-gap:7px;--horizon-radius:15px}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body{padding:6px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard{grid-template-rows:28px minmax(0,1.25fr) minmax(0,1fr) 25px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card{padding:7px 9px!important}
+  .horizon-brand img{width:26px;height:26px;margin-right:6px}
+  .horizon-brand strong{font-size:15px}.horizon-brand small{display:none}
+  .horizon-modes button{font-size:10px;padding:5px 11px}.horizon-live{font-size:8px;padding:3px 5px}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#card-clock{padding:8px 12px!important;gap:4px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #card-clock .time-hm{font-size:12vw!important;font-size:clamp(40px,min(12vw,24vh),140px)!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #card-clock .date-line{font-size:clamp(10px,2.8vh,15px)!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #card-clock .clock-progress-wrap{margin:3px 0 0!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#weatherCard{padding:6px 8px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-weather-shell{gap:3px!important;grid-gap:3px!important;grid-template-rows:auto minmax(0,1fr) auto auto!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard #weatherTempMain{font-size:clamp(22px,9vh,60px)!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard #weatherCondition{font-size:clamp(9px,2.8vh,13px)!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-weather-feels{font-size:clamp(8px,2.5vh,12px)!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-weather-astronomy{padding:1px 0!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-wf-day>b{height:19px!important;width:19px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-wf-day>span,html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-wf-day>strong{font-size:9px!important}
+  .horizon-graph-head strong{font-size:11px}.horizon-graph-head span,.horizon-graph-summary span{font-size:8px}
+  .horizon-graph-summary{margin-top:3px}.horizon-graph-summary strong{font-size:17px}
+  .horizon-graph-note{font-size:8px;padding-top:3px;margin-top:3px}.horizon-chart-labels{font-size:8px}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard #financeCard .rate-main{font-size:clamp(15px,2.7vw,24px)!important}
+}
+/* Tiny landscape screens keep all existing core cards while hourly data is one tap away in the weather dialog. */
+@media(orientation:landscape) and (max-height:340px){
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard{grid-template-rows:25px minmax(0,1.15fr) minmax(0,1fr) 22px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#card-clock{grid-column:1/span 6!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#weatherCard{grid-column:7/-1!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#horizonForecast{display:none!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar{grid-column:1/span 6!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#financeCard,
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#fuelCard{grid-column:7/-1!important}
+}
+/* Old WebKit is intentionally not asked to animate or composite the skyline. */
+html[data-dashboard-layout="horizon"].device-tablet body .horizon-sky,
+html[data-dashboard-layout="horizon"].device-tablet body .horizon-backdrop,
+html[data-dashboard-layout="horizon"].device-mobile body .horizon-sky,
+html[data-dashboard-layout="horizon"].device-mobile body .horizon-backdrop{animation:none!important;transition:none!important;filter:none!important}
+@media(prefers-reduced-motion:reduce){.horizon-only,.horizon-only *{animation:none!important;transition:none!important}}
+
+</style>
+
+<style id="horizon-final-clarity-and-legacy">
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-weather-hero{
+  flex-direction:row!important;justify-content:flex-end!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-weather-reading{flex:0 1 auto!important;order:2!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-weather-art-wrap{order:1!important;margin-right:8px!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar{
+  display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:5px!important;grid-gap:5px!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .calendar-head{
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto!important;
+  grid-template-areas:"month add" "week add"!important;align-items:center!important;flex:0 0 auto!important;
+  width:100%!important;min-height:0!important;margin:0!important;gap:2px 5px!important;grid-gap:2px 5px!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .calendar-heading{
+  grid-area:month!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;
+  min-width:0!important;width:auto!important;max-width:100%!important;margin:0!important;gap:4px!important;
+  font-size:clamp(11px,1.3vw,24px)!important;line-height:1.2!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar #calendarMonthLabel{white-space:nowrap!important;flex:0 1 auto!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0!important;max-width:100%!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .calendar-month-nav{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;position:static!important;
+  width:clamp(17px,1.7vw,30px)!important;height:clamp(17px,1.7vw,30px)!important;padding:0!important;margin:0!important;
+  font-size:clamp(12px,1.2vw,18px)!important;line-height:1!important;border-radius:7px!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .calendar-week-number{
+  grid-area:week!important;justify-self:start!important;min-width:0!important;max-width:100%!important;display:block!important;
+  margin:0!important;padding:0!important;font-size:clamp(8px,.7vw,13px)!important;line-height:1.15!important;
+  background:none!important;border:0!important;color:var(--horizon-muted)!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .calendar-add-date{
+  grid-area:add!important;font-size:clamp(9px,.8vw,15px)!important;line-height:1.1!important;min-width:0!important;
+  padding:6px 8px!important;margin:0!important;white-space:nowrap!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .week-grid{
+  display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;flex:1 1 0!important;
+  grid-gap:2px!important;gap:2px!important;margin:0!important;padding:0!important;min-height:0!important;
+  height:auto!important;max-height:none!important;overflow:visible!important;align-items:stretch!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .month-weekday{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  font-size:clamp(8px,.65vw,13px)!important;line-height:1!important;min-height:0!important;padding:0!important;margin:0!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .day-cell{
+  position:relative!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
+  min-height:0!important;height:100%!important;max-height:none!important;min-width:0!important;width:100%!important;
+  margin:0!important;padding:0!important;border-radius:6px!important;overflow:hidden!important;
+  background:transparent!important;border-color:transparent!important;gap:0!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .day-cell.today{background:var(--horizon-gold)!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .day-cell.selected{border-color:var(--horizon-gold)!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .day-num{
+  display:block!important;flex:0 0 auto!important;font-size:clamp(9px,1.7vh,20px)!important;line-height:1!important;
+  min-height:0!important;max-height:none!important;height:auto!important;margin:0!important;padding:0!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .calendar-day-indicators{
+  position:absolute!important;right:3px!important;bottom:2px!important;left:auto!important;top:auto!important;
+  min-height:0!important;height:3px!important;min-width:0!important;width:auto!important;margin:0!important;padding:0!important;gap:1px!important;
+  display:flex!important;align-items:center!important;justify-content:flex-end!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .calendar-day-dot{
+  width:3px!important;height:3px!important;min-width:3px!important;min-height:3px!important;margin:0!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .holiday-next{
+  flex:0 0 auto!important;min-height:0!important;max-height:25%!important;margin:0!important;padding:4px 0 0!important;
+  border:0!important;border-top:1px solid var(--horizon-line)!important;border-radius:0!important;overflow:hidden!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .holiday-list{max-height:40px!important;overflow-y:auto!important;overflow-x:hidden!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .holiday-list-head{font-size:clamp(8px,.7vw,13px)!important;line-height:1!important;margin:0 0 3px!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .holiday-item{min-height:0!important;padding:2px!important}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#financeCard .section-label,
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#fuelCard .section-label{
+  display:block!important;visibility:visible!important;font-size:clamp(10px,.85vw,17px)!important;color:var(--text-main)!important;
+  line-height:1.1!important;margin:0!important;padding:0!important;text-align:left!important;white-space:normal!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card:focus,
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card.tv-card-focused{
+  transform:none!important;outline-offset:1px!important;animation:none!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherLayer .weather-atmosphere,
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherLayer .sun-glow,
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherLayer .moon-glow,
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherLayer .cloud,
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherLayer .fog-bank{display:none!important;animation:none!important;filter:none!important}
+html[data-dashboard-layout="horizon"].device-tablet:not(.clock-only-mode) body #weatherLayer,
+html[data-dashboard-layout="horizon"].device-mobile:not(.clock-only-mode) body #weatherLayer{display:none!important}
+html[data-dashboard-layout="horizon"].device-tablet:not(.clock-only-mode) body #weatherEmoji *,
+html[data-dashboard-layout="horizon"].device-mobile:not(.clock-only-mode) body #weatherEmoji *{filter:none!important}
+@media(orientation:portrait){
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .week-grid{min-height:180px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .holiday-next{max-height:100px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .day-num{font-size:clamp(14px,2.4vw,22px)!important}
+}
+@media(orientation:landscape) and (max-height:600px){
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar{gap:2px!important;grid-gap:2px!important;padding:5px 6px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .calendar-head{grid-gap:1px 4px!important;gap:1px 4px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .calendar-heading{font-size:clamp(10px,1.6vw,17px)!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .calendar-add-date{padding:4px 5px!important;font-size:9px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .week-grid{grid-gap:1px!important;gap:1px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .day-num{font-size:clamp(7px,2.3vh,13px)!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .calendar-day-indicators{height:2px!important;bottom:1px!important;right:2px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .calendar-day-dot{width:2px!important;height:2px!important;min-width:2px!important;min-height:2px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .holiday-list{max-height:18px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .holiday-list-head{font-size:7px!important;margin:0!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-weather-art-wrap{margin-right:3px!important}
+}
+@media(orientation:landscape) and (max-height:340px){
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .holiday-next{max-height:20px!important;padding:1px 0 0!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .holiday-list{max-height:11px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .day-num{font-size:7px!important}
+}
+/* Safari 12 lacks clamp(): explicit fixed viewport-driven fallback, without layout reads or timers. */
+@supports not (font-size:clamp(1px,2vw,3px)){
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body{padding:12px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard{grid-template-rows:38px minmax(0,1.5fr) minmax(0,1fr) 36px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card{padding:13px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #card-clock .time-hm{font-size:13vw!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard #weatherTempMain{font-size:7vw!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .day-num{font-size:13px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .calendar-heading{font-size:16px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .calendar-month-nav{width:20px!important;height:20px!important;font-size:14px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .calendar-add-date{font-size:11px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .calendar-week-number{font-size:10px!important}
+  .horizon-brand strong{font-size:18px}.horizon-modes button{font-size:12px}.horizon-graph-head strong{font-size:15px}.horizon-graph-summary strong{font-size:22px}.horizon-graph-note,.horizon-chart-labels,.horizon-graph-head span,.horizon-graph-summary span{font-size:10px}
+  @media(orientation:portrait){
+    html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard{grid-template-rows:auto minmax(220px,auto) minmax(230px,auto) minmax(270px,auto) minmax(220px,auto) minmax(210px,auto) auto!important}
+    html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #card-clock .time-hm{font-size:25vw!important}
+    html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard #weatherTempMain{font-size:11vw!important}
+  }
+  @media(orientation:landscape) and (max-height:600px){
+    html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body{padding:6px!important}
+    html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard{grid-template-rows:28px minmax(0,1.25fr) minmax(0,1fr) 25px!important}
+    html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card{padding:7px!important}
+    html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .day-num{font-size:8px!important}
+    html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #card-clock .time-hm{font-size:11vw!important}
+  }
+}
+</style>
+<style id="horizon-compact-calendar-authoritative">
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar #calendarWeekNumber{
+  display:block!important;min-height:0!important;height:auto!important;max-height:none!important;
+  padding:0!important;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important;
+  color:var(--horizon-muted)!important;line-height:1.1!important;font-size:10px!important;box-shadow:none!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar #calendarMonthLabel{
+  margin:0!important;padding:0!important;font-size:clamp(12px,1.35vw,24px)!important;line-height:1.15!important;min-width:0!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar #calendarAddDate{
+  min-height:0!important;height:auto!important;max-height:none!important;padding:6px 8px!important;line-height:1.1!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .calendar-head{
+  grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto!important;grid-template-areas:"month add" "week add"!important;
+  justify-items:start!important;justify-content:stretch!important;
+}
+html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .calendar-heading{
+  justify-self:start!important;min-height:0!important;height:auto!important;max-height:none!important;
+}
+@media(orientation:landscape) and (max-height:600px){
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar #calendarMonthLabel{
+    font-size:clamp(10px,1.6vw,15px)!important;line-height:1.05!important;
+  }
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar #calendarWeekNumber{font-size:8px!important;line-height:1!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar #calendarAddDate{font-size:9px!important;padding:3px 5px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .calendar-month-nav{width:16px!important;height:16px!important;font-size:12px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard #weatherEmoji,
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard #weatherEmoji svg{max-height:9vh!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#financeCard .rate-main{font-size:clamp(14px,2vw,23px)!important;line-height:1.05!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#financeCard .rate-caption{font-size:10px!important;line-height:1!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#financeCard .sub-line{font-size:8px!important;line-height:1.05!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#financeCard .rates-grid{gap:2px!important;grid-gap:2px!important}
+}
+@supports not (font-size:clamp(1px,2vw,3px)){
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar #calendarMonthLabel{font-size:16px!important}
+  @media(orientation:landscape) and (max-height:600px){html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar #calendarMonthLabel{font-size:11px!important}}
+}
+</style>
+<style id="clock-ambient-alarm-and-ultracompact-horizon">
+/* Keep the alarm indication at the edge of the full-screen clock rather than hiding its parent. */
+html.clock-only-mode body .dashboard>#card-clock .clock-heading{
+  display:flex!important;position:absolute!important;top:12px!important;right:12px!important;left:auto!important;
+  bottom:auto!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;
+  pointer-events:none!important;z-index:6!important;
+}
+html.clock-only-mode body .dashboard>#card-clock .clock-heading>.section-label{display:none!important}
+html.clock-only-mode body .dashboard>#card-clock .clock-heading #alarmIndicator{
+  position:static!important;transform:none!important;top:auto!important;right:auto!important;
+  font-size:16px!important;line-height:1.1!important;margin:0!important;padding:6px 8px!important;filter:none!important;
+}
+html.clock-only-mode body .dashboard>#card-clock .clock-heading #alarmIndicator[hidden]{display:none!important}
+@media(orientation:landscape) and (max-height:280px){
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode){--horizon-gap:4px}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard{
+    grid-template-rows:0px minmax(0,.92fr) minmax(0,1.25fr) 22px!important;gap:4px!important;grid-gap:4px!important
+  }
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.horizon-header{display:none!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar #holidayNext{max-height:15px!important;padding:0!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar #holidayList{max-height:9px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar #calendarWeekNumber{font-size:7px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar #calendarMonthLabel{font-size:10px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.card-calendar .calendar-month-nav{height:12px!important;width:13px!important;font-size:10px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>#card-clock{gap:2px!important;padding:6px 8px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #card-clock .time-hm{font-size:9.6vw!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #card-clock .horizon-seconds{font-size:9px!important;padding:2px 0 0 4px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #card-clock .clock-heading{display:none!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-weather-shell{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr) auto!important;grid-template-areas:"head head" "hero astro" "bottom bottom"!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard #weatherTempMain{font-size:25px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-weather-astronomy{border-top:0!important;align-self:center!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-wf-day>b{width:13px!important;height:13px!important}
+  html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-wf-day>span,html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body #weatherCard .dh-wf-day>strong{font-size:7px!important}
 }
 </style>

@@ -24,6 +24,7 @@ const server = http.createServer((req,res)=>{
       const context=await browser.newContext({viewport:{width,height},serviceWorkers:"block",userAgent:"Mozilla/5.0 (Linux; Android 14; Google TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"});
       const page=await context.newPage(),errors=[];
       page.on("pageerror",err=>errors.push(err.message));
+      await page.addInitScript(()=>localStorage.setItem("meteoBentoSettings",JSON.stringify({dashboardLayout:"classic"})));
       // Pin a current dated fixture so CI does not depend on whether the
       // generated market file is present, and exercise populated fuel controls.
       const now=new Date().toISOString(),networks=["OKKO","WOG","UPG","SOCAR","KLO","БРСМ","Motto","AMIC","BVS","Укрнафта","Marshal","Avantage"];
@@ -73,7 +74,7 @@ const server = http.createServer((req,res)=>{
         if(active===last)break;
         last=active;
       }
-      for(const id of ["gsFuelStationSearch","gsClockStyle","gsCustomText","weatherModeSelect"])
+      for(const id of ["gsDashboardLayout","gsFuelStationSearch","gsClockStyle","gsCustomText","weatherModeSelect"])
         assert.ok(seen.has(id),"D-pad should reach "+id);
       const scroll=await page.locator("#globalSettings .settings-sheet").evaluate(el=>el.scrollTop);
       assert.ok([...seen].filter(x=>x.startsWith("fuel-network:")).length===12,"all network checkboxes must be reachable");

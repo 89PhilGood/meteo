@@ -1,0 +1,50 @@
+name: Horizon pre-release verification
+
+on:
+  push:
+    branches: ["horizon-staging"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: horizon-verification
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "20"
+      - name: Install pinned dependencies
+        run: npm install --no-save --package-lock=false
+      - name: Install browser engines and system dependencies
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Render brand assets
+        run: node scripts/render-icons.js
+      - name: Static regression checks
+        run: npm test
+      - name: Safari 12 compatibility build
+        run: npm run build:legacy
+      - name: Existing clock styles and clock-only mode
+        run: npm run test:clocks
+      - name: Existing TV D-pad and Back
+        run: npm run test:tv-remote
+      - name: Existing responsive dashboard
+        run: npm run test:layout
+      - name: Horizon live layout, interactions and three engines
+        run: npm run test:horizon
+      - name: Existing cross-browser checks
+        run: npm run test:engines
+      - name: Upload preview and regression screenshots
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: horizon-verification-screenshots
+          path: layout-screenshots/
+          if-no-files-found: ignore

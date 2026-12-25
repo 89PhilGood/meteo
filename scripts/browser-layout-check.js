@@ -104,7 +104,7 @@ function overlap(a, b) {
         await page.addInitScript(view => {
           let saved = {};
           try { saved = JSON.parse(localStorage.getItem("meteoBentoSettings") || "{}"); } catch (_) {}
-          localStorage.setItem("meteoBentoSettings", JSON.stringify({ ...saved, marketView: view }));
+          localStorage.setItem("meteoBentoSettings", JSON.stringify({ ...saved, marketView: view, dashboardLayout: "classic" }));
         }, marketView);
         await page.route("**/*", async route => {
           const url = route.request().url();

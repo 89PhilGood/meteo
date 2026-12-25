@@ -14,7 +14,7 @@ const profiles=[
 {name:"desktop",w:1366,h:768,ua:"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",o:"landscape"}
 ];
 (async()=>{await new Promise(r=>server.listen(0,"127.0.0.1",r));const base="http://127.0.0.1:"+server.address().port+"/",fail=[];let count=0;
-try{for(const e of [{n:"Chromium",t:chromium},{n:"Firefox",t:firefox},{n:"WebKit",t:webkit}]){const b=await e.t.launch({headless:true});try{for(const p of profiles){const c=await b.newContext({viewport:{width:p.w,height:p.h},userAgent:p.ua,serviceWorkers:"block"}),page=await c.newPage(),errs=[];page.on("pageerror",x=>errs.push(x.message));await page.addInitScript(()=>{try{localStorage.setItem("meteoBentoSettings",JSON.stringify({...JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}"),marketView:"rates"}))}catch(_){}});await page.route("**/*",r=>r.request().url().startsWith(base)?r.continue():r.abort());
+try{for(const e of [{n:"Chromium",t:chromium},{n:"Firefox",t:firefox},{n:"WebKit",t:webkit}]){const b=await e.t.launch({headless:true});try{for(const p of profiles){const c=await b.newContext({viewport:{width:p.w,height:p.h},userAgent:p.ua,serviceWorkers:"block"}),page=await c.newPage(),errs=[];page.on("pageerror",x=>errs.push(x.message));await page.addInitScript(()=>{try{localStorage.setItem("meteoBentoSettings",JSON.stringify({...JSON.parse(localStorage.getItem("meteoBentoSettings")||"{}"),marketView:"rates",dashboardLayout:"classic"}))}catch(_){}});await page.route("**/*",r=>r.request().url().startsWith(base)?r.continue():r.abort());
 try{await page.goto(base,{waitUntil:"domcontentloaded",timeout:20000});await page.waitForTimeout(500);
 if(p.name==="iphone-14-portrait"){
  const unnamed=await page.evaluate(()=>{
@@ -124,7 +124,7 @@ try{
  const recoveryContext=await recoveryBrowser.newContext({viewport:{width:1280,height:900},serviceWorkers:"block"});
  await recoveryContext.addInitScript(()=>{
   localStorage.setItem("meteoBentoSettings","{corrupted");
-  localStorage.setItem("meteoBentoSettingsBackup",JSON.stringify({theme:"light",palette:"rose",lang:"en",marketView:"rates"}));
+  localStorage.setItem("meteoBentoSettingsBackup",JSON.stringify({theme:"light",palette:"rose",lang:"en",marketView:"rates",dashboardLayout:"classic"}));
   localStorage.setItem("meteoAlarm","{corrupted");
   localStorage.setItem("meteoAlarmBackup",JSON.stringify({enabled:true,time:"06:42",sound:"gentle"}));
  });

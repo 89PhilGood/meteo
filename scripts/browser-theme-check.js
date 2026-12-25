@@ -298,10 +298,10 @@ async function verifyPaletteReload(browser,base){
    await range.evaluate(el=>{el.value="1.25";el.dispatchEvent(new Event("input",{bubbles:true}));});const big=await themeSnapshot(page);
    if(layout==="horizon"){assert.ok(big.clockFont>=small.clockFont,"scale should not make clock smaller");assert.ok(big.rateFont>=small.rateFont,"scale should not shrink rates");assertTheme(big,device,layout,"dark","emerald",device.name+" maximum scale");}
    await range.evaluate(el=>{el.value="1";el.dispatchEvent(new Event("input",{bubbles:true}));});
-   if(device.kind!=="tv"){await page.locator("#gsMarketView").selectOption("fuel");assert.ok(await page.locator("#fuelCard").isVisible()&&!await page.locator("#financeCard").isVisible());await page.locator("#gsMarketView").selectOption("rates");}
-   await page.locator("#gsLang").selectOption("en");assert.equal(await page.evaluate(()=>document.documentElement.lang),"en");
-   await page.locator("#gsLang").selectOption("ru");assert.equal(await page.evaluate(()=>document.documentElement.lang),"ru");
-   await page.locator("#gsLang").selectOption("uk");
+   if(device.kind!=="tv"){await (await settingsControl(page,"#gsMarketView")).selectOption("fuel");assert.ok(await page.locator("#fuelCard").isVisible()&&!await page.locator("#financeCard").isVisible());await (await settingsControl(page,"#gsMarketView")).selectOption("rates");}
+   await (await settingsControl(page,"#gsLang")).selectOption("en");assert.equal(await page.evaluate(()=>document.documentElement.lang),"en");
+   await (await settingsControl(page,"#gsLang")).selectOption("ru");assert.equal(await page.evaluate(()=>document.documentElement.lang),"ru");
+   await (await settingsControl(page,"#gsLang")).selectOption("uk");
    await page.locator("#closeGlobalSettings").click();
    await page.screenshot({path:path.join(screenshotDir,"theme-"+device.name+"-"+layout+"-forest.png"),fullPage:true});
    assert.equal(errors.length,0,errors.join("\n"));

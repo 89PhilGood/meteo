@@ -13698,6 +13698,15 @@ body.clock-only-mode .card-clock .time-hm {
   }
 }
 </style>
+
+<style id="dailyhub-weather-radius-final-override">
+/* Keep weather-card radius equal to the other dashboard cards after responsive rules. */
+html body #weatherCard,
+html body .dashboard > #weatherCard,
+html body #weatherCard.card {
+  border-radius:18px!important;
+}
+</style>
 </body>
 </html>
 

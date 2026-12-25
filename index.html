@@ -10414,7 +10414,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(draftSound)?6200:
    const row=document.createElement("div");row.className="fuel-favorite-row fuel-favorite-card";
    const info=document.createElement("div");info.className="fuel-favorite-info";
    const name=document.createElement("div");name.className="fuel-favorite-name";name.textContent=st.name||st.network||"АЗС";
-   const meta=document.createElement("div");meta.className="fuel-favorite-meta";meta.textContent=[st.address,quoteLabel(st.quote)].filter(Boolean).join(" · ");meta.title=meta.textContent;
+   const meta=document.createElement("div");meta.className="fuel-favorite-meta";meta.textContent=[quoteLabel(st.quote),st.address].filter(Boolean).join(" · ");meta.title=meta.textContent;
    info.append(name,meta);
    const price=document.createElement("strong");price.className="fuel-favorite-price";price.textContent=st.shownPrice?fmt(st.shownPrice)+" ₴":"—";
    row.append(info,price);box.append(row);
@@ -18426,4 +18426,42 @@ html.tv-mode .dh-hourly-time{font-size:13px}
  html.tv-mode .dh-hourly-date{font-size:14px;line-height:16px}
 }
 @media(max-width:540px){#dhHourlyReady{padding:8px}.dh-hourly-heading strong{font-size:11px}.dh-hourly-chart{min-width:calc(54px * var(--dh-hour-count,12))}.dh-hourly-hint{font-size:9px}}
+</style>
+<style id="dailyhub-fuel-readable-tv">
+/* On narrow TV tiles the previous horizontal label/price row starved long
+   network names of space (even “OKKO” became “O…” at 720p). Use a stacked
+   reading rhythm across TV profiles, keeping the main grid unchanged. */
+html[data-theme][data-dashboard-layout].tv-mode:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-network-card{padding:6px 9px!important;text-align:left}
+html[data-theme][data-dashboard-layout].tv-mode:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-network-row{flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:2px!important;grid-gap:2px!important;min-width:0!important}
+html[data-theme][data-dashboard-layout].tv-mode:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-network-name{flex:0 0 auto!important;width:100%!important;line-height:1.14!important;overflow:visible!important}
+html[data-theme][data-dashboard-layout].tv-mode:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-network-name>span:last-child{display:block!important;width:100%!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:break-word!important;line-height:1.14!important}
+html[data-theme][data-dashboard-layout].tv-mode:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-network-price{line-height:1.06!important;max-width:100%;text-align:left}
+html[data-theme][data-dashboard-layout] body .dashboard>#fuelCard #fuelNetworkList.has-network-prices>.fuel-network-card:only-child{grid-column:1/-1}
+html[data-theme][data-dashboard-layout].tv-mode:not(.clock-only-mode) body .dashboard>#fuelCard #fuelNetworkList>.fuel-network-card:only-child .fuel-network-row{align-items:center!important;text-align:center!important}
+html[data-theme][data-dashboard-layout].tv-mode:not(.clock-only-mode) body .dashboard>#fuelCard #fuelNetworkList>.fuel-network-card:only-child .fuel-network-price{font-size:clamp(24px,2.3vw,74px)!important;text-align:center!important}
+@media(min-height:561px){
+ html[data-theme][data-dashboard-layout].tv-mode:not(.clock-only-mode) body .dashboard>#fuelCard #fuelNetworkList.has-network-prices>.fuel-network-card:last-child:nth-child(odd){grid-column:1/-1}
+}
+@media(max-height:560px){
+ html[data-theme][data-dashboard-layout].tv-mode:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-network-card{padding:3px 5px!important}
+ html[data-theme][data-dashboard-layout].tv-mode:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-network-row{gap:1px!important;grid-gap:1px!important}
+ html[data-theme][data-dashboard-layout].tv-mode:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-network-name>span:last-child{font-size:11px!important}
+ html[data-theme][data-dashboard-layout].tv-mode:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-network-price{font-size:14px!important}
+ html[data-theme][data-dashboard-layout].tv-mode:not(.clock-only-mode) body .dashboard>#fuelCard #fuelNetworkList>.fuel-network-card:only-child .fuel-network-price{font-size:24px!important}
+ html[data-theme][data-dashboard-layout].tv-mode:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-network-meta{margin-top:1px!important;font-size:8px!important}
+ html[data-theme][data-dashboard-layout].tv-mode:not(.clock-only-mode) body .dashboard>#fuelCard #fuelNetworkList.has-network-prices.fuel-network-muted{grid-auto-rows:minmax(34px,1fr)!important}
+}
+@media(min-height:561px) and (max-height:799px){
+ html[data-theme][data-dashboard-layout].tv-mode:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-network-card{padding:4px 7px!important}
+ html[data-theme][data-dashboard-layout].tv-mode:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-network-name>span:last-child{font-size:14px!important}
+ html[data-theme][data-dashboard-layout].tv-mode:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-network-price{font-size:21px!important}
+}
+@media(min-width:1700px) and (min-height:800px){
+ html[data-theme][data-dashboard-layout].tv-mode:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-network-card{padding:9px 13px!important}
+ html[data-theme][data-dashboard-layout].tv-mode:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-network-row{gap:4px!important;grid-gap:4px!important}
+}
+@media(min-width:2560px){
+ html[data-theme][data-dashboard-layout].tv-mode:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-network-card{padding:16px 22px!important}
+ html[data-theme][data-dashboard-layout].tv-mode:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-network-row{gap:7px!important;grid-gap:7px!important}
+}
 </style>

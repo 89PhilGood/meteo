@@ -373,6 +373,35 @@ async function verifyFavoriteFuelRows(browser,base){
   }finally{await context.close()}
  }
 }
+async function verifyFuelTypography(browser,base){
+ const names=["KLO","БРСМ-Нафта","OKKO","WOG","УКРНАФТА","UPG"],today=new Date(),date=today.toISOString().slice(0,10),previous=new Date(today.getTime()-86400000).toISOString().slice(0,10);
+ const tvProfiles=["android-tv-compact-540p","android-tv-720p","android-tv-full-hd","android-tv-4k"];
+ const all=tvProfiles.flatMap(name=>["classic","horizon"].flatMap(layout=>[
+   {name,layout,theme:"dark",font:"Verdana, sans-serif",scale:1.25,count:6},
+   {name,layout,theme:"light",font:"Georgia, serif",scale:.85,count:6},
+ ]));
+ for(const name of tvProfiles.slice(0,2))for(const layout of ["classic","horizon"])all.push({name,layout,theme:"dark",font:"Verdana, sans-serif",scale:1.25,count:3,favorites:true});
+ for(const name of ["android-tv-720p","ipad-mini-2-landscape-ios12","iphone-14-landscape","iphone-17-pro-max-portrait","desktop-win-browser-1916x919"])all.push({name,layout:"horizon",theme:"dark",font:"system",scale:1,count:1});
+ for(const test of all){
+  const d=devices.find(x=>x.name===test.name),ctx=await browser.newContext({viewport:{width:d.width,height:d.height},userAgent:d.ua,serviceWorkers:"block",reducedMotion:"reduce"}),page=await ctx.newPage(),tag=test.name+"/"+test.layout+"/"+test.theme+"/"+test.count;
+  try{await setup(page,base);
+    await page.route(base+"fuel-prices.json*",r=>r.fulfill({status:200,json:{updated_utc:today.toISOString(),prices:names.map((network,i)=>({network,fuel:"a95",avg_uah:70+i,date:i===0?date:previous}))}}));
+    await page.addInitScript(({test,names})=>{localStorage.setItem("meteoBentoSettings",JSON.stringify({dashboardLayout:test.layout,marketView:"fuel",font:test.font,theme:test.theme,scale:test.scale,lang:"uk",news:false,facts:false,fuelNetworks:test.count===1?["БРСМ-Нафта"]:names}));if(test.favorites)localStorage.setItem("meteoFuelFavoriteStations",JSON.stringify([{id:"fixture-1",name:"Тестова АЗС",network:"KLO",address:"Приклад адреси",lat:50.45,lon:30.52}]))},{test,names});
+    await page.goto(base+(d.query||""),{waitUntil:"load"});await page.waitForFunction(n=>document.querySelectorAll("#fuelNetworkList .fuel-network-card").length===n,test.count);
+    const x=await page.evaluate(()=>{
+      const net=document.getElementById("fuelNetworkList"),rangeRect=e=>{const q=document.createRange();q.selectNodeContents(e);return Array.from(q.getClientRects()).map(b=>({left:b.left,right:b.right,top:b.top,bottom:b.bottom}))},rect=e=>{const b=e.getBoundingClientRect();return{left:b.left,right:b.right,top:b.top,bottom:b.bottom,width:b.width,height:b.height}},contains=(a,b)=>a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1;
+      const favorite=document.querySelector("#fuelFavoriteList .fuel-favorite-meta"),prefix="Середня ціна мережі",favoritePrefixFit=(()=>{if(!favorite)return true;const q=document.createRange();q.setStart(favorite.firstChild,0);q.setEnd(favorite.firstChild,Math.min(prefix.length,favorite.textContent.length));const b=q.getBoundingClientRect(),r=favorite.getBoundingClientRect();return favorite.textContent.startsWith(prefix)&&b.right<=r.right+1&&b.left>=r.left-1})();
+      return {favoritePrefixFit,grid:rect(net),overflow:net.scrollHeight>net.clientHeight+2,rows:Array.from(net.querySelectorAll(".fuel-network-card")).map(c=>{const box=rect(c),label=c.querySelector(".fuel-network-name>span"),price=c.querySelector(".fuel-network-price"),meta=c.querySelector(".fuel-network-meta"),l=rangeRect(label),p=rangeRect(price),m=meta.hidden?[]:rangeRect(meta),fit=[...l,...p,...m].every(r=>contains(r,box));return{name:label.textContent,fit,box,labels:l,price:p,meta:m,overflow:label.scrollWidth>label.clientWidth+1,priceSize:parseFloat(getComputedStyle(price).fontSize),labelSize:parseFloat(getComputedStyle(label).fontSize)}})};
+    });
+    assert.ok(x.rows.every(row=>row.fit&&!row.overflow),tag+" full network name, price and dated quote fit the card "+JSON.stringify(x));
+    assert.ok(x.rows.every(row=>row.labels.every(l=>row.price.every(p=>Math.min(l.right,p.right)<=Math.max(l.left,p.left)+1||Math.min(l.bottom,p.bottom)<=Math.max(l.top,p.top)+1))),tag+" names and prices do not overlap");
+    if(test.count===1)assert.ok(x.rows[0].box.width>x.grid.width-5,tag+" single chosen network spans the whole available width");
+    assert.ok(!x.overflow,tag+" all presented network rows remain visible");if(test.favorites)assert.ok(x.favoritePrefixFit,tag+" average-price source shown before address, without truncation");
+    if(test.name==="android-tv-720p"&&test.layout==="horizon"&&test.theme==="dark")await page.screenshot({path:path.join(screenshotDir,"fuel-readable-"+test.count+".png")});
+    console.log("PASS full fuel network label/price/date typography",tag);
+  }finally{await ctx.close()}
+ }
+}
 async function verifyClockSession(browser,base){
  for(const name of ["ipad-mini-2-landscape-ios12","iphone-17-pro-max-portrait","android-tv-720p"])for(const layout of ["horizon","classic"]){
   const d=devices.find(x=>x.name===name),touch=d.kind==="tablet"||d.kind==="phone",context=await browser.newContext({viewport:{width:d.width,height:d.height},userAgent:d.ua,hasTouch:touch,isMobile:touch,serviceWorkers:"block",reducedMotion:"reduce"}),page=await context.newPage();
@@ -613,6 +642,7 @@ async function verifyLegacyLongRun(browser,base){
  await verifySettingsCategories(browser,base);
  await verifyDevicePreferenceTransfer(browser,base);
  await verifyFavoriteFuelRows(browser,base);
+ await verifyFuelTypography(browser,base);
  await verifyAlertFreshness(browser,base);
  // Verify actual engines on the two legacy-device layouts. Browser identity is a profile, not a physical iPad.
  if(!process.env.HORIZON_SKIP_OTHER_ENGINES)for(const [name,engine] of [["Firefox",firefox],["WebKit",webkit]]){

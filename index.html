@@ -7178,6 +7178,7 @@ html body #weatherCard .dh-weather-feels {
       <button type="button" class="mini-btn" id="toggleOledBtn">OLED Shift: активний</button>
     </div>
   </div>
+  <p class="settings-note" id="gsKyivSceneNote">Види Києва — згенеровані ілюстрації, підібрані за сезоном, часом і погодою. Це не зображення з вебкамери.</p>
 
      </div>
     </section>
@@ -7567,7 +7568,7 @@ html body #weatherCard .dh-weather-feels {
         summer:{day:"summer-day",night:"summer-night"},
         autumn:{day:"autumn-day",night:"autumn-night"}
       });
-      let kyivPhotoLayer=null,kyivPhotoImage=null,kyivPhotoCaption=null,kyivPhotoRequest="",kyivPhotoFailedRequest="",kyivPhotoLocation=null;
+      let kyivPhotoLayer=null,kyivPhotoImage=null,kyivPhotoRequest="",kyivPhotoFailedRequest="",kyivPhotoLocation=null;
       function isKyivWeatherCity(location){
         const name=String(location&&location.name||"").trim().toLocaleLowerCase("uk");
         const country=String(location&&location.country||"").trim().toLocaleLowerCase("uk");
@@ -7592,7 +7593,14 @@ html body #weatherCard .dh-weather-feels {
         }
         return pick(day===1?set.day:set.night);
       }
+      function setKyivPhotoDescription(active){
+        const weatherCard=document.getElementById("weatherCard");
+        if(!weatherCard)return;
+        if(active)weatherCard.setAttribute("aria-describedby","gsKyivSceneNote");
+        else if(weatherCard.getAttribute("aria-describedby")==="gsKyivSceneNote")weatherCard.removeAttribute("aria-describedby");
+      }
       function clearKyivPhoto(){
+        setKyivPhotoDescription(false);
         if(!kyivPhotoLayer)return;
         const backdrop=kyivPhotoLayer.parentElement;
         if(backdrop){backdrop.classList.remove("kyiv-photo-active");backdrop.removeAttribute("data-kyiv-scene");backdrop.removeAttribute("data-kyiv-weather")}
@@ -7618,24 +7626,21 @@ html body #weatherCard .dh-weather-feels {
         if(!kyivPhotoLayer){
           kyivPhotoLayer=document.createElement("div");kyivPhotoLayer.className="kyiv-photo-layer";kyivPhotoLayer.setAttribute("aria-hidden","true");
           kyivPhotoImage=document.createElement("img");kyivPhotoImage.id="kyivSceneImage";kyivPhotoImage.alt="";kyivPhotoImage.setAttribute("decoding","async");
-          kyivPhotoCaption=document.createElement("span");kyivPhotoCaption.className="kyiv-photo-caption";
-          kyivPhotoLayer.appendChild(kyivPhotoImage);kyivPhotoLayer.appendChild(kyivPhotoCaption);backdrop.insertBefore(kyivPhotoLayer,backdrop.firstChild);
+          kyivPhotoLayer.appendChild(kyivPhotoImage);backdrop.insertBefore(kyivPhotoLayer,backdrop.firstChild);
         }
-        const label=getLang()==="en"?"Illustration":getLang()==="ru"?"Иллюстрация":"Ілюстрація";
-        if(kyivPhotoCaption.textContent!==label)kyivPhotoCaption.textContent=label;
         // A missing image falls back without retrying at every weather tick.
         // A scene switch or network reconnect may present it again.
         if(request===kyivPhotoFailedRequest)return;
         kyivPhotoFailedRequest="";
         if(request===kyivPhotoRequest){
-          if(kyivPhotoImage.complete&&kyivPhotoImage.naturalWidth>0){backdrop.classList.add("kyiv-photo-active");backdrop.setAttribute("data-kyiv-scene",scene)}
+          if(kyivPhotoImage.complete&&kyivPhotoImage.naturalWidth>0){backdrop.classList.add("kyiv-photo-active");backdrop.setAttribute("data-kyiv-scene",scene);setKyivPhotoDescription(true)}
           return;
         }
-        backdrop.classList.remove("kyiv-photo-active");backdrop.removeAttribute("data-kyiv-scene");
+        backdrop.classList.remove("kyiv-photo-active");backdrop.removeAttribute("data-kyiv-scene");setKyivPhotoDescription(false);
         kyivPhotoRequest=request;
         kyivPhotoImage.onload=()=>{
           if(kyivPhotoRequest!==request||kyivPhotoImage.getAttribute("src")!==request||!kyivPhotoImage.naturalWidth||document.hidden)return;
-          backdrop.classList.add("kyiv-photo-active");backdrop.setAttribute("data-kyiv-scene",scene);
+          backdrop.classList.add("kyiv-photo-active");backdrop.setAttribute("data-kyiv-scene",scene);setKyivPhotoDescription(true);
         };
         kyivPhotoImage.onerror=()=>{if(kyivPhotoRequest===request){clearKyivPhoto();kyivPhotoFailedRequest=request;}};
         kyivPhotoImage.src=request;
@@ -9069,6 +9074,7 @@ html body #weatherCard .dh-weather-feels {
     if(opt.parentElement.id==="weatherModeSelect") opt.textContent=en?(v==="none"?"Off":"Automatic"):ru?(v==="none"?"Выключено":"Авто по погоде"):(v==="none"?"Вимкнено":"Авто за погодою");
   });
   $("weatherModeSelect").setAttribute("aria-label",en?"Weather animation":ru?"Анимация погоды":"Анімація погоди");
+  $("gsKyivSceneNote").textContent=en?"Kyiv cityscapes are generated illustrations selected by season, time and weather, not live webcam images.":ru?"Виды Киева — сгенерированные иллюстрации, подобранные по сезону, времени и погоде. Это не изображение с веб-камеры.":"Види Києва — згенеровані ілюстрації, підібрані за сезоном, часом і погодою. Це не зображення з вебкамери.";
   $("globalSettingsBtn").title=en?"Settings":ru?"Настройки":"Налаштування";
   $("globalSettingsBtn").setAttribute("aria-label",en?"Settings":ru?"Настройки":"Налаштування");
   $("refreshNowBtn").title=en?"Refresh now":ru?"Обновить сейчас":"Оновити зараз";
@@ -18292,15 +18298,11 @@ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body:not(.has-custom
 .horizon-backdrop[data-kyiv-weather="rain"] .kyiv-photo-layer:after{background:linear-gradient(180deg,rgba(40,62,88,.30),rgba(59,77,98,.12))}
 .horizon-backdrop[data-kyiv-weather="storm"] .kyiv-photo-layer:after{background:linear-gradient(180deg,rgba(20,31,49,.46),rgba(34,48,68,.23))}
 .horizon-backdrop[data-kyiv-weather="clouds"] .kyiv-photo-layer:after{background:rgba(94,107,123,.17)}
-.kyiv-photo-caption{position:absolute;top:7px;left:47%;transform:translateX(-50%);z-index:2;white-space:nowrap;font-size:10px;line-height:1.25;color:#f3f6f8;background:rgba(8,15,23,.64);padding:3px 6px;border-radius:5px}
 html[data-dashboard-layout="horizon"][data-hero-tone="dark"]:not(.clock-only-mode) body:not(.has-custom-photo):not(.has-custom-color) .horizon-backdrop.kyiv-photo-active:after{
  background:linear-gradient(90deg,rgba(7,15,26,.72),rgba(7,15,26,.54) 30%,rgba(9,19,28,.07) 58%,rgba(7,15,26,.46) 100%),linear-gradient(180deg,rgba(8,17,27,.12) 0%,transparent 64%,var(--hz-surface-mid) 100%)!important;
 }
 html[data-dashboard-layout="horizon"][data-hero-tone="light"]:not(.clock-only-mode) body:not(.has-custom-photo):not(.has-custom-color) .horizon-backdrop.kyiv-photo-active:after{
  background:linear-gradient(90deg,rgba(248,250,253,.85),rgba(248,250,253,.70) 30%,rgba(248,250,253,.22) 57%,rgba(248,250,253,.73) 100%),linear-gradient(180deg,rgba(250,251,253,.15),transparent 57%,var(--hz-surface-mid))!important;
 }
-@media(orientation:portrait){.kyiv-photo-layer #kyivSceneImage{object-position:70% 50%}.kyiv-photo-caption{left:auto;right:8px;transform:none}}
-@media(orientation:landscape) and (max-height:600px){.kyiv-photo-caption{font-size:8px;top:3px;padding:2px 4px}}
-@media(min-width:1200px) and (min-height:650px){html.tv-mode .kyiv-photo-caption{font-size:14px;top:9px;padding:4px 8px}}
-@media(min-width:2560px){html.tv-mode .kyiv-photo-caption{font-size:20px;top:14px;padding:5px 10px}}
+@media(orientation:portrait){.kyiv-photo-layer #kyivSceneImage{object-position:70% 50%}}
 </style>

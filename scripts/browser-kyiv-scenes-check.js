@@ -46,10 +46,8 @@ async function checkForecast(page) {
    const host=document.getElementById("dhWeatherForecast"), bounds=host.getBoundingClientRect(),items=Array.from(host.querySelectorAll(".dh-wf-day")), boxes=items.map(e=>e.getBoundingClientRect());
    const visible=boxes.every((b,i)=>b.width>8&&b.height>8&&b.left>=bounds.left-2&&b.right<=bounds.right+2&&b.top>=bounds.top-2&&b.bottom<=bounds.bottom+2&&(i===0||b.left>=boxes[i-1].right-2));
    const solar=["sunriseText","sunsetText"].map(id=>{const e=document.getElementById(id),b=e.getBoundingClientRect();return {text:e.textContent,w:b.width,h:b.height}});
-   const cap=document.querySelector(".kyiv-photo-caption"),c=cap&&cap.getBoundingClientRect(),overlap=b=>!!c&&Math.min(c.right,b.right)-Math.max(c.left,b.left)>1&&Math.min(c.bottom,b.bottom)-Math.max(c.top,b.top)>1;
-   const captionOverlap=["clockHM","dateText","weatherCity","weatherUpdated","weatherTempMain","weatherCondition"].filter(id=>{const e=document.getElementById(id);return e&&e.getClientRects().length&&overlap(e.getBoundingClientRect())});
-   return {visible,solar,captionOverlap};
- });assert.ok(f.visible,"Five forecast cells must be visible and nonoverlapping");assert.equal(f.solar[0].text,"07:45");assert.equal(f.solar[1].text,"15:55");assert.ok(f.solar.every(e=>e.w>0&&e.h>0),"Solar labels must be visible");assert.deepEqual(f.captionOverlap,[],"Illustration label must not overlap live text");
+   return {visible,solar,badgeCount:document.querySelectorAll(".kyiv-photo-caption").length};
+ });assert.ok(f.visible,"Five forecast cells must be visible and nonoverlapping");assert.equal(f.solar[0].text,"07:45");assert.equal(f.solar[1].text,"15:55");assert.ok(f.solar.every(e=>e.w>0&&e.h>0),"Solar labels must be visible");assert.equal(f.badgeCount,0,"No visible illustration badge on dashboard");
 }
 async function init(browser,d,base,c,opts={}){
  const ctx=await browser.newContext({viewport:{width:d.width,height:d.height},deviceScaleFactor:1,userAgent:d.ua,hasTouch:!!d.touch,isMobile:!!d.touch,serviceWorkers:opts.sw?"allow":"block",reducedMotion:opts.normalMotion?"no-preference":"reduce"});
@@ -73,10 +71,10 @@ async function init(browser,d,base,c,opts={}){
 }
 async function expectScene(page,scene,size){
  await page.waitForFunction(scene=>document.querySelector(".horizon-backdrop").getAttribute("data-kyiv-scene")===scene,scene,{timeout:15000});
- const s=await page.evaluate(()=>{const img=document.getElementById("kyivSceneImage"),box=img.getBoundingClientRect(),backdrop=img.closest(".horizon-backdrop").getBoundingClientRect(),cs=getComputedStyle(img);return{src:img.getAttribute("src"),width:img.naturalWidth,complete:img.complete,count:document.querySelectorAll(".kyiv-photo-layer img").length,profile:document.documentElement.dataset.performanceProfile,caption:img.parentElement.querySelector(".kyiv-photo-caption").textContent,animation:cs.animationName,transition:cs.transitionDuration,geometry:box.width>0&&box.height>0&&box.left>=backdrop.left-1&&box.right<=backdrop.right+1&&box.bottom<=backdrop.bottom+1}});
- assert.equal(s.src,"assets/kyiv-scenes/"+scene+"-"+size+".jpg");assert.ok(s.complete&&s.geometry);assert.equal(s.count,1);assert.equal(s.width,size==="compact"?1024:1600);assert.equal(s.animation,"none");assert.equal(s.transition,"0s");assert.ok(s.caption.includes("Ілюстрація"));return s;
+ const s=await page.evaluate(()=>{const img=document.getElementById("kyivSceneImage"),box=img.getBoundingClientRect(),backdrop=img.closest(".horizon-backdrop").getBoundingClientRect(),cs=getComputedStyle(img);return{src:img.getAttribute("src"),width:img.naturalWidth,complete:img.complete,count:document.querySelectorAll(".kyiv-photo-layer img").length,profile:document.documentElement.dataset.performanceProfile,description:document.getElementById("weatherCard").getAttribute("aria-describedby"),badgeCount:document.querySelectorAll(".kyiv-photo-caption").length,disclosure:document.getElementById("gsKyivSceneNote").textContent,animation:cs.animationName,transition:cs.transitionDuration,geometry:box.width>0&&box.height>0&&box.left>=backdrop.left-1&&box.right<=backdrop.right+1&&box.bottom<=backdrop.bottom+1}});
+ assert.equal(s.src,"assets/kyiv-scenes/"+scene+"-"+size+".jpg");assert.ok(s.complete&&s.geometry);assert.equal(s.count,1);assert.equal(s.width,size==="compact"?1024:1600);assert.equal(s.animation,"none");assert.equal(s.transition,"0s");assert.equal(s.badgeCount,0);assert.equal(s.description,"gsKyivSceneNote");assert.ok(s.disclosure.includes("згенеровані ілюстрації"));return s;
 }
-async function noScene(page){await page.waitForFunction(()=>!document.querySelector(".horizon-backdrop").classList.contains("kyiv-photo-active"),null,{timeout:15000});assert.equal(await page.locator(".kyiv-photo-layer img[src]").count(),0);}
+async function noScene(page){await page.waitForFunction(()=>!document.querySelector(".horizon-backdrop").classList.contains("kyiv-photo-active"),null,{timeout:15000});assert.equal(await page.locator(".kyiv-photo-layer img[src]").count(),0);assert.notEqual(await page.locator("#weatherCard").getAttribute("aria-describedby"),"gsKyivSceneNote");}
 async function openSetting(page,selector){await page.locator("#globalSettingsBtn").click({force:true});return await settingsControl(page,selector)}
 async function closeSetting(page){await page.locator("#closeGlobalSettings").click()}
 (async()=>{
@@ -90,7 +88,7 @@ async function closeSetting(page){await page.locator("#closeGlobalSettings").cli
    try{await expectScene(page,c[3],d.width<=1200?"compact":"wide");assert.equal(state.images.length,1);await checkForecast(page);await page.screenshot({path:path.join(shots,d.name+"-"+theme+".png")});}
    finally{await ctx.close()}
   }
-  console.log("PASS desktop/laptop, iPhone14/17 both orientations, iPad portrait, TV 720p/4K, dark/light, static one asset and no caption overlap.");
+  console.log("PASS desktop/laptop, iPhone14/17 both orientations, iPad portrait, TV 720p/4K, dark/light, static one asset and no visible illustration badge.");
   const c=cases[1],{ctx,page,state}=await init(browser,legacy,base,c,{normalMotion:true});
   try{
    await expectScene(page,c[3],"compact");
@@ -111,6 +109,19 @@ async function closeSetting(page){await page.locator("#closeGlobalSettings").cli
    // Explicit animation Off must still select the actual scene.
    const weather=await openSetting(page,"#weatherModeSelect");await weather.selectOption("none");await closeSetting(page);await expectScene(page,c[3],"compact");
    assert.ok(await page.evaluate(()=>document.body.classList.contains("weather-effects-off")));
+   // The disclosure belongs only in settings, with an accessible reference
+   // on the active weather card (not a visible main-screen badge).
+   assert.equal(await page.locator("#gsKyivSceneNote").isVisible(),false);
+   await openSetting(page,"#weatherModeSelect");
+   assert.ok(await page.locator("#gsKyivSceneNote").isVisible());
+   assert.match(await page.locator("#gsKyivSceneNote").innerText(),/згенеровані ілюстрації.*не зображення з вебкамери/);
+   for(const [lang,pattern] of [["en",/generated illustrations.*not live webcam images/],["ru",/сгенерированные иллюстрации.*не изображение с веб-камеры/],["uk",/згенеровані ілюстрації.*не зображення з вебкамери/]]){
+     await (await settingsControl(page,"#gsLang")).selectOption(lang);
+     await settingsControl(page,"#weatherModeSelect");
+     assert.match(await page.locator("#gsKyivSceneNote").innerText(),pattern);
+   }
+   await closeSetting(page);await expectScene(page,c[3],"compact");
+   console.log("PASS no main-screen badge; localized weather settings disclosure and accessible active scene description.");
    // Custom photo wins, then reset restores the configured-city scene.
    const file=await openSetting(page,"#gsCustomBgFile");
    await file.setInputFiles({name:"tiny.png",mimeType:"image/png",buffer:Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aK1sAAAAASUVORK5CYII=","base64")});

@@ -40,6 +40,7 @@ const server = http.createServer((req,res)=>{
       await page.waitForFunction(()=>document.querySelectorAll("#gsFuelNetworks input").length===12);
       const focus=()=>page.evaluate(()=>{
         const el=document.activeElement;
+        if(el.dataset.settingsCategory)return "category:"+el.dataset.settingsCategory;
         if(el.id)return el.id;
         if(el.classList.contains("card-calendar"))return "card-calendar";
         if(el.closest("#gsFuelNetworks"))return "fuel-network:"+el.value;
@@ -66,21 +67,32 @@ const server = http.createServer((req,res)=>{
       assert.equal(await focus(),"gsLang");
       await press("Enter");await press("Enter");await press("ArrowDown");
       assert.notEqual(await focus(),"gsLang","same select option cannot trap focus");
-      const seen=new Set([await focus()]);
-      let last="";
-      for(let i=0;i<100;i++){
-        await press("ArrowDown");
-        const active=await focus();seen.add(active);
-        if(active===last)break;
-        last=active;
+      const seen=new Set([await focus()]);let scroll=0,last="",overflowSeen=false;
+      // Navigate sidebar via real keys, enter each category, and expand the two
+      // fuel disclosures + appearance advanced controls on demand.
+      await press("ArrowLeft");assert.equal(await focus(),"category:panel");
+      for(const category of ["panel","appearance","fuel","calendar","alert","news","weather"]){
+        assert.equal(await focus(),"category:"+category);await press("Enter");await press("ArrowRight");
+        last="";
+        for(let i=0;i<100;i++){
+          const active=await focus();seen.add(active);
+          if(["gsFuelNetworksToggle","gsFuelStationsTitle","gsAppearanceAdvancedToggle","gsScreenModesToggle"].includes(active)){
+            const expanded=await page.locator("#"+active).getAttribute("aria-expanded");if(expanded==="false")await press("Enter");
+          }
+          const scrollInfo=await page.locator("#globalSettings .settings-sheet").evaluate(el=>({top:el.scrollTop,overflow:el.scrollHeight>el.clientHeight+2}));scroll=Math.max(scroll,scrollInfo.top);overflowSeen=overflowSeen||scrollInfo.overflow;
+          if(active===last)break;
+          last=active;const visibleFocus=await page.evaluate(()=>{const s=document.querySelector("#globalSettings .settings-sheet").getBoundingClientRect(),e=document.activeElement.getBoundingClientRect();return e.bottom<=s.bottom+2&&e.top>=s.top-2&&e.left>=s.left-2&&e.right<=s.right+2});assert.ok(visibleFocus,"focused control should scroll into view: "+active);await press("ArrowDown");
+        }
+        // Left returns to the active sidebar item; if the bottom control is a
+        // text field, Up traverses back until the active sidebar is focused.
+        await press("ArrowLeft");for(let i=0;i<100&&await focus()!=="category:"+category;i++)await press("ArrowUp");
+        assert.equal(await focus(),"category:"+category);
+        if(category!=="weather")await press("ArrowDown");
       }
-      for(const id of ["gsDashboardLayout","gsFuelStationSearch","gsClockStyle","gsCustomText","weatherModeSelect"])
+      for(const id of ["gsDashboardLayout","gsFuelStationSearch","gsClockStyle","gsCustomText","weatherModeSelect","horizonFullClock"])
         assert.ok(seen.has(id),"D-pad should reach "+id);
-      const scroll=await page.locator("#globalSettings .settings-sheet").evaluate(el=>el.scrollTop);
       assert.ok([...seen].filter(x=>x.startsWith("fuel-network:")).length===12,"all network checkboxes must be reachable");
-      assert.ok(scroll>0,"settings must scroll");
-      await press("ArrowUp");
-      assert.notEqual(await focus(),last,"Up leaves bottom control");
+      if(height<=720&&overflowSeen)assert.ok(scroll>0,"expanded fuel settings must scroll on the small TV viewport");
       assert.equal(await back(),true);
       assert.equal(await open("globalSettings"),false);
       assert.equal(await focus(),"globalSettingsBtn");

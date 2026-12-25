@@ -12,6 +12,8 @@ import android.content.Intent;
 import android.net.Uri;
 import android.view.Gravity;
 import android.view.KeyEvent;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.WebChromeClient;
@@ -36,6 +38,7 @@ public final class MainActivity extends Activity {
     private boolean pageLoaded;
     private boolean mainFrameHttpError;
     private boolean webBackPending;
+    private OnBackInvokedCallback platformBackCallback;
     private final Runnable loadTimeout = () -> { if (!pageLoaded) showLoadError(); };
 
     @Override protected void onCreate(Bundle state) {
@@ -83,6 +86,11 @@ public final class MainActivity extends Activity {
             if (webView.restoreState(state) == null) loadHome();
         }
         webView.requestFocus();
+        if (Build.VERSION.SDK_INT >= 33) {
+            platformBackCallback = this::handleBack;
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, platformBackCallback);
+        }
     }
 
     private WebView createWebView() {
@@ -260,6 +268,10 @@ public final class MainActivity extends Activity {
     }
 
     @Override public void onBackPressed() {
+        handleBack(); // Android 6–12; newer releases use the platform callback.
+    }
+
+    private void handleBack() {
         if (errorPanel != null && errorPanel.getVisibility() == View.VISIBLE) {
             errorPanel.setVisibility(View.GONE);
             if (webView != null) webView.requestFocus();
@@ -283,12 +295,20 @@ public final class MainActivity extends Activity {
     private void navigateBackOrExit() {
         if (webView != null && webView.canGoBack()) {
             webView.goBack();
+        } else if (Build.VERSION.SDK_INT >= 33) {
+            // Match the normal launcher-root Back behavior without recursively
+            // invoking the Android 13+ dispatcher.
+            if (!isTaskRoot() || !moveTaskToBack(false)) finish();
         } else {
             super.onBackPressed();
         }
     }
 
     @Override protected void onDestroy() {
+        if (Build.VERSION.SDK_INT >= 33 && platformBackCallback != null) {
+            getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(platformBackCallback);
+            platformBackCallback = null;
+        }
         if (updateManager != null) { updateManager.destroy(); updateManager = null; }
         mainHandler.removeCallbacks(loadTimeout);
         if (webView != null) { webView.destroy(); webView = null; }

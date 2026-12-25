@@ -17,6 +17,7 @@ const mime = {
   ".png": "image/png"
 };
 
+let serviceWorkerTestRevision=0;
 const server = http.createServer((req, res) => {
   let pathname;
   try { pathname = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname); }
@@ -29,7 +30,8 @@ const server = http.createServer((req, res) => {
   fs.readFile(file, (error, data) => {
     if (error) { res.writeHead(404); res.end("Not found"); return; }
     res.writeHead(200, { "Content-Type": mime[path.extname(file)] || "application/octet-stream", "Cache-Control": "no-store" });
-    res.end(data);
+    if(relative==="service-worker.js"&&serviceWorkerTestRevision)res.end(Buffer.concat([data,Buffer.from("\n// test-update "+serviceWorkerTestRevision+"\n")]));
+    else res.end(data);
   });
 });
 
@@ -257,6 +259,9 @@ async function verifyOfflineCacheAndAlert(browser,base){
    await page.waitForFunction(()=>document.getElementById("airAlertStatus").classList.contains("active"));alertMode="stale";await page.evaluate(()=>window.dispatchEvent(new Event("focus")));await page.waitForFunction(()=>document.getElementById("airAlertStatus").textContent.includes("*"));await context.setOffline(true);
    await page.waitForFunction(()=>document.getElementById("airAlertStatus").textContent.includes("*"));
    assert.ok(await page.locator("body").evaluate(e=>e.classList.contains("air-alert-active")));assert.match(await page.locator("#airAlertStatus").getAttribute("title"),/застарілі/);
+   await page.locator("#globalSettingsBtn").click();await page.locator("#horizonFullClock").click();await page.reload({waitUntil:"load"});
+   await page.waitForFunction(()=>document.documentElement.classList.contains("clock-only-mode")&&document.body.classList.contains("air-alert-active")&&document.getElementById("clockAlertNotice").classList.contains("stale-threat"));
+   assert.ok(await page.locator("#clockAlertNotice").isVisible());await page.locator("#horizonClockReturn").click();
    await context.setOffline(false);alertMode="safe";await page.evaluate(()=>window.dispatchEvent(new Event("focus")));
    await page.waitForFunction(()=>document.getElementById("airAlertStatus").classList.contains("safe"));
    await context.setOffline(true);
@@ -269,6 +274,33 @@ async function verifyOfflineCacheAndAlert(browser,base){
   }finally{await context.close()}
  }
 }
+async function verifyClockSession(browser,base){
+ for(const name of ["ipad-mini-2-landscape-ios12","iphone-17-pro-max-portrait","android-tv-720p"])for(const layout of ["horizon","classic"]){
+  const d=devices.find(x=>x.name===name),touch=d.kind==="tablet"||d.kind==="phone",context=await browser.newContext({viewport:{width:d.width,height:d.height},userAgent:d.ua,hasTouch:touch,isMobile:touch,serviceWorkers:"block",reducedMotion:"reduce"}),page=await context.newPage();
+  try{await setup(page,base);await page.addInitScript(layout=>{if(!localStorage.getItem("meteoBentoSettings"))localStorage.setItem("meteoBentoSettings",JSON.stringify({dashboardLayout:layout,lang:"uk",theme:"dark",palette:"emerald",news:false,facts:false}));},layout);
+   await page.goto(base+(d.query||""),{waitUntil:"load"});const isClock=()=>page.evaluate(()=>document.documentElement.classList.contains("clock-only-mode"));assert.equal(await isClock(),false);
+   if(touch){await pinch(page,true);await page.waitForFunction(()=>document.documentElement.classList.contains("clock-only-mode"));await page.reload({waitUntil:"load"});assert.ok(await isClock(),name+"/"+layout+" pinch-open persisted");await pinch(page,false);await page.waitForFunction(()=>!document.documentElement.classList.contains("clock-only-mode"));await page.reload({waitUntil:"load"});assert.equal(await isClock(),false,name+"/"+layout+" pinch-close persisted");}
+   await page.locator("#globalSettingsBtn").click();await page.locator("#horizonFullClock").click();await page.reload({waitUntil:"load"});assert.ok(await isClock(),name+"/"+layout+" mode remained after shell reload");
+   const separate=await context.newPage();await setup(separate,base);await separate.goto(base+(d.query||""),{waitUntil:"load"});assert.equal(await separate.evaluate(()=>document.documentElement.classList.contains("clock-only-mode")),false,name+"/"+layout+" new session does not open unexpectedly");await separate.close();
+   if(touch)await page.locator("#horizonClockReturn").click();else await page.keyboard.press("Escape");await page.waitForFunction(()=>!document.documentElement.classList.contains("clock-only-mode"));await page.reload({waitUntil:"load"});assert.equal(await isClock(),false,name+"/"+layout+" manual exit persisted");
+   console.log("PASS session-only fullscreen and manual exit reload",name,layout);
+  }finally{await context.close()}
+ }
+ // Exercise a real service-worker update (new worker bytes), not just a
+ // manually dispatched controllerchange event. The app's actual handler reloads.
+ const ctx=await browser.newContext({viewport:{width:1024,height:768},serviceWorkers:"allow",reducedMotion:"reduce"}),page=await ctx.newPage();
+ try{
+  await setup(page,base);await page.goto(base,{waitUntil:"load"});await page.waitForFunction(()=>navigator.serviceWorker.controller);await page.waitForTimeout(400);
+  await page.locator("#globalSettingsBtn").click();await page.locator("#horizonFullClock").click();await page.waitForFunction(()=>document.documentElement.classList.contains("clock-only-mode"));
+  serviceWorkerTestRevision++;
+  const reloaded=page.waitForEvent("framenavigated",{predicate:f=>f===page.mainFrame(),timeout:30000});
+  await page.evaluate(async()=>{const r=await navigator.serviceWorker.ready;await r.update()}).catch(()=>{});
+  await reloaded;await page.waitForLoadState("load");await page.waitForFunction(()=>document.documentElement.classList.contains("clock-only-mode"));assert.ok(await page.locator("#horizonClockReturn").isVisible());
+  await page.locator("#horizonClockReturn").click();await page.reload({waitUntil:"load"});assert.equal(await page.evaluate(()=>document.documentElement.classList.contains("clock-only-mode")),false);
+  console.log("PASS genuine SW controller update preserves active fullscreen and manual exit");
+ }finally{await ctx.close()}
+}
+
 async function verifyClockWeatherStyles(browser,base){
  for(const name of ["iphone-14-landscape","iphone-17-pro-max-portrait","ipad-mini-2-landscape-ios12","ipad-mini-2-portrait-ios12","android-tv-720p","android-tv-4k"]){
   const d=devices.find(x=>x.name===name),context=await browser.newContext({viewport:{width:d.width,height:d.height},deviceScaleFactor:1,hasTouch:d.kind==="phone"||d.kind==="tablet",isMobile:d.kind==="phone"||d.kind==="tablet",userAgent:d.ua,serviceWorkers:"block",reducedMotion:"reduce"}),page=await context.newPage();
@@ -408,6 +440,7 @@ async function verifyPersonalCalendar(browser,base){
  await verifyClockWeatherRefresh(browser,base);
  await verifyClockWeatherStyles(browser,base);
  await verifyOfflineCacheAndAlert(browser,base);
+ await verifyClockSession(browser,base);
  // Verify actual engines on the two legacy-device layouts. Browser identity is a profile, not a physical iPad.
  if(!process.env.HORIZON_SKIP_OTHER_ENGINES)for(const [name,engine] of [["Firefox",firefox],["WebKit",webkit]]){
   const other=await engine.launch({headless:true});

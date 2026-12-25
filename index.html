@@ -7780,6 +7780,10 @@ html body #weatherCard .dh-weather-feels {
           if(requestId!==alertRequestId)return;
           el.className="alert-status "+state;
           el.dataset.alertRegion=slug;
+          try{
+            if(state==="active"||state==="yellow")sessionStorage.setItem("dailyhubLastThreat",JSON.stringify({slug,state}));
+            else if(state==="safe"){const old=JSON.parse(sessionStorage.getItem("dailyhubLastThreat")||"null");if(old&&old.slug===slug)sessionStorage.removeItem("dailyhubLastThreat")}
+          }catch(e){}
           document.body.classList.toggle("air-alert-active",state==="active");
           document.body.classList.toggle("air-alert-yellow",state==="yellow");
           const stale=/DATA OUTDATED|ДАННЫЕ УСТАРЕЛИ|ДАНІ ЗАСТАРІЛІ/.test(String(label||""));
@@ -7811,12 +7815,14 @@ html body #weatherCard .dh-weather-feels {
           if(note)note.textContent=en?"Informational source only, not an official alert channel. If data is outdated or unavailable, check official alerts and local sirens.":ru?"Только информационный источник, не официальный канал оповещения. Если данные устарели или недоступны, проверяйте официальные уведомления и сирены.":"Лише інформаційне джерело, не офіційний канал оповіщення. Якщо дані застарілі або недоступні, перевіряйте офіційні сповіщення та сирени.";
         };
         const markUnavailable=()=>{
-          const previous=el.dataset.alertRegion===slug?(el.classList.contains("active")?"active":el.classList.contains("yellow")?"yellow":null):null;
+          let previous=el.dataset.alertRegion===slug?(el.classList.contains("active")?"active":el.classList.contains("yellow")?"yellow":null):null;
+          if(!previous)try{const saved=JSON.parse(sessionStorage.getItem("dailyhubLastThreat")||"null");if(saved&&saved.slug===slug&&["active","yellow"].includes(saved.state))previous=saved.state}catch(e){}
           if(previous)setState(previous,(en?"⚠ LAST KNOWN ALERT • DATA OUTDATED • ":ru?"⚠ ПОСЛЕДНЯЯ ТРЕВОГА • ДАННЫЕ УСТАРЕЛИ • ":"⚠ ОСТАННЯ ТРИВОГА • ДАНІ ЗАСТАРІЛІ • ")+regionName.toLocaleUpperCase());
           else setState("unknown","◌ "+regionName.toLocaleUpperCase()+(en?" • OFFLINE":ru?" • НЕТ СВЯЗИ":" • НЕМАЄ ЗВ’ЯЗКУ"));
         };
         try{
           if(navigator.onLine===false){markUnavailable();return false}
+          if(el.dataset.alertRegion!==slug)markUnavailable();
           requestTimeout=setTimeout(()=>controller.abort(),10000);
           const response=await fetch("https://tryvoha.online/api/v1/alerts/"+encodeURIComponent(slug),{cache:"no-store",signal:controller.signal});
           if(!response.ok)throw new Error("HTTP "+response.status);
@@ -7845,7 +7851,7 @@ html body #weatherCard .dh-weather-feels {
           else if(sourceStale&&(el.dataset.alertRegion===slug&&(el.classList.contains("active")||el.classList.contains("yellow"))))markUnavailable();
           else if(sourceStale)setState("unknown",(en?"⚠ DATA OUTDATED • ":ru?"⚠ ДАННЫЕ УСТАРЕЛИ • ":"⚠ ДАНІ ЗАСТАРІЛІ • ")+regionName.toLocaleUpperCase());
           else if(knownSafe)setState("safe","🟢 "+regionName.toLocaleUpperCase()+(en?" • NO ALERT":ru?" • БЕЗ ТРЕВОГИ":" • БЕЗ ТРЕВОГИ"));
-          else setState("unknown","◌ "+regionName.toLocaleUpperCase()+(en?" • NO DATA":ru?" • НЕТ ДАННЫХ":" • НЕМАЄ ДАНИХ"));
+          else markUnavailable();
           return requestId===alertRequestId&&!sourceStale&&!el.classList.contains("unknown");
         }catch(error){
           markUnavailable();
@@ -12590,7 +12596,7 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
   var root=document.documentElement,body=document.body;
   var active=root.classList.contains("clock-only-mode")||body.classList.contains("clock-only-mode");
   var tracking=false,consumed=false,startDistance=0;
-  var threshold=32;
+  var threshold=32,clockSessionKey="dailyhubClockOnlySession";
 
   function distanceOfThree(touches){
     var total=0,count=0;
@@ -12608,10 +12614,16 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
     active=!!enabled;
     root.classList.toggle("clock-only-mode",active);
     body.classList.toggle("clock-only-mode",active);
+    try{if(active)sessionStorage.setItem(clockSessionKey,"1");else sessionStorage.removeItem(clockSessionKey)}catch(e){}
     syncViewport();
     window.dispatchEvent(new Event("dailyhub-clock-mode-change"));
   }
   window.dailyhubSetClockOnly=setMode;
+  // Reloads from the service-worker version check are still the same session.
+  // A new tab/session does not inherit the previous fullscreen mode.
+  function restoreClockSession(){try{if(sessionStorage.getItem(clockSessionKey)==="1")setMode(true)}catch(e){}}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",restoreClockSession,{once:true});
+  else restoreClockSession();
   function syncViewport(){
     var viewport=window.visualViewport;
     var width=viewport&&viewport.width?viewport.width:window.innerWidth;

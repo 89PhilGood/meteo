@@ -392,8 +392,8 @@ function overlap(a, b) {
             // Probe page scrolling outside nested scroll areas, and verify the nested
             // area separately instead of treating its own scroll as a page failure.
             const probe = await page.evaluate(({width,startY}) => {
-              const nestedScroller = x => {
-                let el = document.elementFromPoint(x,startY);
+              const nestedScroller = (x,y=startY) => {
+                let el = document.elementFromPoint(x,y);
                 while(el && el !== document.body && el !== document.documentElement) {
                   const overflow = getComputedStyle(el).overflowY;
                   if (/(auto|scroll|overlay)/.test(overflow) && el.scrollHeight > el.clientHeight+2) return el;
@@ -407,13 +407,20 @@ function overlap(a, b) {
                 nested.setAttribute("data-dailyhub-scroll-probe", "true");
                 nested.scrollTop=0;
               }
-              const x = [.5,.06,.94,.2,.8].map(f=>Math.round(width*f)).find(x=>!nestedScroller(x));
-              return {x, nested:!!nested, center};
+              // The whole width can be occupied by the intentionally scrolling
+              // holiday list at the original 78% start. Find an actually visible
+              // page-scroll start at another height, not an arbitrary x only.
+              let pageStart=null;
+              for(const y of [startY,Math.round(innerHeight*.68),Math.round(innerHeight*.58),Math.round(innerHeight*.48),Math.round(innerHeight*.38)]){
+                const x=[.5,.06,.94,.2,.8].map(f=>Math.round(width*f)).find(x=>!nestedScroller(x,y));
+                if(x!==undefined){pageStart={x,y};break;}
+              }
+              return {pageStart, nested:!!nested, center};
             }, {width:device.width,startY});
-            const swipe = async x => {
-              await touchSession.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{id:1,x,y:startY}]});
+            const swipe = async (x,fromY=startY,toY=endY) => {
+              await touchSession.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{id:1,x,y:fromY}]});
               for (let step=1;step<=3;step++) {
-                const y = Math.round(startY+(endY-startY)*step/3);
+                const y = Math.round(fromY+(toY-fromY)*step/3);
                 await touchSession.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{id:1,x,y}]});
                 await page.waitForTimeout(35);
               }
@@ -433,7 +440,7 @@ function overlap(a, b) {
               await page.waitForTimeout(100);
             }
             const beforeTouch = await page.evaluate(() => window.scrollY);
-            if(probe.x !== undefined) await swipe(probe.x);
+            if(probe.pageStart) await swipe(probe.pageStart.x,probe.pageStart.y,Math.max(50,probe.pageStart.y-Math.round(device.height*.50)));
             else failures.push(device.name+"/"+marketView+": no page swipe target outside nested scroll areas");
             const afterTouch = await page.evaluate(() => window.scrollY);
             await touchSession.detach();

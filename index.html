@@ -18161,6 +18161,12 @@ html:not(.tv-mode) body .dashboard>.card-calendar #calendarNextMonth{
 html:not(.tv-mode) body #calendarMonthLabel:focus{
  outline:2px solid var(--accent)!important;outline-offset:-2px!important;border-radius:4px;
 }
+/* Portrait has room to show both upcoming holidays rather than trapping a
+   vertical swipe in an eleven-pixel nested overflow. Selected-date lists
+   retain their own scroll behavior for longer personal event lists. */
+@media(orientation:portrait){
+ html[data-dashboard-layout="classic"].device-mobile body .dashboard>.card-calendar #holidayList:not(.is-selected-date){max-height:96px!important;}
+}
 /* TV arrows appear when the card is selected or one of its own controls
    has focus; reserve their positions to avoid jumping the month title. */
 html.tv-mode body .dashboard>.card-calendar:not(:focus-within):not(.tv-card-focused) .calendar-month-nav{

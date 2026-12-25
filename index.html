@@ -18017,6 +18017,9 @@ html[data-dashboard-layout]:not(.clock-only-mode) body #weatherCard #daylightDur
  html[data-dashboard-layout="horizon"].device-mobile:not(.clock-only-mode) body #weatherCard .dh-weather-shell{grid-template-rows:11px minmax(43px,1fr) 29px 35px!important;}
  html[data-dashboard-layout].device-mobile:not(.clock-only-mode) body #weatherCard .dh-weather-astronomy strong,html[data-dashboard-layout].device-mobile:not(.clock-only-mode) body #weatherCard #daylightDurationBadge{font-size:13px!important;line-height:1.12!important;}
  html[data-dashboard-layout].device-mobile:not(.clock-only-mode) body #weatherCard .weather-sun-label,html[data-dashboard-layout].device-mobile:not(.clock-only-mode) body #weatherCard #daylightLabel{font-size:10px!important;line-height:1.07!important;}
+ /* Classic puts the solar badges beside the weather hero; reserve extra width for translated duration. */
+ html[data-dashboard-layout="classic"].device-mobile:not(.clock-only-mode) body #weatherCard .dh-weather-astronomy{grid-template-columns:minmax(0,.85fr) minmax(0,.85fr) minmax(0,1.3fr)!important;}
+ html[data-dashboard-layout="classic"].device-mobile:not(.clock-only-mode) body #weatherCard #daylightDurationBadge{font-size:11px!important;}
 }
 @media(min-width:1200px){html[data-dashboard-layout].tv-mode:not(.clock-only-mode) body #weatherCard .dh-weather-astronomy strong,html[data-dashboard-layout].tv-mode:not(.clock-only-mode) body #weatherCard #daylightDurationBadge{font-size:23px!important;font-size:clamp(21px,1.35vw,52px)!important;}html[data-dashboard-layout].tv-mode:not(.clock-only-mode) body #weatherCard .weather-sun-label,html[data-dashboard-layout].tv-mode:not(.clock-only-mode) body #weatherCard #daylightLabel{font-size:17px!important;font-size:clamp(15px,.83vw,32px)!important;}}
 html.clock-only-mode body.clock-only-mode #card-clock .clock-weather-sun strong{font-weight:650!important;}

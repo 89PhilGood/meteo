@@ -6839,6 +6839,7 @@ html body #weatherCard .dh-weather-feels {
 <path d="M0 552Q180 520 350 540T700 531Q910 505 1050 538T1600 530V600H0Z" class="hz-near" fill="#142538"/>
 </svg></div>
   <section id="card-clock" class="card card-clock">
+    <span id="clockAlertNotice" class="clock-alert-notice" role="status" hidden></span>
     <div class="clock-heading"><div class="section-label">ЧАСЫ</div><span id="alarmIndicator" class="alarm-indicator" aria-label="Будильник включён" title="Будильник включён" hidden>🔔 <span id="alarmIndicatorTime" class="alarm-indicator-time">07:00</span></span></div>
     <div class="time-block"><span id="clockHM" class="time-hm">--:--</span></div>
     <div class="flip-clock" id="flipClock" aria-hidden="true"><span class="flip-digit" id="flipH1">0</span><span class="flip-digit" id="flipH2">0</span><span class="flip-separator">:</span><span class="flip-digit" id="flipM1">0</span><span class="flip-digit" id="flipM2">0</span></div>
@@ -6880,7 +6881,7 @@ html body #weatherCard .dh-weather-feels {
     </div>
     <div id="dateText" class="date-line">Завантаження дати...</div>
     <div id="clockWeather" class="clock-weather" hidden>
-      <span id="clockWeatherNow" class="clock-weather-now" hidden><svg id="clockWeatherGlyph" viewBox="0 0 26 24" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><path id="clockWeatherGlyphPath" d=""/></svg><strong id="clockWeatherTemp"></strong><span id="clockWeatherCondition"></span></span>
+      <span id="clockWeatherNow" class="clock-weather-now" hidden><svg id="clockWeatherGlyph" viewBox="0 0 26 24" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><path id="clockWeatherGlyphPath" d=""/></svg><strong id="clockWeatherTemp"></strong><span id="clockWeatherCondition"></span><span id="clockWeatherCached" hidden></span></span>
       <span id="clockWeatherSun" class="clock-weather-sun" hidden><span id="clockWeatherRise"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 13V3m-4 4 4-4 4 4M3 15h12"/></svg><strong id="clockWeatherRiseTime"></strong></span><span id="clockWeatherSet"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v10m-4-4 4 4 4-4M3 15h12"/></svg><strong id="clockWeatherSetTime"></strong></span></span>
     </div><button type="button" class="horizon-clock-return" id="horizonClockReturn" aria-label="Повернутися до панелі">↶ Панель</button>
   </section>
@@ -7388,6 +7389,34 @@ html body #weatherCard .dh-weather-feels {
       function weatherTemp(value){return typeof value==="number"&&Number.isFinite(value)?(value>0?"+":"")+Math.round(value)+"°":"--°";}
       // One compact readout reuses the validated weather payload. It has no separate
       // fetch, animation, or clock timer; the existing scheduled weather refresh owns it.
+      // Open-Meteo identifies city-local timestamps. For saved payloads
+      // compare today's local date, not the date of the old current reading.
+      function cachedWeatherLocalTime(data){
+        if(typeof data.timezone==="string"&&data.timezone){
+          try{
+            const parts=new Intl.DateTimeFormat("en-CA",{timeZone:data.timezone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+            const val=type=>parts.find(p=>p.type===type)?.value,y=val("year"),m=val("month"),d=val("day"),h=val("hour"),min=val("minute");
+            if(y&&m&&d&&h&&min)return y+"-"+m+"-"+d+"T"+(h==="24"?"00":h)+":"+min;
+          }catch(e){}
+        }
+        if(Number.isFinite(data.utc_offset_seconds))return new Date(Date.now()+data.utc_offset_seconds*1000).toISOString().slice(0,16);
+        // Legacy cache without timezone metadata is only useful for the same
+        // apparent local day; hide solar/next-hour values if the day is unclear.
+        const c=data.current||{},currentDate=typeof c.time==="string"?c.time.slice(0,10):null,n=new Date(),local=n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0");
+        if(currentDate===local)return local+"T"+String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");
+        return null;
+      }
+      function weatherDailyIndex(data,cached){
+        const c=data.current||{},daily=data.daily||{},currentDate=typeof c.time==="string"?c.time.slice(0,10):null;
+        const local=cached?cachedWeatherLocalTime(data):null,cityDate=cached?(local?local.slice(0,10):null):currentDate;
+        return cityDate&&Array.isArray(daily.time)?daily.time.indexOf(cityDate):-1;
+      }
+      function weatherDisplayDaily(data,cached){
+        const selectedIndex=weatherDailyIndex(data,cached),daily=data.daily||{},output={};
+        if(selectedIndex>=0)Object.keys(daily).forEach(key=>{output[key]=Array.isArray(daily[key])?daily[key].slice(selectedIndex):daily[key]});
+        else if(!cached)Object.keys(daily).forEach(key=>{output[key]=daily[key]});
+        return output;
+      }
       function renderClockWeather(data,cached=false){
         const el=id=>document.getElementById(id),host=el("clockWeather"),now=el("clockWeatherNow"),sun=el("clockWeatherSun");
         if(!host||!now||!sun)return;
@@ -7400,7 +7429,8 @@ html body #weatherCard .dh-weather-feels {
         el("clockWeatherCondition").textContent=condition;
         now.hidden=false;host.hidden=false;
         now.title=cached?(en?"Saved weather":ru?"Сохранённая погода":"Збережена погода"):"";
-        const daily=data.daily||{},cityDate=typeof c.time==="string"?c.time.slice(0,10):null,idx=cityDate&&Array.isArray(daily.time)?daily.time.indexOf(cityDate):-1;
+        const cacheLabel=el("clockWeatherCached");if(cacheLabel){cacheLabel.hidden=!cached;cacheLabel.textContent=cached?(en?"cached":ru?"кэш":"кеш"):"";}
+        const daily=data.daily||{},idx=weatherDailyIndex(data,cached);
         const sr=idx>=0&&Array.isArray(daily.sunrise)?parseIsoTimeToMinutes(daily.sunrise[idx]):null,ss=idx>=0&&Array.isArray(daily.sunset)?parseIsoTimeToMinutes(daily.sunset[idx]):null;
         sun.hidden=sr===null||ss===null||ss<=sr;
         if(!sun.hidden){
@@ -7527,7 +7557,7 @@ html body #weatherCard .dh-weather-feels {
       })();
       function renderHorizonForecast(data, cached){
         const modalSummary=document.getElementById("horizonHourlyModalSummary");
-        const ru=getLang()==="ru",en=getLang()==="en",hourly=data&&data.hourly||{},times=Array.isArray(hourly.time)?hourly.time:[],temps=Array.isArray(hourly.temperature_2m)?hourly.temperature_2m:[],now=data&&data.current&&data.current.time;
+        const ru=getLang()==="ru",en=getLang()==="en",hourly=data&&data.hourly||{},times=Array.isArray(hourly.time)?hourly.time:[],temps=Array.isArray(hourly.temperature_2m)?hourly.temperature_2m:[],now=cached&&data?cachedWeatherLocalTime(data):data&&data.current&&data.current.time;
         // Open-Meteo timestamps are local to the selected city. Compare the same timezone values, including midnight.
         const start=typeof now==="string"?times.findIndex(t=>typeof t==="string"&&t>=now):-1;
         const points=[];
@@ -7540,7 +7570,7 @@ html body #weatherCard .dh-weather-feels {
         modalSummary.setAttribute("data-horizon-points",String(points.length));
       }
       function renderForecast(data, cached){
-        const ru=getLang()==="ru", en=getLang()==="en", hourly=data.hourly||{}, daily=data.daily||{};
+        const ru=getLang()==="ru", en=getLang()==="en", hourly=data.hourly||{}, daily=weatherDisplayDaily(data,cached);
         renderHorizonForecast(data,cached);
         const names=en?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]:ru?["Вс","Пн","Вт","Ср","Чт","Пт","Сб"]:["Нд","Пн","Вт","Ср","Чт","Пт","Сб"];
         const dates=daily.time||[],max=daily.temperature_2m_max||[],min=daily.temperature_2m_min||[],codes=daily.weather_code||[];
@@ -7549,7 +7579,7 @@ html body #weatherCard .dh-weather-feels {
           return '<div class="daily-item"><strong>'+day+'</strong><span>'+weatherIcon(codes[i])+'</span><strong>'+weatherTemp(max[i])+' / '+weatherTemp(min[i])+'</strong><span class="muted">'+mapWeatherCodeToText(codes[i])+'</span></div>';
         }).join("")||'<span class="weather-city-hint">'+(en?"No forecast available":ru?"Нет прогноза":"Немає прогнозу")+'</span>';
       }
-      async function fetchWeatherAndSun() {
+      async function fetchWeatherAndSun(cacheOnly=false) {
         const requestId=++weatherRequestId;
         if(weatherController)weatherController.abort();
         const loc=weatherLocation;
@@ -7560,8 +7590,8 @@ html body #weatherCard .dh-weather-feels {
           daily:"sunrise,sunset,temperature_2m_max,temperature_2m_min,weather_code"
         });
         const weatherUrl="https://api.open-meteo.com/v1/forecast?"+params.toString();
-        let data=null,lastWeatherError=null,weatherCacheTime=0,usedWeatherCache=false;
-        for(let attempt=0;attempt<2;attempt++){
+        let data=null,lastWeatherError=cacheOnly||navigator.onLine===false?new Error("Offline weather cache only"):null,weatherCacheTime=0,usedWeatherCache=false;
+        for(let attempt=0;!(cacheOnly||navigator.onLine===false)&&attempt<2;attempt++){
           if(requestId!==weatherRequestId)return;
           const controller=new AbortController();
           weatherController=controller;
@@ -7584,6 +7614,7 @@ html body #weatherCard .dh-weather-feels {
           }
         }
         if(requestId!==weatherRequestId)return;
+        if(!data&&!lastWeatherError)lastWeatherError=new Error("Weather data unavailable");
         if(lastWeatherError){
           try{
             const cached=JSON.parse(localStorage.getItem("meteoWeatherCache")||"null");
@@ -7635,13 +7666,13 @@ html body #weatherCard .dh-weather-feels {
         gwSet("gwPressureValue",Number.isFinite(current.pressure_msl)?Math.round(current.pressure_msl)+" "+pressureUnit:"--");
         gwSet("gwPrecipLabel",en?"Precipitation":ru?"Осадки":"Опади");
         gwSet("gwPrecipValue",Number.isFinite(current.precipitation)?current.precipitation.toFixed(1)+" mm":"--");
-        renderDailyWeatherStrip(data.daily||{},en,ru);
+        renderDailyWeatherStrip(weatherDisplayDaily(data,usedWeatherCache),en,ru);
         const times=data.hourly?.time||[],rain=data.hourly?.precipitation_probability||[];
-        const currentLocalTime=typeof current.time==="string"?current.time:null;
+        const currentLocalTime=usedWeatherCache?cachedWeatherLocalTime(data):typeof current.time==="string"?current.time:null;
         const nextIndex=times.findIndex(t=>typeof t==="string"&&(currentLocalTime?t>=currentLocalTime:new Date(t).getTime()>=Date.now()));
         set("weatherRain",en?"Precipitation probability":ru?"Вероятность осадков":"Імовірність опадів",nextIndex>=0&&typeof rain[nextIndex]==="number"?rain[nextIndex]+"%":"--");
         renderForecast(data,usedWeatherCache);
-        const daily=data.daily||{},sunriseIso=Array.isArray(daily.sunrise)?daily.sunrise[0]:null,sunsetIso=Array.isArray(daily.sunset)?daily.sunset[0]:null;
+        const daily=data.daily||{},todayIndex=weatherDailyIndex(data,usedWeatherCache),sunriseIso=todayIndex>=0&&Array.isArray(daily.sunrise)?daily.sunrise[todayIndex]:null,sunsetIso=todayIndex>=0&&Array.isArray(daily.sunset)?daily.sunset[todayIndex]:null;
         const srMin=parseIsoTimeToMinutes(sunriseIso),ssMin=parseIsoTimeToMinutes(sunsetIso);
         const sunriseEl=document.getElementById("sunriseText"),sunsetEl=document.getElementById("sunsetText"),daylightEl=document.getElementById("daylightDurationBadge");
         sunriseEl.textContent="--:--";
@@ -7748,6 +7779,7 @@ html body #weatherCard .dh-weather-feels {
         const setState=(state,label)=>{
           if(requestId!==alertRequestId)return;
           el.className="alert-status "+state;
+          el.dataset.alertRegion=slug;
           document.body.classList.toggle("air-alert-active",state==="active");
           document.body.classList.toggle("air-alert-yellow",state==="yellow");
           const stale=/DATA OUTDATED|ДАННЫЕ УСТАРЕЛИ|ДАНІ ЗАСТАРІЛІ/.test(String(label||""));
@@ -7765,6 +7797,12 @@ html body #weatherCard .dh-weather-feels {
                   ? (en?"🟢 NO ALERT":ru?"🟢 НЕТ ТРЕВОГИ":"🟢 БЕЗ ТРИВОГИ")
                   : (en?"⚠ NO DATA":ru?"⚠ НЕТ ДАННЫХ":"⚠ НЕМАЄ ДАНИХ");
           el.textContent=shortLabel;
+          const clockNotice=document.getElementById("clockAlertNotice");
+          if(clockNotice){
+            clockNotice.hidden=!(stale&&(state==="active"||state==="yellow"))&&state!=="unknown";
+            clockNotice.className="clock-alert-notice"+(stale&&(state==="active"||state==="yellow")?" stale-threat":"");
+            clockNotice.textContent=clockNotice.hidden?"":state==="active"||state==="yellow"?(en?"⚠ LAST KNOWN ALERT · STALE":ru?"⚠ ПОСЛЕДНЯЯ ТРЕВОГА · УСТАРЕЛО":"⚠ ОСТАННЯ ТРИВОГА · ЗАСТАРІЛО"):(en?"⚠ ALERT DATA UNAVAILABLE":ru?"⚠ НЕТ ДАННЫХ О ТРЕВОГЕ":"⚠ НЕМАЄ ДАНИХ ПРО ТРИВОГУ");
+          }
           const staleNote=stale?(en?"Data is outdated; showing the last known alert status.":ru?"Данные устарели; показан последний известный статус тревоги.":"Дані застарілі; показано останній відомий статус тривоги."):"";
           el.title=(en?"Region: ":ru?"Регион: ":"Область: ")+regionName+". "+(staleNote?staleNote+" ":"")+(en?"Informational source, not an official alert channel. Follow official alerts and local sirens.":ru?"Информационный источник, не официальный канал оповещения. Следите за официальными уведомлениями и сиренами.":"Інформаційне джерело, не офіційний канал оповіщення. Стежте за офіційними повідомленнями та сиренами.");
           el.setAttribute("aria-label",shortLabel+". "+regionName+". "+el.title);
@@ -7772,7 +7810,13 @@ html body #weatherCard .dh-weather-feels {
           const note=document.getElementById("alertRegionNote");
           if(note)note.textContent=en?"Informational source only, not an official alert channel. If data is outdated or unavailable, check official alerts and local sirens.":ru?"Только информационный источник, не официальный канал оповещения. Если данные устарели или недоступны, проверяйте официальные уведомления и сирены.":"Лише інформаційне джерело, не офіційний канал оповіщення. Якщо дані застарілі або недоступні, перевіряйте офіційні сповіщення та сирени.";
         };
+        const markUnavailable=()=>{
+          const previous=el.dataset.alertRegion===slug?(el.classList.contains("active")?"active":el.classList.contains("yellow")?"yellow":null):null;
+          if(previous)setState(previous,(en?"⚠ LAST KNOWN ALERT • DATA OUTDATED • ":ru?"⚠ ПОСЛЕДНЯЯ ТРЕВОГА • ДАННЫЕ УСТАРЕЛИ • ":"⚠ ОСТАННЯ ТРИВОГА • ДАНІ ЗАСТАРІЛІ • ")+regionName.toLocaleUpperCase());
+          else setState("unknown","◌ "+regionName.toLocaleUpperCase()+(en?" • OFFLINE":ru?" • НЕТ СВЯЗИ":" • НЕМАЄ ЗВ’ЯЗКУ"));
+        };
         try{
+          if(navigator.onLine===false){markUnavailable();return false}
           requestTimeout=setTimeout(()=>controller.abort(),10000);
           const response=await fetch("https://tryvoha.online/api/v1/alerts/"+encodeURIComponent(slug),{cache:"no-store",signal:controller.signal});
           if(!response.ok)throw new Error("HTTP "+response.status);
@@ -7798,12 +7842,13 @@ html body #weatherCard .dh-weather-feels {
           else if(active&&hasRed)setState("active",(en?"🔴 RED AIR RAID ALERT • ":ru?"🔴 КРАСНАЯ ТРЕВОГА • ":"🔴 ЧЕРВОНА ТРИВОГА • ")+regionName.toLocaleUpperCase());
           else if(active&&hasYellow)setState("yellow",(en?"🟡 YELLOW THREAT • ":ru?"🟡 ЖЁЛТАЯ УГРОЗА • ":"🟡 ЖОВТА ЗАГРОЗА • ")+regionName.toLocaleUpperCase());
           else if(active)setState("active",(en?"🔴 AIR RAID ALERT • ":ru?"🔴 ТРЕВОГА • ":"🔴 ТРИВОГА • ")+regionName.toLocaleUpperCase());
+          else if(sourceStale&&(el.dataset.alertRegion===slug&&(el.classList.contains("active")||el.classList.contains("yellow"))))markUnavailable();
           else if(sourceStale)setState("unknown",(en?"⚠ DATA OUTDATED • ":ru?"⚠ ДАННЫЕ УСТАРЕЛИ • ":"⚠ ДАНІ ЗАСТАРІЛІ • ")+regionName.toLocaleUpperCase());
           else if(knownSafe)setState("safe","🟢 "+regionName.toLocaleUpperCase()+(en?" • NO ALERT":ru?" • БЕЗ ТРЕВОГИ":" • БЕЗ ТРЕВОГИ"));
           else setState("unknown","◌ "+regionName.toLocaleUpperCase()+(en?" • NO DATA":ru?" • НЕТ ДАННЫХ":" • НЕМАЄ ДАНИХ"));
           return requestId===alertRequestId&&!sourceStale&&!el.classList.contains("unknown");
         }catch(error){
-          setState("unknown","◌ "+regionName.toLocaleUpperCase()+(en?" • OFFLINE":ru?" • НЕТ СВЯЗИ":" • НЕМАЄ ЗВ’ЯЗКУ"));
+          markUnavailable();
           return requestId===alertRequestId?false:undefined;
         }finally{
           if(requestTimeout)clearTimeout(requestTimeout);
@@ -7857,7 +7902,7 @@ html body #weatherCard .dh-weather-feels {
         return previous;
       }
 
-      async function fetchNbuRates() {
+      async function fetchNbuRates(cacheOnly=false) {
         let list=null,usedCache=false,usedFallback=false;
         const hasRequiredRates=(rows)=>Array.isArray(rows)&&["USD","EUR"].every(code=>rows.some(item=>item&&item.cc===code&&Number.isFinite(item.rate)&&item.rate>0));
         const requestNbuList=async(url)=>{
@@ -7870,16 +7915,21 @@ html body #weatherCard .dh-weather-feels {
             return rows;
           }finally{clearTimeout(timeout);}
         };
-        try{
+        const getSavedRates=()=>{
+          let cached=null;try{cached=JSON.parse(localStorage.getItem("meteoNbuRatesCache")||"null")}catch(e){}
+          if(cached&&hasRequiredRates(cached.list)&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<72*60*60*1000){list=cached.list;usedCache=true;return true}
+          return false;
+        };
+        if(cacheOnly||navigator.onLine===false){if(!getSavedRates())throw new Error("No valid saved NBU data");}
+        else try{
           try{list=await requestNbuList("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json");}
           catch(primaryError){
-            try{
+            if(navigator.onLine===false){if(!getSavedRates())throw new Error("No valid saved NBU data")}
+            else try{
               list=await requestNbuList("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchangeNew?json");
               usedFallback=true;
             }catch(fallbackError){
-              let cached=null;try{cached=JSON.parse(localStorage.getItem("meteoNbuRatesCache")||"null")}catch(e){}
-              if(cached&&hasRequiredRates(cached.list)&&Number.isFinite(cached.savedAt)&&cached.savedAt<=Date.now()&&Date.now()-cached.savedAt<72*60*60*1000){list=cached.list;usedCache=true;}
-              else throw new Error("NBU primary and fallback APIs failed: "+String(fallbackError&&fallbackError.message||primaryError&&primaryError.message||"unknown error"));
+              if(!getSavedRates())throw new Error("NBU primary and fallback APIs failed: "+String(fallbackError&&fallbackError.message||primaryError&&primaryError.message||"unknown error"));
             }
           }
           if(!usedCache)try{localStorage.setItem("meteoNbuRatesCache",JSON.stringify({savedAt:Date.now(),list}))}catch(e){}
@@ -7933,29 +7983,55 @@ html body #weatherCard .dh-weather-feels {
 
       let refreshQueued = false;
       let refreshRetryTimer = null;
+      function clearUnavailableWeather(){
+        latestWeatherData=null;renderClockWeather(null);renderHorizonForecast(null);
+        const en=getLang()==="en",ru=getLang()==="ru",set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
+        set("weatherTempMain","--°");set("weatherCondition",en?"Weather unavailable":ru?"Погода недоступна":"Погода недоступна");set("weatherText",en?"Weather unavailable":ru?"Погода недоступна":"Погода недоступна");
+        set("gwFeelsLike",(en?"Feels like ":ru?"Ощущается как ":"Відчувається як ")+"--°");
+        set("weatherFeels",(en?"Feels like":ru?"Ощущается":"Відчувається")+": --");
+        set("weatherHumidity",(en?"Humidity":ru?"Влажность":"Вологість")+": --");
+        set("weatherWind",(en?"Wind":ru?"Ветер":"Вітер")+": --");
+        set("weatherRain",(en?"Precipitation probability":ru?"Вероятность осадков":"Імовірність опадів")+": --");
+        ["gwWindValue","gwWindDirection","gwHumidityValue","gwPressureValue","gwPrecipValue"].forEach(id=>set(id,"--"));set("sunriseText","--:--");set("sunsetText","--:--");set("daylightDurationBadge","--");
+        renderDailyWeatherStrip({},en,ru);renderForecast({},true);
+        const el=document.getElementById("weatherUpdated");if(el){el.textContent=en?"No valid weather data":ru?"Нет актуальных данных о погоде":"Немає актуальних даних про погоду";el.dataset.cached="false";}
+      }
+      function clearUnavailableRates(){
+        const en=getLang()==="en",ru=getLang()==="ru";
+        for(const code of ["usd","eur"]){const rate=document.getElementById(code+"Rate"),note=document.getElementById(code+"Note"),trend=document.getElementById(code+"Trend");
+          if(rate)rate.textContent="--.-- "+(en?"UAH":"грн");if(note){note.textContent=en?"No valid NBU data":ru?"Нет актуального курса НБУ":"Немає актуального курсу НБУ";note.dataset.cached="false";note.dataset.source="unavailable";}
+          if(trend){trend.textContent="";trend.hidden=true;}
+        }
+      }
       function showOfflineStatus(){
         const en=getLang()==="en",ru=getLang()==="ru";
         syncChip.className="chip warn";
-        syncChip.textContent=en?"● Offline • saved data":ru?"● Нет интернета • сохранённые данные":"● Немає інтернету • збережені дані";
-        let updated=null;try{updated=localStorage.getItem(WEATHER_UPDATED_KEY);}catch(e){}
-        if(updated)renderWeatherUpdated(updated,true);
-        else{const el=document.getElementById("weatherUpdated");if(el)el.textContent=en?"Offline • no saved weather data":ru?"Нет интернета • нет сохранённых данных о погоде":"Немає інтернету • немає збережених даних про погоду";}
-        if(weatherController)weatherController.abort();
-        if(alertController)alertController.abort();
+        syncChip.textContent=en?"● Offline • saved data only":ru?"● Нет интернета • только сохранённые данные":"● Немає інтернету • лише збережені дані";
+        if(weatherController){weatherRequestId++;weatherController.abort();}
+        // Synchronous no-network path: never leave a formerly green status visible offline.
+        fetchAirAlert();
       }
-      window.addEventListener("offline",showOfflineStatus);
+      async function restoreOfflineData(){
+        if(refreshInProgress){refreshQueued=true;return}
+        refreshInProgress=true;
+        try{
+          try{await fetchWeatherAndSun(true)}catch(e){clearUnavailableWeather()}
+          if(!document.body.classList.contains("clock-only-mode"))try{await fetchNbuRates(true)}catch(e){clearUnavailableRates()}
+        }finally{refreshInProgress=false;if(refreshQueued){refreshQueued=false;refreshAllData(true);}}
+      }
+      window.addEventListener("offline",()=>{showOfflineStatus();restoreOfflineData();});
       async function refreshAllData(force = false) {
         if (document.hidden && !force) return;
+        if(navigator.onLine===false){showOfflineStatus();await restoreOfflineData();return}
         // Clock-only mode reuses the existing weather schedule, with no rates/news
         // requests or additional timers. The separate alert poll remains active.
         if(document.body.classList.contains("clock-only-mode")){
-          if(navigator.onLine===false||refreshInProgress||document.hidden)return;
+          if(refreshInProgress||document.hidden)return;
           refreshInProgress=true;
-          try{await fetchWeatherAndSun();}catch(e){latestWeatherData=null;renderClockWeather(null);}
+          try{await fetchWeatherAndSun();}catch(e){clearUnavailableWeather();}
           finally{refreshInProgress=false;if(refreshQueued){refreshQueued=false;refreshAllData(true);}}
           return;
         }
-        if (navigator.onLine===false){showOfflineStatus();return;}
         if (refreshInProgress) { if (force) refreshQueued = true; return; }
         refreshInProgress = true;
         syncChip.className = "chip warn";
@@ -7966,13 +8042,12 @@ html body #weatherCard .dh-weather-feels {
           catch (e) {
             anyError = true;
             const el=document.getElementById("weatherUpdated");
-            latestWeatherData=null;renderClockWeather(null);
-            renderHorizonForecast(null);
+            clearUnavailableWeather();
             if(el){el.textContent=getLang()==="en"?"Weather service unavailable":getLang()==="ru"?"Нет связи с погодным сервисом":"Немає зв’язку з погодним сервісом";el.title=String(e&&e.message?e.message:e);}
           }
-          try { if(await fetchNbuRates())anyError=true; } catch (e) { anyError = true; }
+          try { if(await fetchNbuRates())anyError=true; } catch (e) { anyError = true;clearUnavailableRates(); }
           try { if(await fetchAirAlert()===false)anyError=true; } catch (e) { anyError = true; }
-          if(navigator.onLine===false){showOfflineStatus();return;}
+          if(navigator.onLine===false){showOfflineStatus();refreshQueued=true;return;}
           const now = new Date();
           const stamp = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
           lastUpdateChip.textContent = (getLang()==="en"?"Updated: ":getLang()==="ru"?"Обновлено: ":"Оновлено: ")+stamp;
@@ -17254,4 +17329,20 @@ html.no-flex-gap.clock-only-mode body.clock-only-mode #card-clock .clock-weather
 @media(orientation:landscape) and (min-width:2560px) and (min-height:1440px){
  html.clock-only-mode.tv-mode body.clock-only-mode #card-clock .clock-weather:not([hidden]){font-size:clamp(42px,1.8vw,68px)}
 }
+</style>
+
+<style id="clock-weather-cache-label">
+html.clock-only-mode body.clock-only-mode #clockWeatherCached:not([hidden]){display:inline-block!important;color:var(--clock-ambient-muted);font-size:.65em;line-height:1.1;white-space:nowrap;border:1px solid var(--clock-ambient-line);padding:2px 5px;border-radius:5px}
+</style>
+
+<style id="clock-alert-unavailable-notice">
+#clockAlertNotice,#clockAlertNotice[hidden]{display:none!important}
+html.clock-only-mode body.clock-only-mode #card-clock #clockAlertNotice:not([hidden]){
+ position:absolute!important;display:block!important;left:clamp(12px,2vw,28px);top:clamp(12px,2vh,24px);
+ left:calc(clamp(12px,2vw,28px) + var(--dh-safe-left,0px));top:calc(clamp(12px,2vh,24px) + var(--dh-safe-top,0px));
+ max-width:calc(100% - 128px - var(--dh-safe-left,0px) - var(--dh-safe-right,0px));color:var(--clock-ambient-muted);
+ font-size:clamp(10px,1.35vh,18px);font-weight:600;line-height:1.25;text-align:left;white-space:normal;overflow-wrap:break-word;z-index:3;
+}
+html.clock-only-mode body.clock-only-mode #card-clock #clockAlertNotice.stale-threat{color:#ffbf8d}
+@media(orientation:landscape) and (min-width:2560px) and (min-height:1440px){html.clock-only-mode.tv-mode body.clock-only-mode #card-clock #clockAlertNotice:not([hidden]){font-size:30px}}
 </style>

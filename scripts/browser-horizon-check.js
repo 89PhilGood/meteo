@@ -216,6 +216,59 @@ async function verifyStandaloneAndAmbientClock(browser,base){
  }
 }
 
+async function verifyOfflineCacheAndAlert(browser,base){
+ for(const name of ["ipad-mini-2-landscape-ios12","iphone-17-pro-max-portrait"]){
+  const d=devices.find(q=>q.name===name),context=await browser.newContext({viewport:{width:d.width,height:d.height},userAgent:d.ua,hasTouch:true,isMobile:true,serviceWorkers:"allow",reducedMotion:"reduce"}),page=await context.newPage();
+  try{
+   await setup(page,base);
+   // Isolated provider fixtures: exercise the UI and recovery path without
+   // issuing actual air-alert claims or relying on live provider availability.
+   let alertMode="safe",weatherCount=0,nbuCount=0,alertCount=0;
+   await page.route("https://tryvoha.online/api/v1/alerts/**",r=>{alertCount++;return r.fulfill({status:200,json:{active_anywhere:alertMode==="red",active:alertMode==="red",level:alertMode==="red"?"red":null,stale:alertMode==="stale",alerts:[]}})});
+   page.on("request",r=>{if(r.url().startsWith("https://api.open-meteo.com/"))weatherCount++;if(r.url().startsWith("https://bank.gov.ua/NBUStatService"))nbuCount++});
+   await page.addInitScript(()=>{if(!localStorage.getItem("meteoBentoSettings"))localStorage.setItem("meteoBentoSettings",JSON.stringify({dashboardLayout:"horizon",lang:"uk",theme:"dark",palette:"emerald",news:false,facts:false}));});
+   await page.goto(base,{waitUntil:"load"});await page.waitForFunction(()=>navigator.serviceWorker.controller&&document.getElementById("usdRate").textContent.includes("42.10")&&document.getElementById("weatherTempMain").textContent==="+6°C"&&document.getElementById("airAlertStatus").classList.contains("safe"),{timeout:20000});
+   // The shell must survive a real browser-level offline reload.
+   await page.waitForTimeout(350);const counts={weatherCount,nbuCount,alertCount};await context.setOffline(true);
+   await page.waitForFunction(()=>document.getElementById("airAlertStatus").classList.contains("unknown")&&document.getElementById("weatherUpdated").dataset.cached==="true"&&document.getElementById("usdNote").dataset.cached==="true");
+   assert.ok(!await page.locator("#airAlertStatus").evaluate(e=>e.classList.contains("safe")),name+" green alert invalidated");
+   await page.reload({waitUntil:"load"});await page.waitForFunction(()=>document.getElementById("weatherTempMain").textContent==="+6°C"&&document.getElementById("usdRate").textContent.includes("42.10")&&document.getElementById("clockWeatherCached").hidden===false);
+   assert.equal(weatherCount,counts.weatherCount);assert.equal(nbuCount,counts.nbuCount);assert.equal(alertCount,counts.alertCount);
+   assert.equal(await page.locator("#usdNote").getAttribute("data-cached"),"true");assert.equal(await page.locator("#weatherUpdated").getAttribute("data-cached"),"true");
+   await page.locator("#globalSettingsBtn").click();await page.locator("#horizonFullClock").click();assert.ok(await page.locator("#clockWeather").isVisible()&&await page.locator("#clockWeatherCached").isVisible()&&await page.locator("#clockAlertNotice").isVisible());
+   const bounds=await page.evaluate(()=>{const r=e=>{const b=document.getElementById(e).getBoundingClientRect();return {left:b.left,right:b.right,top:b.top,bottom:b.bottom}};return {wx:r("clockWeather"),card:r("card-clock"),date:r("dateText"),back:r("horizonClockReturn"),notice:r("clockAlertNotice"),face:r("clockHM")}});
+   assert.ok(within(bounds.wx,bounds.card)&&!overlap(bounds.wx,bounds.date)&&!overlap(bounds.wx,bounds.back)&&within(bounds.notice,bounds.card)&&!overlap(bounds.notice,bounds.face),name+" cached ambient weather and offline notice geometry");
+   await page.screenshot({path:path.join(screenshotDir,"offline-clock-"+name+".png")});
+   await page.locator("#horizonClockReturn").click();
+   // Cache from yesterday: today's sunrise/sunset must come from the daily
+   // forecast entry, and the next-hour display must not begin yesterday.
+   await page.evaluate(()=>{const c=JSON.parse(localStorage.getItem("meteoWeatherCache")),day=d=>d.toISOString().slice(0,10),t=new Date(),y=new Date(t.getTime()-86400000),tom=new Date(t.getTime()+86400000),next=new Date(t.getTime()+2*86400000),dates=[day(y),day(t),day(tom),day(next)];
+    c.savedAt=Date.now()-12*3600000;c.data.timezone="UTC";c.data.utc_offset_seconds=0;c.data.current.time=dates[0]+"T12:00";
+    c.data.daily={time:dates,sunrise:dates.map((d,i)=>d+"T"+(i===0?"06:01":"07:02")),sunset:dates.map((d,i)=>d+"T"+(i===0?"18:01":"19:03")),temperature_2m_max:[7,8,9,10],temperature_2m_min:[1,2,3,4],weather_code:[3,3,3,3]};
+    const times=Array.from({length:96},(_,i)=>dates[Math.floor(i/24)]+"T"+String(i%24).padStart(2,"0")+":00");c.data.hourly={time:times,temperature_2m:times.map(()=>6),precipitation_probability:times.map(()=>10),weather_code:times.map(()=>3)};localStorage.setItem("meteoWeatherCache",JSON.stringify(c))});
+   await page.reload({waitUntil:"load"});await page.waitForFunction(()=>document.getElementById("sunriseText").textContent==="07:02"&&document.getElementById("sunsetText").textContent==="19:03");
+   assert.equal(await page.locator("#clockWeatherRiseTime").textContent(),"07:02");assert.equal(await page.locator("#clockWeatherSetTime").textContent(),"19:03");
+   // Explicitly reject another city's cache instead of showing mismatched data.
+   await page.evaluate(()=>{const c=JSON.parse(localStorage.getItem("meteoWeatherCache"));c.location="Other city";localStorage.setItem("meteoWeatherCache",JSON.stringify(c))});
+   await page.reload({waitUntil:"load"});await page.waitForFunction(()=>document.getElementById("weatherCondition").textContent==="Погода недоступна");assert.ok(await page.locator("#clockWeather").evaluate(e=>e.hidden));
+   // Lose absolutely no stale status from a last-known threat. After new
+   // confirmed fresh safe data, the stale red frame can clear.
+   await context.setOffline(false);alertMode="red";await page.evaluate(()=>window.dispatchEvent(new Event("focus")));
+   await page.waitForFunction(()=>document.getElementById("airAlertStatus").classList.contains("active"));alertMode="stale";await page.evaluate(()=>window.dispatchEvent(new Event("focus")));await page.waitForFunction(()=>document.getElementById("airAlertStatus").textContent.includes("*"));await context.setOffline(true);
+   await page.waitForFunction(()=>document.getElementById("airAlertStatus").textContent.includes("*"));
+   assert.ok(await page.locator("body").evaluate(e=>e.classList.contains("air-alert-active")));assert.match(await page.locator("#airAlertStatus").getAttribute("title"),/застарілі/);
+   await context.setOffline(false);alertMode="safe";await page.evaluate(()=>window.dispatchEvent(new Event("focus")));
+   await page.waitForFunction(()=>document.getElementById("airAlertStatus").classList.contains("safe"));
+   await context.setOffline(true);
+   // Explicitly expire the user-independent fixture caches. Wrong or stale
+   // values must never be restored just because the browser is offline.
+   await page.evaluate(()=>{const w=JSON.parse(localStorage.getItem("meteoWeatherCache")),n=JSON.parse(localStorage.getItem("meteoNbuRatesCache"));w.savedAt=Date.now()-37*3600000;n.savedAt=Date.now()-73*3600000;localStorage.setItem("meteoWeatherCache",JSON.stringify(w));localStorage.setItem("meteoNbuRatesCache",JSON.stringify(n));});
+   await page.reload({waitUntil:"load"});await page.waitForFunction(()=>document.getElementById("weatherCondition").textContent==="Погода недоступна"&&document.getElementById("usdNote").dataset.source==="unavailable");
+   assert.equal(await page.locator("#weatherTempMain").textContent(),"--°");assert.equal(await page.locator("#usdRate").textContent(),"--.-- грн");assert.ok(await page.locator("#clockWeather").evaluate(e=>e.hidden));
+   console.log("PASS actual offline PWA, cached readouts, alert loss and recovery, expired cache",name);
+  }finally{await context.close()}
+ }
+}
 async function verifyClockWeatherStyles(browser,base){
  for(const name of ["iphone-14-landscape","iphone-17-pro-max-portrait","ipad-mini-2-landscape-ios12","ipad-mini-2-portrait-ios12","android-tv-720p","android-tv-4k"]){
   const d=devices.find(x=>x.name===name),context=await browser.newContext({viewport:{width:d.width,height:d.height},deviceScaleFactor:1,hasTouch:d.kind==="phone"||d.kind==="tablet",isMobile:d.kind==="phone"||d.kind==="tablet",userAgent:d.ua,serviceWorkers:"block",reducedMotion:"reduce"}),page=await context.newPage();
@@ -354,6 +407,7 @@ async function verifyPersonalCalendar(browser,base){
  await verifySecondBarCadence(browser,base);
  await verifyClockWeatherRefresh(browser,base);
  await verifyClockWeatherStyles(browser,base);
+ await verifyOfflineCacheAndAlert(browser,base);
  // Verify actual engines on the two legacy-device layouts. Browser identity is a profile, not a physical iPad.
  if(!process.env.HORIZON_SKIP_OTHER_ENGINES)for(const [name,engine] of [["Firefox",firefox],["WebKit",webkit]]){
   const other=await engine.launch({headless:true});

@@ -6878,7 +6878,11 @@ html body #weatherCard .dh-weather-feels {
       </div>
       <div class="clock-bar-ticks" aria-hidden="true"><span class="tick"></span><span class="tick"></span><span class="tick is-mid"></span><span class="tick"></span><span class="tick"></span></div>
     </div>
-    <div id="dateText" class="date-line">Завантаження дати...</div><button type="button" class="horizon-clock-return" id="horizonClockReturn" aria-label="Повернутися до панелі">↶ Панель</button>
+    <div id="dateText" class="date-line">Завантаження дати...</div>
+    <div id="clockWeather" class="clock-weather" hidden>
+      <span id="clockWeatherNow" class="clock-weather-now" hidden><svg id="clockWeatherGlyph" viewBox="0 0 26 24" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><path id="clockWeatherGlyphPath" d=""/></svg><strong id="clockWeatherTemp"></strong><span id="clockWeatherCondition"></span></span>
+      <span id="clockWeatherSun" class="clock-weather-sun" hidden><span id="clockWeatherRise"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 13V3m-4 4 4-4 4 4M3 15h12"/></svg><strong id="clockWeatherRiseTime"></strong></span><span id="clockWeatherSet"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v10m-4-4 4 4 4-4M3 15h12"/></svg><strong id="clockWeatherSetTime"></strong></span></span>
+    </div><button type="button" class="horizon-clock-return" id="horizonClockReturn" aria-label="Повернутися до панелі">↶ Панель</button>
   </section>
 
   <section class="card card-weather" id="weatherCard" tabindex="0" role="button" aria-label="Открыть подробный прогноз">
@@ -7382,6 +7386,30 @@ html body #weatherCard .dh-weather-feels {
         return true;
       }
       function weatherTemp(value){return typeof value==="number"&&Number.isFinite(value)?(value>0?"+":"")+Math.round(value)+"°":"--°";}
+      // One compact readout reuses the validated weather payload. It has no separate
+      // fetch, animation, or clock timer; the existing scheduled weather refresh owns it.
+      function renderClockWeather(data,cached=false){
+        const el=id=>document.getElementById(id),host=el("clockWeather"),now=el("clockWeatherNow"),sun=el("clockWeatherSun");
+        if(!host||!now||!sun)return;
+        if(!isValidWeatherPayload(data)){host.hidden=true;now.hidden=true;sun.hidden=true;return;}
+        const c=data.current,lang=getLang(),en=lang==="en",ru=lang==="ru",condition=mapWeatherCodeToText(c.weather_code);
+        const mode=mapWeatherCodeToMode(c.weather_code,c.is_day),cloud="M18.4 20a6 6 0 0 0 .4-12 7 7 0 0 0-13.3 2A5 5 0 0 0 6 20z";
+        const paths={clouds:cloud,clear:"M13 7a5 5 0 1 0 0 10 5 5 0 1 0 0-10M13 1v3m0 16v3M2 12h3m16 0h3M5 4l2 2m12 12 2 2M5 20l2-2M19 6l2-2",night:"M17 2a10 10 0 1 0 7 15 10 10 0 0 1-7-15z",partly:cloud+"M6 2v3M2 6h3M10 4l2-2",rain:"M18 16a5 5 0 0 0 1-10A7 7 0 0 0 6 8a4 4 0 0 0 0 8zM8 18l-2 4m7-4-2 4m7-4-2 4",snow:"M13 2v20M4 7l18 10M22 7 4 17M10 4l3 3 3-3m-6 16 3-3 3 3",fog:"M4 8h18M2 12h22M5 16h16M8 20h10",storm:"M18 15a5 5 0 0 0 1-10A7 7 0 0 0 6 7a4 4 0 0 0 0 8h4m5-2-4 6h4l-3 4"};
+        el("clockWeatherGlyphPath").setAttribute("d",paths[mode]||cloud);
+        el("clockWeatherTemp").textContent=weatherTemp(c.temperature_2m);
+        el("clockWeatherCondition").textContent=condition;
+        now.hidden=false;host.hidden=false;
+        now.title=cached?(en?"Saved weather":ru?"Сохранённая погода":"Збережена погода"):"";
+        const daily=data.daily||{},cityDate=typeof c.time==="string"?c.time.slice(0,10):null,idx=cityDate&&Array.isArray(daily.time)?daily.time.indexOf(cityDate):-1;
+        const sr=idx>=0&&Array.isArray(daily.sunrise)?parseIsoTimeToMinutes(daily.sunrise[idx]):null,ss=idx>=0&&Array.isArray(daily.sunset)?parseIsoTimeToMinutes(daily.sunset[idx]):null;
+        sun.hidden=sr===null||ss===null||ss<=sr;
+        if(!sun.hidden){
+          const rise=formatMinutes(sr),set=formatMinutes(ss),riseLabel=en?"Sunrise":ru?"Восход":"Схід",setLabel=en?"Sunset":ru?"Закат":"Захід";
+          el("clockWeatherRiseTime").textContent=rise;el("clockWeatherSetTime").textContent=set;
+          el("clockWeatherRise").setAttribute("aria-label",riseLabel+" "+rise);el("clockWeatherRise").title=riseLabel;
+          el("clockWeatherSet").setAttribute("aria-label",setLabel+" "+set);el("clockWeatherSet").title=setLabel;
+        }
+      }
       function weatherIcon(code,isDay=true){
         if(code===0)return isDay?"☀️":"🌙";
         if([1,2].includes(code))return "⛅";
@@ -7434,6 +7462,7 @@ html body #weatherCard .dh-weather-feels {
           const storageWarning=!primarySaved&&!backupSaved?label("Місто вибрано лише до перезавантаження: пам’ять браузера недоступна.","Город выбран только до перезагрузки: хранилище браузера недоступно.","City selected for this session only: browser storage is unavailable."):!primarySaved?label("Основное сохранение недоступно, но резервная копия обновлена.","Основное сохранение недоступно, но резервная копия обновлена.","Primary storage is unavailable, but the backup was updated."):!backupSaved?label("Город сохранён, но резервную копию обновить не удалось.","Город сохранён, но резервную копию обновить не удалось.","City saved, but its backup could not be updated."):"";
           // Never leave the previous city's conditions visible while the new location is loading.
           latestWeatherData=null;
+          renderClockWeather(null);
           renderHorizonForecast(null);
           const lang=getLang(),en=lang==="en",ru=lang==="ru";
           const displayCity=en&&/^(київ|kyiv)$/i.test(city.name)?"Kyiv":city.name;
@@ -7567,11 +7596,12 @@ html body #weatherCard .dh-weather-feels {
           try{localStorage.setItem("meteoWeatherCache",JSON.stringify({savedAt:weatherCacheTime,location:loc.name,latitude:loc.latitude,longitude:loc.longitude,data}));}catch(e){}
         }
         latestWeatherData=data;
+        renderClockWeather(data,usedWeatherCache);
         const current=data.current||{},ru=getLang()==="ru",en=getLang()==="en";
         updateWeatherAtmosphere(current,data.daily||{});
         const temp=weatherTemp(current.temperature_2m)+"C",code=current.weather_code,desc=mapWeatherCodeToText(code);
         autoDetectedMode=mapWeatherCodeToMode(code,current.is_day);
-        if(!isManualWeatherMode)applyWeatherMode(autoDetectedMode);
+        if(!isManualWeatherMode&&!document.body.classList.contains("clock-only-mode"))applyWeatherMode(autoDetectedMode);
         const displayCity=en&&/^(київ|kyiv)$/i.test(loc.name)?"Kyiv":loc.name;
         weatherTextEl.textContent=displayCity+" • "+temp+" • "+desc;
         const cityEl=document.getElementById("weatherCity"),tempEl=document.getElementById("weatherTempMain"),conditionEl=document.getElementById("weatherCondition"),emojiEl=document.getElementById("weatherEmoji");
@@ -7916,8 +7946,15 @@ html body #weatherCard .dh-weather-feels {
       window.addEventListener("offline",showOfflineStatus);
       async function refreshAllData(force = false) {
         if (document.hidden && !force) return;
-        // Clock-only mode keeps the alert poll alive, but pauses weather/rates traffic.
-        if (document.body.classList.contains("clock-only-mode")) return;
+        // Clock-only mode reuses the existing weather schedule, with no rates/news
+        // requests or additional timers. The separate alert poll remains active.
+        if(document.body.classList.contains("clock-only-mode")){
+          if(navigator.onLine===false||refreshInProgress||document.hidden)return;
+          refreshInProgress=true;
+          try{await fetchWeatherAndSun();}catch(e){latestWeatherData=null;renderClockWeather(null);}
+          finally{refreshInProgress=false;if(refreshQueued){refreshQueued=false;refreshAllData(true);}}
+          return;
+        }
         if (navigator.onLine===false){showOfflineStatus();return;}
         if (refreshInProgress) { if (force) refreshQueued = true; return; }
         refreshInProgress = true;
@@ -7929,6 +7966,7 @@ html body #weatherCard .dh-weather-feels {
           catch (e) {
             anyError = true;
             const el=document.getElementById("weatherUpdated");
+            latestWeatherData=null;renderClockWeather(null);
             renderHorizonForecast(null);
             if(el){el.textContent=getLang()==="en"?"Weather service unavailable":getLang()==="ru"?"Нет связи с погодным сервисом":"Немає зв’язку з погодним сервісом";el.title=String(e&&e.message?e.message:e);}
           }
@@ -8470,6 +8508,7 @@ html body #weatherCard .dh-weather-feels {
         renderCalendar(new Date());
         try{renderWeatherUpdated(localStorage.getItem(WEATHER_UPDATED_KEY),localStorage.getItem(WEATHER_CACHE_STATUS_KEY)==="1");}catch(e){renderWeatherUpdated(null);}
         if(latestWeatherData){
+          renderClockWeather(latestWeatherData,document.getElementById("weatherUpdated").getAttribute("data-cached")==="true");
           const en=getLang()==="en",ru=getLang()==="ru";
           const city=en&&/^(київ|kyiv)$/i.test(weatherLocation.name)?"Kyiv":weatherLocation.name;
           const heading=document.querySelector(".card-weather .weather-head .section-label");
@@ -8541,6 +8580,7 @@ html body #weatherCard .dh-weather-feels {
       // Preserve the in-memory city when browser storage is unavailable.
       window.addEventListener("meteo-weather-location-change",()=>{weatherRequestId++;if(weatherController)weatherController.abort();refreshAllData(true);});
       window.addEventListener("meteo-calendar-date-change",()=>{renderCalendar(new Date());});
+      window.addEventListener("dailyhub-clock-mode-change",()=>{if(!document.body.classList.contains("clock-only-mode")&&!isManualWeatherMode)applyWeatherMode(autoDetectedMode);});
       applyWeatherMode(isManualWeatherMode ? initialWeatherMode : autoDetectedMode);
       updateOledButton();
       tick();
@@ -10249,6 +10289,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(alarm?.sound)?620
     const night=hour>=23||hour<7;
     const idle=Date.now()-lastActivity>=IDLE_LIMIT;
     document.body.classList.toggle("dashboard-dim",night||idle);
+    document.documentElement.classList.toggle("dashboard-dim",night||idle);
   }
   function activity(){
     lastActivity=Date.now();
@@ -17144,5 +17185,57 @@ html.ios-phone.is-pwa.device-mobile.clock-only-mode body .dashboard>#card-clock 
  html[data-dashboard-layout="horizon"].device-mobile:not(.clock-only-mode) body #weatherCard .dh-wf-day>b{height:13px!important;width:20px!important;font-size:13px!important;line-height:13px!important}
  html[data-dashboard-layout="horizon"].device-mobile:not(.clock-only-mode) body #weatherCard .dh-wf-day>span,
  html[data-dashboard-layout="horizon"].device-mobile:not(.clock-only-mode) body #weatherCard .dh-wf-day>strong{font-size:8px!important;line-height:8px!important}
+}
+</style>
+
+<style id="clock-ambient-weather">
+/* The entire viewport (including iOS system-bar/home areas) shares one tone,
+   even if WebKit reports a shorter visual viewport than the layout viewport. */
+html.clock-only-mode{background:var(--hz-surface-end,#091018)!important}
+html.clock-only-mode.dashboard-dim{background:var(--hz-clock-night,#091018)!important}
+html.clock-only-mode body.clock-only-mode{
+ background-color:var(--clock-ambient-end)!important;
+ background-image:linear-gradient(145deg,var(--clock-ambient-start),var(--clock-ambient-end))!important;
+}
+html.clock-only-mode body.clock-only-mode.has-custom-photo:not(.dashboard-dim){
+ background-image:linear-gradient(var(--hz-photo-scrim),var(--hz-photo-scrim)),var(--hz-clock-photo,none)!important;
+ background-size:cover!important;background-position:center!important;
+}
+html.clock-only-mode body.clock-only-mode .dashboard{background:transparent!important}
+html.clock-only-mode body.clock-only-mode .dashboard>.card-clock#card-clock,
+html.clock-only-mode body.clock-only-mode.has-custom-photo:not(.dashboard-dim) .dashboard>.card-clock#card-clock{
+ background:transparent!important;
+}
+.clock-weather,.clock-weather [hidden],.clock-weather[hidden]{display:none!important}
+html.clock-only-mode body.clock-only-mode #card-clock .clock-weather:not([hidden]){
+ position:relative;order:4;display:flex!important;flex:0 0 auto;align-items:center;justify-content:center;flex-wrap:wrap;
+ width:auto;max-width:94%;margin:0 auto;color:var(--clock-ambient-ink);font-size:clamp(20px,3.7vh,38px);
+ font-weight:500;line-height:1.2;gap:.6em 1.05em;grid-gap:.6em 1.05em;font-variant-numeric:tabular-nums;
+}
+html.clock-only-mode body.clock-only-mode #card-clock .clock-weather-now:not([hidden]),
+html.clock-only-mode body.clock-only-mode #card-clock .clock-weather-sun:not([hidden]){
+ display:flex!important;align-items:center;justify-content:center;gap:.42em;grid-gap:.42em;min-width:0;
+}
+html.clock-only-mode body.clock-only-mode #card-clock .clock-weather-now #clockWeatherCondition{color:var(--clock-ambient-muted);font-size:.88em;white-space:normal;text-align:center;line-height:1.13}
+html.clock-only-mode body.clock-only-mode #card-clock .clock-weather strong{font-weight:550;color:var(--clock-ambient-ink);white-space:nowrap}
+html.clock-only-mode body.clock-only-mode #card-clock .clock-weather svg{width:1.1em;height:1.1em;flex:0 0 1.1em;fill:none;stroke:var(--clock-ambient-muted);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html.clock-only-mode body.clock-only-mode #card-clock .clock-weather-sun{color:var(--clock-ambient-muted)}
+html.clock-only-mode body.clock-only-mode #card-clock .clock-weather-sun>span{display:flex;align-items:center;gap:.22em;grid-gap:.22em}
+html.clock-only-mode body.clock-only-mode #card-clock .clock-weather-sun>span+span{margin-left:.35em}
+html.clock-only-mode body.clock-only-mode #card-clock .clock-weather-sun svg{width:.9em;height:.9em;flex-basis:.9em}
+html.no-flex-gap.clock-only-mode body.clock-only-mode #card-clock .clock-weather-now>*+*,
+html.no-flex-gap.clock-only-mode body.clock-only-mode #card-clock .clock-weather-sun>*+*{margin-left:.4em}
+@media(orientation:portrait){
+ html.clock-only-mode body.clock-only-mode #card-clock .clock-weather:not([hidden]){flex-direction:column;gap:.35em;font-size:clamp(20px,4.8vw,34px)}
+ html.no-flex-gap.clock-only-mode body.clock-only-mode #card-clock .clock-weather-sun{margin-top:.35em}
+}
+@media(orientation:landscape) and (max-height:500px){
+ html.clock-only-mode body.clock-only-mode #card-clock .clock-weather:not([hidden]){font-size:clamp(16px,4.65vh,24px);gap:.55em .9em}
+}
+@media(orientation:landscape) and (max-height:330px){
+ html.clock-only-mode body.clock-only-mode #card-clock .clock-weather:not([hidden]){font-size:16px}
+}
+@media(orientation:landscape) and (min-width:2560px) and (min-height:1440px){
+ html.clock-only-mode.tv-mode body.clock-only-mode #card-clock .clock-weather:not([hidden]){font-size:clamp(42px,1.8vw,68px)}
 }
 </style>

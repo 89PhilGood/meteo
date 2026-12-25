@@ -183,6 +183,7 @@ async function verifyStandaloneAndAmbientClock(browser,base){
    await page.screenshot({path:path.join(screenshotDir,"safe-"+p.name+".png"),fullPage:p.width<p.height});
    await page.locator("#globalSettingsBtn").click();await page.locator("#horizonFullClock").click();assert.ok(await page.locator("#horizonClockReturn").isVisible());
    const ret=await page.locator("#horizonClockReturn").boundingBox();assert.ok(ret.x+ret.width<=p.width-p.right+1&&ret.y+ret.height<=p.height-p.bottom+1,p.name+" return control safe");
+   await page.waitForFunction(()=>document.getElementById("clockWeatherTemp").textContent==="+6°");assert.ok(await page.locator("#clockWeather").isVisible());const wx=await page.locator("#clockWeather").boundingBox();assert.ok(wx.x>=p.left-1&&wx.x+wx.width<=p.width-p.right+1&&wx.y>=p.top-1&&wx.y+wx.height<=p.height-p.bottom+1,p.name+" ambient weather safe "+JSON.stringify(wx));assert.ok(wx.y+wx.height<=ret.y+1||wx.x+wx.width<=ret.x+1,p.name+" weather/return overlap");
    await page.screenshot({path:path.join(screenshotDir,"ambient-"+p.name+".png")});await page.locator("#horizonClockReturn").click();
    assert.deepEqual(errors,[]);console.log("PASS SAFE AREA",p.name,JSON.stringify({top:p.top,brandTop:check.brand.top,footer:check.footer.bottom,clockFont:check.clockFont}));
   }finally{await context.close();}
@@ -196,19 +197,57 @@ async function verifyStandaloneAndAmbientClock(browser,base){
    await page.goto(base+(d.query||""),{waitUntil:"domcontentloaded"});await page.locator("#globalSettingsBtn").click();
    for(const [theme,palette] of [["dark","emerald"],["dark","cyan"],["light","coral"]]){
     await page.locator("#gsTheme").selectOption(theme);await page.locator("#gsPalette").selectOption(palette);
-    await page.locator("#horizonFullClock").click();const state=await page.evaluate(()=>{const el=document.getElementById("card-clock"),r=el.getBoundingClientRect(),cs=getComputedStyle(el),digit=getComputedStyle(document.getElementById("clockHM"));return {mode:document.documentElement.classList.contains("clock-only-mode"),width:r.width,height:r.height,bg:cs.backgroundImage,ink:digit.color,bar:getComputedStyle(document.getElementById("clockSecBar")).backgroundColor,weatherVisible:document.getElementById("weatherCard").getClientRects().length>0,track:document.querySelector(".clock-bar-track").getAttribute("aria-valuenow")}});
+    await page.locator("#horizonFullClock").click();const state=await page.evaluate(()=>{const el=document.getElementById("card-clock"),r=el.getBoundingClientRect(),cs=getComputedStyle(el),digit=getComputedStyle(document.getElementById("clockHM"));return {mode:document.documentElement.classList.contains("clock-only-mode"),width:r.width,height:r.height,bg:getComputedStyle(document.body).backgroundImage,ink:digit.color,bar:getComputedStyle(document.getElementById("clockSecBar")).backgroundColor,weatherVisible:document.getElementById("weatherCard").getClientRects().length>0,track:document.querySelector(".clock-bar-track").getAttribute("aria-valuenow")}});
     assert.ok(state.mode&&state.width>=d.width-2&&state.height>=d.height-2,name+" ambient coverage");assert.match(state.bg,/linear-gradient/);assert.ok(!state.weatherVisible);assert.ok(state.track!==null);assert.ok(await page.locator("#alarmIndicator").isVisible());
+    await page.waitForFunction(()=>document.getElementById("clockWeatherTemp").textContent!==""&&document.getElementById("clockWeatherRiseTime").textContent!=="");
+    const weather=await page.evaluate(()=>{const r=e=>{const b=e.getBoundingClientRect();return {left:b.left,right:b.right,top:b.top,bottom:b.bottom,width:b.width,height:b.height}};return {card:r(document.getElementById("card-clock")),line:r(document.getElementById("clockWeather")),date:r(document.getElementById("dateText")),return:r(document.getElementById("horizonClockReturn")),temp:document.getElementById("clockWeatherTemp").textContent,rise:document.getElementById("clockWeatherRiseTime").textContent,set:document.getElementById("clockWeatherSetTime").textContent,font:parseFloat(getComputedStyle(document.getElementById("clockWeatherTemp")).fontSize)}})
+    assert.ok(within(weather.line,weather.card,2)&&!overlap(weather.line,weather.date)&&!overlap(weather.line,weather.return),name+" clock weather safe "+JSON.stringify(weather));
+    assert.equal(weather.temp,"+6°");assert.equal(weather.rise,"07:45");assert.equal(weather.set,"15:55");assert.ok(weather.font>=18);
     await page.screenshot({path:path.join(screenshotDir,"ambient-"+name+"-"+palette+"-"+theme+".png")});
     // Night/idle darkness is intentional even in a light palette.
     await page.evaluate(()=>document.body.classList.add("dashboard-dim"));
-    const night=await page.evaluate(()=>getComputedStyle(document.getElementById("card-clock")).backgroundColor);
-    assert.equal(night,"rgb(3, 5, 9)",name+" night dim base");
+    const night=await page.evaluate(()=>getComputedStyle(document.body).backgroundColor);
+    assert.ok(/^rgb\(/.test(night)&&Math.max(...night.match(/\d+/g).map(Number))<35,name+" night dim base "+night);
     await page.evaluate(()=>document.body.classList.remove("dashboard-dim"));
     await page.locator("#horizonClockReturn").click();await page.locator("#globalSettingsBtn").click();
    }
    await page.locator("#closeGlobalSettings").click();console.log("PASS AMBIENT CLOCK",name, "Forest/Arctic/light/night");
   }finally{await context.close();}
  }
+}
+
+async function verifyClockWeatherStyles(browser,base){
+ for(const name of ["iphone-14-landscape","iphone-17-pro-max-portrait","ipad-mini-2-landscape-ios12","ipad-mini-2-portrait-ios12","android-tv-720p","android-tv-4k"]){
+  const d=devices.find(x=>x.name===name),context=await browser.newContext({viewport:{width:d.width,height:d.height},deviceScaleFactor:1,hasTouch:d.kind==="phone"||d.kind==="tablet",isMobile:d.kind==="phone"||d.kind==="tablet",userAgent:d.ua,serviceWorkers:"block",reducedMotion:"reduce"}),page=await context.newPage();
+  try{await setup(page,base);await page.addInitScript(()=>{localStorage.setItem("meteoBentoSettings",JSON.stringify({dashboardLayout:"horizon",lang:"uk",theme:"dark",palette:"emerald",news:false,facts:false}));localStorage.setItem("meteoAlarm",JSON.stringify({enabled:true,time:"07:35",sound:"classic"}))});
+   await page.goto(base+(d.query||""),{waitUntil:"domcontentloaded"});await page.waitForFunction(()=>document.getElementById("clockWeatherTemp").textContent==="+6°");await page.locator("#globalSettingsBtn").click();
+   for(const style of ["classic","studio","flip","analog","roman","split","minimal"]){
+    await page.locator("#gsClockStyle").selectOption(style);await page.locator("#horizonFullClock").click();
+    const state=await page.evaluate(()=>{const face={classic:"#clockHM",studio:"#clockHM",minimal:"#clockHM",flip:"#flipClock",analog:"#analogClock",roman:"#analogClock",split:"#splitClock"}[document.documentElement.dataset.clockStyle];const rect=e=>{const b=document.querySelector(e).getBoundingClientRect();return {left:b.left,right:b.right,top:b.top,bottom:b.bottom,width:b.width,height:b.height}};return {card:rect("#card-clock"),face:rect(face),date:rect("#dateText"),wx:rect("#clockWeather"),back:rect("#horizonClockReturn"),alarm:rect("#alarmIndicator")}})
+    assert.ok(within(state.wx,state.card,2)&&within(state.face,state.card,2)&&state.face.width>0&&state.face.height>0&&state.wx.width>0&&state.wx.height>0,name+"/"+style+" clock weather coverage "+JSON.stringify(state));
+    for(const k of ["face","date","back","alarm"])assert.ok(!overlap(state.wx,state[k]),name+"/"+style+" clock weather overlaps "+k+" "+JSON.stringify(state));
+    await page.screenshot({path:path.join(screenshotDir,"clock-weather-"+name+"-"+style+".png")});await page.locator("#horizonClockReturn").click();await page.locator("#globalSettingsBtn").click();
+   }await page.locator("#closeGlobalSettings").click();console.log("PASS seven clock styles with live weather",name);
+  }finally{await context.close()}
+ }
+}
+
+async function verifyClockWeatherRefresh(browser,base){
+ const context=await browser.newContext({viewport:{width:1024,height:768},serviceWorkers:"block",reducedMotion:"reduce"}),page=await context.newPage();
+ try{
+  await setup(page,base);let count=0,rateCount=0,mode="normal";
+  await page.route("https://api.open-meteo.com/v1/forecast**",r=>{count++;const data=weatherFixture();if(mode==="partial"){data.current.temperature_2m=2;data.current.weather_code=71;delete data.daily.sunrise;delete data.daily.sunset}if(mode==="fail")return r.fulfill({status:500,body:"fixture unavailable"});return r.fulfill({status:200,json:data})});
+  page.on("request",r=>{if(r.url().startsWith("https://bank.gov.ua/NBUStatService"))rateCount++});
+  await page.goto(base,{waitUntil:"domcontentloaded"});await page.waitForFunction(()=>document.getElementById("clockWeatherTemp").textContent==="+6°");assert.ok(!await page.locator("#clockWeather").isVisible());
+  await page.locator("#globalSettingsBtn").click();await page.locator("#horizonFullClock").click();await page.waitForTimeout(500);
+  const before=count,beforeRates=rateCount;mode="partial";await page.evaluate(()=>window.dispatchEvent(new Event("focus")));await page.waitForFunction(()=>document.getElementById("clockWeatherTemp").textContent==="+2°");
+  assert.ok(count>before);assert.equal(rateCount,beforeRates);assert.ok(!await page.locator("#clockWeatherSun").isVisible());assert.equal(await page.locator("#clockWeatherCondition").textContent(),"Сніг");
+  // Clear cache and fail the existing weather refresh: do not display fabricated values.
+  await page.evaluate(()=>localStorage.removeItem("meteoWeatherCache"));mode="fail";await page.waitForTimeout(250);await page.evaluate(()=>window.dispatchEvent(new Event("focus")));await page.waitForFunction(()=>document.getElementById("clockWeather").hidden);
+  await page.locator("#horizonClockReturn").click();mode="normal";await page.locator("#globalSettingsBtn").click();await page.locator("#gsLang").selectOption("en");await page.locator("#closeGlobalSettings").click();await page.locator("#refreshNowBtn").click();await page.waitForFunction(()=>document.getElementById("clockWeatherTemp").textContent==="+6°"&&!document.getElementById("clockWeather").hidden);
+  await page.locator("#globalSettingsBtn").click();await page.locator("#horizonFullClock").click();assert.equal(await page.locator("#clockWeatherCondition").textContent(),"Overcast");assert.equal(await page.locator("#clockWeatherRise").getAttribute("aria-label"),"Sunrise 07:45");
+  console.log("PASS clock weather refresh, no extra rates, partial/no data and English translation");
+ }finally{await context.close()}
 }
 
 async function verifySecondBarCadence(browser,base){
@@ -313,6 +352,8 @@ async function verifyPersonalCalendar(browser,base){
  await verifyPersonalCalendar(browser,base);
  await verifyStandaloneAndAmbientClock(browser,base);
  await verifySecondBarCadence(browser,base);
+ await verifyClockWeatherRefresh(browser,base);
+ await verifyClockWeatherStyles(browser,base);
  // Verify actual engines on the two legacy-device layouts. Browser identity is a profile, not a physical iPad.
  if(!process.env.HORIZON_SKIP_OTHER_ENGINES)for(const [name,engine] of [["Firefox",firefox],["WebKit",webkit]]){
   const other=await engine.launch({headless:true});

@@ -310,6 +310,39 @@ async function verifyAlertFreshness(browser,base){
   assert.ok(!await page.locator("#clockAlertNotice").isVisible());console.log("PASS alert freshness deadline, stalled provider, foreground, last threat and fresh recovery");
  }finally{await context.close()}
 }
+async function verifyAlarmRedesign(browser,base){
+ const devicesToTest=["iphone-14-landscape","iphone-17-pro-max-portrait","ipad-mini-2-landscape-ios12","android-tv-4k"];
+ for(const name of devicesToTest){
+  const d=devices.find(x=>x.name===name),c=await browser.newContext({viewport:{width:d.width,height:d.height},userAgent:d.ua,hasTouch:!name.includes("tv"),serviceWorkers:"block",reducedMotion:"reduce"}),page=await c.newPage();
+  try{
+   await setup(page,base);await page.goto(base+(d.query||""),{waitUntil:"load"});await page.locator("#card-clock").click();await page.locator("#alarmModal.open").waitFor();
+   const sheet=await page.locator("#alarmModal .alarm-sheet").evaluate(e=>({h:e.clientHeight,sh:e.scrollHeight,w:e.clientWidth,sw:e.scrollWidth,y:e.getBoundingClientRect().top,bottom:e.getBoundingClientRect().bottom}));
+   assert.ok(sheet.sw<=sheet.w+1&&sheet.y>=0&&sheet.bottom<=d.height+1,name+" modal inside viewport "+JSON.stringify(sheet));
+   if(name.includes("landscape"))assert.ok(sheet.sh<=sheet.h+2,name+" landscape actions visible without scrolling "+JSON.stringify(sheet));
+   const hour=page.locator("#alarmHourInput"),minute=page.locator("#alarmMinuteInput"),sound=page.locator("#alarmSound"),save=page.locator("#alarmSave");
+   await hour.fill("24");await save.click();assert.equal(await hour.getAttribute("aria-invalid"),"true");
+   await hour.fill("23");await page.locator("#alarmHourUp").click();assert.equal(await hour.inputValue(),"00");
+   await minute.fill("59");await page.locator("#alarmMinuteUp").click();assert.equal(await minute.inputValue(),"00");
+   await hour.fill("06");await minute.fill("45");await sound.selectOption("gentle");await save.click();
+   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("meteoAlarm")));assert.deepEqual(saved,{time:"06:45",enabled:true,sound:"gentle"});assert.ok(await page.locator("#alarmIndicator").isVisible());
+   await hour.fill("12");await sound.selectOption("digital");await page.locator("#alarmClose").click();await page.locator("#card-clock").click();assert.equal(await hour.inputValue(),"06");assert.equal(await minute.inputValue(),"45");assert.equal(await sound.inputValue(),"gentle");
+   if(name.includes("tv")){
+    await hour.focus();await page.keyboard.press("ArrowDown");assert.notEqual(await page.evaluate(()=>document.activeElement.id),"alarmHourInput","TV remote can leave time field");
+    await page.locator("#alarmMinuteUp").focus();await page.keyboard.press("Enter");assert.equal(await minute.inputValue(),"46");
+    await save.focus();await page.keyboard.press("Enter");assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("meteoAlarm")).time),"06:46");
+    assert.equal(await page.evaluate(()=>window.dailyhubHandleBack()),true);await page.locator("#alarmModal.open").waitFor({state:"hidden"});
+   }else await page.locator("#alarmClose").click();
+   await page.reload({waitUntil:"load"});await page.locator("#card-clock").click();assert.equal(await hour.inputValue(),"06");assert.equal(await minute.inputValue(),name.includes("tv")?"46":"45");assert.equal(await sound.inputValue(),"gentle");
+   if(name==="ipad-mini-2-landscape-ios12"){
+    // No music in this fixture: one second of zero-amplitude PCM tests local file storage.
+    const pcm=Buffer.alloc(44+16000);pcm.write("RIFF",0);pcm.writeUInt32LE(pcm.length-8,4);pcm.write("WAVEfmt ",8);pcm.writeUInt32LE(16,16);pcm.writeUInt16LE(1,20);pcm.writeUInt16LE(1,22);pcm.writeUInt32LE(8000,24);pcm.writeUInt32LE(16000,28);pcm.writeUInt16LE(2,32);pcm.writeUInt16LE(16,34);pcm.write("data",36);pcm.writeUInt32LE(16000,40);
+    await page.locator("#alarmMusicFile").setInputFiles({name:"silent-fixture.wav",mimeType:"audio/wav",buffer:pcm});await page.waitForFunction(()=>document.getElementById("alarmSound").value==="custom");await save.click();await page.reload({waitUntil:"load"});await page.locator("#card-clock").click();assert.equal(await sound.inputValue(),"custom");await page.waitForFunction(()=>document.getElementById("alarmCustomAudio").src.startsWith("blob:"));
+   }
+   await page.locator("#alarmOff").click();assert.ok(await page.locator("#alarmIndicator").isHidden());assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("meteoAlarm")).enabled),false);
+   console.log("PASS redesigned alarm 24h validation, draft, persistence, modal, TV/custom file",name);
+  }finally{await c.close()}
+ }
+}
 async function verifyClockSession(browser,base){
  for(const name of ["ipad-mini-2-landscape-ios12","iphone-17-pro-max-portrait","android-tv-720p"])for(const layout of ["horizon","classic"]){
   const d=devices.find(x=>x.name===name),touch=d.kind==="tablet"||d.kind==="phone",context=await browser.newContext({viewport:{width:d.width,height:d.height},userAgent:d.ua,hasTouch:touch,isMobile:touch,serviceWorkers:"block",reducedMotion:"reduce"}),page=await context.newPage();
@@ -477,6 +510,7 @@ async function verifyPersonalCalendar(browser,base){
  await verifyClockWeatherStyles(browser,base);
  await verifyOfflineCacheAndAlert(browser,base);
  await verifyClockSession(browser,base);
+ await verifyAlarmRedesign(browser,base);
  await verifyAlertFreshness(browser,base);
  // Verify actual engines on the two legacy-device layouts. Browser identity is a profile, not a physical iPad.
  if(!process.env.HORIZON_SKIP_OTHER_ENGINES)for(const [name,engine] of [["Firefox",firefox],["WebKit",webkit]]){

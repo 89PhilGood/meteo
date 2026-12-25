@@ -34,7 +34,7 @@ await page.evaluate(()=>scrollTo(0,0));
 await page.locator(".card-clock").evaluate(el=>el.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,view:window})));
 await page.locator("#alarmModal.open").waitFor({state:"visible",timeout:5000});
 const alarmLayout=await page.evaluate(()=>{
- const modal=document.getElementById("alarmModal"),sheet=modal.querySelector(".alarm-sheet"),time=document.getElementById("alarmTime"),save=document.getElementById("alarmSave"),off=document.getElementById("alarmOff"),close=document.getElementById("alarmClose");
+ const modal=document.getElementById("alarmModal"),sheet=modal.querySelector(".alarm-sheet"),time=document.getElementById("alarmHourInput"),save=document.getElementById("alarmSave"),off=document.getElementById("alarmOff"),close=document.getElementById("alarmClose");
  const rect=e=>{const r=e.getBoundingClientRect();return{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}};
  const before={modal:rect(modal),sheet:rect(sheet),time:rect(time),save:rect(save),off:rect(off),close:rect(close),scrollHeight:sheet.scrollHeight,clientHeight:sheet.clientHeight,scrollWidth:sheet.scrollWidth,clientWidth:sheet.clientWidth};
  sheet.scrollTop=sheet.scrollHeight;
@@ -52,10 +52,15 @@ if(alarmLayout.textNodes.some(x=>!x.withinSheet||x.scrollWidth>x.clientWidth+2||
 if(alarmLayout.after.scrollHeight>alarmLayout.after.clientHeight+1&&alarmLayout.after.scrollTop<=0)fail.push(e.n+"/"+p.name+": alarm sheet cannot scroll to its actions");
 if(alarmLayout.after.close.bottom>alarmLayout.after.viewportHeight+1)fail.push(e.n+"/"+p.name+": alarm close action remains below viewport after scrolling "+JSON.stringify(alarmLayout.after));
 const alarmPersistence=await (async()=>{
- await page.locator("#alarmTime").fill("06:45");
+ await page.locator("#alarmHourInput").fill("06");await page.locator("#alarmMinuteInput").fill("45");
  await page.locator("#alarmSound").selectOption("gentle");
- await page.locator("#alarmSave").click();
+ await page.locator("#alarmHourInput").fill("24");await page.locator("#alarmSave").click();
+ if(await page.locator("#alarmHourInput").getAttribute("aria-invalid")!=="true")throw Error("Invalid 24-hour entry was not rejected");
+ await page.locator("#alarmHourInput").fill("23");await page.locator("#alarmHourUp").click();
+ if(await page.locator("#alarmHourInput").inputValue()!=="00")throw Error("Hour stepper did not wrap");
+ await page.locator("#alarmHourInput").fill("06");await page.locator("#alarmSave").click();
  const saved=await page.evaluate(()=>({primary:JSON.parse(localStorage.getItem("meteoAlarm")||"null"),backup:JSON.parse(localStorage.getItem("meteoAlarmBackup")||"null")}));
+ await page.locator("#alarmHourInput").fill("12");await page.locator("#alarmSound").selectOption("digital");
  await page.locator("#alarmClose").click({timeout:5000});
 await page.locator(".card-clock").focus();
 await page.keyboard.press("Enter");
@@ -69,7 +74,7 @@ const keyboardAlarm=await (async()=>{
  const returned=await page.evaluate(()=>document.activeElement.classList.contains("card-clock"));
  return {initial,wrapped,returned};
 })();
-if(keyboardAlarm.initial!=="alarmTime"||keyboardAlarm.wrapped!=="alarmClose"||!keyboardAlarm.returned)fail.push(e.n+"/"+p.name+": alarm keyboard focus flow is incorrect "+JSON.stringify(keyboardAlarm));
+if(keyboardAlarm.initial!=="alarmHourInput"||keyboardAlarm.wrapped!=="alarmClose"||!keyboardAlarm.returned)fail.push(e.n+"/"+p.name+": alarm keyboard focus flow is incorrect "+JSON.stringify(keyboardAlarm));
 
  await page.locator(".card-clock").evaluate(el=>el.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,view:window})));
  await page.locator("#alarmModal.open").waitFor({state:"visible",timeout:5000});

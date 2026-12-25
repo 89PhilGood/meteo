@@ -217,7 +217,7 @@ const appleTouchIcon = fs.readFileSync("apple-touch-icon.png");
 assert(appleTouchIcon.length > 100 && appleTouchIcon.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])), "Apple touch icon is not a valid PNG");
 assert(appleTouchIcon.readUInt32BE(16) === 180 && appleTouchIcon.readUInt32BE(20) === 180, "Apple touch icon must be exactly 180x180 pixels");
 const serviceWorker = fs.readFileSync("service-worker.js", "utf8");
-assert(/dailyhub-philgood-shell-v33/.test(serviceWorker), "Service worker cache version was not updated");
+assert(/dailyhub-philgood-shell-v34/.test(serviceWorker), "Service worker cache version was not updated");
 assert(/fuel-prices\|kyiv-news\|kyiv-district-news/.test(serviceWorker) && /dataRequest/.test(serviceWorker), "Offline data cache must include city and district news snapshots");
 assert(/key\.startsWith\("dailyhub-philgood-shell-"\)/.test(serviceWorker), "Service worker cleanup must be limited to the DailyHub cache namespace");
 assert(/\["meteo-shell-v16", "meteo-shell-v17", "meteo-shell-v18"\]\.includes\(key\)/.test(serviceWorker), "Legacy cleanup must target only known DailyHub cache versions");
@@ -339,7 +339,7 @@ assert(/html\.device-mobile body #globalSettingsBtn[\s\S]*?position:static!impor
 assert(/html\.device-mobile body \.dashboard>\.ticker-card[^}]*display:flex!important/.test(shortLandscapeFix), "Ticker must remain visible in the scrollable very-short landscape layout");
 assert(/previewTimer=null/.test(html) && /if\(previewTimer!==null\)\{clearTimeout\(previewTimer\);previewTimer=null\}/.test(html), "Alarm preview timers are not cancelled when a new sound starts or the alarm rings");
 const alarmPreviewSection=html.slice(html.indexOf('previewBtn.addEventListener("click"'),html.indexOf("function ringAlarm()"));
-assert(/stopSound\(\)/.test(alarmPreviewSection) && /const previewDuration=\["sunrise","raindrop","cosmos"\]\.includes\(alarm\?\.sound\)\?6200:1500/.test(alarmPreviewSection) && /previewTimer=setTimeout/.test(alarmPreviewSection), "Long alarm melody previews must play to completion and clean up their timer");
+assert(/stopSound\(\)/.test(alarmPreviewSection) && /const previewDuration=\["sunrise","raindrop","cosmos"\]\.includes\(draftSound\)\?6200:1500/.test(alarmPreviewSection) && /previewTimer=setTimeout/.test(alarmPreviewSection), "Long alarm melody previews must play to completion and clean up their timer");
 assert(/function ringAlarm\(\)\{stopSound\(\)/.test(html), "A ringing alarm must cancel any active preview timer before starting alarm audio");
 const ipadPortraitWeatherFix=html.slice(html.indexOf('<style id="dailyhub-ipad-portrait-weather-fix">'));
 assert(/@media screen and \(orientation:portrait\) and \(min-width:700px\) and \(max-width:1050px\)/.test(ipadPortraitWeatherFix) && /html\.device-tablet #weatherCard \.weather-primary[\s\S]*?height:auto!important;[\s\S]*?min-height:0!important;/.test(ipadPortraitWeatherFix) && /html\.device-tablet #weatherCard \.weather-layout[\s\S]*?height:auto!important;[\s\S]*?min-height:0!important;/.test(ipadPortraitWeatherFix), "iPad portrait weather content must use intrinsic heights to avoid clipping");
@@ -368,7 +368,7 @@ assert(/globalSettingsBtn"\)\.addEventListener\("click",\(\)=>\{if\(panel\.class
 assert(/const show=\(\)=>\{if\(modal\.classList\.contains\("open"\)\)return;updateLabels\(\);/.test(html), "Repeated weather-modal open actions must not stack focus traps");
 assert(/function show\(\)\{if\(modal\.classList\.contains\("open"\)\)return;render\(\);/.test(html), "Repeated alarm-modal open actions must not stack focus traps");
 assert(/function ringAlarm\(\)\{stopSound\(\);\[\["globalSettings","closeGlobalSettings"\],\["weatherDetailsModal","closeWeatherDetails"\],\["personalDateModal","personalDateClose"\]\]/.test(html), "Alarm ringing must close other modal dialogs and release their focus traps");
-assert(/function playSelectedSound\(onFailure\)/.test(html) && /playSelectedSound\(\(\)=>\{if\(ring\.classList\.contains\("open"\)&&!beepTimer\)\{beep\(\);beepTimer=setInterval\(beep,6500\)\}\}\)/.test(html), "Failed custom alarm audio playback must fall back to the built-in alarm tone");
+assert(/function playSelectedSound\(onFailure,soundOverride\)/.test(html) && /playSelectedSound\(\(\)=>\{if\(ring\.classList\.contains\("open"\)&&!beepTimer\)\{beep\(\);beepTimer=setInterval\(beep,6500\)\}\}\)/.test(html), "Failed custom alarm audio playback must fall back to the built-in alarm tone");
 
 assert(/\$\("alarmTimeHint"\)\.textContent=t\("24-годинний формат","24-часовой формат","24-hour format"\)/.test(html) && /\.alarm-time-hint/.test(html), "Alarm time hint must be localized and styled in all supported languages");
 assert(/const updateCardLabel=\(\)=>card\.setAttribute\("aria-label",msg\("Відкрити будильник","Открыть будильник","Open alarm"\)\)/.test(html) && /function render\(\)\{[\s\S]*?updateCardLabel\(\)/.test(html) && !/card\.setAttribute\("aria-label","Открыть будильник"\)/.test(html), "Alarm trigger accessible name must follow the selected interface language");
@@ -380,8 +380,8 @@ assert(/#alarmModal \.alarm-sheet\s*\{[\s\S]*?display:flex!important;flex-direct
 const alarmUxStyle=(html.match(/<style id="dailyhub-alarm-ux-refresh">([\s\S]*?)<\/style>/)||[])[1]||"";
 assert(!!alarmUxStyle && !/color-mix\(|:is\(/.test(alarmUxStyle), "Alarm UX refresh must avoid unsupported modern selectors and color functions for older Safari");
 assert(!/width:min\(|clamp\(/.test(alarmUxStyle), "Alarm UX refresh must provide legacy Safari-compatible sizing without min() or clamp()");
-assert(/modal\.classList\.contains\("open"\)&&draftTime\?draftTime:alarm\?\.time\|\|"07:00"/.test(html), "Refreshing alarm labels must preserve an in-progress time selection");
-assert(/time:time\.value\|\|alarm\?\.time\|\|"07:00",sound:soundSelect\.value/.test(html) && /time:time\.value\|\|alarm\?\.time\|\|"07:00",sound:"custom"/.test(html), "Changing alarm sound or uploading custom audio must not discard the selected time");
+assert(/if\(!modal\.classList\.contains\("open"\)\)setDraftFromSaved\(\)/.test(html), "Refreshing alarm labels must preserve an in-progress time selection");
+assert(/draftSound=soundSelect\.value/.test(html) && /draftSound="custom";soundSelect\.value="custom"/.test(html) && /alarm=\{time:time\.value,enabled:true,sound:draftSound/.test(html), "Changing alarm sound or uploading custom audio must not discard the selected time; save commits draft");
 
 const alarmScript=html.slice(html.lastIndexOf("<script>",html.indexOf("function ringAlarm()")),html.indexOf("</script>",html.indexOf("function ringAlarm()")));
 assert(/indexedDB\.open\("meteoAlarmMedia",1\)/.test(alarmScript) && /createObjectStore\("audio"\)/.test(alarmScript), "Custom alarm audio must use a dedicated IndexedDB object store");

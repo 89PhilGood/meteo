@@ -202,7 +202,7 @@ async function checkAnimationPreferences(browser,base){
    const verify=async(mode,effective,disabled=false,weatherClass="clouds")=>{
     const actual=await snapshot();
     assert.equal(actual.weather,mode,device.name+" chosen weather mode");
-    assert.equal(actual.fxOff,mode==="none"||disabled,device.name+" actual effect enablement");
+    assert.equal(actual.fxOff,compact||mode==="none"||disabled,device.name+" actual effect enablement");
     assert.equal(actual.transform,"none",device.name+" integer OLED movement");
     assert.equal(actual.art,weatherClass,device.name+" real weather artwork");
     if(actual.fxOff)assert.equal(actual.particles,0,device.name+" no particles with effects disabled");

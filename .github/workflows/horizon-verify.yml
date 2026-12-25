@@ -49,6 +49,12 @@ jobs:
         run: npm run test:tv-remote
       - name: Legacy Android TV APK compatibility and copied URL safety
         run: node scripts/browser-legacy-tv-identity-check.js
+      - name: Horizon TV remote navigation and trusted device identity
+        run: |
+          DH_TV_LAYOUT=horizon npm run test:tv-remote
+          node scripts/browser-tv-identity-check.js
+      - name: Calendar wheel, swipe, keyboard and remote month navigation
+        run: node scripts/browser-calendar-minimal-check.js
       - name: Existing responsive dashboard
         run: npm run test:layout
       - name: Horizon live layout, interactions and three engines

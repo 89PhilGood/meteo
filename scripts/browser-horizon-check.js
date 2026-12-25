@@ -266,6 +266,12 @@ async function verifyOfflineCacheAndAlert(browser,base){
    await context.setOffline(false);alertMode="safe";await page.evaluate(()=>window.dispatchEvent(new Event("focus")));
    await page.waitForFunction(()=>document.getElementById("airAlertStatus").classList.contains("safe"));
    await context.setOffline(true);
+   // Previous online requests may finish after the offline event. Wait for
+   // restoration to label both readouts cached and network quiescence before
+   // deliberately aging storage; otherwise a valid in-flight NBU response can
+   // overwrite the test's artificial expiry.
+   await page.waitForFunction(()=>document.getElementById("weatherUpdated").dataset.cached==="true"&&document.getElementById("usdNote").dataset.cached==="true");
+   await page.waitForLoadState("networkidle");
    // Explicitly expire the user-independent fixture caches. Wrong or stale
    // values must never be restored just because the browser is offline.
    await page.evaluate(()=>{const w=JSON.parse(localStorage.getItem("meteoWeatherCache")),n=JSON.parse(localStorage.getItem("meteoNbuRatesCache"));w.savedAt=Date.now()-37*3600000;n.savedAt=Date.now()-73*3600000;localStorage.setItem("meteoWeatherCache",JSON.stringify(w));localStorage.setItem("meteoNbuRatesCache",JSON.stringify(n));});
@@ -434,7 +440,7 @@ async function verifySecondBarCadence(browser,base){
   await page.goto(base,{waitUntil:"domcontentloaded"});await page.waitForFunction(()=>document.getElementById("clockSecBar").style.transform.includes("scaleX"));
   const client=await context.newCDPSession(page);await client.send("Emulation.setCPUThrottlingRate",{rate:4});
   const sample=async(duration,start)=>page.evaluate(async({duration,start})=>{if(start!==null)window.auditSecond(start);const bar=document.getElementById("clockSecBar"),rows=[];return new Promise(resolve=>{const begin=performance.now();function read(t){const n=parseFloat(bar.style.transform.slice(7)),d=new Date();rows.push([t,n,(d.getSeconds()+d.getMilliseconds()/1000)/60]);if(t-begin>=duration)resolve(rows);else requestAnimationFrame(read)}requestAnimationFrame(read)})},{duration,start});
-  const assess=(rows,minutes)=>{const a=rows.slice(2),deltas=a.slice(1).map((v,i)=>v[1]-a[i][1]);const resets=deltas.filter(x=>x<-.8).length,regressions=deltas.filter(x=>x<-.001&&x>=-.8).length,span=(a.at(-1)[0]-a[0][0])/1000,fps=Math.round((a.length-1)/span);assert.ok(fps>=20,"CPU4x cadence "+fps);assert.equal(regressions,0);assert.equal(resets,minutes);assert.ok(a.every(r=>Math.abs(r[1]-r[2])<.035||Math.abs(r[1]-r[2])>.965),"wall-clock alignment");return {fps,resets,updates:a.length}};
+  const assess=(rows,minutes)=>{const a=rows.slice(2),deltas=a.slice(1).map((v,i)=>v[1]-a[i][1]);const resets=deltas.filter(x=>x<-.8).length,regressions=deltas.filter(x=>x<-.001&&x>=-.8).length,span=(a.at(-1)[0]-a[0][0])/1000,fps=Math.round((a.length-1)/span);assert.ok(fps>=20,"CPU4x cadence "+fps);assert.equal(regressions,0);assert.equal(resets,minutes);assert.ok(a.every(r=>Math.abs(r[1]-r[2])<.035||Math.abs(r[1]-r[2])>.965),"wall-clock alignment");const writes=deltas.filter(x=>x!==0).length,writesPerSecond=Math.round(writes/span);assert.ok(writesPerSecond>=12&&writesPerSecond<=35,"legacy clock DOM writes per second "+writesPerSecond);return {fps,resets,samples:a.length,writes,writesPerSecond}};
   const normal=assess(await sample(1250,10),0);
   await page.locator("#globalSettingsBtn").click({force:true});await (await settingsControl(page,"#horizonFullClock")).click();const fullscreen=assess(await sample(4300,57),1);
   await page.setViewportSize({width:d.height,height:d.width});const rotated=assess(await sample(1250,10),0);
@@ -504,6 +510,23 @@ async function verifyDevicePreferenceTransfer(browser,base){
   }finally{await context.close()}
  }
 }
+async function verifyLegacyLongRun(browser,base){
+ const d=devices.find(x=>x.name==="ipad-mini-2-landscape-ios12"),context=await browser.newContext({viewport:{width:d.width,height:d.height},userAgent:d.ua,isMobile:true,hasTouch:true,serviceWorkers:"block",reducedMotion:"no-preference"}),page=await context.newPage();
+ const counts={};const errors=[];page.on("pageerror",e=>errors.push(e.message));page.on("request",r=>{const host=new URL(r.url()).host;counts[host]=(counts[host]||0)+1;});
+ try{
+ await setup(page,base);await page.clock.install({time:new Date()});await page.addInitScript(()=>{localStorage.setItem("meteoBentoSettings",JSON.stringify({dashboardLayout:"horizon",lang:"uk",news:false,facts:false}));localStorage.setItem("meteoWeatherAnimationMode","auto")});
+ await page.goto(base,{waitUntil:"load"});await page.waitForFunction(()=>document.getElementById("horizonHourlyModalSummary").getAttribute("data-horizon-points")==="12");const c=await context.newCDPSession(page);await c.send("Emulation.setCPUThrottlingRate",{rate:4});await c.send("Performance.enable");await page.waitForTimeout(300);
+ const metrics=async()=>{await c.send("HeapProfiler.collectGarbage");const m=await c.send("Performance.getMetrics");return {heap:m.metrics.find(x=>x.name==="JSHeapUsedSize")?.value,domNodes:await page.evaluate(()=>document.querySelectorAll("*").length),particles:await page.locator("#weatherLayer .particle").count(),profile:await page.evaluate(()=>document.documentElement.dataset.performanceProfile)}};
+ const initial=await metrics();
+ for(let i=0;i<12;i++){await page.clock.fastForward(300000);await page.waitForTimeout(200)}
+ const after=await metrics();const visibleCounts={...counts};
+ await page.evaluate(()=>{Object.defineProperty(document,"hidden",{configurable:true,value:true});document.dispatchEvent(new Event("visibilitychange"))});await page.waitForTimeout(300);const hiddenStart={...counts};
+ await page.evaluate(()=>window.dispatchEvent(new Event("online")));await page.clock.fastForward(45*60000);await page.waitForTimeout(400);const hiddenEnd={...counts};
+ await page.evaluate(()=>{Object.defineProperty(document,"hidden",{configurable:true,value:false});document.dispatchEvent(new Event("visibilitychange"))});await page.waitForTimeout(500);
+ const resumed=await metrics();assert.equal(initial.profile,"legacy");assert.equal(after.particles,0);assert.equal(resumed.particles,0);assert.deepEqual(hiddenEnd,hiddenStart,"no background network requests after pending calls settled");assert.ok(after.domNodes<=initial.domNodes+12,"DOM nodes didn't grow across repeated refreshes");assert.ok(after.heap<initial.heap*2+1000000,"retained JS heap did not grow unbounded");assert.deepEqual(errors,[]);
+ console.log("PASS LEGACY LONG RUN",JSON.stringify({initial,after,resumed,visibleCounts,hiddenStart,hiddenEnd,foregroundCounts:counts,simulatedVisibleMinutes:60,simulatedHiddenMinutes:45}));
+ }finally{await context.close()}
+}
 (async()=>{
  await new Promise(r=>server.listen(0,"127.0.0.1",r));const base="http://127.0.0.1:"+server.address().port+"/";
  const browser=await chromium.launch({headless:true});const failures=[];let count=0;
@@ -516,6 +539,11 @@ async function verifyDevicePreferenceTransfer(browser,base){
   await setup(page,base);
   try{
    await page.goto(base+(device.query||""),{waitUntil:"domcontentloaded"});await page.waitForFunction(()=>document.getElementById("horizonHourlyModalSummary").getAttribute("data-horizon-points")==="12");
+   const shiftMonth=async direction=>{
+     const tv=await page.evaluate(()=>document.documentElement.classList.contains("tv-mode"));
+     if(tv){await page.locator(".card-calendar").focus();await page.locator(direction>0?"#calendarNextMonth":"#calendarPrevMonth").click();}
+     else {await page.locator("#calendarMonthLabel").focus();await page.keyboard.press(direction>0?"ArrowRight":"ArrowLeft");}
+   };
    await page.waitForTimeout(180);
    if(device.name==="desktop-win-browser-1916x919"||device.name==="laptop-browser-1366x625"){
      await page.locator("#globalSettingsBtn").click();await (await settingsControl(page,"#gsPalette")).selectOption("emerald");await page.locator("#closeGlobalSettings").click();
@@ -524,10 +552,10 @@ async function verifyDevicePreferenceTransfer(browser,base){
    await page.screenshot({path:path.join(screenshotDir,"horizon-"+device.name+"-"+marketView+".png"),fullPage:true});
    assert.deepEqual(errors,[]);
    if(marketView==="rates"&&["desktop-win-browser-1916x919","laptop-browser-1366x625","ipad-mini-2-landscape-ios12","android-tv-720p","iphone-14-landscape","iphone-17-pro-max-landscape","android-tv-4k"].includes(device.name)){
-     let steps=0;while(await page.locator("#weekGrid").getAttribute("data-week-count")!=="6"&&steps<12){await page.locator("#calendarNextMonth").click();steps++}
+     let steps=0;while(await page.locator("#weekGrid").getAttribute("data-week-count")!=="6"&&steps<12){await shiftMonth(1);steps++}
      assert.equal(await page.locator("#weekGrid").getAttribute("data-week-count"),"6","six-week calendar month");
      await testGeometry(page,device,marketView);
-     for(let i=0;i<steps;i++)await page.locator("#calendarPrevMonth").click();
+     for(let i=0;i<steps;i++)await shiftMonth(-1);
    }
 
    if(device.name==="ipad-mini-2-landscape-ios12"&&marketView==="rates"){
@@ -540,7 +568,7 @@ async function verifyDevicePreferenceTransfer(browser,base){
     await page.locator("#horizonClockReturn").click();await pinch(page,true);assert.ok(await page.evaluate(()=>document.documentElement.classList.contains("clock-only-mode")));await pinch(page,false);assert.ok(!await page.evaluate(()=>document.documentElement.classList.contains("clock-only-mode")));
     await page.locator("#card-clock").click();assert.ok(await page.locator("#alarmModal").isVisible());await page.locator("#alarmClose").click();
     await page.locator("#weatherCard .dh-weather-hero").click();assert.ok(await page.locator("#weatherDetailsModal").isVisible());assert.match(await page.locator("#horizonHourlyModalSummary").textContent(),/\d{2}:\d{2}/);assert.equal(await page.locator("#dailyForecast .daily-item").count(),5);await page.locator("#closeWeatherDetails").click();
-    const month=await page.locator("#calendarMonthLabel").textContent();await page.locator("#calendarNextMonth").click();assert.notEqual(await page.locator("#calendarMonthLabel").textContent(),month);await page.locator("#calendarPrevMonth").click();
+    const month=await page.locator("#calendarMonthLabel").textContent();await shiftMonth(1);assert.notEqual(await page.locator("#calendarMonthLabel").textContent(),month);await shiftMonth(-1);
     await page.locator("#globalSettingsBtn").click();await page.locator("#gsDashboardLayout").selectOption("classic");assert.ok(!await page.locator("#horizonHeader").isVisible());await page.locator("#closeGlobalSettings").click();await page.reload({waitUntil:"domcontentloaded"});await page.waitForFunction(()=>document.documentElement.dataset.dashboardLayout==="classic");await page.locator("#globalSettingsBtn").click();await page.locator("#gsDashboardLayout").selectOption("horizon");await page.locator("#closeGlobalSettings").click();
     for(const style of ["flip","analog","roman","split","studio","minimal","classic"]){
       await page.locator("#globalSettingsBtn").click();await page.locator("#gsClockStyle").selectOption(style);await page.locator("#closeGlobalSettings").click();
@@ -563,6 +591,7 @@ async function verifyDevicePreferenceTransfer(browser,base){
  await verifyPersonalCalendar(browser,base);
  await verifyStandaloneAndAmbientClock(browser,base);
  await verifySecondBarCadence(browser,base);
+ await verifyLegacyLongRun(browser,base);
  await verifyClockWeatherRefresh(browser,base);
  await verifyClockWeatherStyles(browser,base);
  await verifyOfflineCacheAndAlert(browser,base);

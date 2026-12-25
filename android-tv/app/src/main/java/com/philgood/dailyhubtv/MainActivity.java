@@ -100,6 +100,13 @@ public final class MainActivity extends Activity {
         view.setBackgroundColor(Color.rgb(9, 13, 20));
 
         WebSettings settings = view.getSettings();
+        // The operating system's TV feature detection is authoritative even
+        // on generic Android WebViews which report a touch API or handset UA.
+        // Never tag phone/tablet wrappers, and keep the legacy ?tv=1 URL.
+        if (isAndroidTv) {
+            settings.setUserAgentString(settings.getUserAgentString() + " DailyHubAndroidTV/1");
+        }
+
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);

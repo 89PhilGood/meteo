@@ -161,7 +161,7 @@ assert(/if\(!cfg\.facts\)\{\s*factRequestId\+\+;[\s\S]*factController\.abort\(\)
 assert(/function updateDim\(\)\{\s*if\(document\.hidden\)return;/.test(html) && /document\.addEventListener\("visibilitychange",\(\)=>\{if\(!document\.hidden\)updateDim\(\)\}\)/.test(html), "Automatic dimming must pause in the background and resynchronize when visible");
 
 const clockSyncSection=html.slice(html.indexOf("function syncClockSecondBarAnimation()"),html.indexOf("let analogFrame=null"));
-assert(clockSyncSection.includes("window.requestAnimationFrame(renderClockSecondBarFrame)") && /function renderClockSecondBarFrame\(\)[\s\S]*?secBar\.style\.transform="scaleX\("\+\(elapsedSeconds\/60\)\+"\)"[\s\S]*?window\.requestAnimationFrame\(renderClockSecondBarFrame\)/.test(html), "Clock progress must use a continuous frame-synced animation instead of one-second jumps");
+assert(clockSyncSection.includes("window.requestAnimationFrame(renderClockSecondBarFrame)") && /function renderClockSecondBarFrame\(timestamp\)[\s\S]*?secBar\.style\.transform="scaleX\("\+\(elapsedSeconds\/60\)\+"\)"[\s\S]*?window\.requestAnimationFrame\(renderClockSecondBarFrame\)/.test(html), "Clock progress must use a continuous frame-synced animation instead of one-second jumps");
 assert(/function isClockSecondBarVisible\(secBar\)[\s\S]*?getClientRects\(\)\.length>0/.test(html) && /isClockSecondBarVisible\(secBar\)/.test(clockSyncSection) && /dailyhub-clock-mode-change",syncClockSecondBarAnimation/.test(html), "Hidden seconds bars must stop their animation loop and restart when the clock-only mode changes");
 assert(/window\.requestAnimationFrame\(runAnalogClockFrame\)/.test(html) && /window\.cancelAnimationFrame\(analogFrame\)/.test(html) && /meteo-clock-style-change/.test(html), "Analog clock hands must animate smoothly only while the analog face is active and visible");
 assert(/window\.setInterval\(\(\)=>\{if\(!document\.hidden\)updateDashboardClock\(\)\},1000\)/.test(html) && !/updateDashboardClock\(\)\},250\)/.test(html), "Digital clock heartbeat must run once per second, not four times per second");
@@ -217,7 +217,7 @@ const appleTouchIcon = fs.readFileSync("apple-touch-icon.png");
 assert(appleTouchIcon.length > 100 && appleTouchIcon.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])), "Apple touch icon is not a valid PNG");
 assert(appleTouchIcon.readUInt32BE(16) === 180 && appleTouchIcon.readUInt32BE(20) === 180, "Apple touch icon must be exactly 180x180 pixels");
 const serviceWorker = fs.readFileSync("service-worker.js", "utf8");
-assert(/dailyhub-philgood-shell-v36/.test(serviceWorker), "Service worker cache version was not updated");
+assert(/dailyhub-philgood-shell-v37/.test(serviceWorker), "Service worker cache version was not updated");
 assert(/fuel-prices\|kyiv-news\|kyiv-district-news/.test(serviceWorker) && /dataRequest/.test(serviceWorker), "Offline data cache must include city and district news snapshots");
 assert(/key\.startsWith\("dailyhub-philgood-shell-"\)/.test(serviceWorker), "Service worker cleanup must be limited to the DailyHub cache namespace");
 assert(/\["meteo-shell-v16", "meteo-shell-v17", "meteo-shell-v18"\]\.includes\(key\)/.test(serviceWorker), "Legacy cleanup must target only known DailyHub cache versions");
@@ -239,7 +239,7 @@ assert(nativeManifest.includes('android:label="Daily Hub by PhilGood"') && nativ
 const adaptiveLauncher = fs.readFileSync("android-tv/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml", "utf8");
 assert(adaptiveLauncher.includes("<adaptive-icon") && adaptiveLauncher.includes("@drawable/tv_icon_foreground_brand"), "Android launcher must expose the adaptive safe-area foreground");
 const nativeBuild = fs.readFileSync("android-tv/app/build.gradle", "utf8");
-assert(nativeBuild.includes("applicationId 'com.philgood.dailyhubtv'") && nativeBuild.includes("versionCode 16") && nativeBuild.includes("versionName '1.2.3'"), "APK version must increase without changing the package ID");
+assert(nativeBuild.includes("applicationId 'com.philgood.dailyhubtv'") && nativeBuild.includes("versionCode 17") && nativeBuild.includes("versionName '1.2.4'"), "APK version must increase without changing the package ID");
 assert(/favicon-32\\.png/.test(serviceWorker), "32px PNG favicon is not included in service-worker asset caching");
 assert(/android-icon-192\\.png/.test(serviceWorker) && /android-icon-512\\.png/.test(serviceWorker), "Android PWA install icons are not included in service-worker asset caching");
 assert(/return cached \|\| response/.test(serviceWorker), "App assets do not fall back to cache on HTTP errors");
@@ -364,7 +364,7 @@ assert(/\.bottom-bar__settings-btn,[\s\S]*?background:var\(--chip-bg\)!important
 assert(/\.bottom-bar__meta #syncChip,[\s\S]*?display:none!important/.test(html), "Compact screens must prioritize the updated chip and settings button without squeezing the metadata group");
 assert(/\.bottom-bar \.ticker-track\s*\{ display:block!important; \}/.test(html) && /\.bottom-bar__meta #lastUpdateChip \{ display:inline-flex!important; \}/.test(html), "Compact portrait rules must keep the news ticker and update-time chip visible");
 
-assert(/globalSettingsBtn"\)\.addEventListener\("click",\(\)=>\{if\(panel\.classList\.contains\("open"\)\)return;/.test(html), "Repeated settings-panel open actions must not stack focus traps");
+assert(/function openSettings\(category,returnTarget\)\{\s*if\(panel\.classList\.contains\("open"\)\)return;/.test(html) && /globalSettingsBtn"\)\.addEventListener\("click",\(\)=>openSettings\("panel"/.test(html), "Repeated settings-panel open actions must not stack focus traps");
 assert(/const show=\(\)=>\{if\(modal\.classList\.contains\("open"\)\)return;updateLabels\(\);/.test(html), "Repeated weather-modal open actions must not stack focus traps");
 assert(/function show\(\)\{if\(modal\.classList\.contains\("open"\)\)return;render\(\);/.test(html), "Repeated alarm-modal open actions must not stack focus traps");
 assert(/function ringAlarm\(\)\{stopSound\(\);\[\["globalSettings","closeGlobalSettings"\],\["weatherDetailsModal","closeWeatherDetails"\],\["personalDateModal","personalDateClose"\]\]/.test(html), "Alarm ringing must close other modal dialogs and release their focus traps");

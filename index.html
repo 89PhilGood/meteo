@@ -46,7 +46,7 @@
       // Touch API presence alone is not proof of touchscreen hardware (TV WebViews can expose it).
       var hardwareTouch = touchPoints > 0 || coarsePointer;
       var params = new URLSearchParams(window.location.search);
-      var tvUA = /Android\s*TV|Google\s*TV|AFT[A-Z]|SMART-TV|HbbTV|webOS\.TV/i.test(ua);
+      var tvUA = /DailyHubAndroidTV\/1|Android\s*TV|Google\s*TV|AFT[A-Z]|SMART-TV|HbbTV|webOS\.TV/i.test(ua);
       var android = /Android/i.test(ua);
       var explicitIPad = /iPad/i.test(ua);
       var ipadDesktopUA = platform === "MacIntel" && touchPoints > 1;
@@ -64,6 +64,7 @@
         try { var cleanUrl = new URL(window.location.href); cleanUrl.searchParams.delete("tv"); window.history.replaceState(window.history.state, "", cleanUrl.href); } catch(e) {}
       }
       root.dataset.tvSource = isTvMode ? (tvUA ? "native" : android ? "native-query" : "preview") : "";
+      root.dataset.performanceProfile = /\b(?:iPad|iPhone|iPod)\b.*\bOS\s+(?:[1-9]|1[0-2])(?:[_\s;]|$)/i.test(ua) ? "legacy" : "standard";
       var deviceType = isTvMode ? "tv" : "desktop";
       if (!isTvMode) {
         if (phoneLike) deviceType = "mobile";
@@ -6958,7 +6959,7 @@ html body #weatherCard .dh-weather-feels {
       <span class="calendar-week-number" id="calendarWeekNumber">Тиждень 49</span>
       <div class="calendar-heading">
         <button type="button" class="calendar-month-nav" id="calendarPrevMonth" aria-label="Предыдущий месяц" title="Предыдущий месяц">‹</button>
-        <span id="calendarMonthLabel">Грудень 2026</span>
+        <span id="calendarMonthLabel" role="group" tabindex="0" aria-keyshortcuts="ArrowLeft ArrowRight Home">Грудень 2026</span>
         <button type="button" class="calendar-month-nav" id="calendarNextMonth" aria-label="Следующий месяц" title="Следующий месяц">›</button>
       </div>
       <button type="button" class="calendar-add-date" id="calendarAddDate">+ Дата</button>
@@ -7376,7 +7377,7 @@ html body #weatherCard .dh-weather-feels {
       function applyWeatherMode(mode) {
         const validMode = WEATHER_MODES.includes(mode) ? mode : "none";
         const reduce=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-        const effects=!weatherEffectsOff&&!weatherDataStale&&!reduce&&!document.hidden&&!document.body.classList.contains("clock-only-mode");
+        const effects=!weatherEffectsOff&&!weatherDataStale&&!reduce&&!document.hidden&&document.documentElement.dataset.performanceProfile!=="legacy"&&!document.body.classList.contains("clock-only-mode");
         document.body.classList.toggle("weather-effects-off",!effects);
         if (currentMode !== validMode || currentWeatherEffects !== effects) {
           if(currentMode!==validMode){document.body.classList.remove(...WEATHER_MODES.map(m=>"weather-"+m));document.body.classList.add("weather-"+validMode);}
@@ -7539,6 +7540,7 @@ html body #weatherCard .dh-weather-feels {
         const host=document.getElementById("weatherEmoji");
         if(!host)return;
         const safeMode=["clear","night","partly","clouds","fog","rain","snow","storm","none"].includes(mode)?mode:"clouds";
+        if(host.getAttribute("data-weather-art")===safeMode&&host.firstElementChild)return;
         const id="dhWeather"+safeMode;
         const sun='<g class="dh-sun"><circle cx="112" cy="37" r="27" fill="url(#'+id+'Sun)" opacity=".24"/><circle cx="112" cy="37" r="18" fill="url(#'+id+'Sun)"/><g stroke="#FCD34D" stroke-width="3" stroke-linecap="round" opacity=".9"><path d="M112 7v7M112 60v7M82 37h7M135 37h7M91 16l5 5M128 53l5 5M133 16l-5 5"/></g></g>';
         const moon='<g class="dh-moon"><path d="M119 13a27 27 0 1 0 25 39 23 23 0 0 1-25-39Z" fill="url(#'+id+'Moon)" stroke="#DCEBFF" stroke-opacity=".7" stroke-width="1.5"/></g>';
@@ -8143,7 +8145,7 @@ html body #weatherCard .dh-weather-feels {
       }
       window.addEventListener("offline",()=>{showOfflineStatus();restoreOfflineData();});
       async function refreshAllData(force = false) {
-        if (document.hidden && !force) return;
+        if (document.hidden) return;
         if(navigator.onLine===false){showOfflineStatus();await restoreOfflineData();return}
         // Clock-only mode reuses the existing weather schedule, with no rates/news
         // requests or additional timers. The separate alert poll remains active.
@@ -8450,7 +8452,13 @@ html body #weatherCard .dh-weather-feels {
         document.getElementById("dateText").textContent = dateLine.charAt(0).toLocaleUpperCase(ru?"ru-RU":"uk-UA") + dateLine.slice(1);
         const monthNames = en ? ["January","February","March","April","May","June","July","August","September","October","November","December"] : ru ? ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"] : ["Січень","Лютий","Березень","Квітень","Травень","Червень","Липень","Серпень","Вересень","Жовтень","Листопад","Грудень"];
         const viewDate = new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth(),1);
-        document.getElementById("calendarMonthLabel").textContent = monthNames[viewDate.getMonth()] + " " + viewDate.getFullYear();
+        const monthLabel=document.getElementById("calendarMonthLabel"),monthText=monthNames[viewDate.getMonth()]+" "+viewDate.getFullYear();
+        if(monthLabel.textContent!==monthText)monthLabel.textContent=monthText;
+        const monthHint=en?"Left / Right: change month · Home: current month":ru?"Влево / вправо: сменить месяц · Home: текущий месяц":"Вліво / вправо: змінити місяць · Home: поточний місяць";
+        monthLabel.setAttribute("aria-label",monthText+" · "+monthHint);monthLabel.title=monthHint;
+        const prevMonth=document.getElementById("calendarPrevMonth"),nextMonth=document.getElementById("calendarNextMonth");
+        prevMonth.title=en?"Previous month":ru?"Предыдущий месяц":"Попередній місяць";prevMonth.setAttribute("aria-label",prevMonth.title);
+        nextMonth.title=en?"Next month":ru?"Следующий месяц":"Наступний місяць";nextMonth.setAttribute("aria-label",nextMonth.title);
         // ISO 8601 week number for today's local calendar date (UTC arithmetic avoids DST drift).
         const isoDate = new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()));
         const isoDay = (isoDate.getUTCDay()+6)%7;
@@ -8649,6 +8657,13 @@ html body #weatherCard .dh-weather-feels {
       };
       document.getElementById("calendarPrevMonth")?.addEventListener("click",()=>shiftCalendarMonth(-1));
       document.getElementById("calendarNextMonth")?.addEventListener("click",()=>shiftCalendarMonth(1));
+      const monthControl=document.getElementById("calendarMonthLabel");
+      if(monthControl)monthControl.addEventListener("keydown",e=>{
+        // The TV contextual buttons keep their existing D-pad navigation.
+        if(document.documentElement.classList.contains("tv-mode")||e.altKey||e.ctrlKey||e.metaKey)return;
+        if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();e.stopPropagation();shiftCalendarMonth(e.key==="ArrowLeft"?-1:1);}
+        else if(e.key==="Home"){e.preventDefault();e.stopPropagation();calendarViewDate=new Date();selectedCalendarDate=null;renderCalendar(new Date());}
+      });
       const calendarGrid=document.getElementById("weekGrid");
       if(calendarGrid){
         let swipeStartX=0,swipeStartY=0,swipeTracking=false;
@@ -9653,7 +9668,14 @@ html body #weatherCard .dh-weather-feels {
  function resetSettingsDisclosure(){[["gsAppearanceAdvancedToggle","gsAppearanceAdvancedContent"],["gsScreenDiagnosticsToggle","gsScreenDiagnosticsContent"],["gsScreenModesToggle","gsScreenModesAdvanced"],["gsFuelNetworksToggle","gsFuelNetworksContent"],["gsFuelStationsTitle","gsFuelStationsContent"]].forEach(([buttonId,contentId])=>{const b=$(buttonId),c=$(contentId);if(b&&c){b.setAttribute("aria-expanded","false");c.hidden=true;}});}
  localizeSettingsNavigation();window.addEventListener("meteo-language-change",localizeSettingsNavigation);
  let settingsFocusRelease=null;
- $("globalSettingsBtn").addEventListener("click",()=>{if(panel.classList.contains("open"))return;showSettingsCategory("panel");resetSettingsDisclosure();localizeSettingsNavigation();panel.classList.add("open");panel.setAttribute("aria-hidden","false");settingsFocusRelease=window.meteoTrapFocus(panel,$("closeGlobalSettings"),$("globalSettingsBtn"))});
+ function openSettings(category,returnTarget){
+  if(panel.classList.contains("open"))return;
+  showSettingsCategory(category);resetSettingsDisclosure();localizeSettingsNavigation();panel.classList.add("open");panel.setAttribute("aria-hidden","false");
+  const tv=document.documentElement.classList.contains("tv-mode"),preferred=tv?(category==="fuel"?$("gsFuelType"):$("gsLang")):$("closeGlobalSettings");
+  settingsFocusRelease=window.meteoTrapFocus(panel,preferred,returnTarget||$("globalSettingsBtn"));
+ }
+ window.dailyhubOpenSettings=openSettings;
+ $("globalSettingsBtn").addEventListener("click",()=>openSettings("panel",$("globalSettingsBtn")));
  const close=()=>{panel.classList.remove("open");panel.setAttribute("aria-hidden","true");if(settingsFocusRelease){const release=settingsFocusRelease;settingsFocusRelease=null;release();}};
  $("closeGlobalSettings").addEventListener("click",close);
  panel.addEventListener("click",e=>{if(e.target===panel)close()});
@@ -9770,6 +9792,7 @@ html body #weatherCard .dh-weather-feels {
     }
   });
   setInterval(() => {
+    if(document.hidden)return;
     checkPageVersion();
     updateServiceWorker();
   }, 15 * 60 * 1000);
@@ -9799,7 +9822,7 @@ window.meteoTrapFocus=function(modal,preferred,returnTarget){
   document.getElementById("dailyTitle").textContent=en()?"5-day forecast":r?"Прогноз на 5 дней":"Прогноз на 5 днів";
   open.textContent=en()?"5-day forecast":r?"Прогноз на 5 дней":"Прогноз на 5 днів";
  };
- const show=()=>{if(modal.classList.contains("open"))return;updateLabels();modal.classList.add("open");modal.setAttribute("aria-hidden","false");releaseFocus=window.meteoTrapFocus(modal,close,open)};
+ const show=()=>{if(modal.classList.contains("open"))return;updateLabels();modal.classList.add("open");modal.setAttribute("aria-hidden","false");releaseFocus=window.meteoTrapFocus(modal,close,weatherCard)};
  const hide=()=>{modal.classList.remove("open");modal.setAttribute("aria-hidden","true");if(releaseFocus){const release=releaseFocus;releaseFocus=null;release();}};
  updateLabels();
  window.addEventListener("meteo-language-change",updateLabels);
@@ -10103,9 +10126,13 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(draftSound)?6200:
  }
  function renderNetworkOptions(){
   const box=$("gsFuelNetworks");if(!box)return;const ru=isRu(),en=isEn(),names=availableNetworks(),chosen=selected();updateNetworkSummary();
-  if(!names.length){box.textContent=en?"Network list is currently unavailable.":ru?"Список сетей пока недоступен.":"Список мереж поки недоступний.";return}
+  // A background data refresh must not drop D-pad or keyboard focus to the
+  // document when the currently focused network checkbox is reconstructed.
+  const active=box.contains(document.activeElement)?document.activeElement:null,activeName=active?.value;
+  const restoreFocus=()=>{if(active){const replacement=Array.from(box.querySelectorAll("input")).find(input=>input.value===activeName)||$("gsFuelNetworksToggle");replacement?.focus({preventScroll:true});}};
+  if(!names.length){box.textContent=en?"Network list is currently unavailable.":ru?"Список сетей пока недоступен.":"Список мереж поки недоступний.";restoreFocus();return}
   box.innerHTML="";
-  names.forEach(name=>{const label=document.createElement("label");label.className="fuel-network-option";const input=document.createElement("input");input.type="checkbox";input.value=name;input.checked=chosen.includes(name);const text=document.createElement("span");text.textContent=name;input.addEventListener("change",()=>{const previous=selected().slice(),set=new Set(previous);if(input.checked)set.add(name);else set.delete(name);settings.fuelNetworks=[...set];if(!writeSettings()){settings.fuelNetworks=previous;renderNetworkOptions();}updateNetworkSummary();renderPrices()});label.append(input,text);box.append(label)})
+  names.forEach(name=>{const label=document.createElement("label");label.className="fuel-network-option";const input=document.createElement("input");input.type="checkbox";input.value=name;input.checked=chosen.includes(name);const text=document.createElement("span");text.textContent=name;input.addEventListener("change",()=>{const previous=selected().slice(),set=new Set(previous);if(input.checked)set.add(name);else set.delete(name);settings.fuelNetworks=[...set];if(!writeSettings()){settings.fuelNetworks=previous;renderNetworkOptions();}updateNetworkSummary();renderPrices()});label.append(input,text);box.append(label)});restoreFocus();
  }
  function networkPrice(network){
   if(!network)return null;
@@ -10599,7 +10626,8 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(draftSound)?6200:
     if(track){track.setAttribute("aria-label",secondsLabel);track.setAttribute("aria-valuenow",String(elapsedWholeSeconds));track.setAttribute("aria-valuetext",valueText);}
     if(clockBarFrame===null)secBar.style.transform="scaleX("+((reduced?elapsedWholeSeconds:elapsedSeconds)/60)+")";
   }
-  let clockBarFrame=null,clockBarEnabled=false,clockBarElement=null;
+  let clockBarFrame=null,clockBarEnabled=false,clockBarElement=null,clockBarLastWrite=-Infinity;
+  const legacyClockCadence=document.documentElement.dataset.performanceProfile==="legacy";
   function isClockSecondBarVisible(secBar){
     if(!secBar)return false;
     const wrap=secBar.closest?secBar.closest(".clock-progress-wrap"):document.querySelector(".clock-progress-wrap");
@@ -10607,13 +10635,15 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(draftSound)?6200:
     const style=window.getComputedStyle(wrap);
     return style.display!=="none"&&style.visibility!=="hidden"&&wrap.getClientRects().length>0;
   }
-  function renderClockSecondBarFrame(){
+  function renderClockSecondBarFrame(timestamp){
     clockBarFrame=null;
     const secBar=clockBarElement;
     if(!secBar||!clockBarEnabled||document.hidden||reducedMotionQuery.matches)return;
-    const now=new Date();
-    const elapsedSeconds=now.getSeconds()+now.getMilliseconds()/1000;
-    secBar.style.transform="scaleX("+(elapsedSeconds/60)+")";
+    if(!legacyClockCadence||timestamp-clockBarLastWrite>=31){
+      const now=new Date(),elapsedSeconds=now.getSeconds()+now.getMilliseconds()/1000;
+      secBar.style.transform="scaleX("+(elapsedSeconds/60)+")";
+      clockBarLastWrite=timestamp;
+    }
     clockBarFrame=window.requestAnimationFrame(renderClockSecondBarFrame);
   }
   function syncClockSecondBarAnimation(){
@@ -10624,9 +10654,9 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(draftSound)?6200:
     secBar.style.animation="none";
     const now=new Date(),elapsedSeconds=now.getSeconds()+(reducedMotionQuery.matches?0:now.getMilliseconds()/1000);
     if(clockBarFrame===null)secBar.style.transform="scaleX("+(elapsedSeconds/60)+")";
-    if(clockBarEnabled&&clockBarFrame===null)clockBarFrame=window.requestAnimationFrame(renderClockSecondBarFrame);
+    if(clockBarEnabled&&clockBarFrame===null){clockBarLastWrite=-Infinity;clockBarFrame=window.requestAnimationFrame(renderClockSecondBarFrame);}
   }
-  let analogFrame=null;
+  let analogFrame=null,analogLastWrite=-Infinity;
   function updateAnalogHands(now){
     const analogHour=document.getElementById("analogHour");
     const analogMinute=document.getElementById("analogMinute");
@@ -10639,10 +10669,10 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(draftSound)?6200:
     analogMinute.setAttribute("transform","rotate("+(minutes*6)+" 60 60)");
     analogSecond.setAttribute("transform","rotate("+(seconds*6)+" 60 60)");
   }
-  function runAnalogClockFrame(){
+  function runAnalogClockFrame(timestamp){
     analogFrame=null;
     if(document.hidden||window.matchMedia("(prefers-reduced-motion: reduce)").matches||!["analog","roman"].includes(document.documentElement.dataset.clockStyle))return;
-    updateAnalogHands(new Date());
+    if(!legacyClockCadence||timestamp-analogLastWrite>=31){updateAnalogHands(new Date());analogLastWrite=timestamp;}
     analogFrame=window.requestAnimationFrame(runAnalogClockFrame);
   }
   function syncAnalogClockLoop(){
@@ -10650,7 +10680,7 @@ const previewDuration=["sunrise","raindrop","cosmos"].includes(draftSound)?6200:
     const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const shouldAnimate=!document.hidden&&!reducedMotion&&isAnalog;
     if(isAnalog&&reducedMotion)updateAnalogHands(new Date());
-    if(shouldAnimate&&analogFrame===null){updateAnalogHands(new Date());analogFrame=window.requestAnimationFrame(runAnalogClockFrame)}
+    if(shouldAnimate&&analogFrame===null){analogLastWrite=-Infinity;updateAnalogHands(new Date());analogFrame=window.requestAnimationFrame(runAnalogClockFrame)}
     else if(!shouldAnimate&&analogFrame!==null){window.cancelAnimationFrame(analogFrame);analogFrame=null}
   }
   updateDashboardClock();
@@ -13007,7 +13037,7 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
   var focusSelector='button:not([disabled]),a[href],input:not([type="hidden"]):not([disabled]),select:not([disabled]),textarea:not([disabled]),[role="button"],[tabindex]:not([tabindex="-1"])';
   var calendarMode=false;
   function visible(el){
-    if(!el||el.disabled||el.closest('[hidden],[aria-hidden="true"]'))return false;
+    if(!el||el.disabled||el.getAttribute("tabindex")==="-1"||el.closest('[hidden],[aria-hidden="true"],[aria-disabled="true"],[inert]'))return false;
     var r=el.getBoundingClientRect(),cs=getComputedStyle(el);
     return r.width>0&&r.height>0&&cs.display!=="none"&&cs.visibility!=="hidden"&&cs.opacity!=="0";
   }
@@ -13016,13 +13046,13 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
   function activeScope(){
     var ring=document.querySelector("#alarmRinging.open");
     if(ring)return ring;
-    if(settingsOpen())return document.querySelector("#globalSettings .settings-sheet");
-    var weather=document.querySelector("#weatherDetailsModal.open .weather-modal-sheet");
-    if(weather)return weather;
-    var alarm=document.querySelector("#alarmModal.open .alarm-sheet");
-    if(alarm)return alarm;
     var personal=document.querySelector("#personalDateModal.open .personal-date-sheet");
     if(personal)return personal;
+    var alarm=document.querySelector("#alarmModal.open .alarm-sheet");
+    if(alarm)return alarm;
+    var weather=document.querySelector("#weatherDetailsModal.open .weather-modal-sheet");
+    if(weather)return weather;
+    if(settingsOpen())return document.querySelector("#globalSettings .settings-sheet");
     return document.querySelector(".dashboard");
   }
   function candidates(){
@@ -13032,23 +13062,34 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
       if(calendarMode){
         return ["calendarPrevMonth","calendarNextMonth","calendarAddDate"].map(function(id){return document.getElementById(id)}).filter(visible);
       }
-      return Array.prototype.slice.call(scope.querySelectorAll(":scope > .card,#airAlertStatus,#refreshNowBtn,#globalSettingsBtn,#horizonClockReturn")).filter(visible);
+      if(document.body.classList.contains("clock-only-mode"))return [document.getElementById("card-clock"),document.getElementById("horizonClockReturn")].filter(visible);
+      return Array.prototype.slice.call(scope.querySelectorAll(":scope > .card,#airAlertStatus,#refreshNowBtn,#globalSettingsBtn")).filter(visible);
     }
     // Include controls below the fold. scrollIntoView reveals the next control,
     // including controls inside nested scroll panes, instead of trapping a D-pad.
     return Array.prototype.slice.call(scope.querySelectorAll(focusSelector)).filter(visible);
   }
   function focusElement(el){
-    if(!el)return false;
+    if(!visible(el))return false;
     el.focus({preventScroll:true});
     el.scrollIntoView({block:"nearest",inline:"nearest",behavior:"auto"});
-    return true;
+    // Sticky settings header can cover a control that is geometrically inside
+    // the scroll container. Move it into the unobscured viewport as well.
+    var sheet=el.closest("#globalSettings .settings-sheet"),head=sheet&&sheet.querySelector(".settings-top");
+    if(head&&!head.contains(el)){
+      var top=head.getBoundingClientRect().bottom+6,rect=el.getBoundingClientRect();
+      if(rect.top<top)sheet.scrollTop=Math.max(0,sheet.scrollTop-(top-rect.top));
+    }
+    return document.activeElement===el;
   }
   function focusInitial(){
     var list=candidates();if(!list.length)return false;
-    var preferred=settingsOpen()
-      ?document.getElementById("gsLang")
-      :document.getElementById("card-clock")||list[0];
+    var scope=activeScope(),preferred;
+    if(scope&&scope.closest("#globalSettings")){
+      var pane=scope.querySelector("[data-settings-pane]:not([hidden])");
+      preferred=pane&&Array.prototype.slice.call(pane.querySelectorAll(focusSelector)).filter(visible)[0];
+    }else if(scope&&scope.matches(".dashboard"))preferred=document.body.classList.contains("clock-only-mode")?document.getElementById("horizonClockReturn"):document.getElementById("card-clock");
+    else if(scope&&scope.closest("#alarmModal"))preferred=document.getElementById("alarmHourDown");
     if(list.indexOf(preferred)<0)preferred=list[0];
     return focusElement(preferred);
   }
@@ -13058,7 +13099,18 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
     if(list.indexOf(current)<0){focusInitial();return true;}
     if(scope.closest("#globalSettings")){
       var activeNav=scope.querySelector("[data-settings-category][aria-pressed='true']"),currentPane=scope.querySelector("[data-settings-pane]:not([hidden])"),paneControls=currentPane?Array.prototype.slice.call(currentPane.querySelectorAll(focusSelector)).filter(visible):[];
-      if(dir==="right"&&current.closest(".settings-category-nav")&&paneControls.length)return focusElement(paneControls[0]);
+      if(dir==="right"&&current.closest(".settings-category-nav")){
+        if(current.dataset.settingsCategory&&current!==activeNav){current.click();currentPane=scope.querySelector("[data-settings-pane]:not([hidden])");paneControls=currentPane?Array.prototype.slice.call(currentPane.querySelectorAll(focusSelector)).filter(visible):[];}
+        if(paneControls.length)return focusElement(paneControls[0]);
+        return true;
+      }
+      if(dir==="down"&&current.id==="closeGlobalSettings"&&activeNav&&visible(activeNav))return focusElement(activeNav);
+      if(current.closest(".settings-category-nav")&&(dir==="down"||dir==="up")){
+        var navList=Array.prototype.slice.call(scope.querySelectorAll(".settings-category-nav button")).filter(visible),navIndex=navList.indexOf(current);
+        if(dir==="up"&&navIndex===0)return focusElement(document.getElementById("closeGlobalSettings"));
+        if(navList[navIndex+(dir==="down"?1:-1)])return focusElement(navList[navIndex+(dir==="down"?1:-1)]);
+        return true;
+      }
       if((dir==="left"&&current.closest("[data-settings-pane]")||dir==="up"&&current===paneControls[0])&&activeNav&&visible(activeNav))return focusElement(activeNav);
     }
     // Settings and dialogs use vertical reading order; every control is reachable
@@ -13067,6 +13119,9 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
       var index=list.indexOf(current)+(dir==="down"?1:-1);
       if(index>=0&&index<list.length)focusElement(list[index]);
       return true;
+    }
+    if(scope.matches(".dashboard")&&document.body.classList.contains("clock-only-mode")){
+      return focusElement(document.getElementById(dir==="down"||dir==="right"?"horizonClockReturn":"card-clock"));
     }
     if(calendarMode&&scope.matches(".dashboard")){
       if(dir==="left")return focusElement(document.getElementById("calendarPrevMonth"));
@@ -13102,13 +13157,11 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
     return best?focusElement(best):true;
   }
   function closeTopModal(){
-    var modals=[["alarmRinging","alarmStop"],["personalDateModal","personalDateClose"],["globalSettings","closeGlobalSettings"],["weatherDetailsModal","closeWeatherDetails"],["alarmModal","alarmClose"]];
+    var modals=[["alarmRinging","alarmStop"],["personalDateModal","personalDateClose"],["alarmModal","alarmClose"],["weatherDetailsModal","closeWeatherDetails"],["globalSettings","closeGlobalSettings"]];
     for(var i=0;i<modals.length;i++){
       var pair=modals[i],button=document.getElementById(pair[1]);
       if(modalOpen(pair[0])&&button){
         button.click();
-        // The weather panel otherwise restores focus to an inner CTA rather than
-        // a dashboard remote candidate.
         if(isTV&&pair[0]==="weatherDetailsModal")focusElement(document.getElementById("weatherCard"));
         return true;
       }
@@ -13144,6 +13197,13 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
     // leave a text/range field so a remote cannot become trapped in it.
     if((textField||(tag==="input"&&target.type==="range"))&&(dir==="left"||dir==="right"))return;
     if(dir&&move(dir)){e.preventDefault();e.stopImmediatePropagation();return;}
+    if(activate&&e.repeat){e.preventDefault();return;}
+    if(activate&&target&&target.id==="fuelCard"){
+      e.preventDefault();calendarMode=false;if(typeof window.dailyhubOpenSettings==="function")window.dailyhubOpenSettings("fuel",target);return;
+    }
+    if(activate&&target&&target.id==="financeCard"){
+      e.preventDefault();focusElement(document.getElementById("refreshNowBtn"));return;
+    }
     if(activate&&target&&target.matches&&target.matches(".card-calendar")){
       e.preventDefault();calendarMode=true;
       focusElement(document.getElementById("calendarNextMonth"));
@@ -13153,41 +13213,59 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
       e.preventDefault();target.click();return;
     }
     if(activate&&target&&target.classList&&target.classList.contains("card")){
+      e.preventDefault();target.click();return;
+    }
+    // Some WebViews emit raw DPAD_CENTER keyCode=23 instead of Enter.
+    // Native Enter/Space and select popups are left alone to avoid double activation.
+    if(activate&&key!=="Enter"&&key!==" "&&key!=="Spacebar"&&target&&target.matches&&target.matches("button:not([disabled]),a[href],input[type=checkbox]:not([disabled]),input[type=radio]:not([disabled])")){
       e.preventDefault();target.click();
     }
   },true);
   document.addEventListener("focusin",function(e){
     var el=e.target;
     if(el&&el.classList&&el.classList.contains("card"))el.classList.add("tv-card-focused");
+    if(el&&el.matches&&el.matches("#calendarPrevMonth,#calendarNextMonth,#calendarAddDate"))calendarMode=true;
+    else if(el&&el.closest&&el.closest(".dashboard")&&!el.closest(".card-calendar"))calendarMode=false;
   });
   document.addEventListener("focusout",function(e){if(e.target&&e.target.classList)e.target.classList.remove("tv-card-focused");});
   function prepare(){
-    document.querySelectorAll(".dashboard > .card").forEach(function(card){if(!card.hasAttribute("tabindex"))card.setAttribute("tabindex","0");});
+    var lang=document.documentElement.lang||"uk",i=lang==="en"?2:lang==="ru"?1:0;
+    var labels=[
+      ["#card-clock",["Годинник · будильник","Часы · будильник","Clock · alarm"]],
+      ["#weatherCard",["Відкрити прогноз погоди","Открыть прогноз погоды","Open weather forecast"]],
+      [".card-calendar",["Календар · вибір місяця","Календарь · выбор месяца","Calendar · choose month"]],
+      ["#financeCard",["Курси НБУ · перейти до оновлення","Курсы НБУ · перейти к обновлению","Exchange rates · go to refresh"]],
+      ["#fuelCard",["Пальне · налаштувати","Топливо · настройки","Fuel · settings"]]
+    ];
+    labels.forEach(function(pair){var card=document.querySelector(pair[0]);if(card){card.setAttribute("tabindex","0");card.setAttribute("role","button");card.setAttribute("aria-label",pair[1][i]);}});
+    // The month label is the normal keyboard control on other devices. On TV
+    // only the contextual month arrows and +Date are D-pad destinations.
+    var monthLabel=document.getElementById("calendarMonthLabel");if(monthLabel)monthLabel.setAttribute("tabindex","-1");
+    // Read-only diagnostics needs its own D-pad stop so users can scroll the
+    // complete values into view after expanding the disclosure.
+    var diagnostics=document.getElementById("gsScreenDiagnosticsContent");
+    if(diagnostics){diagnostics.setAttribute("tabindex","0");diagnostics.setAttribute("role","region");diagnostics.setAttribute("aria-label",["Екран / діагностика","Экран / диагностика","Screen / diagnostics"][i]);}
   }
+  function restoreRemoteFocus(){prepare();var list=candidates();if(list.indexOf(document.activeElement)<0)focusInitial();}
   prepare();
-  if(window.MutationObserver)new MutationObserver(prepare).observe(document.body,{childList:true,subtree:true});
-  window.addEventListener("load",function(){prepare();requestAnimationFrame(focusInitial);});
-  window.addEventListener("dailyhub-tv-focus-request",function(){prepare();requestAnimationFrame(focusInitial);});
-  document.getElementById("globalSettingsBtn")?.addEventListener("click",function(){calendarMode=false;setTimeout(focusInitial,100);});
+  window.addEventListener("load",function(){requestAnimationFrame(restoreRemoteFocus);});
+  window.addEventListener("dailyhub-tv-focus-request",function(){requestAnimationFrame(restoreRemoteFocus);});
+  window.addEventListener("meteo-language-change",prepare);
+  document.getElementById("globalSettingsBtn")?.addEventListener("click",function(){calendarMode=false;});
 })();
 </script>
 <style id="dailyhub-tv-focus-style">
 html.tv-mode :focus-visible{
- outline:3px solid #f5b82e!important;
- outline-offset:5px!important;
- box-shadow:0 0 0 5px rgba(245,184,46,.22)!important;
+ outline:3px solid var(--dailyhub-tv-focus,#ffd34e)!important;
+ outline-offset:-3px!important;
 }
 html.tv-mode button,html.tv-mode [role="button"],html.tv-mode [onclick]{
  cursor:pointer;
 }
 
 html.tv-mode #globalSettings .settings-sheet :is(button,select,input,textarea,[role="button"]):focus-visible{
- outline:3px solid #ffd34e!important;outline-offset:4px!important;
- animation:dailyhubTvControlPulse 1.9s ease-in-out infinite!important;
-}
-@keyframes dailyhubTvControlPulse{
- 0%,100%{filter:brightness(1);box-shadow:0 0 0 3px rgba(255,211,78,.12)}
- 50%{filter:brightness(1.12);box-shadow:0 0 0 7px rgba(255,211,78,.24)}
+ outline:3px solid var(--dailyhub-tv-focus,#ffd34e)!important;outline-offset:-3px!important;
+ animation:none!important;transition:none!important;filter:none!important;transform:none!important;
 }
 html.tv-mode #globalSettings .settings-sheet{
  scroll-behavior:auto!important;
@@ -14093,22 +14171,14 @@ html body #financeCard {justify-content:center!important;align-content:center!im
 <style id="dailyhub-tv-remote-polish">
 html.tv-mode .dashboard>.card{
   cursor:pointer!important;
-  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease,filter .22s ease!important;
-  transform-origin:center;
+  transition:none!important;
 }
 html.tv-mode .dashboard>.card:focus,
 html.tv-mode .dashboard>.card:focus-visible,
 html.tv-mode .dashboard>.card.tv-card-focused{
-  outline:3px solid #ffd34e!important;outline-offset:5px!important;
-  border-color:#ffd34e!important;
-  box-shadow:0 0 0 5px rgba(255,211,78,.22),0 12px 36px rgba(0,0,0,.28)!important;
-  transform:scale(1.018)!important;
-  animation:dailyhubTvPulse 1.8s ease-in-out infinite!important;
-  z-index:3!important;
-}
-@keyframes dailyhubTvPulse{
-  0%,100%{filter:brightness(1);box-shadow:0 0 0 5px rgba(255,211,78,.16),0 12px 36px rgba(0,0,0,.28)}
-  50%{filter:brightness(1.12);box-shadow:0 0 0 8px rgba(255,211,78,.24),0 14px 42px rgba(0,0,0,.32)}
+  outline:4px solid var(--dailyhub-tv-focus,#ffd34e)!important;outline-offset:-4px!important;
+  border-color:var(--dailyhub-tv-focus,#ffd34e)!important;
+  transform:none!important;filter:none!important;animation:none!important;transition:none!important;
 }
 html.tv-mode .dashboard button:focus-visible,
 html.tv-mode #globalSettings button:focus-visible,
@@ -14281,6 +14351,7 @@ html body #weatherCard.card {
   border-radius:18px!important;
 }
 </style>
+
 </body>
 </html>
 
@@ -18026,4 +18097,84 @@ html[data-dashboard-layout]:not(.clock-only-mode) body #weatherCard #daylightDur
 @media(min-width:1200px){html[data-dashboard-layout].tv-mode:not(.clock-only-mode) body #weatherCard .dh-weather-astronomy strong,html[data-dashboard-layout].tv-mode:not(.clock-only-mode) body #weatherCard #daylightDurationBadge{font-size:23px!important;font-size:clamp(21px,1.35vw,52px)!important;}html[data-dashboard-layout].tv-mode:not(.clock-only-mode) body #weatherCard .weather-sun-label,html[data-dashboard-layout].tv-mode:not(.clock-only-mode) body #weatherCard #daylightLabel{font-size:17px!important;font-size:clamp(15px,.83vw,32px)!important;}}
 html.clock-only-mode body.clock-only-mode #card-clock .clock-weather-sun strong{font-weight:650!important;}
 @media(min-height:650px){html.clock-only-mode body.clock-only-mode #card-clock .clock-weather-sun strong{font-size:1.08em!important;}}
+</style>
+
+<style id="dailyhub-tv-static-focus-final">
+/* A TV remote always gets one stable, high-contrast ring. Inset geometry
+   avoids clipping by cards, sticky headers or nested scroll containers. */
+html.tv-mode{--dailyhub-tv-focus:#ffd34e}
+html.tv-mode[data-theme="light"]{--dailyhub-tv-focus:#805000}
+html.tv-mode body .dashboard>.card:focus,
+html.tv-mode body .dashboard>.card.tv-card-focused,
+html.tv-mode[data-dashboard-layout] body .dashboard>.card:focus{
+ outline:4px solid var(--dailyhub-tv-focus)!important;outline-offset:-4px!important;
+ border-color:var(--dailyhub-tv-focus)!important;animation:none!important;transition:none!important;transform:none!important;filter:none!important;
+}
+html.tv-mode[data-theme][data-palette] body .dashboard #globalSettingsBtn.bottom-bar__settings-btn:focus,
+html.tv-mode[data-theme][data-palette] body .dashboard #refreshNowBtn:focus,
+html.tv-mode[data-theme][data-palette] body .dashboard #airAlertStatus:focus,
+html.tv-mode body .dashboard button:focus,
+html.tv-mode body .dashboard a[href]:focus,
+html.tv-mode body #globalSettings .settings-sheet :is(button,input,select,textarea,a[href],[role="button"]):focus,
+html.tv-mode body #globalSettings #gsScreenDiagnosticsContent:focus,
+html.tv-mode[data-theme] body #globalSettings .settings-section-card :is(button,input,select,textarea,a[href]):focus,
+html.tv-mode body #alarmModal :is(button,input,select,a[href]):focus,
+html.tv-mode body #alarmRinging :is(button,input,select,a[href]):focus,
+html.tv-mode body #personalDateModal :is(button,input,textarea,select,a[href]):focus,
+html.tv-mode body #weatherDetailsModal :is(button,input,textarea,select,a[href]):focus{
+ outline:3px solid var(--dailyhub-tv-focus)!important;outline-offset:-3px!important;
+ box-shadow:none!important;animation:none!important;transition:none!important;filter:none!important;transform:none!important;
+}
+html.tv-mode[data-theme][data-palette] body #globalSettingsBtn.bottom-bar__settings-btn:focus .settings-icon,
+html.tv-mode[data-theme][data-palette] body #globalSettingsBtn.bottom-bar__settings-btn:focus-visible .settings-icon{animation:none!important;transform:none!important;filter:none!important}
+html.tv-mode #globalSettings .settings-sheet :is(button,a,input,select,textarea){scroll-margin-top:8px;scroll-margin-bottom:8px}
+@media(min-width:1600px) and (max-width:2559px){
+ html.tv-mode #gsScreenDiagnosticsContent dt{font-size:16px!important}
+ html.tv-mode #gsScreenDiagnosticsContent dd{font-size:18px!important}
+ html.tv-mode #gsScreenDiagnosticsContent .settings-note{font-size:15px!important}
+}
+@media(min-width:2560px){
+ html.tv-mode #gsScreenDiagnosticsContent dt{font-size:23px!important}
+ html.tv-mode #gsScreenDiagnosticsContent dd{font-size:26px!important}
+}
+html.tv-mode[data-dashboard-layout] body .dashboard>.ticker-card.bottom-bar #globalSettingsBtn.bottom-bar__settings-btn{
+ min-width:38px!important;width:38px!important;min-height:30px!important;height:30px!important;padding:0!important;flex-basis:38px!important;
+}
+html.tv-mode[data-dashboard-layout] body .dashboard>.ticker-card.bottom-bar #globalSettingsBtn.bottom-bar__settings-btn .settings-icon{width:19px!important;height:19px!important;min-width:19px!important;max-width:19px!important;flex-basis:19px!important}
+@media(min-width:1600px) and (min-height:900px){
+ html.tv-mode[data-dashboard-layout] body .dashboard>.ticker-card.bottom-bar #globalSettingsBtn.bottom-bar__settings-btn{min-width:48px!important;width:48px!important;min-height:38px!important;height:38px!important;flex-basis:48px!important}
+ html.tv-mode[data-dashboard-layout] body .dashboard>.ticker-card.bottom-bar #globalSettingsBtn.bottom-bar__settings-btn .settings-icon{width:24px!important;height:24px!important;min-width:24px!important;max-width:24px!important;flex-basis:24px!important}
+}
+@media(min-width:2560px){
+ html.tv-mode[data-dashboard-layout] body .dashboard>.ticker-card.bottom-bar #globalSettingsBtn.bottom-bar__settings-btn{min-width:72px!important;width:72px!important;min-height:56px!important;height:56px!important;flex-basis:72px!important}
+ html.tv-mode[data-dashboard-layout] body .dashboard>.ticker-card.bottom-bar #globalSettingsBtn.bottom-bar__settings-btn .settings-icon{width:34px!important;height:34px!important;min-width:34px!important;max-width:34px!important;flex-basis:34px!important}
+}
+</style>
+<style id="dailyhub-calendar-minimal-month-controls">
+/* Preserve wheel and touch gestures without adding permanent arrow chrome.
+   The focused text label provides keyboard month navigation on non-TV screens. */
+html:not(.tv-mode)[data-dashboard-layout] body .dashboard>.card-calendar .calendar-month-nav,
+html:not(.tv-mode) body .dashboard>.card-calendar #calendarPrevMonth,
+html:not(.tv-mode) body .dashboard>.card-calendar #calendarNextMonth{
+ display:none!important;
+}
+html:not(.tv-mode) body #calendarMonthLabel:focus{
+ outline:2px solid var(--accent)!important;outline-offset:-2px!important;border-radius:4px;
+}
+/* TV arrows appear when the card is selected or one of its own controls
+   has focus; reserve their positions to avoid jumping the month title. */
+html.tv-mode body .dashboard>.card-calendar:not(:focus-within):not(.tv-card-focused) .calendar-month-nav{
+ visibility:hidden!important;pointer-events:none!important;
+}
+html.tv-mode body .dashboard>.card-calendar:focus-within .calendar-month-nav,
+html.tv-mode body .dashboard>.card-calendar.tv-card-focused .calendar-month-nav{
+ visibility:visible!important;pointer-events:auto!important;
+}
+/* At 540p Classic the previous 34px arrows clipped long English dates.
+   Keep a stable compact hit target and reserve room for a complete title. */
+@media (max-height:600px){
+ html.tv-mode[data-dashboard-layout="classic"] body .dashboard>.card-calendar .calendar-heading{gap:3px!important;grid-gap:3px!important}
+ html.tv-mode[data-dashboard-layout="classic"] body .dashboard>.card-calendar .calendar-month-nav{width:27px!important;height:27px!important;flex-basis:27px!important;font-size:21px!important;border-radius:8px!important}
+ html.tv-mode[data-dashboard-layout="classic"] body .dashboard>.card-calendar #calendarMonthLabel{font-size:19px!important}
+}
 </style>

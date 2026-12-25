@@ -52,12 +52,12 @@ async function checkForecast(page) {
 }
 async function init(browser,d,base,c,opts={}){
  const ctx=await browser.newContext({viewport:{width:d.width,height:d.height},deviceScaleFactor:1,userAgent:d.ua,hasTouch:!!d.touch,isMobile:!!d.touch,serviceWorkers:opts.sw?"allow":"block",reducedMotion:opts.normalMotion?"no-preference":"reduce"});
- const page=await ctx.newPage(),state={weather:c,weatherRequests:0,images:[],fail:false,imageFail:!!opts.imageFail,delayWeather:0};
+ const page=await ctx.newPage(),state={weather:c,weatherRequests:0,images:[],fail:false,imageFail:!!opts.imageFail,delayWeather:0,weatherOverride:opts.weatherOverride||null};
  page.on("request",r=>{if(/\/assets\/kyiv-scenes\/.+\.jpg/.test(r.url()))state.images.push(r.url())});
  await ctx.route("**/*",async r=>{
   const u=r.request().url();
   if(u.startsWith(base)){if(state.imageFail&&u.includes("/assets/kyiv-scenes/"))return r.fulfill({status:404,body:"fixture image unavailable"});return r.continue();}
-  if(u.startsWith("https://api.open-meteo.com/v1/forecast")){state.weatherRequests++;if(state.delayWeather)await new Promise(resolve=>setTimeout(resolve,state.delayWeather));return state.fail?r.fulfill({status:500,body:"fixture no forecast"}):r.fulfill({status:200,json:fixture(state.weather)});}
+  if(u.startsWith("https://api.open-meteo.com/v1/forecast")){state.weatherRequests++;if(state.delayWeather)await new Promise(resolve=>setTimeout(resolve,state.delayWeather));return state.fail?r.fulfill({status:500,body:"fixture no forecast"}):r.fulfill({status:200,json:state.weatherOverride?state.weatherOverride(fixture(state.weather)):fixture(state.weather)});}
   if(u.startsWith("https://geocoding-api.open-meteo.com/v1/search")){
    const q=new URL(u).searchParams.get("name");
    const city=/львів|lviv/i.test(q)?{name:"Львів",latitude:49.84,longitude:24.03}:{name:"Київ",latitude:50.45,longitude:30.52};
@@ -76,11 +76,59 @@ async function expectScene(page,scene,size){
  assert.equal(s.src,"assets/kyiv-scenes/"+scene+"-"+size+".jpg");assert.ok(s.complete&&s.geometry);assert.equal(s.count,1);assert.equal(s.width,size==="compact"?1024:1600);assert.equal(s.animation,"none");assert.equal(s.transition,"0s");assert.equal(s.badgeCount,0);assert.equal(s.description,"gsKyivSceneNote");assert.ok(s.disclosure.includes("згенеровані ілюстрації"));return s;
 }
 async function noScene(page){await page.waitForFunction(()=>!document.querySelector(".horizon-backdrop").classList.contains("kyiv-photo-active"),null,{timeout:15000});assert.equal(await page.locator(".kyiv-photo-layer img[src]").count(),0);assert.notEqual(await page.locator("#weatherCard").getAttribute("aria-describedby"),"gsKyivSceneNote");}
+async function verifyHourlyDetails(browser,base){
+ const local=["2026-12-25T22:15",0,71,"winter-snownight"];
+ const provider=data=>{
+   data.hourly.is_day=data.hourly.time.map(t=>Number(t.slice(11,13))>=8&&Number(t.slice(11,13))<16?1:0);
+   data.hourly.temperature_2m.splice(23,4,0,-1,3,null);
+   data.hourly.weather_code.splice(23,4,0,73,61,null);
+   return data;
+ };
+ for(const d of [legacy,{...legacy,name:"ipad-mini2-portrait",width:768,height:1024},{...iphone,name:"iphone14-landscape",width:844,height:390},{...iphone,name:"iphone17-portrait",width:440,height:956},{...tv,name:"tv-720p",width:1280,height:720},{...tv,name:"tv1080",width:1920,height:1080},tv,desktop]){
+   const {ctx,page,state}=await init(browser,d,base,local,{theme:d.width===440?"light":"dark",weatherOverride:provider});
+   const errors=[];page.on("pageerror",e=>errors.push(e.message));
+   try{
+     await expectScene(page,local[3],d.width<=1200?"compact":"wide");
+     if(d.query){await page.locator("#weatherCard").focus();await page.keyboard.press("Enter");}
+     else await page.locator("#weatherCard").click();
+     await page.waitForFunction(()=>document.querySelector("#weatherDetailsModal").classList.contains("open")&&document.querySelectorAll("#dhHourlyChart .dh-hourly-cell").length===12);
+     const result=await page.evaluate(()=>{
+       const scroll=document.getElementById("dhHourlyScroll"),chart=document.getElementById("dhHourlyChart"),sheet=document.querySelector("#weatherDetailsModal .weather-modal-sheet"),cells=Array.from(chart.querySelectorAll(".dh-hourly-cell")),r=scroll.getBoundingClientRect(),s=sheet.getBoundingClientRect();
+       return {count:document.getElementById("horizonHourlyModalSummary").dataset.horizonPoints,hours:cells.map(e=>e.dataset.hour),dates:cells.map(e=>e.querySelector(".dh-hourly-date").textContent.trim()),values:cells.map(e=>e.querySelector(".dh-hourly-temp").textContent),icons:cells.map(e=>{const icon=e.querySelector(".dh-hourly-icon");return icon.querySelector(".dh-wf-moon")?"moon":icon.querySelector(".dh-wf-snow")?"snow":icon.querySelector(".dh-wf-rain")?"rain":""}),line:chart.querySelector(".dh-hourly-stroke").getAttribute("d"),fit:r.left>=s.left&&r.right<=s.right+1,overflow:scroll.scrollWidth>scroll.clientWidth+2,scrollTop:scroll.scrollLeft,sheetFit:s.left>=0&&s.right<=window.innerWidth+1};
+     });
+     assert.equal(result.count,"11");assert.equal(result.hours[0],"2026-12-25T23:00");assert.equal(result.hours[1],"2026-12-26T00:00");assert.equal(result.dates[0],"25.12");assert.equal(result.dates[1],"26.12");
+     assert.deepEqual(result.values.slice(0,4),["0°","-1°","+3°","—"]);assert.deepEqual(result.icons.slice(0,4),["moon","snow","rain",""]);assert.equal((result.line.match(/M/g)||[]).length,2,"missing reading splits the curve");assert.ok(result.fit&&result.sheetFit);
+     await page.screenshot({path:path.join(shots,"hourly-"+d.name+".png")});
+     const scroll=page.locator("#dhHourlyScroll");
+     if(d.query){for(let i=0;i<5&&await page.evaluate(()=>document.activeElement.id)!=="dhHourlyScroll";i++)await page.keyboard.press("ArrowDown");assert.equal(await page.evaluate(()=>document.activeElement.id),"dhHourlyScroll");}
+     else await scroll.focus();
+     if(result.overflow){await page.keyboard.press("ArrowRight");await page.waitForFunction(()=>document.getElementById("dhHourlyScroll").scrollLeft>0);assert.equal(await page.evaluate(()=>document.activeElement.id),"dhHourlyScroll");await page.keyboard.press("ArrowLeft");await page.waitForFunction(()=>document.getElementById("dhHourlyScroll").scrollLeft===0);}
+     if(d.touch&&result.overflow){const rect=await scroll.boundingBox(),cdp=await ctx.newCDPSession(page);const y=Math.round(Math.min(d.height-18,rect.y+rect.height*.5)),x=Math.round(rect.x+rect.width*.83);await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});for(let i=1;i<=6;i++)await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:x-i*28,y}]});await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await page.waitForFunction(()=>document.getElementById("dhHourlyScroll").scrollLeft>0);await scroll.evaluate(e=>e.scrollLeft=0);await cdp.detach();}
+     if(d.query){await page.keyboard.press("ArrowDown");assert.equal(await page.evaluate(()=>document.activeElement.id),"dailyForecast");await page.keyboard.press("ArrowUp");assert.equal(await page.evaluate(()=>document.activeElement.id),"dhHourlyScroll");}
+     if(d.query){await page.keyboard.press("Escape");assert.equal(await page.evaluate(()=>document.activeElement.id),"weatherCard");}
+     else await page.locator("#closeWeatherDetails").click();
+     if(d===legacy){
+       // A locale change reuses the existing provider data, keeping date and
+       // conditions correct. A real cached payload uses city local today.
+       await (await openSetting(page,"#gsLang")).selectOption("en");await closeSetting(page);
+       await page.locator("#weatherCard").click();assert.match(await page.locator("#dhHourlyTitle").innerText(),/Next hours/i);assert.match(await page.locator("#dhHourlyChart .dh-hourly-cell").nth(1).getAttribute("title"),/Snow/);await page.locator("#closeWeatherDetails").click();
+       await (await openSetting(page,"#gsLang")).selectOption("uk");await closeSetting(page);
+       const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Kyiv",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()),get=t=>parts.find(p=>p.type===t).value,localNow=get("year")+"-"+get("month")+"-"+get("day")+"T"+get("hour")+":"+get("minute");
+       state.weatherOverride=()=>({...fixture([localNow,1,3,""]),timezone:"Europe/Kyiv"});await page.locator("#refreshNowBtn").click();await page.waitForFunction(()=>{const x=JSON.parse(localStorage.getItem("meteoWeatherCache")||"null");return x&&x.data&&x.data.timezone==="Europe/Kyiv"});
+       await ctx.setOffline(true);await page.waitForFunction(()=>!document.getElementById("dhHourlyCached").hidden);await page.locator("#weatherCard").click();assert.equal(await page.locator("#dhHourlyCached").innerText(),"З кешу");assert.ok(await page.locator("#dhHourlyReady").isVisible());await page.locator("#closeWeatherDetails").click();
+       state.weatherOverride=data=>{data.hourly={};return data;};await ctx.setOffline(false);const before=state.weatherRequests;await page.locator("#refreshNowBtn").click();await page.waitForFunction(()=>!document.getElementById("horizonHourlyModalSummary").hasAttribute("data-horizon-points"));assert.ok(state.weatherRequests>before);await page.locator("#weatherCard").click();assert.ok(await page.locator("#dhHourlyUnavailable").isVisible());assert.equal(await page.locator("#dhHourlyReady").isVisible(),false);
+     }
+     assert.deepEqual(errors,[]);
+     console.log("PASS hourly detail actual provider local midnight, gap, night icon, keyboard/remote/touch",d.name);
+   }finally{await ctx.close();}
+ }
+}
 async function openSetting(page,selector){await page.locator("#globalSettingsBtn").click({force:true});return await settingsControl(page,selector)}
 async function closeSetting(page){await page.locator("#closeGlobalSettings").click()}
 (async()=>{
  await new Promise(r=>server.listen(0,"127.0.0.1",r));const base="http://127.0.0.1:"+server.address().port+"/",browser=await chromium.launch({headless:true});
  try{
+  await verifyHourlyDetails(browser,base);
   // All month bands, winter morning/day/night, snow, actual rain/fog independent.
   for(const c of cases){const {ctx,page,state}=await init(browser,legacy,base,c);try{const s=await expectScene(page,c[3],"compact");assert.equal(s.profile,"legacy");assert.equal(state.images.length,1,c[3]+" must request only one selected compact asset");assert.ok(await page.evaluate(()=>document.body.classList.contains("weather-effects-off")));}finally{await ctx.close()}}
   console.log("PASS 11/11 scene slots on legacy iPad profile: one compact JPEG each, actual snowfall only, no animation.");

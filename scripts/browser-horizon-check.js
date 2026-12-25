@@ -343,6 +343,9 @@ async function verifyAlarmRedesign(browser,base){
   }finally{await c.close()}
  }
 }
+async function verifyScheduledAlarm(browser,base){
+ const d=devices.find(x=>x.name==="ipad-mini-2-landscape-ios12"),c=await browser.newContext({viewport:{width:d.width,height:d.height},userAgent:d.ua,serviceWorkers:"block",reducedMotion:"reduce"}),page=await c.newPage();try{await setup(page,base);await page.clock.install({time:new Date(2026,11,25,6,44,45)});await page.goto(base,{waitUntil:"load"});await page.locator("#card-clock").click();const pcm=Buffer.alloc(44+16000);pcm.write("RIFF",0);pcm.writeUInt32LE(pcm.length-8,4);pcm.write("WAVEfmt ",8);pcm.writeUInt32LE(16,16);pcm.writeUInt16LE(1,20);pcm.writeUInt16LE(1,22);pcm.writeUInt32LE(8000,24);pcm.writeUInt32LE(16000,28);pcm.writeUInt16LE(2,32);pcm.writeUInt16LE(16,34);pcm.write("data",36);pcm.writeUInt32LE(16000,40);await page.locator("#alarmMusicFile").setInputFiles({name:"silent-fixture.wav",mimeType:"audio/wav",buffer:pcm});await page.waitForFunction(()=>document.getElementById("alarmSound").value==="custom");await page.locator("#alarmHourInput").fill("06");await page.locator("#alarmMinuteInput").fill("45");await page.locator("#alarmSave").click();await page.locator("#alarmClose").click();await page.locator("#globalSettingsBtn").click();await page.locator("#horizonFullClock").click();await page.clock.fastForward(20000);await page.locator("#alarmRinging.open").waitFor();assert.ok(await page.locator("#alarmStop").isVisible());await page.locator("#alarmStop").click();await page.clock.fastForward(5000);assert.ok(await page.locator("#alarmRinging").isHidden());assert.ok(await page.locator("#alarmIndicator").isVisible());console.log("PASS actual alarm scheduled in full-screen clock, ring modal and stop without duplicate trigger");}finally{await c.close()}
+}
 async function verifyClockSession(browser,base){
  for(const name of ["ipad-mini-2-landscape-ios12","iphone-17-pro-max-portrait","android-tv-720p"])for(const layout of ["horizon","classic"]){
   const d=devices.find(x=>x.name===name),touch=d.kind==="tablet"||d.kind==="phone",context=await browser.newContext({viewport:{width:d.width,height:d.height},userAgent:d.ua,hasTouch:touch,isMobile:touch,serviceWorkers:"block",reducedMotion:"reduce"}),page=await context.newPage();
@@ -511,6 +514,7 @@ async function verifyPersonalCalendar(browser,base){
  await verifyOfflineCacheAndAlert(browser,base);
  await verifyClockSession(browser,base);
  await verifyAlarmRedesign(browser,base);
+ await verifyScheduledAlarm(browser,base);
  await verifyAlertFreshness(browser,base);
  // Verify actual engines on the two legacy-device layouts. Browser identity is a profile, not a physical iPad.
  if(!process.env.HORIZON_SKIP_OTHER_ENGINES)for(const [name,engine] of [["Firefox",firefox],["WebKit",webkit]]){

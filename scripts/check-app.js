@@ -198,7 +198,12 @@ assert(html.includes("outline:2px solid var(--accent)!important;") && html.inclu
 const gearHoverRules = [...html.matchAll(/#weatherCard #globalSettingsBtn:hover,[\s\S]{0,80}?#weatherCard #globalSettingsBtn:focus-visible\s*\{([^}]*)\}/g)].map(match => match[1]).filter(rule => /outline:/.test(rule));
 assert(gearHoverRules.length >= 2 && gearHoverRules.every(rule => /outline:\s*2px solid var\(--accent\)!important/.test(rule) && /border-color:\s*var\(--accent\)!important/.test(rule) && !/rgba\(56,189,248|rgba\(14,165,233/.test(rule)), "High-specificity settings gear hover rules must use the active accent palette");
 assert(html.includes("0 0 22px color-mix(in srgb,var(--accent) 28%,transparent)!important;"), "Settings gear hover glow is not theme-aware");
-assert(manifest.name === "DailyHub by PhilGood", "PWA manifest name is incorrect");
+assert(manifest.name === "Daily Hub by PhilGood" && manifest.short_name === "Daily Hub", "PWA manifest name is incorrect");
+assert(html.includes("<title>Daily Hub by PhilGood</title>") && html.includes('<p class="settings-brand-credit">Daily Hub by PhilGood</p>') && html.includes("Daily Hub <span>/ Horizon</span>"), "Approved branding must appear in the browser and both dashboard modes");
+assert(manifest.icons.some(icon => icon.src.split("?")[0] === "brand-full.svg" && icon.type === "image/svg+xml" && icon.sizes === "any"), "Any-size PWA vector must use full brand; browser favicon uses the compact mark");
+assert(manifest.icons.some(icon => icon.src.split("?")[0] === "android-icon-maskable-512.png" && icon.sizes === "512x512" && icon.purpose === "maskable"), "Android PWA install must have the safe-area maskable icon");
+const maskable = fs.readFileSync("android-icon-maskable-512.png");
+assert(maskable.length > 500 && maskable.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])) && maskable.readUInt32BE(16) === 512 && maskable.readUInt32BE(20) === 512, "Maskable PWA PNG must be exactly 512x512");
 assert(manifest.start_url === "./" && manifest.scope === "./", "PWA scope/start URL is incorrect");
 assert(manifest.icons.some(icon => icon.src.split("?")[0] === "apple-touch-icon.png" && icon.sizes === "180x180" && icon.type === "image/png"), "PWA manifest is missing the 180px Apple touch icon");
 for (const [file, size] of [["android-icon-192.png",192],["android-icon-512.png",512]]) {
@@ -224,6 +229,17 @@ assert(/rel="icon"[^>]*type="image\/png"[^>]*favicon-32\.png/.test(html), "32px 
 const favicon32 = fs.readFileSync("favicon-32.png");
 assert(favicon32.length > 100 && favicon32.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])), "32px favicon is not a valid PNG");
 assert(favicon32.readUInt32BE(16) === 32 && favicon32.readUInt32BE(20) === 32, "PNG favicon must be exactly 32x32 pixels");
+const favicon16 = fs.readFileSync("favicon-16.png");
+assert(favicon16.length > 100 && favicon16.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])) && favicon16.readUInt32BE(16) === 16 && favicon16.readUInt32BE(20) === 16, "Small PNG favicon must be exactly 16x16 pixels");
+assert(/rel="icon"[^>]*sizes="16x16"[^>]*favicon-16\.png/.test(html), "16px PNG favicon link is missing");
+assert(pagesWorkflow.split("\n").some(line => line.startsWith("          cp ") && line.includes("favicon-16.png") && line.includes("brand-full.svg") && line.includes("android-icon-maskable-512.png") && line.includes("_site/")), "Pages must ship small and maskable icons");
+assert(serviceWorker.includes("favicon-16\\.png") && serviceWorker.includes("brand-full\\.svg") && serviceWorker.includes("android-icon-maskable-512\\.png"), "New PNG assets must be included in offline asset caching");
+const nativeManifest = fs.readFileSync("android-tv/app/src/main/AndroidManifest.xml", "utf8");
+assert(nativeManifest.includes('android:label="Daily Hub by PhilGood"') && nativeManifest.includes('android:icon="@mipmap/ic_launcher"') && nativeManifest.includes('android:roundIcon="@mipmap/ic_launcher"') && nativeManifest.includes('android:banner="@drawable/tv_banner_brand"'), "Android application branding and launcher resources must match");
+const adaptiveLauncher = fs.readFileSync("android-tv/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml", "utf8");
+assert(adaptiveLauncher.includes("<adaptive-icon") && adaptiveLauncher.includes("@drawable/tv_icon_foreground_brand"), "Android launcher must expose the adaptive safe-area foreground");
+const nativeBuild = fs.readFileSync("android-tv/app/build.gradle", "utf8");
+assert(nativeBuild.includes("applicationId 'com.philgood.dailyhubtv'") && nativeBuild.includes("versionCode 16") && nativeBuild.includes("versionName '1.2.3'"), "APK version must increase without changing the package ID");
 assert(/favicon-32\\.png/.test(serviceWorker), "32px PNG favicon is not included in service-worker asset caching");
 assert(/android-icon-192\\.png/.test(serviceWorker) && /android-icon-512\\.png/.test(serviceWorker), "Android PWA install icons are not included in service-worker asset caching");
 assert(/return cached \|\| response/.test(serviceWorker), "App assets do not fall back to cache on HTTP errors");

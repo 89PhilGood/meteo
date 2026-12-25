@@ -2,10 +2,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="meteo-build" content="development"/>
-  <meta name="description" content="DailyHub by PhilGood — погода, календарь, курсы валют и полезные инструменты в одном месте." />
+  <meta name="description" content="Daily Hub by PhilGood — погода, календарь, курсы валют и полезные инструменты в одном месте." />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="DailyHub by PhilGood" />
-  <meta property="og:title" content="DailyHub by PhilGood" />
+  <meta property="og:site_name" content="Daily Hub by PhilGood" />
+  <meta property="og:title" content="Daily Hub by PhilGood" />
   <meta property="og:description" content="Погода, календарь, курсы валют и полезные инструменты в одном месте." />
   <meta property="og:url" content="https://89philgood.github.io/meteo/" />
   <meta property="og:image" content="https://89philgood.github.io/meteo/share-card.svg" />
@@ -14,19 +14,20 @@
   <meta property="og:image:type" content="image/svg+xml" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://89philgood.github.io/meteo/share-card.svg" />
-  <meta name="twitter:title" content="DailyHub by PhilGood" />
+  <meta name="twitter:title" content="Daily Hub by PhilGood" />
   <meta name="twitter:description" content="Погода, календарь, курсы валют и полезные инструменты в одном месте." />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="DailyHub" />
+  <meta name="apple-mobile-web-app-title" content="Daily Hub" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#05070d" />
-  <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=6" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=4" />
-  <title>DailyHub by PhilGood</title>
+  <link rel="manifest" href="manifest.webmanifest?v=2" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=7" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png?v=1" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=4" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=5" />
+  <title>Daily Hub by PhilGood</title>
   <script id="meteo-environment-markers">
   (function () {
     var root = document.documentElement;
@@ -910,6 +911,7 @@ body { font-size:calc(16px * var(--ui-scale, 1)); }
 #globalSettings { position:fixed; z-index:40; inset:0; background:rgba(0,0,0,.68); display:none; align-items:flex-start; justify-content:center; padding: max(18px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom)); overflow:auto; }
 #globalSettings.open { display:flex; }
 #globalSettings .settings-sheet { width:min(560px,100%); max-height:100%; overflow:auto; background:var(--bg-color); color:var(--text-main); border:1px solid var(--card-border); border-radius:18px; padding:18px; box-shadow:0 18px 60px rgba(0,0,0,.45); }
+#globalSettings .settings-brand-credit { margin:0 0 10px; font-size:13px; font-weight:600; color:var(--text-muted); line-height:1.3; overflow-wrap:break-word; }
 #globalSettings .settings-top { display:flex; justify-content:space-between; align-items:center; gap:12px; position:sticky; top:-18px; background:var(--bg-color); padding:4px 0 14px; z-index:1; }
 #globalSettings h3 { margin:18px 0 8px; color:var(--accent); font-size:13px;font-size:calc((13px) * var(--ui-scale, 1)); letter-spacing:.08em; text-transform:uppercase; }
 #globalSettings .setting-row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--card-border); font-size:14px;font-size:calc((14px) * var(--ui-scale, 1)); }
@@ -6820,7 +6822,7 @@ html body #weatherCard .dh-weather-feels {
 
   <main class="dashboard">
   <div id="horizonHeader" class="horizon-only horizon-header">
-    <div class="horizon-brand"><img src="favicon.svg" alt="" width="36" height="36"><div><strong>DailyHub <span>/ Horizon</span></strong><small>by PhilGood</small></div></div>
+    <div class="horizon-brand"><img src="favicon.svg?v=7" alt="" width="36" height="36"><div><strong>Daily Hub <span>/ Horizon</span></strong><small>by PhilGood</small></div></div>
     <nav class="horizon-modes" id="horizonModes" aria-label="Режим відображення"><button id="horizonPanel" type="button" aria-pressed="true">Панель</button><button id="horizonFullClock" type="button">Годинник</button><button id="horizonTV" type="button">TV</button></nav>
     <span class="horizon-live" id="horizonLive">HORIZON</span>
   </div>
@@ -7026,6 +7028,7 @@ html body #weatherCard .dh-weather-feels {
 <div id="globalSettings" aria-hidden="true">
  <div class="settings-sheet" role="dialog" aria-modal="true" aria-label="Настройки панели">
   <div class="settings-top"><strong>Настройки панели</strong><button type="button" id="closeGlobalSettings">Готово ✕</button></div>
+  <p class="settings-brand-credit">Daily Hub by PhilGood</p>
   <h3>Основные настройки</h3>
   <label class="setting-row"><span>Язык интерфейса</span><select id="gsLang"><option value="uk">Українська</option><option value="ru">Русский</option><option value="en">English</option></select></label>
   <label class="setting-row"><span id="gsDashboardLayoutLabel">Дизайн панелі</span><select id="gsDashboardLayout"><option value="horizon">Horizon</option><option value="classic">Classic</option></select></label>
@@ -15694,7 +15697,7 @@ html[data-dashboard-layout="horizon"]:not(.clock-only-mode) body .dashboard>.hor
 .horizon-brand img{margin-right:10px;width:36px;height:36px;border-radius:10px}
 .horizon-brand strong{display:block;font-size:clamp(17px,1.5vw,28px);font-weight:700;letter-spacing:-.045em;line-height:1.05}
 .horizon-brand strong span{font-weight:400;color:var(--horizon-muted)}
-.horizon-brand small{font-size:9px;text-transform:uppercase;letter-spacing:.16em;color:var(--horizon-muted)}
+.horizon-brand small{font-size:9px;text-transform:none;letter-spacing:.16em;color:var(--horizon-muted)}
 .horizon-live{font-size:10px;letter-spacing:.16em;color:var(--horizon-gold);border:1px solid var(--horizon-line);border-radius:8px;padding:7px 10px;white-space:nowrap}
 .horizon-modes{display:flex;align-items:center;padding:3px;border:1px solid var(--horizon-line);border-radius:12px;background:var(--horizon-dock)}
 .horizon-modes button,.horizon-clock-return{border:0;background:transparent;color:var(--text-main);font:inherit;font-size:clamp(11px,.8vw,16px);white-space:nowrap;border-radius:8px;padding:9px 15px;cursor:pointer}

@@ -13,6 +13,9 @@ on:
       - 'android-tv/**'
       - 'index.html'
       - 'favicon.svg'
+      - 'brand-full.svg'
+      - 'brand-adaptive.svg'
+      - 'brand-maskable.svg'
       - 'scripts/render-icons.js'
       - '.github/workflows/android-tv.yml'
 
@@ -46,6 +49,9 @@ jobs:
           node scripts/render-icons.js
           test -s android-tv/app/src/main/res/drawable-nodpi/tv_icon_brand.png
           test -s android-tv/app/src/main/res/drawable-nodpi/tv_banner_brand.png
+          test -s android-tv/app/src/main/res/drawable-nodpi/tv_icon_foreground_brand.png
+          test -s android-tv/app/src/main/res/mipmap-mdpi/ic_launcher.png
+          test -s android-tv/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -110,7 +116,7 @@ jobs:
           "$BUILD_TOOLS/aapt" dump badging "$APK" | grep -F "launchable-activity: name='com.philgood.dailyhubtv.MainActivity'"
 
       - name: Publish signed GitHub release
-        if: ${{ env.HAS_SIGNING == 'true' && (github.event_name == 'push' || inputs.publish_release == true) && steps.apk-validation.outcome == 'success' }}
+        if: ${{ env.HAS_SIGNING == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish_release == true) && steps.apk-validation.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -130,8 +136,8 @@ jobs:
           cd release
           sha256sum DailyHub-Android.apk > SHA256SUMS.txt
           gh release create "$TAG" DailyHub-Android.apk SHA256SUMS.txt \
-            --title "DailyHub $VERSION_NAME" \
-            --notes "DailyHub by PhilGood for Android 6.0+, Android TV and Google TV. Includes adaptive phone and TV layouts, 6-hour update checks, SHA-256 APK verification and user-confirmed installation. Version code: $VERSION_CODE." \
+            --title "Daily Hub $VERSION_NAME" \
+            --notes "Daily Hub by PhilGood for Android 6.0+, Android TV and Google TV. Includes adaptive phone and TV layouts, 6-hour update checks, SHA-256 APK verification and user-confirmed installation. Version code: $VERSION_CODE." \
             --target "$GITHUB_SHA" --latest
 
       - name: Publish build summary

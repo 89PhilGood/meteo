@@ -7,15 +7,13 @@
 </defs>
 <rect width="1200" height="630" fill="url(#bg)"/>
 <circle cx="1030" cy="95" r="245" fill="url(#sun)"/>
-<g transform="translate(95 105)" filter="url(#shadow)">
- <rect width="132" height="132" rx="30" fill="#0864ce" stroke="#fff" stroke-opacity=".8" stroke-width="3"/>
- <path d="M0 82 Q45 74 75 82 T132 80 V132 H0Z" fill="#ffd52e"/>
- <g stroke="#ffdf35" stroke-width="7" stroke-linecap="round"><path d="M66 8v15 M39 19l9 13 M93 19l-9 13"/></g>
- <path d="M43 56a24 24 0 0 1 46 0" fill="none" stroke="#ffdf35" stroke-width="8" stroke-linecap="round"/>
- <text x="66" y="91" text-anchor="middle" font-family="Arial,sans-serif" font-size="52" font-weight="900" font-style="italic" letter-spacing="-4" fill="#fff" stroke="#0753b8" stroke-width="1.5" paint-order="stroke">PH</text>
- <path d="M18 113 Q67 88 115 109" fill="none" stroke="#0753b8" stroke-width="7" stroke-linecap="round"/>
-</g>
-<text x="275" y="174" font-family="Arial,sans-serif" font-size="92" font-weight="800" fill="#fff" letter-spacing="-4">DailyHub</text>
+<g transform="translate(95 105) scale(.515625)" filter="url(#shadow)"><rect width="256" height="256" rx="56" fill="#101C32"/><g transform="translate(21 21) scale(.835)"><g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M28 94V70C28 33 66 12 97 34 109 43 114 58 114 72" fill="none" stroke="#FFC84B" stroke-width="13"/>
+  <path d="M22 94H234" stroke="#4C9BFF" stroke-width="12"/>
+  <path d="M29 119H73C111 119 132 145 132 178S111 235 73 235H29V119ZM52 142V212H73C96 212 108 199 108 178S96 142 73 142Z" fill="#F0F5FA" fill-rule="evenodd"/>
+  <path d="M151 119H176V163H207V119H232V235H207V185H176V235H151Z" fill="#FFC84B"/>
+  </g></g></g>
+<text x="275" y="174" font-family="Arial,sans-serif" font-size="92" font-weight="800" fill="#fff" letter-spacing="-4">Daily Hub</text>
 <text x="282" y="226" font-family="Arial,sans-serif" font-size="34" font-weight="600" fill="#fff4bd">by PhilGood</text>
 <text x="95" y="315" font-family="Arial,sans-serif" font-size="38" font-weight="700" fill="#fff">Всё важное — в одном месте</text>
 <g filter="url(#shadow)">

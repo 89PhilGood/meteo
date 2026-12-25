@@ -359,6 +359,8 @@ jobs:
 
       - name: Verify Android TV D-pad navigation and modal Back
         run: npm run test:tv-remote
+      - name: Legacy Android TV APK compatibility and copied URL safety
+        run: node scripts/browser-legacy-tv-identity-check.js
 
       - name: Verify responsive layouts on phones, tablets and desktops
         run: npm run test:layout

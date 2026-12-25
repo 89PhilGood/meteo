@@ -47,6 +47,8 @@ jobs:
         run: npm run test:clocks
       - name: Existing TV D-pad and Back
         run: npm run test:tv-remote
+      - name: Legacy Android TV APK compatibility and copied URL safety
+        run: node scripts/browser-legacy-tv-identity-check.js
       - name: Existing responsive dashboard
         run: npm run test:layout
       - name: Horizon live layout, interactions and three engines

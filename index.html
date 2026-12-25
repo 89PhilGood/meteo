@@ -54,11 +54,13 @@
       var androidHandsetWrapper = android && params.get("app") === "android";
       var portableHardware = phoneLike || explicitIPad || ipadDesktopUA || androidHandsetWrapper || (android && hardwareTouch);
       var requestedTv = params.get("tv") === "1";
-      // A copied TV URL is not allowed to turn a real phone or tablet into a TV.
-      // Keep the legacy native Android TV launch query on non-touch TV WebViews,
-      // and keep explicit preview on a desktop. Actual TV UA always wins.
-      var isTvMode = tvUA || (requestedTv && !portableHardware);
-      if (requestedTv && portableHardware && !tvUA) {
+      // Preserve the legacy Android TV APK launch for wide embedded WebViews.
+      // Older native wrappers have no dedicated TV UA marker. Ordinary browsers,
+      // explicit Android handset wrappers and compact WebViews remain portable.
+      // A large third-party embedded WebView with a copied TV URL is inherently ambiguous.
+      var legacyTvWebView = android && requestedTv && !androidHandsetWrapper && /;\s*wv(?:[;)\s]|$)/i.test(ua) && width>=900 && height>=500 && width>height;
+      var isTvMode = tvUA || legacyTvWebView || (requestedTv && !portableHardware);
+      if (requestedTv && portableHardware && !isTvMode) {
         try { var cleanUrl = new URL(window.location.href); cleanUrl.searchParams.delete("tv"); window.history.replaceState(window.history.state, "", cleanUrl.href); } catch(e) {}
       }
       root.dataset.tvSource = isTvMode ? (tvUA ? "native" : android ? "native-query" : "preview") : "";

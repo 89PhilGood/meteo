@@ -24,10 +24,26 @@ const server = http.createServer((req,res)=>{
       const context=await browser.newContext({viewport:{width,height},serviceWorkers:"block",userAgent:"Mozilla/5.0 (Linux; Android 14; Google TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"});
       const page=await context.newPage(),errors=[];
       page.on("pageerror",err=>errors.push(err.message));
-      await page.route("**/*",route=>route.request().url().startsWith(base)?route.continue():route.abort());
+      // Pin a current dated fixture so CI does not depend on whether the
+      // generated market file is present, and exercise populated fuel controls.
+      const now=new Date().toISOString(),networks=["OKKO","WOG","UPG","SOCAR","KLO","БРСМ","Motto","AMIC","BVS","Укрнафта","Marshal","Avantage"];
+      await page.route("**/*",route=>{
+        const url=route.request().url();
+        if(url.startsWith(base+"fuel-prices.json"))return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({
+          updated_utc:now,prices:networks.map((network,i)=>({network,fuel:"a95",avg_uah:60+i,date:now.slice(0,10)}))
+        })});
+        return url.startsWith(base)?route.continue():route.abort();
+      });
       await page.goto(base+"?tv=1",{waitUntil:"load"});
       await page.waitForFunction(()=>document.activeElement?.id==="card-clock");
-      const focus=()=>page.evaluate(()=>document.activeElement.id||document.activeElement.className);
+      await page.waitForFunction(()=>document.querySelectorAll("#gsFuelNetworks input").length===12);
+      const focus=()=>page.evaluate(()=>{
+        const el=document.activeElement;
+        if(el.id)return el.id;
+        if(el.classList.contains("card-calendar"))return "card-calendar";
+        if(el.closest("#gsFuelNetworks"))return "fuel-network:"+el.value;
+        return "control:"+Array.prototype.indexOf.call(document.querySelectorAll("*"),el);
+      });
       const press=async key=>{await page.keyboard.press(key);await page.waitForTimeout(85);};
       const open=id=>page.locator("#"+id).evaluate(el=>el.classList.contains("open"));
       const back=()=>page.evaluate(()=>window.dailyhubHandleBack());
@@ -51,7 +67,7 @@ const server = http.createServer((req,res)=>{
       assert.notEqual(await focus(),"gsLang","same select option cannot trap focus");
       const seen=new Set([await focus()]);
       let last="";
-      for(let i=0;i<75;i++){
+      for(let i=0;i<100;i++){
         await press("ArrowDown");
         const active=await focus();seen.add(active);
         if(active===last)break;
@@ -60,6 +76,7 @@ const server = http.createServer((req,res)=>{
       for(const id of ["gsFuelStationSearch","gsClockStyle","gsCustomText","weatherModeSelect"])
         assert.ok(seen.has(id),"D-pad should reach "+id);
       const scroll=await page.locator("#globalSettings .settings-sheet").evaluate(el=>el.scrollTop);
+      assert.ok([...seen].filter(x=>x.startsWith("fuel-network:")).length===12,"all network checkboxes must be reachable");
       assert.ok(scroll>0,"settings must scroll");
       await press("ArrowUp");
       assert.notEqual(await focus(),last,"Up leaves bottom control");

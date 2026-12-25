@@ -8658,19 +8658,29 @@ html body #weatherCard .dh-weather-feels {
   const root=document.documentElement,cs=getComputedStyle(root),light=cfg.theme==="light";
   const accent=themeColor(cs.getPropertyValue("--accent"),light?"#087bb5":"#55c7ff");
   const bg=themeColor(cs.getPropertyValue("--bg-color"),light?"#edf0f4":"#11151f");
-  const ink=themeColor(cs.getPropertyValue("--text-main"),light?"#1c1c1e":"#f3f4f6");
-  // Deliberate custom text colors stay intact; choose overlay polarity from their luminance.
-  const heroLight=cfg.textColor?themeLum(ink)<.30:light;
+  let ink=themeColor(cs.getPropertyValue("--text-main"),light?"#1c1c1e":"#f3f4f6");
+  const contrast=(a,b)=>{const x=themeLum(a),y=themeLum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+  // A saved custom background should not render unreadable default text.
+  // Explicitly selected text colors are never changed.
+  if(cfg.dashboardLayout==="horizon"&&cfg.bgColor&&!cfg.textColor&&contrast(ink,bg)<4.5){
+    ink=contrast("#111820",bg)>contrast("#f3f4f6",bg)?"#111820":"#f3f4f6";
+    root.style.setProperty("--text-main",ink);
+  }
+  const heroLight=(cfg.textColor||cfg.bgColor)?themeLum(ink)<.30:light;
   const base=heroLight?"#f7f8fa":"#101924";
   const blend=(fraction)=>themeMix(base,accent,fraction);
   const onAccent=(themeLum(accent)+.05)/.05>1.05/(themeLum(accent)+.05)?"#111820":"#ffffff";
   const heroAccent=heroLight?themeMix(accent,"#14202c",.18):themeMix(accent,"#ffffff",.18);
   // Same atmospheric surface and tonal insets for every Horizon widget.
   // Plain RGB colors are recomputed only when appearance settings change.
-  const surfaceBase=cfg.bgColor?themeMix(base,bg,.30):base;
-  const surfaceStart=themeMix(surfaceBase,accent,heroLight?.07:.075);
-  const surfaceEnd=themeMix(surfaceBase,accent,heroLight?.13:.15);
-  const surfaceTile=themeMix(surfaceBase,accent,heroLight?.10:.17);
+  // A deliberate background color is the surface hue, not just the
+  // page margin. Palette accents can still differ, but lower cards stay tonal.
+  const customWeight=contrast(ink,bg)>=4.5?.78:.30;
+  const surfaceBase=cfg.bgColor?themeMix(base,bg,customWeight):base;
+  const surfaceTint=cfg.bgColor?themeMix(bg,accent,.18):accent;
+  const surfaceStart=themeMix(surfaceBase,surfaceTint,heroLight?.07:.075);
+  const surfaceEnd=themeMix(surfaceBase,surfaceTint,heroLight?.13:.15);
+  const surfaceTile=cfg.bgColor?themeMix(surfaceBase,heroLight?"#c1b7c0":"#c9c0ce",heroLight?.06:.075):themeMix(surfaceBase,surfaceTint,heroLight?.10:.17);
   const surfaceLine=themeMix(surfaceBase,accent,heroLight?.24:.30);
   const nightSurface=themeMix("#030509",accent,.035),nightAccent=themeMix(accent,"#a4adc0",.30);
   const tokens={
@@ -9487,7 +9497,13 @@ html body #weatherCard .dh-weather-feels {
  $("gsSpeed").addEventListener("input",e=>{cfg.speed=+e.target.value;save();renderTicker()});
  $("gsCustomText").addEventListener("input",e=>{cfg.customText=e.target.value;save();renderTicker()});
  $("gsRefresh").addEventListener("click",()=>{loadNews();fetchNewFact(true);const refresh=$("refreshNowBtn");if(refresh)refresh.click()});
- apply();loadNews();fetchNewFact(true);window.loadAlertRegions();setInterval(showNextNewsTitle,25*1000);setInterval(loadNews,10*60*1000);setInterval(()=>{if(!document.hidden&&factQueue.length<3&&!factController)fetchNewFact(false)},60*1000);window.addEventListener("online",()=>{loadNews();fetchNewFact(false)});document.addEventListener("visibilitychange",()=>{syncFactPassFallback();if(!document.hidden){loadNews();if(Date.now()-lastFactFetchAt>=FACT_FETCH_INTERVAL)fetchNewFact(false)}});
+ apply();
+ // Palette declarations and responsive theme overrides are serialized later in
+ // this document. Re-read final CSS once after parsing; otherwise a cold reload
+ // derives the Horizon surface from the early default cyan palette.
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",setThemeTokens,{once:true});
+ else setThemeTokens();
+ loadNews();fetchNewFact(true);window.loadAlertRegions();setInterval(showNextNewsTitle,25*1000);setInterval(loadNews,10*60*1000);setInterval(()=>{if(!document.hidden&&factQueue.length<3&&!factController)fetchNewFact(false)},60*1000);window.addEventListener("online",()=>{loadNews();fetchNewFact(false)});document.addEventListener("visibilitychange",()=>{syncFactPassFallback();if(!document.hidden){loadNews();if(Date.now()-lastFactFetchAt>=FACT_FETCH_INTERVAL)fetchNewFact(false)}});
 })();
 </script>
 <script>

@@ -135,7 +135,7 @@ async function themeSnapshot(page){
   const cards=Array.from(document.querySelector(".dashboard").children).filter(x=>x.classList.contains("card")&&getComputedStyle(x).display!=="none"&&x.getClientRects().length>0);
   const grid=sel("weekGrid"),holiday=sel("holidayNext"),list=sel("holidayList"),first=list.querySelector(".holiday-item");
   return {layout:root.dataset.dashboardLayout,theme:root.dataset.theme,palette:root.dataset.palette,tone:root.dataset.heroTone,
-   accent:getComputedStyle(root).getPropertyValue("--hz-accent").trim(),
+   accent:getComputedStyle(root).getPropertyValue("--hz-accent").trim(),nativeAccent:getComputedStyle(root).getPropertyValue("--accent").trim(),
    surfaceStart:getComputedStyle(root).getPropertyValue("--hz-surface-start").trim(),
    surfaceEnd:getComputedStyle(root).getPropertyValue("--hz-surface-end").trim(),
    surfaceTile:getComputedStyle(root).getPropertyValue("--hz-surface-tile").trim(),
@@ -226,6 +226,32 @@ async function checkAnimationPreferences(browser,base){
   }finally{await context.close();}
  }
 }
+async function verifyPaletteReload(browser,base){
+ for(const [name,layout] of [["desktop-full-hd","horizon"],["desktop-full-hd","classic"],["ipad-mini-2-landscape-ios12","horizon"]]){
+  const d=devices.find(x=>x.name===name),context=await browser.newContext({viewport:{width:d.width,height:d.height},userAgent:d.ua,hasTouch:d.kind==="tablet",isMobile:d.kind==="tablet",serviceWorkers:"block",reducedMotion:"reduce"}),page=await context.newPage();await setup(page,base);
+  await page.addInitScript(layout=>{if(!localStorage.getItem("meteoBentoSettings"))localStorage.setItem("meteoBentoSettings",JSON.stringify({dashboardLayout:layout,marketView:"fuel",lang:"uk",theme:"dark",palette:"burgundy",news:false,facts:false}));},layout);
+  try{
+   await page.goto(base,{waitUntil:"load"});const fresh=await themeSnapshot(page);assert.equal(fresh.accent,fresh.nativeAccent,name+"/"+layout+" first-load palette");
+   for(const theme of ["dark","light"])for(const palette of palettes){
+    await page.locator("#globalSettingsBtn").click();await page.locator("#gsTheme").selectOption(theme);await page.locator("#gsPalette").selectOption(palette);await page.locator("#closeGlobalSettings").click();
+    const before=await themeSnapshot(page);await page.reload({waitUntil:"load"});const after=await themeSnapshot(page),tag=name+"/"+layout+"/"+theme+"/"+palette;
+    assert.equal(after.palette,palette,tag+" persisted palette");assert.equal(after.accent,after.nativeAccent,tag+" native vs hero accent");
+    for(const k of ["accent","surfaceStart","surfaceEnd","surfaceTile","sky","bar","clockInk","tempInk","bg","textPicker","bgPicker"])assert.equal(after[k],before[k],tag+" reload "+k);
+   }
+   await page.locator("#globalSettingsBtn").click();await page.locator("#gsTheme").selectOption("dark");await page.locator("#gsPalette").selectOption("cyan");
+   const setColor=async(id,value)=>page.locator(id).evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event("input",{bubbles:true}));},value);
+   if(layout==="horizon"){
+    await page.locator("#gsTheme").selectOption("light");await setColor("#gsBgColor","#1d0f19");let auto=await themeSnapshot(page);assert.ok(ratio(color(auto.clockInk),color(auto.bg))>=4.5,name+" automatic custom background contrast");
+    await page.locator("#closeGlobalSettings").click();await page.reload({waitUntil:"load"});auto=await themeSnapshot(page);assert.ok(ratio(color(auto.clockInk),color(auto.bg))>=4.5,name+" automatic contrast after reload");
+    await page.locator("#globalSettingsBtn").click();await page.locator("#gsTheme").selectOption("dark");
+   }
+   await setColor("#gsBgColor","#1d0f19");await setColor("#gsTextColor","#f6e7c0");await page.locator("#closeGlobalSettings").click();let before=await themeSnapshot(page);await page.reload({waitUntil:"load"});let after=await themeSnapshot(page);
+   assert.equal(after.bg,"rgb(29, 15, 25)");assert.equal(after.textPicker,"#f6e7c0");assert.ok(ratio(color(after.clockInk),color(after.surfaceEnd))>=4.5,name+" custom surface contrast");assert.ok(Math.hypot(...color(after.surfaceEnd).map((v,i)=>v-color("#1d0f19")[i]))<22,name+" custom surface should stay near the chosen background hue");for(const k of ["surfaceStart","surfaceEnd","surfaceTile","sky","bar","clockInk","tempInk","bg","textPicker","bgPicker"])assert.equal(after[k],before[k],name+" custom colors reload "+k);
+   await page.locator("#globalSettingsBtn").click();await page.locator("#gsCustomBgFile").setInputFiles({name:"theme-test.png",mimeType:"image/png",buffer:Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aK1sAAAAASUVORK5CYII=","base64")});
+   await page.waitForFunction(()=>document.body.classList.contains("has-custom-photo"));await page.locator("#closeGlobalSettings").click();before=await themeSnapshot(page);await page.reload({waitUntil:"load"});after=await themeSnapshot(page);assert.ok(after.photo&&after.bgImage.includes("data:image"),name+" saved photo reload");assert.equal(after.bgImage,before.bgImage);assert.equal(after.accent,after.nativeAccent);console.log("PASS PALETTE COLD RELOAD",name,layout,"22 presets + custom colors and photo");
+  }finally{await context.close()}
+ }
+}
 (async()=>{
  await new Promise(r=>server.listen(0,"127.0.0.1",r));const base="http://127.0.0.1:"+server.address().port+"/";
  const browser=await chromium.launch({headless:true});let checks=0;const failures=[];
@@ -283,6 +309,7 @@ async function checkAnimationPreferences(browser,base){
   finally{await context.close();}
  }
  await checkAnimationPreferences(browser,base);
+ await verifyPaletteReload(browser,base);
  }finally{await browser.close();await new Promise(r=>server.close(r));}
  assert.equal(failures.length,0,failures.join("\n"));console.log("Theme preset checks passed:",checks);
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});

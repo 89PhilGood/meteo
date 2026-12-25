@@ -15,7 +15,8 @@ const mime = {
   ".json": "application/json; charset=utf-8",
   ".webmanifest": "application/manifest+json",
   ".svg": "image/svg+xml",
-  ".png": "image/png"
+  ".png": "image/png",
+  ".jpg": "image/jpeg"
 };
 
 let serviceWorkerTestRevision=0;

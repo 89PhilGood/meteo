@@ -1,4 +1,4 @@
-const CACHE_NAME = "dailyhub-philgood-shell-v37";
+const CACHE_NAME = "dailyhub-philgood-shell-v38";
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
@@ -26,6 +26,18 @@ self.addEventListener("fetch", event => {
 
   const dataRequest = /\/(fuel-prices|kyiv-news|kyiv-district-news)\.json$/.test(url.pathname);
   const appAsset = /\/(manifest\.webmanifest|favicon\.svg|brand-full\.svg|favicon-16\.png|favicon-32\.png|apple-touch-icon\.png|android-icon-192\.png|android-icon-512\.png|android-icon-maskable-512\.png)$/.test(url.pathname);
+  const kyivSceneAsset = /\/assets\/kyiv-scenes\/(winter-(morning|day|night|snowday|snownight)|(spring|summer|autumn)-(day|night))-(compact|wide)\.jpg$/.test(url.pathname);
+  if (kyivSceneAsset) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(request, { ignoreSearch: true });
+      if (cached) return cached;
+      const response = await fetch(request);
+      if (response && response.ok) { try { await cache.put(request, response.clone()); } catch (cacheError) {} }
+      return response;
+    })());
+    return;
+  }
   if (appAsset) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);

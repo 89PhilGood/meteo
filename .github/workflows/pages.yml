@@ -373,6 +373,8 @@ jobs:
 
       - name: Verify Horizon design, live graph, responsive geometry and legacy gestures
         run: npm run test:horizon
+      - name: Kyiv scene selection, fallback and legacy performance
+        run: npm run test:kyiv-scenes
       - name: Explicit nearest fuel station and location privacy
         run: node scripts/browser-nearby-fuel-check.js
 
@@ -394,6 +396,8 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html service-worker.js fuel-prices.json kyiv-news.json kyiv-district-news.json share-card.svg favicon.svg brand-full.svg favicon-16.png favicon-32.png apple-touch-icon.png android-icon-192.png android-icon-512.png android-icon-maskable-512.png manifest.webmanifest _site/
+          mkdir -p _site/assets
+          cp -R assets/kyiv-scenes _site/assets/
           touch _site/.nojekyll
 
       - name: Upload site artifact

@@ -1,6 +1,6 @@
 const http=require("http"),fs=require("fs"),path=require("path");
 const {chromium,firefox,webkit}=require("playwright");
-const root=process.cwd(),mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".json":"application/json; charset=utf-8",".webmanifest":"application/manifest+json",".svg":"image/svg+xml",".png":"image/png"};
+const root=process.cwd(),mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".json":"application/json; charset=utf-8",".webmanifest":"application/manifest+json",".svg":"image/svg+xml",".png":"image/png",".jpg":"image/jpeg"};
 const server=http.createServer((req,res)=>{let p;try{p=decodeURIComponent(new URL(req.url,"http://127.0.0.1").pathname)}catch(_){res.writeHead(400);res.end();return}const f=path.resolve(root,p==="/"?"index.html":p.replace(/^\/+/,""));if(!f.startsWith(root+path.sep)&&f!==path.join(root,"index.html")){res.writeHead(403);res.end();return}fs.readFile(f,(e,d)=>{if(e){res.writeHead(404);res.end();return}res.writeHead(200,{"Content-Type":mime[path.extname(f)]||"application/octet-stream","Cache-Control":"no-store"});res.end(d)})});
 const profiles=[
 {name:"iphone-14-portrait",w:390,h:844,ua:"Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",o:"portrait"},

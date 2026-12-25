@@ -8,6 +8,7 @@
     "test:clocks": "node scripts/browser-clock-check.js",
     "test:tv-remote": "node scripts/browser-tv-remote-check.js",
     "test:horizon": "node scripts/browser-horizon-check.js",
+    "test:kyiv-scenes": "node scripts/browser-kyiv-scenes-check.js",
     "test:themes": "node scripts/browser-theme-check.js"
   },
   "devDependencies": {

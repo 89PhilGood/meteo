@@ -7283,15 +7283,15 @@ html body #weatherCard .dh-weather-feels {
         const days=en?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]:ru?["Вс","Пн","Вт","Ср","Чт","Пт","Сб"]:["Нд","Пн","Вт","Ср","Чт","Пт","Сб"];
         const iconFor=code=>{
           const c=Number.isFinite(code)?code:3;
-          const sun='<circle cx="15" cy="15" r="6" fill="#f6c76b"/><g stroke="#f6c76b" stroke-width="2" stroke-linecap="round"><path d="M15 3v3M15 24v3M3 15h3M24 15h3M6.5 6.5l2.1 2.1M21.4 21.4l2.1 2.1M23.5 6.5l-2.1 2.1"/></g>';
-          const cloud='<path d="M11 27h19a7 7 0 0 0 .2-14 10 10 0 0 0-19-1.5A8 8 0 0 0 11 27Z" fill="#dce9f5" stroke="#a9c3d9" stroke-width="1.5"/>';
+          const sun='<circle class="dh-wf-sun" cx="15" cy="15" r="6" fill="#f6c76b"/><g class="dh-wf-sun-rays" stroke="#f6c76b" stroke-width="2.4" stroke-linecap="round"><path d="M15 3v3M15 24v3M3 15h3M24 15h3M6.5 6.5l2.1 2.1M21.4 21.4l2.1 2.1M23.5 6.5l-2.1 2.1"/></g>';
+          const cloud='<path class="dh-wf-cloud" d="M11 27h19a7 7 0 0 0 .2-14 10 10 0 0 0-19-1.5A8 8 0 0 0 11 27Z" fill="#dce9f5" stroke="#a9c3d9" stroke-width="1.8"/>';
           let art="";
           if(c===0) art=sun;
-          else if(c<=2) art=sun+'<path d="M14 28h17a6 6 0 0 0 0-12 8 8 0 0 0-15-1 7 7 0 0 0-2 13Z" fill="#e5edf5" stroke="#b7c9d9" stroke-width="1.4"/>';
-          else if(c<=48) art=cloud+(c>=45?'<path d="M5 32h30M9 36h22" stroke="#a9c3d9" stroke-width="2" stroke-linecap="round"/>':"");
-          else if((c>=51&&c<=67)||(c>=80&&c<=82)) art=cloud+'<g stroke="#72bde9" stroke-width="2.5" stroke-linecap="round"><path d="m13 30-3 5M23 30l-3 5M32 30l-3 5"/></g>';
-          else if((c>=68&&c<=77)||(c>=85&&c<=86)) art=cloud+'<g stroke="#8ed1f2" stroke-width="2" stroke-linecap="round"><path d="M13 30v5M23 30v5M33 30v5"/></g><g fill="#8ed1f2"><circle cx="13" cy="37" r="1.5"/><circle cx="23" cy="37" r="1.5"/><circle cx="33" cy="37" r="1.5"/></g>';
-          else if(c>=95) art=cloud+'<path d="m23 26-7 10h6l-2 8 9-12h-6l3-6Z" fill="#f6c76b"/>';
+          else if(c<=2) art=sun+'<path class="dh-wf-cloud" d="M14 28h17a6 6 0 0 0 0-12 8 8 0 0 0-15-1 7 7 0 0 0-2 13Z" fill="#e5edf5" stroke="#b7c9d9" stroke-width="1.4"/>';
+          else if(c<=48) art=cloud+(c>=45?'<path class="dh-wf-fog" d="M5 32h30M9 36h22" stroke="#a9c3d9" stroke-width="2" stroke-linecap="round"/>':"");
+          else if((c>=51&&c<=67)||(c>=80&&c<=82)) art=cloud+'<g class="dh-wf-rain" stroke="#72bde9" stroke-width="2.7" stroke-linecap="round"><path d="m13 30-3 5M23 30l-3 5M32 30l-3 5"/></g>';
+          else if((c>=68&&c<=77)||(c>=85&&c<=86)) art=cloud+'<g class="dh-wf-snow" fill="none" stroke="#8ed1f2" stroke-width="2" stroke-linecap="round"><path d="M13 29v11M8 32l10 6M8 38l10-6M29 29v11M24 32l10 6M24 38l10-6"/></g>';
+          else if(c>=95) art=cloud+'<path class="dh-wf-bolt" d="m23 26-7 10h6l-2 6 9-10h-6l3-6Z" fill="#f6c76b"/>';
           else art=cloud;
           return '<svg class="dh-wf-icon" viewBox="0 0 42 42" aria-hidden="true" focusable="false">'+art+'</svg>';
         };
@@ -7553,7 +7553,7 @@ html body #weatherCard .dh-weather-feels {
         else if(safeMode==="clouds"||safeMode==="none")art=cloud;
         else if(safeMode==="fog")art=cloud+'<g class="dh-fog" stroke="#DCEBFA" stroke-width="5" stroke-linecap="round" opacity=".72"><path d="M28 99h95M42 109h78"/></g>';
         else if(safeMode==="rain")art=cloud+'<g class="dh-rain" stroke="#7DD3FC" stroke-width="4" stroke-linecap="round"><path d="m55 98-5 12M82 98l-5 12M109 98l-5 12"/></g>';
-        else if(safeMode==="snow")art=cloud+'<g class="dh-snow" fill="#E0F2FE"><circle cx="54" cy="103" r="4"/><circle cx="82" cy="108" r="4"/><circle cx="110" cy="102" r="4"/></g>';
+        else if(safeMode==="snow")art=cloud+'<g class="dh-snow" fill="none" stroke="#E0F2FE" stroke-width="3" stroke-linecap="round"><path d="M54 95v16M47 99l14 8M47 107l14-8M82 100v16M75 104l14 8M75 112l14-8M110 94v16M103 98l14 8M103 106l14-8"/></g>';
         else if(safeMode==="storm")art=cloud+'<path class="dh-bolt" d="m84 91-13 22h12l-5 17 24-29H88l8-10Z" fill="#FCD34D" stroke="#FFF1B5" stroke-width="1.5" stroke-linejoin="round"/>';
         host.innerHTML='<svg viewBox="0 0 160 132" role="img" aria-label="" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="'+id+'Sun"><stop stop-color="#FFFBEB"/><stop offset=".62" stop-color="#FCD34D"/><stop offset="1" stop-color="#F59E0B"/></radialGradient><linearGradient id="'+id+'Cloud" x1="32" y1="18" x2="126" y2="104" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF" stop-opacity=".78"/><stop offset=".55" stop-color="#DCE8F5" stop-opacity=".48"/><stop offset="1" stop-color="#8296AE" stop-opacity=".28"/></linearGradient><linearGradient id="'+id+'Moon" x1="100" y1="8" x2="143" y2="65"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#A9C5E8"/></linearGradient></defs>'+art+'</svg>';
         host.setAttribute("data-weather-art",safeMode);
@@ -13365,7 +13365,7 @@ html[data-theme="light"] body .dashboard>.ticker-card.bottom-bar .bottom-bar__le
 </script>
 <style id="dailyhub-tv-focus-style">
 html.tv-mode :focus-visible{
- outline:3px solid var(--dailyhub-tv-focus,#ffd34e)!important;
+ outline:3px solid var(--dailyhub-tv-focus,#6edcff)!important;
  outline-offset:-3px!important;
 }
 html.tv-mode button,html.tv-mode [role="button"],html.tv-mode [onclick]{
@@ -13373,7 +13373,7 @@ html.tv-mode button,html.tv-mode [role="button"],html.tv-mode [onclick]{
 }
 
 html.tv-mode #globalSettings .settings-sheet :is(button,select,input,textarea,[role="button"]):focus-visible{
- outline:3px solid var(--dailyhub-tv-focus,#ffd34e)!important;outline-offset:-3px!important;
+ outline:3px solid var(--dailyhub-tv-focus,#6edcff)!important;outline-offset:-3px!important;
  animation:none!important;transition:none!important;filter:none!important;transform:none!important;
 }
 html.tv-mode #globalSettings .settings-sheet{
@@ -14285,8 +14285,8 @@ html.tv-mode .dashboard>.card{
 html.tv-mode .dashboard>.card:focus,
 html.tv-mode .dashboard>.card:focus-visible,
 html.tv-mode .dashboard>.card.tv-card-focused{
-  outline:4px solid var(--dailyhub-tv-focus,#ffd34e)!important;outline-offset:-4px!important;
-  border-color:var(--dailyhub-tv-focus,#ffd34e)!important;
+  outline:4px solid var(--dailyhub-tv-focus,#6edcff)!important;outline-offset:-4px!important;
+  border-color:var(--dailyhub-tv-focus,#6edcff)!important;
   transform:none!important;filter:none!important;animation:none!important;transition:none!important;
 }
 html.tv-mode .dashboard button:focus-visible,
@@ -18211,8 +18211,9 @@ html.clock-only-mode body.clock-only-mode #card-clock .clock-weather-sun strong{
 <style id="dailyhub-tv-static-focus-final">
 /* A TV remote always gets one stable, high-contrast ring. Inset geometry
    avoids clipping by cards, sticky headers or nested scroll containers. */
-html.tv-mode{--dailyhub-tv-focus:#ffd34e}
-html.tv-mode[data-theme="light"]{--dailyhub-tv-focus:#805000}
+/* Cool focus is intentionally distinct from the yellow/red air-alert frame. */
+html.tv-mode{--dailyhub-tv-focus:#6edcff}
+html.tv-mode[data-theme="light"]{--dailyhub-tv-focus:#075777}
 html.tv-mode body .dashboard>.card:focus,
 html.tv-mode body .dashboard>.card.tv-card-focused,
 html.tv-mode[data-dashboard-layout] body .dashboard>.card:focus{
@@ -18319,4 +18320,22 @@ html[data-dashboard-layout="horizon"][data-hero-tone="light"]:not(.clock-only-mo
  background:linear-gradient(90deg,rgba(248,250,253,.85),rgba(248,250,253,.70) 30%,rgba(248,250,253,.22) 57%,rgba(248,250,253,.73) 100%),linear-gradient(180deg,rgba(250,251,253,.15),transparent 57%,var(--hz-surface-mid))!important;
 }
 @media(orientation:portrait){.kyiv-photo-layer #kyivSceneImage{object-position:70% 50%}}
+</style>
+<style id="dailyhub-forecast-contrast">
+/* Weather marks remain legible over illustrated snow, fog and light themes.
+   The small forecast numbers keep existing geometry and gain weight/contrast. */
+html[data-dashboard-layout][data-theme] body #weatherCard .dh-weather-forecast .dh-wf-day strong small{color:var(--text-main)!important;font-weight:650!important;font-size:.85em!important}
+html[data-dashboard-layout][data-theme] body #weatherCard .dh-weather-forecast .dh-wf-day>span{font-weight:600!important}
+html[data-theme="light"]:not([data-dashboard-layout="horizon"]) body #weatherCard .dh-wf-cloud,
+html[data-hero-tone="light"][data-dashboard-layout="horizon"] body #weatherCard .dh-wf-cloud{fill:#a8c6da;stroke:#315a75;stroke-width:2}
+html[data-theme="light"]:not([data-dashboard-layout="horizon"]) body #weatherCard :is(.dh-wf-rain,.dh-wf-snow,.dh-wf-fog),
+html[data-hero-tone="light"][data-dashboard-layout="horizon"] body #weatherCard :is(.dh-wf-rain,.dh-wf-snow,.dh-wf-fog){stroke:#145679}
+html[data-theme="light"]:not([data-dashboard-layout="horizon"]) body #weatherCard :is(.dh-wf-sun,.dh-wf-bolt),
+html[data-hero-tone="light"][data-dashboard-layout="horizon"] body #weatherCard :is(.dh-wf-sun,.dh-wf-bolt){fill:#ad6500}
+html[data-theme="light"]:not([data-dashboard-layout="horizon"]) body #weatherCard .dh-wf-sun-rays,
+html[data-hero-tone="light"][data-dashboard-layout="horizon"] body #weatherCard .dh-wf-sun-rays{stroke:#ad6500}
+html[data-theme="light"]:not([data-dashboard-layout="horizon"]) body #weatherCard #weatherEmoji .dh-cloud path,
+html[data-hero-tone="light"][data-dashboard-layout="horizon"] body #weatherCard #weatherEmoji .dh-cloud path{stroke:#315a75;stroke-opacity:.88;stroke-width:2.8}
+html[data-theme="light"]:not([data-dashboard-layout="horizon"]) body #weatherCard #weatherEmoji :is(.dh-rain,.dh-snow,.dh-fog),
+html[data-hero-tone="light"][data-dashboard-layout="horizon"] body #weatherCard #weatherEmoji :is(.dh-rain,.dh-snow,.dh-fog){stroke:#145679;opacity:1}
 </style>

@@ -46,9 +46,16 @@ const server = http.createServer((req,res)=>{
         if(el.closest("#gsFuelNetworks"))return "fuel-network:"+el.value;
         return "control:"+Array.prototype.indexOf.call(document.querySelectorAll("*"),el);
       });
-      const assertStaticFocus=async()=>{const state=await page.evaluate(()=>{const el=document.activeElement,c=getComputedStyle(el);return {id:el.id||el.dataset.settingsCategory||el.className,outline:c.outlineStyle,outlineWidth:parseFloat(c.outlineWidth),transform:c.transform,filter:c.filter,animation:c.animationName,rect:el.getBoundingClientRect().toJSON()}});assert.ok(state.outline!=="none"&&state.outlineWidth>=3,"visible focus "+JSON.stringify(state));assert.equal(state.transform,"none","focus must not scale");assert.equal(state.filter,"none","focus must not blur/change brightness");assert.equal(state.animation,"none","focus must not pulse");};
+      const assertStaticFocus=async()=>{const state=await page.evaluate(()=>{const el=document.activeElement,c=getComputedStyle(el);return {id:el.id||el.dataset.settingsCategory||el.className,outline:c.outlineStyle,outlineWidth:parseFloat(c.outlineWidth),outlineColor:c.outlineColor,theme:document.documentElement.dataset.theme,transform:c.transform,filter:c.filter,animation:c.animationName,rect:el.getBoundingClientRect().toJSON()}});assert.ok(state.outline!=="none"&&state.outlineWidth>=3,"visible focus "+JSON.stringify(state));assert.equal(state.transform,"none","focus must not scale");assert.equal(state.filter,"none","focus must not blur/change brightness");assert.equal(state.animation,"none","focus must not pulse");assert.equal(state.outlineColor,state.theme==="light"?"rgb(7, 87, 119)":"rgb(110, 220, 255)","TV focus is cool cyan, not the yellow alert color");};
       const press=async key=>{await page.keyboard.press(key);await page.waitForTimeout(55);};
       await assertStaticFocus();
+      const alertColors=await page.evaluate(()=>["air-alert-yellow","air-alert-active"].map(className=>{
+        document.body.classList.add(className);
+        const dashboard=getComputedStyle(document.querySelector(".dashboard"),"::after"),status=getComputedStyle(document.getElementById("airAlertStatus")),focus=getComputedStyle(document.activeElement);
+        const out={frame:dashboard.borderTopColor,alert:status.backgroundColor,focus:focus.outlineColor};
+        document.body.classList.remove(className);return out;
+      }));
+      assert.notEqual(alertColors[0].frame,alertColors[1].frame,"red and yellow alert frames remain distinct");for(const c of alertColors){assert.notEqual(c.focus,c.frame);assert.notEqual(c.focus,c.alert,"TV focus is visually distinct from alert pill and border");}
       assert.equal(await page.locator("#calendarPrevMonth").isVisible(),false,"TV calendar arrows hidden until calendar selected");
       assert.equal(await page.locator("#calendarMonthLabel").getAttribute("tabindex"),"-1","TV uses contextual arrows, not a second invisible keyboard target");
       const open=id=>page.locator("#"+id).evaluate(el=>el.classList.contains("open"));
@@ -161,6 +168,11 @@ const server = http.createServer((req,res)=>{
       await press("ArrowLeft");assert.equal(await focus(),"category:fuel");await press("ArrowUp");assert.equal(await focus(),"category:appearance");await press("ArrowRight");
       assert.equal(await page.locator("#settingsPane-appearance").isVisible(),true);assert.equal(await focus(),"gsTheme");
       if(process.env.DH_TV_SCREENSHOTS&&height===1080){await page.screenshot({path:process.env.DH_TV_SCREENSHOTS+"/tv-settings-focus-"+(process.env.DH_TV_LAYOUT||"classic")+".png"});}
+      // The setting is an actual app control, and the next D-pad step must
+      // retain a high-contrast focus outline in the opposite theme.
+      await page.locator("#gsTheme").selectOption("light");await press("ArrowDown");await assertStaticFocus();
+      if(process.env.DH_TV_SCREENSHOTS&&height===1080)await page.screenshot({path:process.env.DH_TV_SCREENSHOTS+"/tv-settings-light-"+(process.env.DH_TV_LAYOUT||"classic")+".png"});
+      await page.locator("#gsTheme").selectOption("dark");
       assert.equal(await back(),true);assert.equal(await focus(),"fuelCard");
       await press("ArrowLeft");assert.equal(await focus(),"financeCard");await press("Enter");assert.equal(await focus(),"refreshNowBtn");
       await assertStaticFocus();

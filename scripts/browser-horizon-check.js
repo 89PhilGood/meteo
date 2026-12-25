@@ -34,6 +34,8 @@ const server = http.createServer((req, res) => {
 });
 
 const devices = [
+  { name: "iphone-17-pro-max-portrait", width: 440, height: 956, kind: "phone", orientation: "portrait", ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1" },
+  { name: "iphone-17-pro-max-landscape", width: 956, height: 440, kind: "phone", fitViewport:true, orientation:"landscape", ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1" },
   { name: "iphone-14-portrait", width: 390, height: 844, kind: "phone", orientation: "portrait", fitViewport: true, ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" },
   { name: "iphone-14-pro-portrait", width: 393, height: 852, kind: "phone", orientation: "portrait", ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" },
   { name: "iphone-se-portrait", width: 375, height: 667, kind: "phone", orientation: "portrait", ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" },
@@ -117,7 +119,7 @@ async function testGeometry(page,device,marketView){
  if(device.kind==="tablet"||device.kind==="phone"){assert.equal(g.legacyEffects,"none",tag+" extra ambient layer");assert.ok(!g.backdropFilter||g.backdropFilter==="none",tag+" expensive blur");}
  // Inspect the inner content, not just outer card borders. A fully visible
  // calendar means its actual dates, markers and first two holidays are readable.
- if(device.width>=1150&&device.height>=601&&device.orientation!=="portrait"){
+ if((device.width>=1150&&device.height>=601&&device.orientation!=="portrait")||(device.width>=740&&device.height>=350&&device.height<=600&&device.width>device.height)){
    const inner=await page.evaluate(()=>{
      const box=e=>{const q=e.getBoundingClientRect();return {left:q.left,right:q.right,top:q.top,bottom:q.bottom,width:q.width,height:q.height}};
      const grid=document.getElementById("weekGrid"),list=document.getElementById("holidayList");
@@ -128,10 +130,14 @@ async function testGeometry(page,device,marketView){
    });
    assert.ok(within(inner.grid,inner.calendar),tag+" calendar grid bounds");
    if(device.name==="desktop-win-browser-1916x919"||device.name==="laptop-browser-1366x625"){assert.ok(!overlap(inner.weatherHead,inner.condition),tag+" weather header/condition overlap");assert.ok(!overlap(inner.feels,inner.astro)&&!overlap(inner.weatherArt,inner.astro),tag+" weather overlaps astronomy");}
-   for(const d of inner.days){assert.ok(d.cell.height>=18,tag+" cramped calendar row "+d.cell.height);assert.ok(within(d.num,d.cell,1),tag+" calendar number clipped");for(const dot of d.dots){assert.ok(within(dot,d.cell,1),tag+" holiday dot outside cell");assert.ok(!overlap(dot,d.num),tag+" holiday dot overlaps date")}}
+   for(const d of inner.days){assert.ok(d.cell.height>=(device.height<=600?12:18),tag+" cramped calendar row "+d.cell.height);assert.ok(within(d.num,d.cell,1),tag+" calendar number clipped");for(const dot of d.dots){assert.ok(within(dot,d.cell,1),tag+" holiday dot outside cell");assert.ok(!overlap(dot,d.num),tag+" holiday dot overlaps date")}}
    if(device.kind!=="tv")for(const h of inner.holidays){assert.ok(within(h.row,inner.list,2),tag+" holiday row clipped");assert.ok(within(h.name,h.row,1),tag+" holiday name clipped");assert.ok(!overlap(h.name,h.date),tag+" holiday name/date overlap")}
    for(const rate of inner.rates){for(const k of ["caption","main","note"])assert.ok(within(rate[k],rate.tile,2),tag+" rate "+k+" clipped");assert.ok(!overlap(rate.caption,rate.main)&&!overlap(rate.main,rate.note),tag+" rates text overlap")}
    for(const fuel of inner.fuelRows){for(const k of ["name","price","meta"])assert.ok(within(fuel[k],fuel.tile,2),tag+" fuel "+k+" clipped");assert.ok(!overlap(fuel.name,fuel.price)&&!overlap(fuel.price,fuel.meta),tag+" fuel text overlap")}
+ }
+ if(device.kind==="tv"&&device.width>=2560){
+   const typography=await page.evaluate(()=>({clock:parseFloat(getComputedStyle(document.getElementById("clockHM")).fontSize),temp:parseFloat(getComputedStyle(document.getElementById("weatherTempMain")).fontSize),day:parseFloat(getComputedStyle(document.querySelector(".day-num")).fontSize),rate:parseFloat(getComputedStyle(document.getElementById("usdRate")).fontSize),fuel:parseFloat(getComputedStyle(document.querySelector(".fuel-network-price")).fontSize),footer:parseFloat(getComputedStyle(document.getElementById("airAlertStatus")).fontSize)}));
+   assert.ok(typography.clock>=device.width*.105&&typography.temp>=device.width*.05&&typography.day>=30&&typography.rate>=60&&typography.fuel>=38&&typography.footer>=20,tag+" Ultra-HD readability "+JSON.stringify(typography));
  }
  return g;
 }
@@ -143,6 +149,34 @@ async function pinch(page,out){
   const event=(type,touches)=>target.dispatchEvent(new TouchEvent(type,{touches,bubbles:true,cancelable:true}));
   event("touchstart",out?a:b);event("touchmove",out?b:a);event("touchend",[]);
  },out);
+}
+// Exercise actual calendar settings, repeated personal date with age, visible
+// marker, long title, reload and touchscreen deletion in isolated test storage.
+async function verifyPersonalCalendar(browser,base){
+ for(const layout of ["horizon","classic"]){
+  const device=devices.find(d=>d.name==="ipad-mini-2-landscape-ios12");
+  const context=await browser.newContext({viewport:{width:device.width,height:device.height},deviceScaleFactor:1,hasTouch:true,isMobile:true,userAgent:device.ua,serviceWorkers:"block",reducedMotion:"reduce"});
+  const page=await context.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));
+  try{
+   await setup(page,base);await page.addInitScript(mode=>{if(!localStorage.getItem("meteoBentoSettings"))localStorage.setItem("meteoBentoSettings",JSON.stringify({dashboardLayout:mode,lang:"uk",news:false,facts:false}));},layout);
+   await page.goto(base,{waitUntil:"domcontentloaded"});await page.waitForFunction(()=>document.getElementById("horizonHourlyModalSummary").getAttribute("data-horizon-points")==="12");
+   const title="Довге ім’я особистої події для аудиту календаря";
+   const original=await page.evaluate(()=>{const d=new Date(),month=d.getMonth();d.setDate(d.getDate()+1);if(d.getMonth()!==month)d.setDate(0);d.setFullYear(d.getFullYear()-32);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")});
+   await page.locator("#calendarAddDate").click();await page.locator("#pdName").fill(title);await page.locator("#pdDate").fill(original);await page.locator("#pdRepeat").check();await page.locator("#pdAge").check();await page.locator("#pdSave").click();
+   await page.waitForFunction(()=>!!document.querySelector(".day-cell.has-personal-date .holiday-dot-personal"));
+   const marker=page.locator(".day-cell.has-personal-date .holiday-dot-personal").first();
+   assert.ok(await marker.isVisible(),layout+" personal date marker");assert.ok(await page.locator(".day-cell.has-personal-date").first().getAttribute("title"));
+   await page.reload({waitUntil:"domcontentloaded"});await marker.waitFor({state:"visible"});
+   await page.locator(".day-cell.has-personal-date").first().click();
+   const event=page.locator("#holidayList .personal-holiday-item").filter({hasText:title});assert.ok(await event.isVisible());
+   assert.match(await event.textContent(),/32 років/,layout+" recurring birthday age");
+   const bounds=await event.evaluate(e=>{const title=e.querySelector(".holiday-item-name"),a=e.getBoundingClientRect(),b=title.getBoundingClientRect();return b.left>=a.left-1&&b.right<=a.right+1&&b.top>=a.top-1&&b.bottom<=a.bottom+1;});assert.ok(bounds,layout+" long personal event text clipped");
+   await event.evaluate(target=>{const point=(x,y)=>new Touch({identifier:1,target,clientX:x,clientY:y});const r=target.getBoundingClientRect(),x=r.left+Math.min(r.width-5,100),y=r.top+r.height/2;target.dispatchEvent(new TouchEvent("touchstart",{touches:[point(x,y)],bubbles:true}));target.dispatchEvent(new TouchEvent("touchend",{touches:[],changedTouches:[point(x-70,y)],bubbles:true}));});
+   await page.waitForFunction(()=>!document.querySelector(".day-cell.has-personal-date .holiday-dot-personal"));await page.reload({waitUntil:"domcontentloaded"});
+   assert.equal(await page.locator(".day-cell.has-personal-date .holiday-dot-personal").count(),0,layout+" deletion survives reload");assert.deepEqual(errors,[]);
+   console.log("PASS personal calendar",layout,"created, marker, age, reload, long name, swipe deletion");
+  }finally{await context.close();}
+ }
 }
 (async()=>{
  await new Promise(r=>server.listen(0,"127.0.0.1",r));const base="http://127.0.0.1:"+server.address().port+"/";
@@ -162,7 +196,7 @@ async function pinch(page,out){
    await testGeometry(page,device,marketView);
    await page.screenshot({path:path.join(screenshotDir,"horizon-"+device.name+"-"+marketView+".png"),fullPage:true});
    assert.deepEqual(errors,[]);
-   if(marketView==="rates"&&["desktop-win-browser-1916x919","laptop-browser-1366x625","ipad-mini-2-landscape-ios12","android-tv-720p"].includes(device.name)){
+   if(marketView==="rates"&&["desktop-win-browser-1916x919","laptop-browser-1366x625","ipad-mini-2-landscape-ios12","android-tv-720p","iphone-14-landscape","iphone-17-pro-max-landscape","android-tv-4k"].includes(device.name)){
      let steps=0;while(await page.locator("#weekGrid").getAttribute("data-week-count")!=="6"&&steps<12){await page.locator("#calendarNextMonth").click();steps++}
      assert.equal(await page.locator("#weekGrid").getAttribute("data-week-count"),"6","six-week calendar month");
      await testGeometry(page,device,marketView);
@@ -174,7 +208,7 @@ async function pinch(page,out){
     assert.ok(await page.locator("#alarmIndicator").isVisible(),"enabled alarm must be visible");
     await page.locator("#globalSettingsBtn").click();await page.locator("#horizonFullClock").click();assert.ok(await page.evaluate(()=>document.documentElement.classList.contains("clock-only-mode")));
     assert.ok(await page.locator("#alarmIndicator").isVisible(),"full-screen alarm");
-    const border=await page.evaluate(()=>{document.body.classList.add("air-alert-active");const w=getComputedStyle(document.body,"::after").borderTopWidth;document.body.classList.remove("air-alert-active");return w;});assert.equal(border,"3px","full-screen air-alert frame");
+    const borders=await page.evaluate(()=>["air-alert-active","air-alert-yellow"].map(state=>{document.body.classList.add(state);const style=getComputedStyle(document.body,"::after"),result={width:style.borderTopWidth,color:style.borderTopColor};document.body.classList.remove(state);return result;}));assert.equal(borders[0].width,"3px","full-screen red alert frame");assert.equal(borders[1].width,"3px","full-screen yellow alert frame");assert.notEqual(borders[0].color,borders[1].color,"red and yellow alert frames are distinct");
     const full=await page.locator("#card-clock").boundingBox();assert.ok(full.width>=device.width-2&&full.height>=device.height-2,"fullscreen clock coverage");
     await page.locator("#horizonClockReturn").click();await pinch(page,true);assert.ok(await page.evaluate(()=>document.documentElement.classList.contains("clock-only-mode")));await pinch(page,false);assert.ok(!await page.evaluate(()=>document.documentElement.classList.contains("clock-only-mode")));
     await page.locator("#card-clock").click();assert.ok(await page.locator("#alarmModal").isVisible());await page.locator("#alarmClose").click();
@@ -199,6 +233,7 @@ async function pinch(page,out){
   }catch(e){failures.push(device.name+"/"+marketView+": "+e.message);console.error(failures.at(-1));}
   finally{await context.close();}
  }
+ await verifyPersonalCalendar(browser,base);
  // Verify actual engines on the two legacy-device layouts. Browser identity is a profile, not a physical iPad.
  if(!process.env.HORIZON_SKIP_OTHER_ENGINES)for(const [name,engine] of [["Firefox",firefox],["WebKit",webkit]]){
   const other=await engine.launch({headless:true});

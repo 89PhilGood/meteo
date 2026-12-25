@@ -1,4 +1,4 @@
-const CACHE_NAME = "dailyhub-philgood-shell-v39";
+const CACHE_NAME = "dailyhub-philgood-shell-v40";
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {

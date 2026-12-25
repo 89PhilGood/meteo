@@ -389,12 +389,23 @@ async function verifyClockSession(browser,base){
  // manually dispatched controllerchange event. The app's actual handler reloads.
  const ctx=await browser.newContext({viewport:{width:1024,height:768},serviceWorkers:"allow",reducedMotion:"reduce"}),page=await ctx.newPage();
  try{
-  await setup(page,base);await page.goto(base,{waitUntil:"load"});await page.waitForFunction(()=>navigator.serviceWorker.controller);await page.waitForTimeout(400);
+  await setup(page,base);
+  await page.addInitScript(()=>sessionStorage.setItem("testColdDocumentCount",String(Number(sessionStorage.getItem("testColdDocumentCount")||0)+1)));
+  await page.goto(base,{waitUntil:"load"});
+  await page.waitForFunction(()=>navigator.serviceWorker.controller);
+  await page.waitForTimeout(1000);
+  assert.equal(await page.evaluate(()=>Number(sessionStorage.getItem("testColdDocumentCount"))),1,"initial SW claim must not restart page/feeds");
+  for(const [lang,fuel,forecast,status] of [["en","Fuel prices","Five-day forecast","Status and updates"],["ru","Цены на топливо","Прогноз на пять дней","Статус и обновления"],["uk","Ціни на пальне","Прогноз на п’ять днів","Статус і оновлення"]]){
+    await page.locator("#globalSettingsBtn").click();await (await settingsControl(page,"#gsLang")).selectOption(lang);await page.locator("#closeGlobalSettings").click();
+    assert.equal(await page.locator("#fuelCard").getAttribute("aria-label"),fuel);assert.equal(await page.locator("#dhWeatherForecast").getAttribute("aria-label"),forecast);assert.equal(await page.locator(".ticker-card").getAttribute("aria-label"),status);
+  }
+  console.log("PASS initial SW claim does not reload; Ukrainian/Russian/English accessible labels stay localized");
   await page.locator("#globalSettingsBtn").click();await (await settingsControl(page,"#horizonFullClock")).click();await page.waitForFunction(()=>document.documentElement.classList.contains("clock-only-mode"));
   serviceWorkerTestRevision++;
   const reloaded=page.waitForEvent("framenavigated",{predicate:f=>f===page.mainFrame(),timeout:30000});
   await page.evaluate(async()=>{const r=await navigator.serviceWorker.ready;await r.update()}).catch(()=>{});
   await reloaded;await page.waitForLoadState("load");await page.waitForFunction(()=>document.documentElement.classList.contains("clock-only-mode"));assert.ok(await page.locator("#horizonClockReturn").isVisible());
+  assert.equal(await page.evaluate(()=>Number(sessionStorage.getItem("testColdDocumentCount"))),2,"replacement SW must cause exactly one reload");
   await page.locator("#horizonClockReturn").click();await page.reload({waitUntil:"load"});assert.equal(await page.evaluate(()=>document.documentElement.classList.contains("clock-only-mode")),false);
   console.log("PASS genuine SW controller update preserves active fullscreen and manual exit");
  }finally{await ctx.close()}

@@ -9155,6 +9155,9 @@ html body #weatherCard .dh-weather-feels {
   setMetricLabel("weatherFeels",uiText.weatherFeels);setMetricLabel("weatherHumidity",uiText.weatherHumidity);setMetricLabel("weatherWind",uiText.weatherWind);setMetricLabel("weatherRain",uiText.weatherRain);setText("weatherSourceNote",uiText.weatherSourceNote);
   setText("gsClockStyleLabel",uiText.gsClockStyleLabel);setText("gsFuelFavoritesHeading",uiText.gsFuelFavoritesHeading);setText("calendarAddDate",uiText.calendarAddDate);
   $("weatherCard").setAttribute("aria-label",uiText.weatherCardLabel);
+  $("dhWeatherForecast").setAttribute("aria-label",en?"Five-day forecast":ru?"Прогноз на пять дней":"Прогноз на п’ять днів");
+  if(ticker)ticker.setAttribute("aria-label",en?"Status and updates":ru?"Статус и обновления":"Статус і оновлення");
+  if(!tvMarketMode)fuelCard.setAttribute("aria-label",en?"Fuel prices":ru?"Цены на топливо":"Ціни на пальне");
   $("personalDateClose").setAttribute("aria-label",en?"Close":ru?"Закрыть":"Закрити");
   $("closeWeatherDetails").setAttribute("aria-label",en?"Close":ru?"Закрыть":"Закрити");
   $("globalSettings").setAttribute("aria-label",en?"Dashboard settings":ru?"Настройки панели":"Налаштування панелі");
@@ -9846,6 +9849,9 @@ html body #weatherCard .dh-weather-feels {
   if (!('serviceWorker' in navigator)) return;
   const BUILD = document.querySelector('meta[name="meteo-build"]')?.content || "";
   let refreshing = false;
+  // A first-ever service worker claim is not an app update. Avoid restarting
+  // every data feed merely because the freshly loaded page becomes controlled.
+  let hadController = !!navigator.serviceWorker.controller;
   let swRegistration = null;
   const updateServiceWorker = async () => {
     if (document.hidden) return;
@@ -9878,6 +9884,14 @@ html body #weatherCard .dh-weather-feels {
     .then(registration => { swRegistration = registration; return registration.update(); })
     .catch(error => console.warn("App update check:", error));
   navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!navigator.serviceWorker.controller) return;
+    if (!hadController) {
+      hadController = true;
+      // An uncontrolled page could still be an older build, so compare its
+      // stamp once. The normal update path below still reloads immediately.
+      checkPageVersion();
+      return;
+    }
     if (!refreshing) { refreshing = true; location.reload(); }
   });
   document.addEventListener("visibilitychange", () => {

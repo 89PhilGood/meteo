@@ -23,9 +23,10 @@ const engines=process.env.DH_LOCAL_CHROMIUM?[['chromium',chromium,{executablePat
  });
  const existing=[{date:'1990-02-28',title:'Legacy event',icon:'🌻',repeatYearly:true,countAge:true},{date:'2030-04-15',title:'Other event',icon:'🎁',repeatYearly:false,countAge:false}];
  await p.addInitScript(({lang,layout,existing})=>{
-  // Keep asynchronous API fixtures inside the page. WebKit can emit a CORS error for a routed response when a navigation cancels a pending cross-origin fetch, even with ACAO. No external requests are needed for this editor test.
-  const nativeFetch=window.fetch.bind(window);
-  window.fetch=(input,init)=>{const target=new URL(typeof input==='string'?input:input.url||String(input),location.href);if(target.origin===location.origin)return nativeFetch(input,init);return Promise.resolve(new Response('{"error":"fixture unavailable"}',{status:503,headers:{'Content-Type':'application/json'}}));};
+  // The date editor owns no data API. All fetch calls use deterministic offline
+  // fixtures, including same-origin fuel/news, so a reload cannot cancel an
+  // unrelated in-flight response and generate a WebKit transport exception.
+  window.fetch=()=>Promise.resolve(new Response('{"error":"fixture unavailable"}',{status:503,headers:{'Content-Type':'application/json'}}));
   if(!localStorage.getItem('meteoBentoSettings'))localStorage.setItem('meteoBentoSettings',JSON.stringify({lang,dashboardLayout:layout,news:false,facts:false}));if(!localStorage.getItem('meteoPersonalDates'))localStorage.setItem('meteoPersonalDates',JSON.stringify(existing));},{lang,layout,existing});
  await p.goto(base+(ua===tv?'?tv=1':''),{waitUntil:'load'});
  const read=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('meteoPersonalDates'))),modal=p.locator('#personalDateModal'),sheet=p.locator('#personalDateForm');
@@ -43,7 +44,7 @@ const engines=process.env.DH_LOCAL_CHROMIUM?[['chromium',chromium,{executablePat
  await p.locator('#pdRepeat').check();await p.locator('#pdAge').check();
  if(['14-l','14-p','ipad-l','tv720'].includes(name))await p.screenshot({path:path.join(out,'personal-date-'+engine+'-'+name+'-'+layout+'.png')});
  await p.locator('#pdSave').click();await modal.waitFor({state:'hidden'});let saved=await read();assert.deepEqual(saved.slice(0,2),existing);assert.deepEqual(saved[2],{date:'2000-02-29',title:'QA birthday',icon:'🎂',repeatYearly:true,countAge:true});
- await p.reload({waitUntil:'load'});await p.locator('#calendarAddDate').click();
+ await p.waitForLoadState('networkidle');await p.reload({waitUntil:'networkidle'});await p.locator('#calendarAddDate').click();
  if(ua===tv){await p.locator('#pdSavedToggle').focus();await p.keyboard.press('Enter');}else await p.locator('#pdSavedToggle').click();
  const target=p.locator('.pd-saved-item').filter({hasText:'Legacy event'});await target.waitFor();
  if(ua===tv){await target.focus();await p.keyboard.press('Enter');}else await target.click();

@@ -1,16 +1,26 @@
-const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{chromium,webkit}=require('playwright');
-const base='https://89philgood.github.io/meteo/',root=process.cwd(),out=path.join(root,'layout-screenshots');
+const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('node:http'),path=require('node:path'),{chromium,webkit}=require('playwright');
+const root=process.cwd(),out=path.join(root,'layout-screenshots');
 fs.mkdirSync(out,{recursive:true});
+const server=http.createServer((req,res)=>{
+ const rel=decodeURIComponent(new URL(req.url,'http://localhost').pathname).replace(/^\/+/, '')||'index.html';
+ const f=path.resolve(root,rel);
+ if(!f.startsWith(root+path.sep)){res.writeHead(403);return res.end();}
+ fs.readFile(f,(err,buf)=>{if(err){res.writeHead(404);return res.end();}res.writeHead(200,{'Content-Type':({'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml'})[path.extname(f)]||'application/octet-stream'});res.end(buf);});
+});
 const phone='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
  ipad='Mozilla/5.0 (iPad; CPU OS 12_5_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/12.1.2 Mobile/15E148 Safari/604.1',
  tv='Mozilla/5.0 (Linux; Android 14; Google TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 const profiles=[['se-p',375,667,phone,'uk'],['se-l',667,375,phone,'ru'],['14-p',390,844,phone,'en'],['14-l',844,390,phone,'uk'],['17-p',440,956,phone,'ru'],['17-l',956,440,phone,'en'],['ipad-p',768,1024,ipad,'uk'],['ipad-l',1024,768,ipad,'ru'],['desktop',1366,768,undefined,'en'],['tv720',1280,720,tv,'uk'],['tv4k',3840,2160,tv,'en']].filter(x=>!process.env.DH_DATE_PROFILE||x[0]===process.env.DH_DATE_PROFILE);
 const engines=process.env.DH_LOCAL_CHROMIUM?[['chromium',chromium,{executablePath:process.env.DH_LOCAL_CHROMIUM,args:['--no-sandbox']}]]:[['chromium',chromium,{}],['webkit',webkit,{}]];
-(async()=>{let n=0;for(const [engine,type,opts] of engines){const b=await type.launch({headless:true,...opts});try{
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port+'/';let n=0;try{for(const [engine,type,opts] of engines){const b=await type.launch({headless:true,...opts});try{
  for(const [name,w,h,ua,lang] of profiles){if(engine==='webkit'&&ua===tv)continue;for(const layout of ['horizon','classic']){
  const touch=ua===phone||ua===ipad,c=await b.newContext({viewport:{width:w,height:h},...(ua?{userAgent:ua}:{}),isMobile:touch,hasTouch:touch,deviceScaleFactor:1,serviceWorkers:'block',reducedMotion:'reduce'}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
  try{
- await p.route('**/*',r=>{const u=new URL(r.request().url());if(u.hostname!=='89philgood.github.io')return r.abort();const f=path.resolve(root,u.pathname.replace(/^\/meteo\//,'')||'index.html');if(!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return r.fulfill({status:404});return r.fulfill({status:200,body:fs.readFileSync(f),contentType:({'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml'})[path.extname(f)]||'application/octet-stream'})});
+ await p.route('**/*',r=>{
+  if(r.request().url().startsWith(base))return r.continue();
+  // Offline regression: deterministic network failure, not an actual external request.
+  return r.fulfill({status:503,headers:{'Access-Control-Allow-Origin':'*','Content-Type':'application/json'},body:'{"error":"fixture unavailable"}'});
+ });
  const existing=[{date:'1990-02-28',title:'Legacy event',icon:'🌻',repeatYearly:true,countAge:true},{date:'2030-04-15',title:'Other event',icon:'🎁',repeatYearly:false,countAge:false}];
  await p.addInitScript(({lang,layout,existing})=>{if(!localStorage.getItem('meteoBentoSettings'))localStorage.setItem('meteoBentoSettings',JSON.stringify({lang,dashboardLayout:layout,news:false,facts:false}));if(!localStorage.getItem('meteoPersonalDates'))localStorage.setItem('meteoPersonalDates',JSON.stringify(existing));},{lang,layout,existing});
  await p.goto(base+(ua===tv?'?tv=1':''),{waitUntil:'load'});
@@ -45,4 +55,5 @@ const engines=process.env.DH_LOCAL_CHROMIUM?[['chromium',chromium,{executablePat
  }}
  }finally{await b.close()}}
  console.log('PASS personal date editor profiles',n)
+ }finally{server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

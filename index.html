@@ -18465,3 +18465,53 @@ html[data-theme][data-dashboard-layout].tv-mode:not(.clock-only-mode) body .dash
  html[data-theme][data-dashboard-layout].tv-mode:not(.clock-only-mode) body .dashboard>#fuelCard .fuel-network-row{gap:7px!important;grid-gap:7px!important}
 }
 </style>
+
+<style id="dailyhub-matched-detail-dialogs">
+/* A single viewport-aware frame for alarm and detailed weather. Both use the
+   same safe-area insets, centered bounds and corner radii. Longer forecasts
+   scroll inside the frame rather than making the window larger. */
+html[data-theme] #alarmModal,
+html[data-theme] #weatherDetailsModal{
+ align-items:center!important;justify-content:center!important;box-sizing:border-box!important;
+ padding:12px!important;
+ padding:calc(12px + var(--dh-safe-top,0px)) calc(12px + var(--dh-safe-right,0px)) calc(12px + var(--dh-safe-bottom,0px)) calc(12px + var(--dh-safe-left,0px))!important;
+ overflow:hidden!important;
+}
+html[data-theme] #alarmModal .alarm-sheet,
+html[data-theme] #weatherDetailsModal .weather-modal-sheet{
+ box-sizing:border-box!important;flex:0 1 auto!important;
+ width:100%!important;max-width:760px!important;min-width:0!important;
+ height:100%!important;max-height:520px!important;min-height:0!important;
+ border-radius:22px!important;overflow-x:hidden!important;overflow-y:auto!important;
+ overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+}
+html[data-theme] #weatherDetailsModal .weather-modal-sheet{
+ padding:22px!important;scroll-padding-top:52px;
+}
+html[data-theme] #weatherDetailsModal .weather-modal-head{
+ position:sticky;top:0;z-index:2;background:var(--bg-color);padding:0 0 8px;
+}
+html[data-theme="light"] #weatherDetailsModal .weather-modal-head{background:var(--card-bg)}
+#weatherDetailsModal .weather-modal-head strong{min-width:0;overflow-wrap:break-word}
+#weatherDetailsModal #closeWeatherDetails{flex:0 0 auto}
+@media(orientation:portrait) and (max-width:600px){
+ html[data-theme] #alarmModal .alarm-sheet,
+ html[data-theme] #weatherDetailsModal .weather-modal-sheet{max-width:470px!important;max-height:720px!important}
+ html[data-theme] #weatherDetailsModal .weather-modal-sheet{padding:14px!important}
+}
+@media(orientation:landscape) and (max-height:560px){
+ html[data-theme] #alarmModal .alarm-sheet,
+ html[data-theme] #weatherDetailsModal .weather-modal-sheet{max-height:440px!important;border-radius:16px!important}
+ html[data-theme] #weatherDetailsModal .weather-modal-sheet{padding:10px 13px!important}
+}
+@media(min-width:1200px){
+ html.tv-mode[data-theme] #alarmModal .alarm-sheet,
+ html.tv-mode[data-theme] #weatherDetailsModal .weather-modal-sheet{max-width:890px!important;max-height:660px!important}
+ html.tv-mode[data-theme] #weatherDetailsModal .weather-modal-sheet{padding:24px!important}
+}
+@media(min-width:2560px) and (min-height:1440px){
+ html.tv-mode[data-theme] #alarmModal .alarm-sheet,
+ html.tv-mode[data-theme] #weatherDetailsModal .weather-modal-sheet{max-width:1500px!important;max-height:1080px!important;border-radius:34px!important}
+ html.tv-mode[data-theme] #weatherDetailsModal .weather-modal-sheet{padding:38px!important;scroll-padding-top:86px}
+}
+</style>

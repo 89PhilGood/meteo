@@ -381,6 +381,9 @@ jobs:
       - name: Verify all Horizon and Classic themes and appearance controls
         run: npm run test:themes
 
+      - name: Match alarm and detailed weather windows on all screens
+        run: node scripts/browser-modal-match-check.js
+
       - name: Verify responsive layouts across browser engines
         run: npm run test:engines
 

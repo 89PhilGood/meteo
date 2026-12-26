@@ -22,7 +22,11 @@ const engines=process.env.DH_LOCAL_CHROMIUM?[['chromium',chromium,{executablePat
   return r.fulfill({status:503,headers:{'Access-Control-Allow-Origin':'*','Content-Type':'application/json'},body:'{"error":"fixture unavailable"}'});
  });
  const existing=[{date:'1990-02-28',title:'Legacy event',icon:'🌻',repeatYearly:true,countAge:true},{date:'2030-04-15',title:'Other event',icon:'🎁',repeatYearly:false,countAge:false}];
- await p.addInitScript(({lang,layout,existing})=>{if(!localStorage.getItem('meteoBentoSettings'))localStorage.setItem('meteoBentoSettings',JSON.stringify({lang,dashboardLayout:layout,news:false,facts:false}));if(!localStorage.getItem('meteoPersonalDates'))localStorage.setItem('meteoPersonalDates',JSON.stringify(existing));},{lang,layout,existing});
+ await p.addInitScript(({lang,layout,existing})=>{
+  // Keep asynchronous API fixtures inside the page. WebKit can emit a CORS error for a routed response when a navigation cancels a pending cross-origin fetch, even with ACAO. No external requests are needed for this editor test.
+  const nativeFetch=window.fetch.bind(window);
+  window.fetch=(input,init)=>{const target=new URL(typeof input==='string'?input:input.url||String(input),location.href);if(target.origin===location.origin)return nativeFetch(input,init);return Promise.resolve(new Response('{"error":"fixture unavailable"}',{status:503,headers:{'Content-Type':'application/json'}}));};
+  if(!localStorage.getItem('meteoBentoSettings'))localStorage.setItem('meteoBentoSettings',JSON.stringify({lang,dashboardLayout:layout,news:false,facts:false}));if(!localStorage.getItem('meteoPersonalDates'))localStorage.setItem('meteoPersonalDates',JSON.stringify(existing));},{lang,layout,existing});
  await p.goto(base+(ua===tv?'?tv=1':''),{waitUntil:'load'});
  const read=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('meteoPersonalDates'))),modal=p.locator('#personalDateModal'),sheet=p.locator('#personalDateForm');
  await p.locator('#calendarAddDate').click();await modal.locator('#pdName').waitFor();

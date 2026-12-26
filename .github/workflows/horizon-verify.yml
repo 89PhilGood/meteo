@@ -55,6 +55,8 @@ jobs:
           node scripts/browser-tv-identity-check.js
       - name: Calendar wheel, swipe, keyboard and remote month navigation
         run: node scripts/browser-calendar-minimal-check.js
+      - name: Verify important date editor, preview, edit and persistence
+        run: node scripts/browser-personal-date-editor-check.js
       - name: Existing responsive dashboard
         run: npm run test:layout
       - name: Horizon live layout, interactions and three engines

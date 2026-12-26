@@ -7016,8 +7016,17 @@ html body #weatherCard .dh-weather-feels {
 <div id="personalDateModal" aria-hidden="true">
   <form class="personal-date-sheet" id="personalDateForm" role="dialog" aria-modal="true" aria-labelledby="personalDateTitle">
     <div class="personal-date-head"><span id="personalDateTitle">Новая личная дата</span><button type="button" id="personalDateClose" aria-label="Закрыть">✕</button></div>
+    <div class="pd-types" id="pdTypes" role="group" aria-label="Тип події">
+      <button type="button" data-pd-type="birthday" aria-pressed="true"><span aria-hidden="true">🎂</span><span id="pdTypeBirthday">День народження</span></button>
+      <button type="button" data-pd-type="anniversary" aria-pressed="false"><span aria-hidden="true">❤️</span><span id="pdTypeAnniversary">Річниця</span></button>
+      <button type="button" data-pd-type="holiday" aria-pressed="false"><span aria-hidden="true">🎉</span><span id="pdTypeHoliday">Свято</span></button>
+      <button type="button" data-pd-type="custom" aria-pressed="false"><span aria-hidden="true">📌</span><span id="pdTypeCustom">Інше</span></button>
+    </div>
+    <div class="pd-editor-grid"><div class="pd-primary">
     <label class="pd-field"><span id="pdNameLabel">Название события</span><input id="pdName" type="text" maxlength="60" required autocomplete="off" placeholder="Например: День рождения жены"></label>
     <label class="pd-field"><span id="pdDateLabel">Дата</span><input id="pdDate" type="date" required></label>
+    <div class="pd-preview" aria-live="polite" aria-atomic="true"><div class="pd-preview-icon" id="pdPreviewIcon" aria-hidden="true">🎂</div><div class="pd-preview-copy"><span id="pdPreviewLabel">Попередній перегляд</span><strong id="pdPreviewName">Важлива дата</strong><span id="pdPreviewWhen"></span><small id="pdPreviewAge"></small></div></div>
+    </div><div class="pd-options">
     <div class="pd-field"><span id="pdEmojiLabel">Выбери значок</span>
       <div class="pd-emoji-grid" id="pdEmojiGrid">
         <button type="button" class="pd-emoji selected" data-emoji="🎂" aria-label="🎂">🎂</button><button type="button" class="pd-emoji" data-emoji="❤️" aria-label="❤️">❤️</button><button type="button" class="pd-emoji" data-emoji="🎉" aria-label="🎉">🎉</button><button type="button" class="pd-emoji" data-emoji="🚗" aria-label="🚗">🚗</button><button type="button" class="pd-emoji" data-emoji="🏠" aria-label="🏠">🏠</button><button type="button" class="pd-emoji" data-emoji="✈️" aria-label="✈️">✈️</button>
@@ -7027,7 +7036,10 @@ html body #weatherCard .dh-weather-feels {
     </div>
     <label class="pd-toggle"><span id="pdRepeatLabel">Повторять ежегодно</span><input id="pdRepeat" type="checkbox" checked></label>
     <label class="pd-toggle"><span id="pdAgeLabel">Считать возраст</span><input id="pdAge" type="checkbox"></label>
+    </div></div>
+    <p id="pdMessage" role="status" hidden></p>
     <div class="pd-actions"><button type="button" class="pd-cancel" id="pdCancel">Отмена</button><button type="submit" class="pd-save" id="pdSave">Сохранить</button></div>
+    <div class="pd-saved" id="pdSaved" hidden><button type="button" id="pdSavedToggle" aria-expanded="false" aria-controls="pdSavedList">Збережені дати</button><div id="pdSavedList" hidden></div></div>
   </form>
 </div>
 <div id="weatherDetailsModal" class="weather-modal" aria-hidden="true">
@@ -8448,35 +8460,93 @@ html body #weatherCard .dh-weather-feels {
       const pdRepeat=document.getElementById("pdRepeat");
       const pdAge=document.getElementById("pdAge");
       const pdCustomEmoji=document.getElementById("pdCustomEmoji");
-      let pdSelectedEmoji="🎂",personalDateFocusRelease=null,personalDateReturnTarget=null;
-      function closePersonalDateModal(){personalDateModal.classList.remove("open");personalDateModal.setAttribute("aria-hidden","true");if(personalDateFocusRelease){const release=personalDateFocusRelease;personalDateFocusRelease=null;release();}}
+      let pdSelectedEmoji="🎂",personalDateFocusRelease=null,personalDateReturnTarget=null,pdEditing=null;
+      const pdTypes=document.getElementById("pdTypes"),pdSavedList=document.getElementById("pdSavedList");
+      function pdText(en,ru,uk){return getLang()==="en"?en:getLang()==="ru"?ru:uk;}
+      function pdKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+      function pdParse(value){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(value);if(!m)return null;const d=new Date(Number(m[1]),Number(m[2])-1,Number(m[3]));return pdKey(d)===value?d:null;}
+      function pdSame(a,b){return !!a&&!!b&&a.date===b.date&&a.title===b.title&&a.icon===b.icon&&a.repeatYearly===b.repeatYearly&&a.countAge===b.countAge;}
+      function pdMessage(message){const el=document.getElementById("pdMessage");el.textContent=message||"";el.hidden=!message;}
+      function closePersonalDateModal(){personalDateModal.classList.remove("open");personalDateModal.setAttribute("aria-hidden","true");pdEditing=null;if(personalDateFocusRelease){const release=personalDateFocusRelease;personalDateFocusRelease=null;release();}}
       function selectPersonalEmoji(value){
-        pdSelectedEmoji=value||"📌";
-        pdCustomEmoji.value="";
-        personalDateModal.querySelectorAll(".pd-emoji").forEach(button=>button.classList.toggle("selected",button.getAttribute("data-emoji")===pdSelectedEmoji));
+        pdSelectedEmoji=value||"📌";pdCustomEmoji.value="";
+        let matched=false;
+        personalDateModal.querySelectorAll(".pd-emoji").forEach(button=>{const active=button.getAttribute("data-emoji")===pdSelectedEmoji;matched=matched||active;button.classList.toggle("selected",active);button.setAttribute("aria-pressed",String(active));});
+        if(!matched)pdCustomEmoji.value=pdSelectedEmoji;
+        pdPreview();
       }
-      function addPersonalDate(){
-        personalDateReturnTarget=document.activeElement;
-        const now=new Date();
-        pdDate.value=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
-        pdName.value="";pdRepeat.checked=true;pdAge.checked=false;pdAge.disabled=false;selectPersonalEmoji("🎂");
-        const ru=getLang()==="ru",en=getLang()==="en";
-        document.getElementById("personalDateTitle").textContent=en?"New personal date":ru?"Новая личная дата":"Нова особиста дата";
-        document.getElementById("pdNameLabel").textContent=en?"Event name":ru?"Название события":"Назва події";
-        pdName.placeholder=en?"For example: Wife's birthday":ru?"Например: День рождения жены":"Наприклад: День народження дружини";
-        document.getElementById("pdDateLabel").textContent=en?"Date":ru?"Дата":"Дата";
-        document.getElementById("pdEmojiLabel").textContent=en?"Choose an icon":ru?"Выбери значок":"Обери значок";
-        pdCustomEmoji.placeholder=en?"Another emoji: choose it on the keyboard":ru?"Другой эмодзи: выбери на клавиатуре":"Інший емодзі: обери на клавіатурі";
-        pdCustomEmoji.setAttribute("aria-label",en?"Custom emoji":ru?"Другой эмодзи":"Інший емодзі");
-        document.getElementById("pdOtherEmoji").textContent=en?"Other emoji":ru?"Другой эмодзи":"Інший емодзі";
-        document.getElementById("pdRepeatLabel").textContent=en?"Repeat every year":ru?"Повторять ежегодно":"Повторювати щороку";
-        document.getElementById("pdAgeLabel").textContent=en?"Calculate age":ru?"Считать возраст":"Рахувати вік";
-        document.getElementById("pdCancel").textContent=en?"Cancel":ru?"Отмена":"Скасувати";
-        document.getElementById("pdSave").textContent=en?"Save date":ru?"Сохранить":"Зберегти";
+      function pdPreset(type,apply){
+        pdTypes.querySelectorAll("[data-pd-type]").forEach(button=>button.setAttribute("aria-pressed",String(button.getAttribute("data-pd-type")===type)));
+        if(apply){pdRepeat.checked=type!=="custom";pdAge.disabled=!pdRepeat.checked;pdAge.checked=type==="birthday";selectPersonalEmoji(({birthday:"🎂",anniversary:"❤️",holiday:"🎉",custom:"📌"})[type]);pdPreview();}
+      }
+      function pdPreview(){
+        const original=pdParse(pdDate.value),today=pdParse(pdKey(new Date()));
+        document.getElementById("pdPreviewIcon").textContent=pdCustomEmoji.value.trim()||pdSelectedEmoji||"📌";
+        document.getElementById("pdPreviewName").textContent=pdName.value.trim()||pdText("Important date","Важная дата","Важлива дата");
+        let next=original,when="",age="";
+        if(original&&pdRepeat.checked){
+          next=null;
+          for(let y=today.getFullYear();y<=today.getFullYear()+8;y++){
+            const d=new Date(y,original.getMonth(),original.getDate());
+            if(d.getMonth()===original.getMonth()&&d.getDate()===original.getDate()&&d>=today&&(!pdAge.checked||d>=original)){next=d;break;}
+          }
+          if(!next&&original>=today)next=original;
+        }
+        if(next){
+          const days=Math.round((Date.UTC(next.getFullYear(),next.getMonth(),next.getDate())-Date.UTC(today.getFullYear(),today.getMonth(),today.getDate()))/86400000);
+          const formatted=next.toLocaleDateString(pdText("en-GB","ru-RU","uk-UA"),{day:"numeric",month:"long",year:"numeric"});
+          when=formatted+" · "+(days===0?pdText("Today","Сегодня","Сьогодні"):days===1?pdText("Tomorrow","Завтра","Завтра"):days<0?pdText("Past date","Прошедшая дата","Минула дата"):pdText("In "+days+" days","Через "+days+" дн.","Через "+days+" дн."));
+          if(pdRepeat.checked&&pdAge.checked&&next>=original){const years=next.getFullYear()-original.getFullYear();age=pdText("Age: "+years,"Возраст: "+years,"Вік: "+years);}
+        }else when=pdText("Choose a valid date","Выбери корректную дату","Обери коректну дату");
+        document.getElementById("pdPreviewWhen").textContent=when;document.getElementById("pdPreviewAge").textContent=age;
+      }
+      function pdLocalize(editing){
+        const strings={
+          personalDateTitle:editing?pdText("Edit important date","Изменить важную дату","Редагувати важливу дату"):pdText("Important date","Важная дата","Важлива дата"),
+          pdNameLabel:pdText("Event name","Название события","Назва події"),pdDateLabel:pdText("Date","Дата","Дата"),
+          pdEmojiLabel:pdText("Choose an icon","Выбери значок","Обери значок"),
+          pdOtherEmoji:pdText("Other emoji","Другой эмодзи","Інший емодзі"),
+          pdRepeatLabel:pdText("Repeat every year","Повторять ежегодно","Повторювати щороку"),
+          pdAgeLabel:pdText("Calculate age","Считать возраст","Рахувати вік"),
+          pdCancel:pdText("Cancel","Отмена","Скасувати"),pdSave:pdText("Save date","Сохранить","Зберегти"),
+          pdTypeBirthday:pdText("Birthday","День рождения","День народження"),
+          pdTypeAnniversary:pdText("Anniversary","Годовщина","Річниця"),pdTypeHoliday:pdText("Holiday","Праздник","Свято"),
+          pdTypeCustom:pdText("Other","Другое","Інше"),pdPreviewLabel:pdText("Preview","Предпросмотр","Попередній перегляд")
+        };
+        Object.keys(strings).forEach(id=>document.getElementById(id).textContent=strings[id]);
+        pdTypes.setAttribute("aria-label",pdText("Event type","Тип события","Тип події"));
+        document.getElementById("personalDateClose").setAttribute("aria-label",pdText("Close","Закрыть","Закрити"));
+        pdName.placeholder=pdText("For example: Birthday","Например: День рождения","Наприклад: День народження");
+        pdCustomEmoji.placeholder=pdText("Custom emoji","Свой эмодзи","Власний емодзі");
+        pdCustomEmoji.setAttribute("aria-label",pdText("Custom emoji","Другой эмодзи","Інший емодзі"));
+      }
+      function pdRenderSaved(){
+        const items=getPersonalDates(),toggle=document.getElementById("pdSavedToggle");
+        document.getElementById("pdSaved").hidden=!items.length;
+        toggle.textContent=pdText("Saved dates","Сохранённые даты","Збережені дати")+" ("+items.length+")";
+        pdSavedList.innerHTML="";pdSavedList.hidden=toggle.getAttribute("aria-expanded")!=="true";
+        items.forEach((entry,index)=>{
+          const btn=document.createElement("button");btn.type="button";btn.className="pd-saved-item";
+          btn.textContent=(entry.icon||"📌")+" "+entry.title+" · "+entry.date.split("-").reverse().join(".")+" · ✎";
+          btn.addEventListener("click",()=>openPersonalDate(index,entry));pdSavedList.appendChild(btn);
+        });
+      }
+      function openPersonalDate(index,entry){
+        const alreadyOpen=personalDateModal.classList.contains("open");
+        if(!alreadyOpen)personalDateReturnTarget=document.activeElement;
+        pdEditing=entry?{index:index,entry:entry}:null;
+        pdDate.value=entry?entry.date:(selectedCalendarDate||pdKey(new Date()));
+        pdName.value=entry?entry.title:"";pdRepeat.checked=entry?entry.repeatYearly:true;
+        pdAge.checked=entry?entry.countAge:false;pdAge.disabled=!pdRepeat.checked;
+        pdPreset(entry?({"🎂":"birthday","❤️":"anniversary","🎉":"holiday"}[entry.icon]||"custom"):"birthday",false);
+        selectPersonalEmoji(entry?entry.icon:"🎂");pdLocalize(!!entry);pdMessage("");pdPreview();
+        document.getElementById("pdSavedToggle").setAttribute("aria-expanded","false");pdRenderSaved();
         personalDateModal.classList.add("open");personalDateModal.setAttribute("aria-hidden","false");
+        if(alreadyOpen){pdName.focus();personalDateForm.scrollTop=0;return;}
         if(personalDateFocusRelease)personalDateFocusRelease();
         personalDateFocusRelease=window.meteoTrapFocus(personalDateModal,pdName,personalDateReturnTarget);
       }
+      function addPersonalDate(){openPersonalDate(null,null);}
       const personalBackupText=document.getElementById("personalDatesBackupText");
       const personalBackupStatus=document.getElementById("personalDatesBackupStatus");
       const calendarStorageStatus=document.getElementById("calendarStorageStatus");
@@ -8544,13 +8614,16 @@ html body #weatherCard .dh-weather-feels {
         const button=event.target.closest(".pd-emoji");if(button)selectPersonalEmoji(button.getAttribute("data-emoji"));
       });
       document.getElementById("pdOtherEmoji").addEventListener("click",()=>{pdCustomEmoji.focus();});
+      pdTypes.addEventListener("click",event=>{const button=event.target.closest("[data-pd-type]");if(button)pdPreset(button.getAttribute("data-pd-type"),true);});
+      document.getElementById("pdSavedToggle").addEventListener("click",()=>{const toggle=document.getElementById("pdSavedToggle"),expanded=toggle.getAttribute("aria-expanded")==="true";toggle.setAttribute("aria-expanded",String(!expanded));pdSavedList.hidden=expanded;});
       pdCustomEmoji.addEventListener("input",()=>{
-        if(pdCustomEmoji.value.trim()){
-          pdSelectedEmoji=pdCustomEmoji.value.trim();
-          personalDateModal.querySelectorAll(".pd-emoji").forEach(button=>button.classList.remove("selected"));
-        }
+        if(pdCustomEmoji.value.trim())personalDateModal.querySelectorAll(".pd-emoji").forEach(button=>{button.classList.remove("selected");button.setAttribute("aria-pressed","false");});
+        else selectPersonalEmoji(pdSelectedEmoji);
+        pdPreview();
       });
-      pdRepeat.addEventListener("change",()=>{if(!pdRepeat.checked)pdAge.checked=false;pdAge.disabled=!pdRepeat.checked;});
+      pdName.addEventListener("input",pdPreview);pdDate.addEventListener("input",pdPreview);pdDate.addEventListener("change",pdPreview);
+      pdAge.addEventListener("change",pdPreview);
+      pdRepeat.addEventListener("change",()=>{if(!pdRepeat.checked)pdAge.checked=false;pdAge.disabled=!pdRepeat.checked;pdPreview();});
       personalDateForm.addEventListener("submit",event=>{
         event.preventDefault();
         const rawDate=pdDate.value,parts=/^(\d{4})-(\d{2})-(\d{2})$/.exec(rawDate);
@@ -8559,8 +8632,13 @@ html body #weatherCard .dh-weather-feels {
         const check=new Date(Number(parts[1]),Number(parts[2])-1,Number(parts[3]));
         if(check.getFullYear()!==Number(parts[1])||check.getMonth()!==Number(parts[2])-1||check.getDate()!==Number(parts[3])){window.alert(en?"Invalid date.":ru?"Некорректная дата.":"Некоректна дата.");return;}
         const items=getPersonalDates();
-        items.push({date:rawDate,title:pdName.value.trim().slice(0,60),icon:(pdCustomEmoji.value.trim()||pdSelectedEmoji||"📌").slice(0,8),repeatYearly:pdRepeat.checked,countAge:pdRepeat.checked&&pdAge.checked});
-        try{savePersonalDates(items);reportPersonalDatesBackupStatus(calendarStorageStatus);closePersonalDateModal();renderCalendar(new Date());}
+        const edited={date:rawDate,title:pdName.value.trim().slice(0,60),icon:(pdCustomEmoji.value.trim()||pdSelectedEmoji||"📌").slice(0,8),repeatYearly:pdRepeat.checked,countAge:pdRepeat.checked&&pdAge.checked};
+        if(pdEditing){
+          const i=pdEditing.index;
+          if(!pdSame(items[i],pdEditing.entry)){pdMessage(pdText("This date changed. Reopen the editor before saving.","Дата изменилась. Открой редактор заново.","Дата змінилася. Відкрий редактор повторно."));return;}
+          items[i]=edited;
+        }else items.push(edited);
+        try{savePersonalDates(items);reportPersonalDatesBackupStatus(calendarStorageStatus);closePersonalDateModal();renderCalendar(new Date());if(!document.activeElement||document.activeElement===document.body)document.getElementById("calendarAddDate").focus();}
         catch(e){window.alert(en?"Could not save the date. Browser storage may be full.":ru?"Не удалось сохранить дату. Возможно, память браузера заполнена.":"Не вдалося зберегти дату. Можливо, пам’ять браузера заповнена.");}
       });
 
@@ -8632,9 +8710,9 @@ html body #weatherCard .dh-weather-feels {
         const personalDates = [];
         const firstPersonalYear = Math.min(now.getFullYear(),viewDate.getFullYear())-1;
         const lastPersonalYear = Math.max(now.getFullYear(),viewDate.getFullYear())+1;
-        savedPersonalDates.forEach(item => {
+        savedPersonalDates.forEach((item,sourceIndex) => {
           if (!item.repeatYearly) {
-            personalDates.push(item);
+            personalDates.push(Object.assign({},item,{sourceIndex:sourceIndex}));
             return;
           }
           const originalParts = item.date.split("-");
@@ -8643,7 +8721,7 @@ html body #weatherCard .dh-weather-feels {
           for (let year=firstPersonalYear;year<=lastPersonalYear;year++) {
             const occurrence = new Date(year,month,day);
             if (occurrence.getFullYear()!==year || occurrence.getMonth()!==month || occurrence.getDate()!==day) continue;
-            personalDates.push(Object.assign({},item,{date:keyFor(occurrence),sourceDate:item.date,age:item.countAge?year-Number(originalParts[0]):null}));
+            personalDates.push(Object.assign({},item,{date:keyFor(occurrence),sourceDate:item.date,sourceIndex:sourceIndex,age:item.countAge&&year>=Number(originalParts[0])?year-Number(originalParts[0]):null}));
           }
         });
         const personalDateMap = {};
@@ -8712,8 +8790,8 @@ html body #weatherCard .dh-weather-feels {
           });
           personalDates.forEach(event=>{
             const ageLabel=event.countAge&&event.age!==null?(en?" · "+event.age+" years":ru?" · "+event.age+" лет":" · "+event.age+" років"):"";
-            const personalEvent={date:event.date,name:event.title+ageLabel,sourceTitle:event.title,icon:event.icon||"📌",personal:true,sourceDate:event.sourceDate};
-            const eventKey=personalEvent.date+"|"+personalEvent.name;
+            const personalEvent={date:event.date,name:event.title+ageLabel,sourceTitle:event.title,icon:event.icon||"📌",personal:true,sourceDate:event.sourceDate,sourceIndex:event.sourceIndex};
+            const eventKey=personalEvent.date+"|"+personalEvent.name+"|"+personalEvent.sourceIndex;
             if(event.date>=todayKey&&!seenEvents.has(eventKey)){seenEvents.add(eventKey);uniqueEvents.push(personalEvent);}
           });
           uniqueEvents.sort((a,b)=>a.date.localeCompare(b.date)||String(a.name).localeCompare(String(b.name)));
@@ -8725,9 +8803,9 @@ html body #weatherCard .dh-weather-feels {
           if(selectedCalendarDate){
             const selectedSeen=new Set();
             displayEvents=holidays.filter(event=>event.date===selectedCalendarDate).concat(
-              personalDates.filter(event=>event.date===selectedCalendarDate).map(event=>({date:event.date,name:event.title+(event.countAge&&event.age!==null?(en?" · "+event.age+" years":ru?" · "+event.age+" лет":" · "+event.age+" років"):""),sourceTitle:event.title,icon:event.icon||"📌",personal:true,sourceDate:event.sourceDate}))
+              personalDates.filter(event=>event.date===selectedCalendarDate).map(event=>({date:event.date,name:event.title+(event.countAge&&event.age!==null?(en?" · "+event.age+" years":ru?" · "+event.age+" лет":" · "+event.age+" років"):""),sourceTitle:event.title,icon:event.icon||"📌",personal:true,sourceDate:event.sourceDate,sourceIndex:event.sourceIndex}))
             ).filter(event=>{
-              const eventKey=event.date+"|"+event.name;
+              const eventKey=event.date+"|"+event.name+(event.personal?"|"+event.sourceIndex:"");
               if(selectedSeen.has(eventKey))return false;
               selectedSeen.add(eventKey);return true;
             }).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
@@ -8753,9 +8831,14 @@ html body #weatherCard .dh-weather-feels {
               const dateLabel=document.createElement("span");dateLabel.className="holiday-item-date";dateLabel.textContent=selectedCalendarDate?"":parts[2]+"."+parts[1];
               item.appendChild(badge);item.appendChild(copy);if(!selectedCalendarDate)item.appendChild(dateLabel);
               if(event.personal){
-                let startX=0,startY=0,swipeTracking=false;
+                const original=savedPersonalDates[event.sourceIndex];
+                item.setAttribute("role","button");item.setAttribute("tabindex","0");item.setAttribute("aria-label",event.name+" · "+pdText("Edit","Изменить","Редагувати"));
+                item.title=pdText("Click to edit; swipe to delete","Нажми для изменения; смахни для удаления","Натисни для редагування; змахни для видалення");
+                let startX=0,startY=0,swipeTracking=false,swiped=false;
+                const edit=()=>{if(!swiped&&original){item.focus();openPersonalDate(event.sourceIndex,original);}};
+                item.addEventListener("click",edit);item.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();edit();}});
                 item.addEventListener("touchstart",e=>{
-                  if(e.touches&&e.touches.length===1){startX=e.touches[0].clientX;startY=e.touches[0].clientY;swipeTracking=true;}
+                  swiped=false;if(e.touches&&e.touches.length===1){startX=e.touches[0].clientX;startY=e.touches[0].clientY;swipeTracking=true;}
                   else swipeTracking=false;
                 },{passive:true});
                 item.addEventListener("touchmove",e=>{if(!e.touches||e.touches.length!==1)swipeTracking=false;},{passive:true});
@@ -8764,9 +8847,9 @@ html body #weatherCard .dh-weather-feels {
                   swipeTracking=false;
                   const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;
                   if(dx>-55||Math.abs(dx)<Math.abs(dy)*1.4)return;
-                  const saved=getPersonalDates();
-                  const index=saved.findIndex(entry=>entry.date===(event.sourceDate||event.date)&&entry.title===(event.sourceTitle||event.name));
-                  if(index<0)return;
+                  swiped=true;
+                  const saved=getPersonalDates(),index=event.sourceIndex;
+                  if(!pdSame(saved[index],original))return;
                   saved.splice(index,1);
                   try{savePersonalDates(saved);reportPersonalDatesBackupStatus(calendarStorageStatus);renderCalendar(new Date());}
                   catch(err){window.alert(en?"Could not delete this date.":ru?"Не удалось удалить эту дату.":"Не вдалося видалити цю дату.");}
@@ -18299,6 +18382,51 @@ html.tv-mode[data-dashboard-layout] body .dashboard>.ticker-card.bottom-bar #glo
  html.tv-mode[data-dashboard-layout] body .dashboard>.ticker-card.bottom-bar #globalSettingsBtn.bottom-bar__settings-btn{min-width:72px!important;width:72px!important;min-height:56px!important;height:56px!important;flex-basis:72px!important}
  html.tv-mode[data-dashboard-layout] body .dashboard>.ticker-card.bottom-bar #globalSettingsBtn.bottom-bar__settings-btn .settings-icon{width:34px!important;height:34px!important;min-width:34px!important;max-width:34px!important;flex-basis:34px!important}
 }
+</style>
+<style id="dailyhub-personal-date-editor">
+#personalDateModal{box-sizing:border-box;align-items:center;justify-content:center;padding:10px;overflow:hidden}
+#personalDateModal .personal-date-sheet{box-sizing:border-box;width:100%!important;max-width:760px!important;min-width:0;max-height:calc(100vh - 20px)!important;max-height:calc(100dvh - 20px)!important;max-height:calc(100dvh - max(10px,env(safe-area-inset-top)) - max(10px,env(safe-area-inset-bottom)))!important;padding:14px 18px;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain}
+#personalDateModal .personal-date-head{margin-bottom:11px}
+#personalDateModal .personal-date-head>span{min-width:0;overflow-wrap:break-word}
+#personalDateModal .personal-date-head button{flex:0 0 42px}
+#personalDateModal .pd-types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#personalDateModal .pd-types button{min-height:50px;min-width:0;padding:6px 4px;border:1px solid var(--card-border);border-radius:12px;background:var(--chip-bg);color:var(--text-main);font:inherit;font-size:12px;font-weight:700;line-height:1.15;overflow-wrap:break-word}
+#personalDateModal .pd-types button>span:first-child{display:block;font-size:20px;line-height:1.15;margin-bottom:3px}
+#personalDateModal .pd-types button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:rgba(56,189,248,.12)}
+#personalDateModal .pd-editor-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:1px}
+#personalDateModal .pd-primary,#personalDateModal .pd-options{min-width:0}
+#personalDateModal .pd-field input{box-sizing:border-box;min-width:0;max-width:100%;min-height:44px}
+#personalDateModal .pd-field input[type=date]{font-variant-numeric:tabular-nums;font-size:20px;font-weight:700}
+#personalDateModal .pd-emoji-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+#personalDateModal .pd-emoji{min-height:42px;padding:3px;font-size:23px}
+#personalDateModal .pd-other input{width:100%;margin:0;min-width:0}
+#personalDateModal .pd-other button{max-width:42%;min-width:0;overflow-wrap:break-word;font-size:12px;padding:5px 7px}
+#personalDateModal .pd-toggle{min-height:43px;margin-top:4px;padding:4px 0}
+#personalDateModal .pd-toggle input:disabled{opacity:.4}
+#personalDateModal .pd-preview{display:flex;align-items:center;min-width:0;padding:12px;margin-top:14px;border:1px solid var(--card-border);border-radius:16px;background:var(--chip-bg)}
+#personalDateModal .pd-preview-icon{flex:0 0 44px;font-size:30px;text-align:center;margin-right:10px}
+#personalDateModal .pd-preview-copy{min-width:0;flex:1}
+#personalDateModal .pd-preview-copy>*{display:block;overflow-wrap:break-word;line-height:1.25}
+#personalDateModal #pdPreviewLabel{font-size:11px;color:var(--text-muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+#personalDateModal #pdPreviewName{font-size:17px;margin:5px 0}
+#personalDateModal #pdPreviewWhen{font-size:14px;font-weight:700;color:var(--accent)}
+#personalDateModal #pdPreviewAge{font-size:12px;color:var(--text-muted);margin-top:3px}
+#personalDateModal .pd-actions{margin-top:14px}
+#personalDateModal #pdMessage{font-size:13px;color:var(--text-main);border-left:3px solid var(--accent);padding-left:8px}
+#personalDateModal .pd-saved{margin-top:12px;border-top:1px solid var(--card-border);padding-top:9px}
+#personalDateModal #pdSavedToggle,#personalDateModal .pd-saved-item{display:block;width:100%;min-height:42px;text-align:left;padding:8px 12px;border-radius:10px;border:1px solid var(--card-border);background:var(--chip-bg);color:var(--text-main);font:inherit;font-size:14px;overflow-wrap:break-word}
+#personalDateModal .pd-saved-item{margin-top:6px}
+#personalDateModal #pdSavedList[hidden],#personalDateModal #pdSaved[hidden],#personalDateModal #pdMessage[hidden]{display:none!important}
+.card-calendar .personal-holiday-item{cursor:pointer}
+.card-calendar .personal-holiday-item:focus{outline:2px solid var(--accent);outline-offset:-2px}
+@supports(padding:max(10px,env(safe-area-inset-left))){
+ #personalDateModal{padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+}
+@media(max-width:600px),(orientation:portrait){#personalDateModal .personal-date-sheet{max-width:470px!important;padding:12px}#personalDateModal .pd-editor-grid{grid-template-columns:minmax(0,1fr);gap:0}#personalDateModal .pd-types{grid-template-columns:repeat(2,minmax(0,1fr))}#personalDateModal .pd-types button{display:flex;align-items:center;justify-content:flex-start;text-align:left;min-height:42px;padding:5px 8px}#personalDateModal .pd-types button>span:first-child{margin:0 7px 0 0}#personalDateModal .pd-preview{margin-top:10px}}
+@media(orientation:landscape) and (max-height:480px){#personalDateModal .personal-date-sheet{padding:10px 14px}#personalDateModal .personal-date-head{margin-bottom:7px}#personalDateModal .pd-field{margin-top:7px}#personalDateModal .pd-preview{margin-top:8px;padding:8px}#personalDateModal .pd-emoji{min-height:36px}#personalDateModal .pd-actions{margin-top:8px}}
+html.tv-mode #personalDateModal .personal-date-sheet{max-width:890px!important;padding:22px}
+html.tv-mode #personalDateModal .pd-types button,html.tv-mode #personalDateModal .pd-saved-item{font-size:17px;min-height:54px}
+@media(min-width:2560px){html.tv-mode #personalDateModal .personal-date-sheet{max-width:1350px!important;padding:32px}html.tv-mode #personalDateModal .pd-types button,html.tv-mode #personalDateModal .pd-saved-item{font-size:24px;min-height:72px}html.tv-mode #personalDateModal .pd-field input,html.tv-mode #personalDateModal .pd-toggle{font-size:24px;min-height:60px}}
 </style>
 <style id="dailyhub-calendar-minimal-month-controls">
 /* Preserve wheel and touch gestures without adding permanent arrow chrome.

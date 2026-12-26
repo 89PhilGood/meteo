@@ -7016,6 +7016,7 @@ html body #weatherCard .dh-weather-feels {
 <div id="personalDateModal" aria-hidden="true">
   <form class="personal-date-sheet" id="personalDateForm" role="dialog" aria-modal="true" aria-labelledby="personalDateTitle">
     <div class="personal-date-head"><span id="personalDateTitle">Новая личная дата</span><button type="button" id="personalDateClose" aria-label="Закрыть">✕</button></div>
+    <div class="pd-scroll-body" id="pdScrollBody">
     <div class="pd-types" id="pdTypes" role="group" aria-label="Тип події">
       <button type="button" data-pd-type="birthday" aria-pressed="true"><span aria-hidden="true">🎂</span><span id="pdTypeBirthday">День народження</span></button>
       <button type="button" data-pd-type="anniversary" aria-pressed="false"><span aria-hidden="true">❤️</span><span id="pdTypeAnniversary">Річниця</span></button>
@@ -7038,8 +7039,9 @@ html body #weatherCard .dh-weather-feels {
     <label class="pd-toggle"><span id="pdAgeLabel">Считать возраст</span><input id="pdAge" type="checkbox"></label>
     </div></div>
     <p id="pdMessage" role="status" hidden></p>
-    <div class="pd-actions"><button type="button" class="pd-cancel" id="pdCancel">Отмена</button><button type="submit" class="pd-save" id="pdSave">Сохранить</button></div>
     <div class="pd-saved" id="pdSaved" hidden><button type="button" id="pdSavedToggle" aria-expanded="false" aria-controls="pdSavedList">Збережені дати</button><div id="pdSavedList" hidden></div></div>
+    </div>
+    <div class="pd-actions"><button type="button" class="pd-cancel" id="pdCancel">Отмена</button><button type="submit" class="pd-save" id="pdSave">Сохранить</button></div>
   </form>
 </div>
 <div id="weatherDetailsModal" class="weather-modal" aria-hidden="true">
@@ -8542,7 +8544,9 @@ html body #weatherCard .dh-weather-feels {
         selectPersonalEmoji(entry?entry.icon:"🎂");pdLocalize(!!entry);pdMessage("");pdPreview();
         document.getElementById("pdSavedToggle").setAttribute("aria-expanded","false");pdRenderSaved();
         personalDateModal.classList.add("open");personalDateModal.setAttribute("aria-hidden","false");
-        if(alreadyOpen){pdName.focus();personalDateForm.scrollTop=0;return;}
+        const pdScrollBody=document.getElementById("pdScrollBody");
+        personalDateForm.scrollTop=0;pdScrollBody.scrollTop=0;
+        if(alreadyOpen){pdName.focus();personalDateForm.scrollTop=0;pdScrollBody.scrollTop=0;return;}
         if(personalDateFocusRelease)personalDateFocusRelease();
         personalDateFocusRelease=window.meteoTrapFocus(personalDateModal,pdName,personalDateReturnTarget);
       }
@@ -18423,7 +18427,7 @@ html.tv-mode[data-dashboard-layout] body .dashboard>.ticker-card.bottom-bar #glo
  #personalDateModal{padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
 }
 @media(max-width:600px),(orientation:portrait){#personalDateModal .personal-date-sheet{max-width:470px!important;padding:12px}#personalDateModal .pd-editor-grid{grid-template-columns:minmax(0,1fr);gap:0}#personalDateModal .pd-types{grid-template-columns:repeat(2,minmax(0,1fr))}#personalDateModal .pd-types button{display:flex;align-items:center;justify-content:flex-start;text-align:left;min-height:42px;padding:5px 8px}#personalDateModal .pd-types button>span:first-child{margin:0 7px 0 0}#personalDateModal .pd-preview{margin-top:10px}}
-@media(orientation:landscape) and (max-height:480px){#personalDateModal .personal-date-sheet{padding:10px 14px}#personalDateModal .personal-date-head{margin-bottom:7px}#personalDateModal .pd-field{margin-top:7px}#personalDateModal .pd-preview{margin-top:8px;padding:8px}#personalDateModal .pd-emoji{min-height:36px}#personalDateModal .pd-actions{margin-top:8px}}
+@media(orientation:landscape) and (max-height:480px){#personalDateModal .personal-date-sheet{display:flex;flex-direction:column;padding:10px 14px;overflow-y:hidden!important}#personalDateModal .personal-date-head,#personalDateModal .pd-actions{flex:0 0 auto}#personalDateModal .pd-scroll-body{flex:1 1 auto;min-height:0;min-width:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:2px}#personalDateModal .pd-actions{padding-top:6px;border-top:1px solid var(--card-border)}#personalDateModal .pd-actions button{min-height:44px}#personalDateModal .personal-date-head{margin-bottom:7px}#personalDateModal .pd-field{margin-top:7px}#personalDateModal .pd-preview{margin-top:8px;padding:8px}#personalDateModal .pd-emoji{min-height:36px}#personalDateModal .pd-actions{margin-top:8px}}
 html.tv-mode #personalDateModal .personal-date-sheet{max-width:890px!important;padding:22px}
 html.tv-mode #personalDateModal .pd-types button,html.tv-mode #personalDateModal .pd-saved-item{font-size:17px;min-height:54px}
 @media(min-width:2560px){html.tv-mode #personalDateModal .personal-date-sheet{max-width:1350px!important;padding:32px}html.tv-mode #personalDateModal .pd-types button,html.tv-mode #personalDateModal .pd-saved-item{font-size:24px;min-height:72px}html.tv-mode #personalDateModal .pd-field input,html.tv-mode #personalDateModal .pd-toggle{font-size:24px;min-height:60px}}

@@ -34,6 +34,14 @@ const engines=process.env.DH_LOCAL_CHROMIUM?[['chromium',chromium,{executablePat
  const geometry=await sheet.evaluate(e=>{const r=e.getBoundingClientRect(),g=e.querySelector('.pd-editor-grid'),grid=getComputedStyle(g).gridTemplateColumns;return {x:r.x,y:r.y,w:r.width,h:r.height,sw:e.scrollWidth,cw:e.clientWidth,grid}});
  assert.ok(geometry.x>=-1&&geometry.y>=-1&&geometry.x+geometry.w<=w+1&&geometry.y+geometry.h<=h+1&&geometry.sw<=geometry.cw+2,JSON.stringify({engine,name,layout,geometry}));
  assert.equal(geometry.grid.trim().split(/\s+/).length,w>600&&w>h?2:1);
+ if(w>h&&h<=480){
+   const measure=()=>sheet.evaluate(e=>{const b=e.querySelector('#pdScrollBody'),r=b.getBoundingClientRect(),a=e.querySelector('.pd-actions').getBoundingClientRect(),save=e.querySelector('#pdSave').getBoundingClientRect(),cancel=e.querySelector('#pdCancel').getBoundingClientRect(),f=e.getBoundingClientRect();
+     return {top:r.top,bottom:r.bottom,actionsTop:a.top,actionsBottom:a.bottom,saveTop:save.top,saveBottom:save.bottom,cancelTop:cancel.top,cancelBottom:cancel.bottom,formBottom:f.bottom,scrollHeight:b.scrollHeight,clientHeight:b.clientHeight,scrollTop:b.scrollTop};});
+   let m=await measure();assert.ok(m.actionsTop>=m.bottom-1&&m.actionsBottom<=m.formBottom+1&&m.saveTop>=m.actionsTop-1&&m.cancelTop>=m.actionsTop-1&&m.saveBottom<=m.formBottom+1&&m.cancelBottom<=m.formBottom+1&&m.top<m.bottom,JSON.stringify({engine,name,layout,m}));
+   await p.locator('#pdScrollBody').evaluate(e=>{e.scrollTop=e.scrollHeight});const bottom=await measure();assert.equal(bottom.actionsTop,m.actionsTop);assert.equal(bottom.actionsBottom,m.actionsBottom);
+   if(m.scrollHeight>m.clientHeight+1)assert.ok(bottom.scrollTop>0);
+   await p.locator('#pdScrollBody').evaluate(e=>{e.scrollTop=0});
+ }
  assert.equal(await p.locator('#pdTypes button').count(),4);
  for(const preset of ['holiday','custom','anniversary','birthday']){
    const button=p.locator('[data-pd-type="'+preset+'"]');await button.click();assert.equal(await button.getAttribute('aria-pressed'),'true');

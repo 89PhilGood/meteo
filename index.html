@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="meteo-build" content="7cac886bc2a8"/>
+  <meta name="meteo-build" content="5c85e75d8514"/>
   <meta name="description" content="Daily Hub by PhilGood — погода, календарь, курсы валют и полезные инструменты в одном месте." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Daily Hub by PhilGood" />
@@ -7671,13 +7671,18 @@ html body #weatherCard .dh-weather-feels {
  <h3 id="dhPowerSettingsTitle">Світло · графік відключень</h3>
  <label class="setting-row"><span id="dhPowerEnabledLabel">Віджет біля годинника</span><select id="dhPowerEnabled"><option value="on">Увімкнено</option><option value="off">Вимкнено</option></select></label>
  <label class="setting-row"><span id="dhPowerRegionLabel">Місто / область</span><select id="dhPowerRegion"></select></label>
- <label class="setting-row"><span id="dhPowerAddressLabel">Адреса (необов’язково)</span><input id="dhPowerAddress" type="text" maxlength="160" autocomplete="off" placeholder="Вулиця, будинок"></label>
- <label class="setting-row"><span id="dhPowerGroupLabel">Черга Київ</span><select id="dhPowerGroup"><option value="">Оберіть чергу</option></select></label>
+ <div id="dhPowerOfficialCard" class="dh-power-official-card" hidden>
+  <a href="https://www.dtek-kem.com.ua/ua/shutdowns" target="_blank" rel="noopener noreferrer" id="dhPowerDtek" class="dh-power-official-link">Перевірити графік за адресою в ДТЕК</a>
+  <p id="dhPowerOfficialHelp" class="settings-note">Відкрийте офіційний сайт оператора та введіть адресу.</p>
+  <p id="dhPowerSavedGroup" class="settings-note" hidden></p>
+ </div>
+ <label class="setting-row"><span id="dhPowerAddressLabel">Адреса · локальна примітка</span><input id="dhPowerAddress" type="text" maxlength="160" autocomplete="off" placeholder="Вулиця, будинок"></label>
+ <label class="setting-row" id="dhPowerManualGroupRow"><span id="dhPowerGroupLabel">Ручна черга</span><select id="dhPowerGroup"><option value="">Оберіть чергу</option></select></label>
  <p id="dhPowerDetails" class="settings-note" role="status"></p>
  <div id="dhPowerToday" class="dh-power-details"></div><div id="dhPowerTomorrow" class="dh-power-details"></div>
  <button id="dhPowerRefresh" type="button" class="settings-disclosure">Оновити графік</button>
  <p id="dhPowerNotice" class="settings-note" hidden></p><p id="dhPowerSource" class="settings-note"></p><p id="dhPowerPrivacy" class="settings-note"></p>
- <p class="settings-note"><a href="https://www.dtek-kem.com.ua/ua/shutdowns" target="_blank" rel="noopener noreferrer" id="dhPowerDtek">ДТЕК</a> · <a href="https://static.yasno.ua/kyiv/outages/" target="_blank" rel="noopener noreferrer" id="dhPowerOfficial">Перевірити адресу в YASNO</a> · <a href="https://github.com/uapowerguardkit/outage-data-ua" target="_blank" rel="noopener noreferrer">outage-data-ua</a></p>
+ <p class="settings-note" id="dhPowerMirrorLink"><a href="https://github.com/uapowerguardkit/outage-data-ua" target="_blank" rel="noopener noreferrer">outage-data-ua</a></p>
 </div>
 
      <div class="settings-section-card apk-download-card">
@@ -7734,7 +7739,7 @@ html body #weatherCard .dh-weather-feels {
      <div class="settings-section-card">
   <div id="fuelSettingsGroup">
    <h3 id="gsFuelSettingsTitle">Настройки топлива</h3>
-   <label class="setting-row"><span id="gsFuelTypeLabel">Вид топлива</span><select id="gsFuelType"><option value="a95">А-95</option><option value="a95plus">А-95+</option><option value="dp">Дизель</option><option value="dpplus">Дизель+</option><option value="gaz">Автогаз</option></select></label>
+   <label class="setting-row"><span id="gsFuelTypeLabel">Вид топлива</span><select id="gsFuelType"><option value="a95">А-95</option><option value="dp">Дизель</option><option value="gaz">Газ</option></select></label>
    <button type="button" class="fuel-disclosure" id="gsFuelNetworksToggle" aria-expanded="false" aria-controls="gsFuelNetworksContent"><span id="gsFuelNetworksLabel">Показывать сети АЗС</span><span id="gsFuelNetworkCount" class="fuel-disclosure-count"></span></button>
    <p class="fuel-selection-summary" id="gsFuelSelectionSummary" aria-live="polite"></p>
    <div id="gsFuelNetworksContent" hidden>
@@ -9745,6 +9750,7 @@ html body #weatherCard .dh-weather-feels {
     travelGeneration = 0,
     travelPending = false,
     travelPermissionChecking = false,
+    travelExplicitGPS = false,
     travelAbort = null,
     travelStatus = "manual",
     travelDataset = null,
@@ -9787,7 +9793,8 @@ html body #weatherCard .dh-weather-feels {
       poor: travelT("Недостатня точність місця. Місто не змінено.", "Недостаточная точность местоположения. Город не изменён.", "Location accuracy too low. City unchanged."),
       ambiguous: travelT("Поруч кілька можливих міст. Виберіть вручну.", "Рядом несколько возможных городов. Выберите вручную.", "Several cities are possible. Choose manually."),
       unknown: travelT("Не вдалося надійно визначити місто. Виберіть вручну.", "Не удалось надёжно определить город. Выберите вручную.", "No reliable city match. Choose manually."),
-      unavailable: travelT("Місце недоступне. Місто не змінено.", "Местоположение недоступно. Город не изменён.", "Location unavailable. City unchanged."),
+      unavailable: travelT("Місце недоступне. Місто не змінено. Спробуйте ще раз.", "Местоположение недоступно. Город не изменён. Попробуйте ещё раз.", "Location unavailable. City unchanged. Try again."),
+      timeout: travelT("Час визначення місця вичерпано. Натисніть «Оновити місце» ще раз.", "Время определения местоположения истекло. Нажмите «Обновить место» ещё раз.", "Location request timed out. Tap Update location again."),
       offline: travelT("Немає мережі. Місто не змінено.", "Нет сети. Город не изменён.", "Offline. City unchanged."),
       indexError: travelT("Довідник міст недоступний. Місто не змінено.", "Справочник городов недоступен. Город не изменён.", "City index unavailable. City unchanged."),
       unsupported: travelT("На цьому пристрої автоматичне місце недоступне. Виберіть місто вручну.", "На этом устройстве автоматическое местоположение недоступно. Выберите город вручную.", "Automatic location is unavailable on this device. Choose a city manually.")
@@ -9805,7 +9812,7 @@ html body #weatherCard .dh-weather-feels {
       if (button) {
         button.textContent = refresh;
         button.hidden = !travelEnabled || unavailable;
-        button.disabled = travelPending && !travelPermissionChecking;
+        button.disabled = travelPending && travelExplicitGPS;
       }
       const help = document.getElementById(prefix + "PermissionHelp"),
         retry = document.getElementById(prefix + "Retry");
@@ -9813,14 +9820,14 @@ html body #weatherCard .dh-weather-feels {
       if (help) {
         // Keep the recovery inside its existing settings/weather dialog,
         // without another modal or spoofing the browser's native prompt.
-        if (!showHelp && help.contains(document.activeElement) && toggle && !toggle.disabled) toggle.focus();
+        if (!showHelp && help.contains(document.activeElement) && button && !button.hidden && !button.disabled) button.focus();
         help.hidden = !showHelp;
         if (showHelp) {
           document.getElementById(prefix + "PermissionTitle").textContent = travelT("Дозвіл на локацію", "Разрешение геолокации", "Location permission");
           document.getElementById(prefix + "PermissionReason").textContent = travelT("Дозволом керує браузер або пристрій. Якщо доступ було заборонено, Daily Hub не може самостійно знову відкрити системний запит.", "Разрешением управляет браузер или устройство. Если доступ был запрещён, Daily Hub не может самостоятельно снова открыть системный запрос.", "Your browser or device controls this permission. If access was denied, Daily Hub cannot force the system prompt to appear again.");
           document.getElementById(prefix + "PermissionSteps").textContent = travelPermissionSteps();
           retry.textContent = travelT("Повторити", "Повторить", "Retry");
-          retry.disabled = travelPending && !travelPermissionChecking;
+          retry.disabled = travelPending && travelExplicitGPS;
         }
       }
       if (status) {
@@ -9841,6 +9848,7 @@ html body #weatherCard .dh-weather-feels {
     travelAbort = null;
     travelPending = false;
     travelPermissionChecking = false;
+    travelExplicitGPS = false;
   }
   function travelSameCity(a, b) {
     if (!a || !b) return false;
@@ -9962,13 +9970,69 @@ html body #weatherCard .dh-weather-feels {
     travelDataset = dataset;
     return travelChooseNearest(nearby, point, travelAutoSelected ? weatherLocation : null);
   }
+  // The browser's GPS timeout does not cover every permission prompt or
+  // suspended Home Screen web app. Bound every wait ourselves.
+  function travelBounded(start, ms, signal) {
+    return new Promise((resolve, reject) => {
+      let done = false,
+        timer = null;
+      const finish = (ok, value) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        signal.removeEventListener("abort", cancel);
+        if (ok) resolve(value);else reject(value);
+      };
+      const cancel = () => finish(false, {
+        code: 0
+      });
+      if (signal.aborted) {
+        cancel();
+        return;
+      }
+      signal.addEventListener("abort", cancel);
+      timer = setTimeout(() => finish(false, {
+        code: 3
+      }), ms);
+      // Invoke synchronously: keep a real click's activation for native GPS.
+      try {
+        start(v => finish(true, v), e => finish(false, e));
+      } catch (e) {
+        finish(false, e);
+      }
+    });
+  }
+  function travelVisible(signal) {
+    if (!document.hidden) return Promise.resolve();
+    return travelBounded((resolve, reject) => {
+      const cleanup = () => {
+        document.removeEventListener("visibilitychange", resume);
+        signal.removeEventListener("abort", cleanup);
+        clearTimeout(timer);
+      };
+      const resume = () => {
+        if (!document.hidden) {
+          cleanup();
+          resolve();
+        }
+      };
+      const timer = setTimeout(() => {
+        cleanup();
+        reject({
+          code: 3
+        });
+      }, 20000);
+      signal.addEventListener("abort", cleanup);
+      document.addEventListener("visibilitychange", resume);
+    }, 21000, signal);
+  }
   async function travelRefresh(explicit = false) {
     if (travelManualSearching && document.getElementById("weatherDetailsModal").getAttribute("aria-hidden") === "true") travelManualSearching = false;
     if (!travelEnabled || document.hidden || travelManualSearching && !explicit) return;
     // A slow background Permissions API query must not consume a real
     // button press. Supersede it only before any GPS request has started.
     if (travelPending) {
-      if (explicit && travelPermissionChecking) travelCancel();else return;
+      if (explicit && !travelExplicitGPS) travelCancel();else return;
     }
     if (travelUnsupported()) {
       travelSetStatus("unsupported");
@@ -9988,8 +10052,10 @@ html body #weatherCard .dh-weather-feels {
     travelAbort = controller;
     travelPending = true;
     travelPermissionChecking = !explicit;
+    travelExplicitGPS = explicit;
     travelLastAttempt = worldMonotonicNow();
-    const active = () => travelEnabled && travelGeneration === token && !controller.signal.aborted && !document.hidden && navigator.onLine !== false;
+    const current = () => travelEnabled && travelGeneration === token && !controller.signal.aborted && navigator.onLine !== false;
+    const active = () => current() && !document.hidden;
     let gpsPoint = null,
       indexTimer = null;
     try {
@@ -10000,9 +10066,9 @@ html body #weatherCard .dh-weather-feels {
         let permission = null;
         if (navigator.permissions && typeof navigator.permissions.query === "function") {
           try {
-            permission = await navigator.permissions.query({
+            permission = await travelBounded((resolve, reject) => navigator.permissions.query({
               name: "geolocation"
-            });
+            }).then(resolve, reject), 4000, controller.signal);
           } catch (e) {}
         }
         if (!active()) return;
@@ -10018,11 +10084,13 @@ html body #weatherCard .dh-weather-feels {
       // call: browsers may display their real permission prompt within
       // the trusted user gesture. An existing denial can only be fixed
       // in the browser/device permission settings.
-      const pos = await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, {
+      const pos = await travelBounded((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, {
         enableHighAccuracy: false,
         timeout: 12000,
         maximumAge: explicit ? 0 : 120000
-      }));
+      }), 20000, controller.signal);
+      if (explicit && current() && document.hidden) await travelVisible(controller.signal);
+      travelExplicitGPS = false;
       if (!active()) return;
       gpsPoint = travelPoint(pos && pos.coords);
       if (!gpsPoint) {
@@ -10030,17 +10098,14 @@ html body #weatherCard .dh-weather-feels {
         return;
       }
       travelSetStatus("index");
-      indexTimer = setTimeout(() => {
+      let match;
+      try {
+        match = await travelBounded((resolve, reject) => travelFindCity(gpsPoint, controller.signal, active).then(resolve, reject), 60000, controller.signal);
+      } catch (e) {
         if (active()) {
           travelSetStatus("indexError");
           controller.abort();
         }
-      }, 60000);
-      let match;
-      try {
-        match = await travelFindCity(gpsPoint, controller.signal, active);
-      } catch (e) {
-        if (active()) travelSetStatus("indexError");
         return;
       }
       gpsPoint = null;
@@ -10050,14 +10115,14 @@ html body #weatherCard .dh-weather-feels {
         return;
       }
       travelAutoSelected = true;
-      if (!travelSameCity(weatherLocation, match.city) && travelApplyCity) travelApplyCity(match.city, "auto");
+      if (!travelSameCity(weatherLocation, match.city) && travelApplyCity) travelApplyCity(match.city, "auto");else if (explicit) window.dispatchEvent(new Event("meteo-weather-location-change"));
       travelSetStatus("ready");
     } catch (e) {
-      if (!active()) return;
+      if (!current()) return;
       if (e && e.code === 1) {
         travelDenied = true;
         travelSetStatus("denied");
-      } else travelSetStatus("unavailable");
+      } else travelSetStatus(e && e.code === 3 ? "timeout" : "unavailable");
     } finally {
       gpsPoint = null;
       if (indexTimer !== null) clearTimeout(indexTimer);
@@ -10065,14 +10130,18 @@ html body #weatherCard .dh-weather-feels {
         travelAbort = null;
         travelPending = false;
         travelPermissionChecking = false;
+        travelExplicitGPS = false;
         travelRenderUI();
       }
     }
   }
   function travelSuspend(reason) {
-    if (travelPending) {
+    // iOS may mark a Home Screen page hidden while its native permission
+    // dialog is displayed. Do not invalidate that explicit request.
+    if (travelPending && !(reason === "hidden" && travelExplicitGPS)) {
       travelCancel();
       travelLastAttempt = -Infinity;
+      if (travelEnabled && reason === "hidden") travelSetStatus("permission");
     }
     if (reason === "offline" && travelEnabled) travelSetStatus("offline");
   }
@@ -10660,7 +10729,7 @@ html body #weatherCard .dh-weather-feels {
   }
   // A clear state is evidence of the last successful poll, not a promise of
   // continued safety. Expiration only changes the UI; it does not fetch.
-  function expireAlertStatus() {
+  function expireAlertStatus(forceHiddenClear = false) {
     const el = document.getElementById("airAlertStatus");
     if (!el) return false;
     const state = el.classList.contains("active") ? "active" : el.classList.contains("yellow") ? "yellow" : el.classList.contains("safe") ? "safe" : null;
@@ -10668,7 +10737,13 @@ html body #weatherCard .dh-weather-feels {
     // A stale red/yellow already has no freshness proof; retain it.
     // Green, however, is never valid without both parts of fresh proof.
     if (state !== "safe" && !alertFreshUntil) return false;
-    if (alertFreshUntil > Date.now() && alertRequestIsFresh(alertFreshFrom)) return false;
+    // A focus event can precede the actual visibility transition (and
+    // delayed/paused timers can have incomplete wall-time evidence).
+    // If the document still reports hidden, discard any clear proof
+    // immediately. Keep a remembered red/yellow threat.
+    const invalidateHiddenClear = forceHiddenClear && state === "safe";
+    if (!invalidateHiddenClear && alertFreshUntil > Date.now() && alertRequestIsFresh(alertFreshFrom)) return false;
+    if (invalidateHiddenClear) alertLastRequestAt = 0;
     const lang = getLang(),
       label = lang === "en" ? "⚠ DATA OUTDATED" : lang === "ru" ? "⚠ ДАННЫЕ УСТАРЕЛИ" : "⚠ ДАНІ ЗАСТАРІЛІ";
     try {
@@ -10716,11 +10791,21 @@ html body #weatherCard .dh-weather-feels {
     }
   }
   function refreshAlertOnResume() {
-    expireAlertStatus();
+    expireAlertStatus(document.hidden);
     if (!document.hidden && !alertRequestIsFresh(alertLastRequestAt)) fetchAirAlert();
   }
   let alertRegionsLoadId = 0,
     alertRegionsController = null;
+  // Register this single alert/refresh focus listener early, in capture
+  // phase. Unrelated focus handlers must not delay confirmation of an
+  // expired/suspended clear proof. Hidden focus never starts requests.
+  window.addEventListener("focus", function (event) {
+    // A capturing Window listener also sees child element focus. Only
+    // real window-resume events are allowed to perform a network check.
+    if (event.target !== window) return;
+    refreshAlertOnResume();
+    if (!document.hidden) refreshAllData(true);
+  }, true);
   const alertRegionStorageKey = "meteoAlertRegion";
   let alertRegionSelection = null;
   function selectedAlertRegion() {
@@ -10848,7 +10933,7 @@ html body #weatherCard .dh-weather-feels {
       if (requestId !== alertRequestId) return;
       // Guard the final write as well as response parsing. A clock jump
       // between them cannot publish a green state without valid proof.
-      if (state === "safe" && !alertRequestIsFresh(requestStartedAt)) {
+      if (state === "safe" && (document.hidden || !alertRequestIsFresh(requestStartedAt))) {
         markUnavailable();
         return;
       }
@@ -10856,7 +10941,7 @@ html body #weatherCard .dh-weather-feels {
       // threat. The wall clock can cross the TTL even during this write.
       const stale = /DATA OUTDATED|ДАННЫЕ УСТАРЕЛИ|ДАНІ ЗАСТАРІЛІ/.test(String(label || ""));
       noteAlertFreshness(state, stale, requestStartedAt);
-      if (state === "safe" && (!alertFreshUntil || !alertRequestIsFresh(alertFreshFrom))) {
+      if (state === "safe" && (document.hidden || !alertFreshUntil || !alertRequestIsFresh(alertFreshFrom))) {
         markUnavailable();
         return;
       }
@@ -10927,6 +11012,13 @@ html body #weatherCard .dh-weather-feels {
         hasYellow = levels.includes("yellow");
       const active = data.active_anywhere === true || data.active === true || data.alert === true || districtActive || Array.isArray(data.alerts) && data.alerts.length > 0 || Array.isArray(data.districts) && data.districts.some(x => x && (x.active === true || x.alert === true || x.status === "active"));
       const knownSafe = data.active_anywhere === false || data.active === false || data.alert === false || Array.isArray(data.alerts) && data.alerts.length === 0;
+      // A clear response started before suspension may still resolve
+      // while hidden. It is not evidence to paint green or mark a sync
+      // current while hidden; preserve any previously known threat.
+      if (!active && knownSafe && document.hidden) {
+        markUnavailable();
+        return false;
+      }
       if (active && sourceStale) {
         const staleLabel = en ? "⚠ LAST KNOWN ALERT • DATA OUTDATED • " : ru ? "⚠ ПОСЛЕДНЯЯ ТРЕВОГА • ДАННЫЕ УСТАРЕЛИ • " : "⚠ ОСТАННЯ ТРИВОГА • ДАНІ ЗАСТАРІЛІ • ";
         setState(hasYellow && !hasRed ? "yellow" : "active", staleLabel + regionName.toLocaleUpperCase());
@@ -12618,12 +12710,6 @@ html body #weatherCard .dh-weather-feels {
     refreshAlertOnResume();
     refreshAllData(true);
   });
-  window.addEventListener("focus", function () {
-    // WebKit may deliver focus before the visibility flag changes.
-    // Expire the displayed proof synchronously; only network work needs visibility.
-    refreshAlertOnResume();
-    if (!document.hidden) refreshAllData(true);
-  });
 
   // Preserve the in-memory city when browser storage is unavailable.
   window.addEventListener("meteo-weather-location-change", clearKyivPhoto);
@@ -13222,9 +13308,8 @@ html body #weatherCard .dh-weather-feels {
       $("gsFeed").options[4].text = "RBC-Ukraine";
       $("gsFeed").options[5].text = "Kyiv City";
       $("gsFeed").options[6].text = "BBC News Ukraine";
-      $("gsFuelType").options[2].text = "Diesel";
-      $("gsFuelType").options[3].text = "Diesel+";
-      $("gsFuelType").options[4].text = "Autogas";
+      $("gsFuelType").options[1].text = "Diesel";
+      $("gsFuelType").options[2].text = "LPG";
       $("gsAlertRegion").setAttribute("aria-label", "City or region");
       $("weatherCard").setAttribute("aria-label", "Open detailed forecast");
       $("openWeatherDetails").textContent = "Open forecast";
@@ -16385,28 +16470,30 @@ html body #weatherCard .dh-weather-feels {
     FAV_BACKUP_KEY = "meteoFuelFavoriteStationsBackup";
   const CACHE_KEY = "meteoFuelStationsCache";
   const API = "https://20.com.ua/api/v1/stations/bbox";
+  // Only grades supplied by the active national network-price feed.
   const fuels = {
     a95: {
       ru: "А-95",
-      uk: "А-95"
-    },
-    a95plus: {
-      ru: "А-95+",
-      uk: "А-95+"
+      uk: "А-95",
+      en: "A-95",
+      short: "А-95"
     },
     dp: {
       ru: "Дизель",
-      uk: "Дизель"
-    },
-    dpplus: {
-      ru: "Дизель+",
-      uk: "Дизель+"
+      uk: "Дизель",
+      en: "Diesel",
+      short: "ДП"
     },
     gaz: {
-      ru: "Автогаз",
-      uk: "Автогаз"
+      ru: "Газ",
+      uk: "Газ",
+      en: "LPG",
+      short: "Газ"
     }
   };
+  const fuelOrder = ["a95", "dp", "gaz"];
+  const normalizeFuel = value => value === "a95plus" ? "a95" : value === "dpplus" ? "dp" : fuelOrder.includes(value) ? value : null;
+  const shortFuelLabel = (code, en) => en ? fuels[code].en : fuels[code].short;
   let settings = {},
     priceRows = [],
     stations = [],
@@ -16450,7 +16537,7 @@ html body #weatherCard .dh-weather-feels {
         ...backup,
         ...primary
       };
-    if (!fuels[primary.fuelType]) merged.fuelType = fuels[backup.fuelType] ? backup.fuelType : "a95";
+    merged.fuelType = normalizeFuel(primary.fuelType) || normalizeFuel(backup.fuelType) || "a95";
     const validNetworks = value => Array.isArray(value) && value.every(name => typeof name === "string");
     if (!validNetworks(primary.fuelNetworks)) merged.fuelNetworks = validNetworks(backup.fuelNetworks) ? backup.fuelNetworks : undefined;
     const supportedLanguages = ["uk", "ru", "en"];
@@ -16496,7 +16583,7 @@ html body #weatherCard .dh-weather-feels {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
   });
-  const currentFuel = () => fuels[settings.fuelType] ? settings.fuelType : "a95";
+  const currentFuel = () => normalizeFuel(settings.fuelType) || "a95";
   const selected = () => Array.isArray(settings.fuelNetworks) ? settings.fuelNetworks : [];
   const getFavorites = () => {
     const read = key => {
@@ -16686,7 +16773,7 @@ html body #weatherCard .dh-weather-feels {
           var _ref6, _ref7, _ref8, _x$fuel;
           const code = String((_ref6 = (_ref7 = (_ref8 = (_x$fuel = x.fuel) !== null && _x$fuel !== void 0 ? _x$fuel : x.code) !== null && _ref8 !== void 0 ? _ref8 : x.fuel_code) !== null && _ref7 !== void 0 ? _ref7 : x.slug) !== null && _ref6 !== void 0 ? _ref6 : "").toLowerCase(),
             fuel = currentFuel();
-          return code === fuel || code.includes(fuel) && !((fuel === "a95" || fuel === "dp") && code.includes("plus"));
+          return code === fuel || code.includes(fuel) && !((fuel === "a95" || fuel === "dp") && (code.includes("plus") || code.includes("+")));
         });
         if (item) {
           var _ref9, _ref0, _ref1, _item$price, _ref10, _ref11, _item$level;
@@ -17042,13 +17129,7 @@ html body #weatherCard .dh-weather-feels {
       en = isEn(),
       fuel = currentFuel(),
       fuelName = fuels[fuel][ru ? "ru" : "uk"];
-    if (caption) caption.textContent = (en ? {
-      a95: "A-95",
-      a95plus: "A-95+",
-      dp: "Diesel",
-      dpplus: "Diesel+",
-      gaz: "Autogas"
-    }[fuel] : fuelName) + " · " + (en ? "UAH/L" : "грн/л");
+    if (caption) caption.textContent = (en ? fuels[fuel].en : fuelName) + " · " + (en ? "UAH/L" : "грн/л");
     const shortDate = str => {
       const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(str || ""));
       return m ? m[3] + "." + m[2] + "." + m[1] : "";
@@ -17109,39 +17190,29 @@ html body #weatherCard .dh-weather-feels {
       const price = document.createElement("strong");
       price.className = "fuel-network-price";
       price.textContent = fmt(row.avg_uah);
-      price.dataset.grade = en ? {
-        a95: "A-95",
-        a95plus: "A-95+",
-        dp: "Diesel",
-        dpplus: "Diesel+",
-        gaz: "LPG"
-      }[fuel] : fuel === "dp" ? "ДП" : fuel === "dpplus" ? "ДП+" : fuelName;
+      price.dataset.grade = shortFuelLabel(fuel, en);
       const unit = document.createElement("span");
       unit.className = "dh-fuel-unit";
       unit.textContent = " ₴";
       price.appendChild(unit);
       line.append(name, price);
       wrap.append(line);
-      const fuelCodes = [fuel, "a95", "a95plus", "dp", "gaz", "dpplus"].filter((code, i, a) => a.indexOf(code) === i).slice(1, 3);
+      const fuelCodes = fuelOrder.filter(code => code !== fuel);
       const extra = document.createElement("div");
       extra.className = "dh-fuel-extra";
       extra.setAttribute("aria-label", en ? "Other fuel grades for this network" : ru ? "Другие виды топлива этой сети" : "Інші види пального цієї мережі");
       fuelCodes.forEach(code => {
-        const other = priceRows.find(v => v.network === row.network && v.fuel === code && v.date === row.date && isFreshPriceRow(v));
+        const other = priceRows.find(v => v.network === row.network && v.fuel === code && v.date === row.date && isFreshPriceRow(v) && Number.isFinite(Number(v.avg_uah)) && Number(v.avg_uah) > 0);
+        if (!other) return; // Missing, mismatched-date or invalid grade: no display cell.
         const cell = document.createElement("span");
-        cell.textContent = en ? {
-          a95: "A-95",
-          a95plus: "A-95+",
-          dp: "Diesel",
-          dpplus: "Diesel+",
-          gaz: "LPG"
-        }[code] : code === "dp" ? "ДП" : code === "dpplus" ? "ДП+" : fuels[code][ru ? "ru" : "uk"];
+        cell.textContent = shortFuelLabel(code, en);
         const v = document.createElement("strong");
-        v.textContent = other ? fmt(other.avg_uah) : "—";
+        v.textContent = fmt(other.avg_uah);
         cell.append(v);
         extra.append(cell);
       });
-      wrap.append(extra);
+      wrap.dataset.gradeCount = String(1 + extra.childElementCount);
+      if (extra.childElementCount) wrap.append(extra);
       const meta = document.createElement("div");
       meta.className = "fuel-network-meta";
       meta.textContent = shortDate(row.date);
@@ -17154,8 +17225,8 @@ html body #weatherCard .dh-weather-feels {
       const average = en ? "Network averages" : ru ? "Средние цены сетей" : "Середні ціни мереж";
       const parts = [priceDataStale ? en ? "Cached" : ru ? "Кеш" : "Кеш" : average];
       if (date) parts.push(shortDate(date));
-      if (shown.length < rows.length) parts.push(shown.length + (en ? " of " : ru ? " из " : " з ") + rows.length);
-      if (outdatedRowsHidden) parts.push(en ? "old prices hidden" : ru ? "старые скрыты" : "старі приховано");
+      if (shown.length < rows.length) parts.push((en ? "Showing " : ru ? "Показано " : "Показано ") + shown.length + (en ? " of " : ru ? " из " : " з ") + rows.length);
+      if (outdatedRowsHidden) parts.push(en ? "Outdated prices excluded" : ru ? "Неактуальные цены исключены" : "Неактуальні ціни виключено");
       updated.textContent = parts.join(" · ");
       updated.title = average + " · " + (en ? "AZS24 network prices; Palne UA individual stations" : "АЗС24 · Пальне UA") + (date ? " · " + date : "") + (priceDataStale ? en ? " · Cached data may be outdated" : ru ? " · Кеш может быть устаревшим" : " · Кеш може бути застарілим" : "");
     }
@@ -17174,9 +17245,9 @@ html body #weatherCard .dh-weather-feels {
     $("gsFuelStationSearch").placeholder = en ? "Search by name or address" : ru ? "Поиск по названию или адресу" : "Пошук за назвою або адресою";
     $("gsFuelStationSearch").setAttribute("aria-label", en ? "Search fuel stations by name or address" : ru ? "Поиск АЗС по названию или адресу" : "Пошук АЗС за назвою або адресою");
     $("gsFuelNote").textContent = en ? "Palne UA / OpenStreetMap. Station price only when confirmed and recent; averages are estimates, not pump prices." : ru ? "Пальне UA / OpenStreetMap. Цена АЗС только при свежем подтверждении; средние цены ориентировочные." : "Пальне UA / OpenStreetMap. Ціна АЗС лише за свіжого підтвердження; середні ціни орієнтовні.";
-    $("gsFuelType").options[2].text = en ? "Diesel" : "Дизель";
-    $("gsFuelType").options[3].text = en ? "Diesel+" : "Дизель+";
-    $("gsFuelType").options[4].text = en ? "Autogas" : "Автогаз";
+    $("gsFuelType").options[0].text = en ? "A-95" : "А-95";
+    $("gsFuelType").options[1].text = en ? "Diesel" : "Дизель";
+    $("gsFuelType").options[2].text = en ? "LPG" : "Газ";
     $("fuelTitle").textContent = en ? "FUEL PRICES" : ru ? "ЦЕНЫ НА ТОПЛИВО" : "ЦІНИ НА ПАЛЬНЕ";
     renderNetworkOptions();
     renderPrices();
@@ -17605,12 +17676,19 @@ html body #weatherCard .dh-weather-feels {
   }
   settings = readSettings();
   if (!settings.fuelType) settings.fuelType = "a95";
+  // Retire premium grades from saved settings and their backup without
+  // altering unrelated preferences or substituting their historic prices.
+  const retiredFuelRecord = key => {
+    const record = readSettingsRecord(key);
+    return record && (record.fuelType === "a95plus" || record.fuelType === "dpplus");
+  };
+  if (retiredFuelRecord(SETTINGS_KEY) || retiredFuelRecord(SETTINGS_KEY + "Backup")) writeSettings();
   const fuelTypeSelect = $("gsFuelType");
   if (fuelTypeSelect) {
     fuelTypeSelect.value = currentFuel();
     fuelTypeSelect.addEventListener("change", e => {
       const previous = currentFuel();
-      settings.fuelType = e.target.value;
+      settings.fuelType = normalizeFuel(e.target.value) || previous;
       if (!writeSettings()) {
         settings.fuelType = previous;
         e.target.value = previous;
@@ -28260,6 +28338,8 @@ html[data-dashboard-layout] body .dashboard>#fuelCard .dh-fuel-logo.dh-fuel-badg
 @media(orientation:landscape) and (min-width:1250px) and (min-height:700px){
  html:not(.tv-mode)[data-dashboard-layout="horizon"] body .dashboard>#fuelCard #fuelNetworkList.has-network-prices:not(.fuel-network-muted) .fuel-network-card{
   display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:auto auto auto!important;grid-gap:0!important;align-content:center!important;align-items:center!important;padding:10px 8px!important;justify-content:initial!important;}
+ html:not(.tv-mode)[data-dashboard-layout="horizon"] body .dashboard>#fuelCard #fuelNetworkList.has-network-prices:not(.fuel-network-muted) .fuel-network-card[data-grade-count="1"]{grid-template-columns:minmax(0,1fr)!important;}
+ html:not(.tv-mode)[data-dashboard-layout="horizon"] body .dashboard>#fuelCard #fuelNetworkList.has-network-prices:not(.fuel-network-muted) .fuel-network-card[data-grade-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
  html:not(.tv-mode)[data-dashboard-layout="horizon"] body .dashboard>#fuelCard #fuelNetworkList.has-network-prices:not(.fuel-network-muted) .fuel-network-row{display:contents!important;}
  html:not(.tv-mode)[data-dashboard-layout="horizon"] body .dashboard>#fuelCard #fuelNetworkList.has-network-prices:not(.fuel-network-muted) .fuel-network-name{
   grid-column:1/-1!important;grid-row:1!important;margin-bottom:8px!important;width:100%!important;border-bottom:1px solid var(--horizon-panel-line,var(--card-border));padding:0 0 8px!important;align-items:center!important;}
@@ -28317,6 +28397,16 @@ html[data-dashboard-layout="horizon"] body .dashboard>#fuelCard #fuelNetworkList
     "chernivtsi": ["Чернівецька область", "Черновицкая область", "Chernivtsi region"],
     "chernihiv": ["Чернігівська область", "Черниговская область", "Chernihiv region"]
   };
+  /* Official address checks are direct, user-initiated links, never scraping or address submission by this app. */
+  var DTEK_PAGES = {
+    "kyiv": "https://www.dtek-kem.com.ua/ua/shutdowns",
+    "kyiv-region": "https://www.dtek-krem.com.ua/ua/shutdowns",
+    "dnipro": "https://www.dtek-dnem.com.ua/ua/shutdowns",
+    "odesa": "https://www.dtek-oem.com.ua/ua/shutdowns"
+  };
+  function dtekPage(region) {
+    return Object.prototype.hasOwnProperty.call(DTEK_PAGES, region) ? DTEK_PAGES[region] : "";
+  }
   var HEALTH = "https://raw.githubusercontent.com/uapowerguardkit/outage-data-ua/main/STATUS.md";
   var STORAGE = "dailyhubPowerConfigV1",
     cfg = {
@@ -28363,28 +28453,29 @@ html[data-dashboard-layout="horizon"] body .dashboard>#fuelCard #fuelNetworkList
     }
   }
   function parts(date) {
-    try {
-      var f = new Intl.DateTimeFormat("en-GB", {
-        timeZone: "Europe/Kyiv",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-        hourCycle: "h23",
-        hour12: false
-      });
-      if (!f.formatToParts) return null;
-      var p = {};
-      f.formatToParts(date).forEach(function (x) {
-        if (x.type !== "literal") p[x.type] = Number(x.value);
-      });
-      if (p.hour === 24) p.hour = 0;
-      if (!p.year || !p.month || !p.day || !isFinite(p.hour) || !isFinite(p.minute)) return null;
-      return p;
-    } catch (e) {
-      return null;
+    var zones = ["Europe/Kyiv", "Europe/Kiev"];
+    for (var i = 0; i < zones.length; i++) {
+      try {
+        var f = new Intl.DateTimeFormat("en-GB", {
+          timeZone: zones[i],
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          hourCycle: "h23",
+          hour12: false
+        });
+        if (!f.formatToParts) continue;
+        var p = {};
+        f.formatToParts(date).forEach(function (x) {
+          if (x.type !== "literal") p[x.type] = Number(x.value);
+        });
+        if (p.hour === 24) p.hour = 0;
+        if (p.year && p.month && p.day && isFinite(p.hour) && isFinite(p.minute)) return p;
+      } catch (e) {}
     }
+    return null;
   }
   function pad(n) {
     return (n < 10 ? "0" : "") + n;
@@ -28523,8 +28614,8 @@ html[data-dashboard-layout="horizon"] body .dashboard>#fuelCard #fuelNetworkList
     $("dhPowerEnabledLabel").textContent = tr("Віджет біля годинника", "Виджет возле часов", "Clock widget");
     $("dhPowerEnabled").options[0].textContent = tr("Увімкнено", "Включено", "On");
     $("dhPowerEnabled").options[1].textContent = tr("Вимкнено", "Выключено", "Off");
-    $("dhPowerAddressLabel").textContent = tr("Адреса (необов’язково)", "Адрес (необязательно)", "Address (optional)");
-    $("dhPowerAddress").placeholder = tr("Вулиця, будинок", "Улица, дом", "Street, building");
+    $("dhPowerAddressLabel").textContent = tr("Адреса · локальна примітка (не пошук)", "Адрес · локальная заметка (не поиск)", "Address · local note (not search)");
+    $("dhPowerAddress").placeholder = tr("Вулиця, будинок (для себе)", "Улица, дом (для себя)", "Street, building (for your reference)");
     $("dhPowerRegionLabel").textContent = tr("Місто / область", "Город / область", "City / region");
     var rs = $("dhPowerRegion");
     rs.innerHTML = "";
@@ -28536,14 +28627,39 @@ html[data-dashboard-layout="horizon"] body .dashboard>#fuelCard #fuelNetworkList
       rs.appendChild(o);
     });
     rs.value = cfg.region;
-    $("dhPowerGroupLabel").textContent = tr("Черга", "Группа", "Group");
+    $("dhPowerGroupLabel").textContent = tr("Ручна черга", "Ручная группа", "Manual group");
     $("dhPowerRefresh").textContent = tr("Оновити графік", "Обновить график", "Refresh schedule");
-    $("dhPowerOfficial").textContent = tr("Перевірити адресу в YASNO", "Проверить адрес в YASNO", "Check address at YASNO");
-    $("dhPowerOfficial").hidden = cfg.region !== "kyiv" && cfg.region !== "dnipro";
-    $("dhPowerOfficial").href = cfg.region === "kyiv" ? "https://static.yasno.ua/kyiv/outages/" : "https://static.yasno.ua/";
-    $("dhPowerDtek").hidden = cfg.region !== "kyiv" && cfg.region !== "kyiv-region";
-    $("dhPowerDtek").href = cfg.region === "kyiv" ? "https://www.dtek-kem.com.ua/ua/shutdowns" : "https://www.dtek-krem.com.ua/ua/shutdowns";
-    $("dhPowerPrivacy").textContent = tr("Графік не підтверджує фактичне живлення. Адреса й черга зберігаються тут, адреса не передається. Після зміни адреси перевірте чергу в оператора мережі.", "График не подтверждает фактическое электроснабжение. Адрес и группа хранятся здесь, адрес не передаётся. После смены адреса проверьте группу у оператора сети.", "A schedule never proves actual power. Address and group stay here; no address is sent. Recheck the group with your network operator after changing address.");
+    var official = dtekPage(cfg.region);
+    $("dhPowerOfficialCard").hidden = !official;
+    $("dhPowerManualGroupRow").hidden = !!official;
+    $("dhPowerMirrorLink").hidden = !!official;
+    $("dhPowerRefresh").hidden = !!official;
+    $("dhPowerDtek").textContent = tr("Перевірити графік за адресою в ДТЕК", "Проверить график по адресу в ДТЭК", "Check schedule by address at DTEK");
+    if (official) $("dhPowerDtek").href = official;
+    $("dhPowerOfficialHelp").textContent = tr("Автоматичні адресні дані ДТЕК недоступні. Відкрийте офіційний сайт і введіть адресу українською. Під час екстрених відключень графіки можуть не діяти; перевіряйте повідомлення ДТЕК.", "Автоматические адресные данные ДТЭК недоступны. Откройте официальный сайт и введите адрес по-украински. При экстренных отключениях графики могут не действовать; проверяйте сообщения ДТЭК.", "Automatic DTEK address data is unavailable. Open the official site and enter your address in Ukrainian. During emergency outages schedules may be invalid; check DTEK notices.");
+    $("dhPowerPrivacy").textContent = official ? tr("Збережена адреса — лише локальна примітка, не підтвердження черги. Застосунок не передає адресу та не визначає наявність живлення за графіком.", "Сохранённый адрес — только локальная заметка, не подтверждение группы. Приложение не передаёт адрес и не определяет наличие питания по графику.", "The saved address is only a local note, not a confirmed group. The app does not send the address or infer actual power from a schedule.") : tr("Ручна черга з неофіційного дзеркала — довідка, не графік за адресою і не підтвердження фактичного живлення. Адреса зберігається лише тут. Перевірте чергу в оператора.", "Ручная группа из неофициального зеркала — справка, не график по адресу и не подтверждение фактического питания. Адрес хранится только здесь. Проверьте группу у оператора.", "Manual group from an unofficial mirror is reference only, not an address schedule or actual power confirmation. Address stays here; verify your group with the operator.");
+  }
+  function renderDtek(chip) {
+    var title = tr("Світло · ДТЕК", "Свет · ДТЭК", "Power · DTEK"),
+      caption = cfg.enabled ? tr("Адресу перевірте в ДТЕК", "Адрес проверьте в ДТЭК", "Check address at DTEK") : tr("Віджет вимкнено", "Виджет выключен", "Widget off");
+    $("dhPowerMainLabel").textContent = title;
+    $("dhPowerBadge").textContent = "—";
+    $("dhPowerCaption").textContent = caption;
+    chip.setAttribute("aria-label", title + " · " + caption);
+    chip.setAttribute("data-power-state", "unknown");
+    chip.setAttribute("data-power-source", "official-link");
+    $("dhPowerTrackWrap").hidden = true;
+    $("dhPowerTimeline").textContent = "";
+    $("dhPowerDetails").textContent = tr("Графік за адресою — тільки на офіційному сайті ДТЕК.", "График по адресу — только на официальном сайте ДТЭК.", "Address schedule — only on the official DTEK website.");
+    $("dhPowerToday").textContent = "";
+    $("dhPowerTomorrow").textContent = "";
+    $("dhPowerToday").hidden = true;
+    $("dhPowerTomorrow").hidden = true;
+    $("dhPowerNotice").hidden = true;
+    $("dhPowerNotice").textContent = "";
+    $("dhPowerSource").textContent = tr("Джерело: офіційний сайт ДТЕК · автоматичної перевірки немає", "Источник: официальный сайт ДТЭК · автоматической проверки нет", "Source: official DTEK website · no automatic verification");
+    $("dhPowerSavedGroup").hidden = !cfg.group;
+    $("dhPowerSavedGroup").textContent = cfg.group ? tr("Раніше збережена ручна черга (не перевірена): ", "Ранее сохранённая ручная группа (не проверена): ", "Previously saved manual group (not verified): ") + cfg.group.slice(3) : "";
   }
   function render() {
     var chip = $("dhPowerChip"),
@@ -28575,6 +28691,13 @@ html[data-dashboard-layout="horizon"] body .dashboard>#fuelCard #fuelNetworkList
     $("dhPowerEnabled").value = cfg.enabled ? "on" : "off";
     chip.hidden = !cfg.enabled;
     root.classList.toggle("dh-power-enabled", cfg.enabled);
+    if (dtekPage(cfg.region)) {
+      renderDtek(chip);
+      return;
+    }
+    chip.removeAttribute("data-power-source");
+    $("dhPowerToday").hidden = false;
+    $("dhPowerTomorrow").hidden = false;
     var fresh = !failed && validFresh(data, health, p),
       em = emergency(data),
       slots = halfHours(data, iso, current),
@@ -28628,7 +28751,7 @@ html[data-dashboard-layout="horizon"] body .dashboard>#fuelCard #fuelNetworkList
     $("dhPowerNotice").textContent = typeof notice === "string" ? notice.slice(0, 600) : "";
     var when = data && data.fact && data.fact.update;
     var hb = health && pad(health.hour) + ":" + pad(health.minute);
-    $("dhPowerSource").textContent = tr("Дані: відкрите дзеркало графіків", "Данные: открытое зеркало графиков", "Source: public schedule mirror") + " · " + tr(REGIONS[cfg.region][0], REGIONS[cfg.region][1], REGIONS[cfg.region][2]) + (typeof when === "string" ? " · " + when : "") + (hb ? " · " + tr("перевірка джерела", "проверка источника", "source check") + " " + hb : "");
+    $("dhPowerSource").textContent = tr("Довідка: неофіційне дзеркало · ручна черга", "Справка: неофициальное зеркало · ручная группа", "Reference: unofficial mirror · manual group") + " · " + tr(REGIONS[cfg.region][0], REGIONS[cfg.region][1], REGIONS[cfg.region][2]) + (typeof when === "string" ? " · " + when : "") + (hb ? " · " + tr("перевірка джерела", "проверка источника", "source check") + " " + hb : "");
   }
   function fetchOne(url, kind) {
     var controller = typeof AbortController === "function" ? new AbortController() : null,
@@ -28654,6 +28777,8 @@ html[data-dashboard-layout="horizon"] body .dashboard>#fuelCard #fuelNetworkList
     });
   }
   function refresh(force) {
+    /* DTEK regions are official-only: do not fetch third-party schedules or guess an address/timer. */
+    if (dtekPage(cfg.region)) return;
     if (!cfg.enabled || document.hidden || busy || !force && root.classList.contains("clock-only-mode")) return;
     if (Date.now() - checked < (force ? 30000 : 5 * 60000)) return;
     checked = Date.now();
@@ -28729,6 +28854,10 @@ html[data-dashboard-layout="horizon"] body .dashboard>#fuelCard #fuelNetworkList
       }
     });
     $("dhPowerGroup").addEventListener("change", function () {
+      if (dtekPage(cfg.region)) {
+        render();
+        return;
+      }
       save({
         enabled: cfg.enabled,
         group: this.value,
@@ -28750,7 +28879,7 @@ html[data-dashboard-layout="horizon"] body .dashboard>#fuelCard #fuelNetworkList
         $("dhPowerSettings").scrollIntoView({
           block: "nearest"
         });
-        $("dhPowerEnabled").focus();
+        (dtekPage(cfg.region) ? $("dhPowerDtek") : $("dhPowerEnabled")).focus();
       }, 50);
       refresh(false);
     });
@@ -28810,16 +28939,8 @@ html[data-dashboard-layout="horizon"] body .dashboard>#fuelCard #fuelNetworkList
 #financeCard .currency-badge[data-cc="GBP"]{background:linear-gradient(140deg,#9962c5,#593b8a)!important}
 #financeCard .currency-badge[data-cc="UAH"]{background:linear-gradient(145deg,#387dc8 50%,#c19231 50%)!important}
 #financeCard .dh-currency-hidden{display:none!important}
-#financeCard .dh-conversion{display:flex;align-items:center;justify-content:space-between;flex:0 0 auto;width:100%;min-width:0;box-sizing:border-box;border-radius:9px;padding:3px 7px;background:var(--chip-bg,rgba(124,146,170,.10));color:var(--text-main,inherit);line-height:1.2;font-size:11px;font-weight:600;letter-spacing:0}
-#financeCard .dh-conversion-value{font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:4px;min-width:0}
-#financeCard .dh-conversion-source{color:var(--text-muted,inherit);font-size:.8em;flex:0 0 auto;white-space:nowrap}
-#financeCard .dh-conversion [hidden]{display:none!important}
-#financeCard .dh-conversion a{color:inherit;text-decoration:underline;font-size:.8em}
-#financeCard .dh-conversion[data-stale="true"] .dh-conversion-source{color:#d49b3e}
 #gsCurrencySection .setting-row select,#gsCurrencySection .setting-row input[type=text]{min-width:0;max-width:58%}
-#gsCurrencySection #gsCurrencyAmount{font:inherit;text-align:right;padding:8px;border:1px solid var(--horizon-line,rgba(140,150,170,.35));border-radius:8px;background:var(--chip-bg,transparent);color:inherit}
-html.tv-mode #financeCard .dh-conversion{font-size:max(18px, min(1vw, 32px));font-size:clamp(18px,1vw,32px);padding:8px 14px}
-@media(max-height:520px) and (orientation:landscape){html:not(.tv-mode) #financeCard .dh-conversion{font-size:8px;padding:1px 3px;line-height:1.1}}
+#gsCurrencySection .setting-row input[type=text]{font:inherit;text-align:right;padding:8px;border:1px solid var(--horizon-line,rgba(140,150,170,.35));border-radius:8px;background:var(--chip-bg,transparent);color:inherit}
 #financeCard .rates-grid{min-height:0}
 </style>
 <script id="dailyhub-currency-converter">(function () {
@@ -28833,12 +28954,16 @@ html.tv-mode #financeCard .dh-conversion{font-size:max(18px, min(1vw, 32px));fon
       cache: 'meteoNbuRatesCache'
     },
     defaultPrefs = {
-      first: 'USD',
-      second: 'EUR',
-      from: 'USD',
-      to: 'UAH',
-      amount: '1'
-    };
+      firstFrom: 'USD',
+      firstTo: 'UAH',
+      firstAmount: '1',
+      secondFrom: 'EUR',
+      secondTo: 'UAH',
+      secondAmount: '1'
+    },
+    fields = ['firstFrom', 'firstTo', 'secondFrom', 'secondTo'],
+    amountFields = ['firstAmount', 'secondAmount'],
+    controls = ['firstFrom', 'firstTo', 'firstAmount', 'secondFrom', 'secondTo', 'secondAmount'];
   function read(key) {
     try {
       return JSON.parse(localStorage.getItem(key) || 'null');
@@ -28888,18 +29013,26 @@ html.tv-mode #financeCard .dh-conversion{font-size:max(18px, min(1vw, 32px));fon
   function clean(code, fallback) {
     return /^[A-Z]{3}$/.test(code || '') && code !== 'RUB' && code !== 'BYN' ? code : fallback;
   }
-  function readPrefs() {
-    var data = read(keys.settings) || {},
-      p = {};
-    Object.keys(defaultPrefs).forEach(function (k) {
-      p[k] = k === 'amount' && typeof data[k] === 'string' ? data[k].slice(0, 16) : k === 'amount' ? defaultPrefs[k] : clean(data[k], defaultPrefs[k]);
-    });
-    if (p.first === p.second) p.second = p.first === 'EUR' ? 'USD' : 'EUR';
-    return p;
-  }
   function amountValue(s) {
     s = String(s).trim().replace(',', '.');
     return /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(s) && isFinite(Number(s)) && Number(s) <= 1000000000 ? Number(s) : null;
+  }
+  // Keep old displayed sources. Migrate an old converter amount only to the
+  // same currency pair; never apply it to a different pair. RUB/BYN excluded.
+  function readPrefs() {
+    var data = read(keys.settings) || {},
+      p = {};
+    fields.forEach(function (k) {
+      var old = k === 'firstFrom' ? data.first : k === 'secondFrom' ? data.second : null;
+      p[k] = clean(data[k] || old, defaultPrefs[k]);
+    });
+    amountFields.forEach(function (k) {
+      var prefix = k === 'firstAmount' ? 'first' : 'second',
+        oldMatches = data.from === p[prefix + 'From'] && data.to === p[prefix + 'To'],
+        raw = typeof data[k] === 'string' ? data[k] : oldMatches ? data.amount : '1';
+      p[k] = amountValue(raw) !== null ? String(raw).slice(0, 16) : '1';
+    });
+    return p;
   }
   function validate(raw) {
     var today = kyivKey(),
@@ -28998,15 +29131,16 @@ html.tv-mode #financeCard .dh-conversion{font-size:max(18px, min(1vw, 32px));fon
     el = {},
     started = false,
     prevOpts = '',
-    prevResult = '',
     scheduleId = 0;
-  function quote(code) {
-    if (db && db.rows[code]) return {
-      rate: db.rows[code].rate,
-      date: db.rows[code].date,
+  function pairQuote(from, to) {
+    if (!db || !db.rows[from] || !db.rows[to]) return null;
+    var rate = db.rows[from].rate / db.rows[to].rate;
+    if (!(rate > 0 && isFinite(rate))) return null;
+    return {
+      rate: rate,
+      date: db.date,
       stale: db.stale
     };
-    return null;
   }
   function put(el, value) {
     if (el && el.textContent !== value) el.textContent = value;
@@ -29021,7 +29155,13 @@ html.tv-mode #financeCard .dh-conversion{font-size:max(18px, min(1vw, 32px));fon
     if (cls) node.className = cls;
     return node;
   }
-  function customTile(code) {
+  function unit(code) {
+    return code === 'UAH' ? tr('грн', 'грн', 'UAH') : code;
+  }
+  function compactNum(value) {
+    return value > 0 && (value < 0.000001 || value >= 100000000) ? value.toExponential(5) : num(value, 6);
+  }
+  function customTile(from, to, amount) {
     var div = make('div', 'dh-custom-rate'),
       cap = make('div', 'rate-caption'),
       b = make('span', 'currency-badge'),
@@ -29029,19 +29169,28 @@ html.tv-mode #financeCard .dh-conversion{font-size:max(18px, min(1vw, 32px));fon
       value = make('div', 'rate-main'),
       note = make('div', 'sub-line');
     cap.appendChild(b);
-    cap.appendChild(document.createTextNode(' ' + code + ' / UAH'));
-    badge(b, code);
+    cap.appendChild(document.createTextNode(' ' + (amount !== null && amount !== 1 ? compactNum(amount) + ' ' : '') + from + ' / ' + to));
+    badge(b, from);
     row.appendChild(value);
     div.appendChild(cap);
     div.appendChild(row);
     div.appendChild(note);
-    var r = quote(code);
-    put(value, r ? num(r.rate, 5) + ' ' + tr('грн', 'грн', 'UAH') : '—');
-    put(note, r ? (r.stale ? tr('Кеш / ', 'Кэш / ', 'Saved / ') : '') + tr('НБУ · ', 'НБУ · ', 'NBU · ') + r.date : tr('Курс відсутній', 'Курс отсутствует', 'Rate unavailable'));
+    var r = pairQuote(from, to),
+      total = r && amount !== null ? r.rate * amount : null,
+      valid = total !== null && isFinite(total);
+    put(value, valid ? compactNum(total) + ' ' + unit(to) : '—');
+    put(note, amount === null ? tr('Некоректна сума', 'Неверная сумма', 'Invalid amount') : valid ? (r.stale ? tr('Кеш / ', 'Кэш / ', 'Saved / ') : '') + tr('НБУ · ', 'НБУ · ', 'NBU · ') + r.date : tr('Курс відсутній', 'Курс отсутствует', 'Rate unavailable'));
+    note.dataset.stale = String(!!(r && r.stale));
+    div.title = valid ? num(amount, 6) + ' ' + from + ' = ' + num(total, 6) + ' ' + unit(to) + ' · ' + note.textContent : from + ' / ' + to + ' · ' + note.textContent;
+    // Native USD/UAH and EUR/UAH cards retain their real historical NBU
+    // trend. Cross rates carry no trend unless a historical cross is known.
     return div;
   }
   function renderCards() {
-    var sig = JSON.stringify([lang(), prefs.first, prefs.second, db && db.key, db && db.stale, quote(prefs.first), quote(prefs.second)]);
+    var pairs = [[prefs.firstFrom, prefs.firstTo, amountValue(prefs.firstAmount)], [prefs.secondFrom, prefs.secondTo, amountValue(prefs.secondAmount)]];
+    var sig = JSON.stringify([lang(), pairs, db && db.key, db && db.stale, pairs.map(function (p) {
+      return pairQuote(p[0], p[1]);
+    })]);
     if (el.tileSig === sig) return;
     el.tileSig = sig;
     Array.prototype.slice.call(el.grid.querySelectorAll('.dh-custom-rate')).forEach(function (x) {
@@ -29051,25 +29200,40 @@ html.tv-mode #financeCard .dh-conversion{font-size:max(18px, min(1vw, 32px));fon
       var node = el.native[code];
       node.classList.add('dh-currency-hidden');
       node.style.setProperty('display', 'none', 'important');
+      node.removeAttribute('data-rate-slot');
       badge(node.querySelector('.currency-badge'), code);
     });
-    [prefs.first, prefs.second].forEach(function (code, i) {
-      var tile = el.native[code] || customTile(code);
+    var used = {};
+    pairs.forEach(function (pair, i) {
+      var from = pair[0],
+        to = pair[1],
+        amount = pair[2],
+        native = amount === 1 && to === 'UAH' && el.native[from] && !used[from],
+        tile = native ? el.native[from] : customTile(from, to, amount);
+      if (native) used[from] = true;
       tile.classList.remove('dh-currency-hidden');
       tile.style.removeProperty('display');
       tile.style.order = i;
-      if (!el.native[code]) el.grid.appendChild(tile);
+      tile.dataset.rateSlot = String(i + 1);
+      tile.dataset.rateFrom = from;
+      tile.dataset.rateTo = to;
+      tile.dataset.rateAmount = amount === null ? '' : String(amount);
+      if (!native) el.grid.appendChild(tile);
     });
   }
   function renderOptions() {
     var rows = db ? Object.keys(db.rows) : ['USD', 'EUR', 'UAH'];
-    var all = rows.concat(['ILS', prefs.first, prefs.second, prefs.from, prefs.to]).filter(function (x, i, a) {
+    var all = rows.concat(['ILS'], fields.map(function (k) {
+      return prefs[k];
+    })).filter(function (x, i, a) {
       return a.indexOf(x) === i;
     }).sort();
-    var sig = lang() + '|' + all.join(',') + '|' + rows.sort().join(',') + '|' + [prefs.first, prefs.second, prefs.from, prefs.to].join(',');
+    var sig = lang() + '|' + all.join(',') + '|' + rows.sort().join(',') + '|' + fields.map(function (k) {
+      return prefs[k];
+    }).join(',');
     if (sig === prevOpts) return;
     prevOpts = sig;
-    ['first', 'second', 'from', 'to'].forEach(function (key) {
+    fields.forEach(function (key) {
       var select = el[key];
       select.textContent = '';
       all.forEach(function (c) {
@@ -29078,7 +29242,6 @@ html.tv-mode #financeCard .dh-conversion{font-size:max(18px, min(1vw, 32px));fon
         var available = rows.indexOf(c) >= 0,
           unavailable = available ? '' : ' · ' + tr('немає курсу', 'нет курса', 'no rate');
         opt.textContent = c + ' · ' + currencyName(c, db) + unavailable;
-        opt.disabled = false;
         select.appendChild(opt);
       });
       select.value = prefs[key];
@@ -29088,33 +29251,14 @@ html.tv-mode #financeCard .dh-conversion{font-size:max(18px, min(1vw, 32px));fon
     db = validate(read(keys.cache));
     renderCards();
     renderOptions();
-    put(el.title, tr('Валюти та конвертер', 'Валюты и конвертер', 'Currencies & converter'));
-    put(el.labels.first, tr('Перший курс', 'Первый курс', 'First rate'));
-    put(el.labels.second, tr('Другий курс', 'Второй курс', 'Second rate'));
-    put(el.labels.from, tr('З валюти', 'Из валюты', 'From currency'));
-    put(el.labels.to, tr('У валюту', 'В валюту', 'To currency'));
-    put(el.labels.amount, tr('Сума', 'Сумма', 'Amount'));
-    put(el.help, tr('Результат на головному екрані. Офіційні курси НБУ, не курс банку. Для відсутніх валют результат не розраховується.', 'Результат на главном экране. Официальные курсы НБУ, не курс банка. Для отсутствующих валют результат не рассчитывается.', 'Result on the home screen. Official NBU rates, not a bank quote. Missing rates are not calculated.'));
-    var a = amountValue(prefs.amount),
-      f = db && db.rows[prefs.from],
-      t = db && db.rows[prefs.to],
-      result = '',
-      source = '',
-      stale = !!(db && db.stale),
-      val = null;
-    if (a !== null && f && t) val = a * f.rate / t.rate;
-    if (val !== null && isFinite(val)) {
-      result = num(a, 6) + ' ' + prefs.from + ' → ' + (val > 0 && val < 0.000001 ? val.toExponential(3) : num(val, 6)) + ' ' + prefs.to;
-      source = tr('НБУ ', 'НБУ ', 'NBU ') + db.date + (stale ? ' · ' + tr('кеш', 'кэш', 'saved') : '');
-    } else {
-      result = prefs.from + ' → ' + prefs.to + ' · ' + (a === null ? tr('Некоректна сума', 'Неверная сумма', 'Invalid amount') : tr('Немає курсу', 'Нет курса', 'No rate'));
-      source = tr('НБУ', 'НБУ', 'NBU');
-    }
-    put(el.value, result);
-    put(el.source, source);
-    el.result.dataset.stale = String(stale);
-    el.result.title = result + ' · ' + source + (stale ? ' · ' + tr('Збережені / неактуальні дані', 'Сохранённые / неактуальные данные', 'Saved / stale rates') : '');
-    el.result.setAttribute('aria-label', el.result.title);
+    put(el.title, tr('Пари валют НБУ', 'Валютные пары НБУ', 'NBU currency pairs'));
+    put(el.labels.firstFrom, tr('Картка 1 · з', 'Карточка 1 · из', 'Card 1 · from'));
+    put(el.labels.firstTo, tr('Картка 1 · у', 'Карточка 1 · в', 'Card 1 · to'));
+    put(el.labels.firstAmount, tr('Картка 1 · сума', 'Карточка 1 · сумма', 'Card 1 · amount'));
+    put(el.labels.secondFrom, tr('Картка 2 · з', 'Карточка 2 · из', 'Card 2 · from'));
+    put(el.labels.secondTo, tr('Картка 2 · у', 'Карточка 2 · в', 'Card 2 · to'));
+    put(el.labels.secondAmount, tr('Картка 2 · сума', 'Карточка 2 · сумма', 'Card 2 · amount'));
+    put(el.help, tr('Кожна картка показує задану суму першої валюти в другій. Тренд показано лише для курсу за одну одиницю. Офіційні курси НБУ, не курс банку. Без актуального курсу розрахунок не виконується.', 'Каждая карточка показывает заданную сумму первой валюты во второй. Тренд показан только для курса за одну единицу. Официальные курсы НБУ, не курс банка. Без актуального курса расчёт не выполняется.', 'Each card shows the chosen amount of the first currency in the second. Trend is shown only for a one-unit rate. Official NBU rates, not a bank quote. Missing rates are not calculated.'));
   }
   function queue() {
     clearTimeout(scheduleId);
@@ -29131,39 +29275,32 @@ html.tv-mode #financeCard .dh-conversion{font-size:max(18px, min(1vw, 32px));fon
       USD: $('usdRate').parentNode.parentNode,
       EUR: $('eurRate').parentNode.parentNode
     };
-    el.result = make('div', 'dh-conversion');
-    el.result.id = 'dhCurrencyResult';
-    el.value = make('span', 'dh-conversion-value');
-    el.source = make('span', 'dh-conversion-source');
-    el.result.appendChild(el.value);
-    el.result.appendChild(el.source);
-    el.result.setAttribute('aria-live', 'polite');
-    card.appendChild(el.result);
+    var old = read(keys.settings);
+    if (old && (!old.firstFrom || !old.secondFrom || !old.firstTo || !old.secondTo || typeof old.firstAmount !== 'string' || typeof old.secondAmount !== 'string')) save();
     var section = make('div', 'settings-section-card');
     section.id = 'gsCurrencySection';
     el.title = make('h3');
     section.appendChild(el.title);
     el.labels = {};
-    ['first', 'second', 'from', 'to', 'amount'].forEach(function (key) {
-      var label = make('label', 'setting-row'),
+    controls.forEach(function (key) {
+      var isAmount = amountFields.indexOf(key) >= 0,
+        label = make('label', 'setting-row'),
         title = make('span'),
-        input = make(key === 'amount' ? 'input' : 'select');
+        input = make(isAmount ? 'input' : 'select');
       input.id = 'gsCurrency' + key.charAt(0).toUpperCase() + key.slice(1);
-      if (key === 'amount') {
+      if (isAmount) {
         input.type = 'text';
         input.inputMode = 'decimal';
         input.maxLength = 16;
-        input.value = prefs.amount;
+        input.value = prefs[key];
       }
       label.appendChild(title);
       label.appendChild(input);
       section.appendChild(label);
       el.labels[key] = title;
       el[key] = input;
-      input.addEventListener(key === 'amount' ? 'input' : 'change', function () {
-        prefs[key] = key === 'amount' ? input.value : clean(input.value, defaultPrefs[key]);
-        if (key === 'first' && prefs.first === prefs.second) prefs.second = prefs.first === 'EUR' ? 'USD' : 'EUR';
-        if (key === 'second' && prefs.first === prefs.second) prefs.first = prefs.second === 'USD' ? 'EUR' : 'USD';
+      input.addEventListener(isAmount ? 'input' : 'change', function () {
+        prefs[key] = isAmount ? input.value.slice(0, 16) : clean(input.value, defaultPrefs[key]);
         save();
         queue();
       });
@@ -29190,7 +29327,9 @@ html.tv-mode #financeCard .dh-conversion{font-size:max(18px, min(1vw, 32px));fon
     window.addEventListener('storage', function (e) {
       if (!e.key || e.key === keys.settings) {
         prefs = readPrefs();
-        el.amount.value = prefs.amount;
+        amountFields.forEach(function (key) {
+          el[key].value = prefs[key];
+        });
       }
       queue();
     });
@@ -29212,9 +29351,7 @@ html[data-dashboard-layout="horizon"] body .dashboard>#financeCard .rates-grid>d
 html[data-dashboard-layout="horizon"] body .dashboard>#financeCard .rate-caption{display:flex;align-items:center;justify-content:center;grid-gap:7px;gap:7px;white-space:nowrap;}
 html.no-flex-gap html[data-dashboard-layout="horizon"] body .dashboard>#financeCard .rate-caption > * + *{margin-left:7px;}
 html[data-dashboard-layout="horizon"] body .dashboard>#financeCard .rate-caption .currency-badge{width:max(22px, min(2vw, 48px))!important;width:clamp(22px,2vw,48px)!important;height:max(22px, min(2vw, 48px))!important;height:clamp(22px,2vw,48px)!important;flex:0 0 auto;font-size:max(14px, min(1.2vw, 29px))!important;font-size:clamp(14px,1.2vw,29px)!important;display:inline-flex!important;align-items:center;justify-content:center;}
-html[data-dashboard-layout="horizon"] body .dashboard>#financeCard .dh-conversion{background:var(--horizon-panel-tile,var(--chip-bg))!important;border:1px solid var(--horizon-panel-line,var(--card-border));color:var(--hz-ink,var(--text-main));}
 @media(orientation:landscape) and (min-height:700px) and (min-width:1250px){
- html:not(.tv-mode)[data-dashboard-layout="horizon"] body .dashboard>#financeCard .dh-conversion{font-size:max(13px, min(1.2vw, 24px));font-size:clamp(13px,1.2vw,24px);padding:10px 12px;border-radius:12px;}
  html:not(.tv-mode)[data-dashboard-layout="horizon"] body .dashboard>#financeCard .section-label{font-size:max(15px, min(1.25vw, 26px))!important;font-size:clamp(15px,1.25vw,26px)!important;letter-spacing:.025em!important;}
 }
 @media(orientation:landscape) and (max-height:600px){
@@ -29233,8 +29370,19 @@ html[data-theme][data-dashboard-layout] body .dashboard>#financeCard .currency-b
 @media(orientation:landscape) and (min-width:900px) and (min-height:650px){
  html:not(.tv-mode)[data-dashboard-layout="horizon"] body .dashboard>#financeCard .rate-caption .currency-badge[data-cc]{width:32px!important;height:32px!important;font-size:21px!important;margin-right:7px!important;}
 }
-@media(orientation:landscape) and (max-height:520px){
- html:not(.tv-mode)[data-dashboard-layout="horizon"] body .dashboard>#financeCard .dh-conversion{font-size:10px!important;padding:2px 4px!important;}
+</style>
+<style id="dailyhub-portrait-currency-pair-spacing">
+@media(orientation:portrait) and (max-width:600px){
+ html[data-dashboard-layout="horizon"].device-mobile:not(.clock-only-mode) body .dashboard>#financeCard{height:auto!important;min-height:276px!important;grid-gap:9px!important;gap:9px!important;}
+ html[data-dashboard-layout="horizon"].device-mobile:not(.clock-only-mode) body .dashboard>#financeCard .rates-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:repeat(2,minmax(112px,auto))!important;flex:1 1 auto!important;height:auto!important;min-height:0!important;grid-gap:10px!important;gap:10px!important;grid-gap:10px!important;align-items:stretch!important;}
+ html[data-dashboard-layout="horizon"].device-mobile:not(.clock-only-mode) body .dashboard>#financeCard .rates-grid>div,
+ html[data-dashboard-layout="horizon"].device-mobile:not(.clock-only-mode) body .dashboard>#financeCard .rates-grid>div:last-child{box-sizing:border-box!important;width:100%!important;height:auto!important;min-height:112px!important;max-height:none!important;padding:12px 14px!important;grid-gap:7px!important;gap:7px!important;justify-content:center!important;align-items:center!important;}
+ html[data-dashboard-layout="horizon"].device-mobile:not(.clock-only-mode) body .dashboard>#financeCard .rate-caption{margin:0!important;justify-content:center!important;align-items:center!important;grid-gap:6px!important;gap:6px!important;white-space:normal!important;}
+ html[data-dashboard-layout="horizon"].device-mobile:not(.clock-only-mode) body .dashboard>#financeCard .rate-caption{font-size:13px!important;line-height:1.15!important;}
+ html[data-dashboard-layout="horizon"].device-mobile:not(.clock-only-mode) body .dashboard>#financeCard .rate-caption .currency-badge{width:26px!important;height:26px!important;flex:0 0 26px!important;font-size:16px!important;}
+ html[data-dashboard-layout="horizon"].device-mobile:not(.clock-only-mode) body .dashboard>#financeCard .rate-main{font-size:22px!important;line-height:1.1!important;}
+ html[data-dashboard-layout="horizon"].device-mobile:not(.clock-only-mode) body .dashboard>#financeCard .rate-value-row{margin:0!important;justify-content:center!important;align-items:baseline!important;grid-gap:4px!important;gap:4px!important;}
+ html[data-dashboard-layout="horizon"].device-mobile:not(.clock-only-mode) body .dashboard>#financeCard .sub-line{margin:0!important;text-align:center!important;line-height:1.2!important;font-size:11px!important;}
 }
 </style>
 <style id="dailyhub-tv-compact-currency-fit">
@@ -29248,7 +29396,6 @@ html[data-theme][data-dashboard-layout] body .dashboard>#financeCard .currency-b
  html[data-dashboard-layout="horizon"].tv-mode:not(.clock-only-mode) body .dashboard>#financeCard .rate-caption{margin:0!important;line-height:1.1!important;grid-gap:4px!important;gap:4px!important;}
  html[data-dashboard-layout="horizon"].tv-mode:not(.clock-only-mode) body .dashboard>#financeCard .rate-caption .currency-badge{width:20px!important;height:20px!important;flex:0 0 20px!important;font-size:12px!important;}
  html[data-dashboard-layout="horizon"].tv-mode:not(.clock-only-mode) body .dashboard>#financeCard .rate-main{font-size:max(20px, min(2.2vw, 30px))!important;font-size:clamp(20px,2.2vw,30px)!important;line-height:1.05!important;}
- html[data-dashboard-layout="horizon"].tv-mode:not(.clock-only-mode) body .dashboard>#financeCard .dh-conversion{font-size:max(10px, min(1.1vw, 15px))!important;font-size:clamp(10px,1.1vw,15px)!important;line-height:1.1!important;padding:3px 6px!important;}
 }
 </style>
 <style id="dailyhub-very-short-power-clock-fit">
@@ -29279,7 +29426,6 @@ html[data-theme][data-dashboard-layout] body .dashboard>#financeCard .currency-b
  html[data-dashboard-layout="horizon"]:not(.clock-only-mode):not(.tv-mode) body .dashboard>#financeCard .rate-main{font-size:max(12px, min(2.35vw, 20px))!important;font-size:clamp(12px,2.35vw,20px)!important;line-height:1.05!important;}
  html[data-dashboard-layout="horizon"]:not(.clock-only-mode):not(.tv-mode) body .dashboard>#financeCard .rate-trend{font-size:8px!important;}
  html[data-dashboard-layout="horizon"]:not(.clock-only-mode):not(.tv-mode) body .dashboard>#financeCard .sub-line{font-size:7px!important;line-height:1.1!important;text-align:center!important;margin:0!important;}
- html[data-dashboard-layout="horizon"]:not(.clock-only-mode):not(.tv-mode) body .dashboard>#financeCard .dh-conversion{font-size:9px!important;line-height:1.05!important;padding:2px 4px!important;}
 }
 </style>
 
@@ -29317,4 +29463,8 @@ html[data-theme][data-dashboard-layout="horizon"] body .dashboard>#fuelCard .dh-
 @media(orientation:portrait){
  html[data-dashboard-layout="horizon"].dh-power-enabled.device-tablet[data-clock-style="flip"]:not(.clock-only-mode) body .dashboard>#card-clock #flipClock{min-height:132px!important;align-items:center!important;}
 }
+</style>
+
+<style id="dailyhub-dtek-official-power">
+#dhPowerSettings [hidden]{display:none!important}#dhPowerSettings .dh-power-official-card{margin:8px 0;padding:10px;border:1px solid var(--card-border,rgba(140,150,170,.35));border-radius:12px;box-sizing:border-box;min-width:0}#dhPowerSettings .dh-power-official-link{display:block;min-height:42px;width:100%;box-sizing:border-box;padding:10px 12px;text-align:center;border:1px solid var(--accent,var(--card-border));border-radius:9px;background:var(--card-bg);text-decoration:none;color:var(--text-main);font:inherit;font-weight:700;line-height:1.3;overflow-wrap:break-word}#dhPowerSettings .dh-power-official-link:focus{outline:2px solid var(--accent);outline-offset:2px}#dhPowerSettings .dh-power-official-card p{margin:6px 0;overflow-wrap:break-word}html.tv-mode #dhPowerSettings .dh-power-official-link{min-height:48px}html.tv-mode #dhPowerSettings .dh-power-official-link:focus{outline:3px solid #ffd34e!important}#dhPowerChip[data-power-source="official-link"] #dhPowerBadge{color:var(--text-muted)!important}
 </style>

@@ -1,0 +1,8 @@
+DailyHub optional approximate travel city index
+Data: GeoNames, https://www.geonames.org/
+License: Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+Source: https://download.geonames.org/export/dump/cities1000.zip (2026-12-27 snapshot)
+Source SHA-256: d8b7b14a76152168ab356fbdc50b6a75df51deada67bb9093dfb1c4e4287f612
+Derived from public populated-place centers (settlements and administrative seats). Historical, abandoned and city-section feature types excluded. Names, public GeoNames ID, rounded public center coordinates, country codes, IANA timezones, population retained. Gzip compressed JSON rows; fixed global shards, not user-location-specific tiles. This is a nearest-center approximation, not a municipal boundary map. No GPS, device identifier, accuracy or location history is in these files.
+Reproduction: scripts/build-travel-city-index.py with the original ZIP.
+Decoder: Pako 2.1.0 (MIT AND Zlib), pako-LICENSE.txt and pako-ZLIB-NOTICE.txt, https://github.com/nodeca/pako

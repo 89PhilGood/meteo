@@ -1,0 +1,7 @@
+# Daily Hub illustrative Kyiv views
+
+Original ImageGen photographic illustrations of public Kyiv cityscapes, not documentary photography, live camera images, exact location claims, or measurements of snow depth. No remote image or tracking source is required.
+
+The embedded scene manifest in index.html selects by configured Kyiv weather city identity, selected-city wall time, the matching local date’s solar times, season, and WMO snowfall codes 71/73/75/77/85/86. Winter uses its twilight/morning view at dawn and dusk even during snowfall; its snow-day/night views cover the rest of a snowy day. Other seasons use day/night views with distinct static dawn and dusk tints. The existing weather effects and static condition tints reflect actual rain, fog, storm, snow and cloud conditions. Scene selection advances on the existing minute clock, independently of repeated provider samples, and never uses a traveler’s device timezone when provider metadata is available. No scene is chosen for stale/unknown weather, other cities, custom backgrounds, Classic or full-screen clocks.
+
+Each scene has a 1024px-wide compact baseline JPEG (57–98KB) and a 1600px-wide variant (128–164KB). Only one chosen image is requested/decoded; legacy iOS always uses compact. The service worker caches each image after use rather than prefetching the set. No animation, additional timers, or third-party runtime calls are introduced.

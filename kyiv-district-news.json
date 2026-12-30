@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-30T20:10:11.153115+00:00",
+  "updated_utc": "2026-12-30T21:09:56.543639+00:00",
   "districts": {
     "holosiiv": {
       "name": "Голосіївський",
@@ -87,7 +87,7 @@
     "dnipro": {
       "name": "Дніпровський",
       "url": "https://dnipr.kyivcity.gov.ua/",
-      "stale": false,
+      "stale": true,
       "coverage": "official_search",
       "items": [
         {
@@ -492,8 +492,8 @@
     "shevchenkivskyi": {
       "name": "Шевченківський",
       "url": "https://shev.kyivcity.gov.ua/",
-      "stale": false,
-      "coverage": "official_direct",
+      "stale": true,
+      "coverage": "official_search",
       "items": [
         {
           "title": "ЗРОБІТЬ КРОК НАЗУСТРІЧ ДИТИНІ",

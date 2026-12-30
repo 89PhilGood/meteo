@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-30T22:10:03.458823+00:00",
+  "updated_utc": "2026-12-30T23:10:02.478485+00:00",
   "districts": {
     "holosiiv": {
       "name": "Голосіївський",
@@ -192,7 +192,7 @@
     "obolon": {
       "name": "Оболонський",
       "url": "https://obolon.kyivcity.gov.ua/",
-      "stale": true,
+      "stale": false,
       "coverage": "official_search",
       "items": [
         {
@@ -475,7 +475,7 @@
     "solomianskyi": {
       "name": "Солом'янський",
       "url": "https://solom.kyivcity.gov.ua/",
-      "stale": true,
+      "stale": false,
       "coverage": "official_search",
       "items": [
         {

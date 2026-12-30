@@ -1,8 +1,16 @@
 {
   "source": "КМДА",
-  "updated_utc": "2026-12-30T19:28:44.806175+00:00",
+  "updated_utc": "2026-12-30T20:10:11.153115+00:00",
   "stale": false,
   "items": [
+    {
+      "title": "У Києві до генераторів підключили 40 бюветних комплесів",
+      "pubDate": "Wed, 30 Dec 2026 19:42:00 +0000",
+      "source": "КМДА",
+      "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOMFE5YWluZ2RJWG9WbEwwNDZwWWJQODVLQnAyb0M2U3FfakxKN1d0MXJMOGJLOG1qaTF4X1VFYWxYRG83RlFDSE5OZU5BaHhkem0tRmo0dk5kcWV5Smt1dXJqQ194S3ZQdXVGYy1vdnRxOVlFeWZQUENNRlFXTU02V0FKcWRaLXVKcXd3c2puY09ROE9p?oc=5",
+      "source_url": "https://kyivcity.gov.ua",
+      "via": "google_news"
+    },
     {
       "title": "Станція столичного метро «Лук’янівська» відзначає 30-річчя",
       "pubDate": "Wed, 30 Dec 2026 14:34:00 +0000",
@@ -101,9 +109,17 @@
     }
   ],
   "local_media": {
-    "updated_utc": "2026-12-30T19:28:44.806175+00:00",
+    "updated_utc": "2026-12-30T20:10:11.153115+00:00",
     "stale": false,
     "items": [
+      {
+        "title": "У Києві бювети підключили до генераторів",
+        "pubDate": "Wed, 30 Dec 2026 20:06:28 +0000",
+        "source": "Суспільне Київ",
+        "url": "https://suspilne.media/kyiv/1471984-u-kievi-buveti-pidklucili-do-generatoriv/",
+        "source_url": "https://suspilne.media",
+        "via": "rss"
+      },
       {
         "title": "У Києві загасили пожежі від вибуху в офісному центрі - будівля частково зруйнована, четверо постраждалих",
         "pubDate": "Wed, 30 Dec 2026 17:50:00 +0000",
@@ -229,14 +245,6 @@
         "pubDate": "Mon, 28 Dec 2026 20:27:00 +0000",
         "source": "Укрінформ Київ",
         "url": "https://www.ukrinform.ua/rubric-regions/4199748-vodia-pidozruvanogo-u-smertelnomu-pobitti-colovika-v-kievi-vzali-pid-vartu-vo-genprokurora.html",
-        "source_url": "https://www.ukrinform.ua",
-        "via": "direct"
-      },
-      {
-        "title": "Смертельне побиття пішохода у Києві: підозрюваний водій розповів свою версію подій",
-        "pubDate": "Mon, 28 Dec 2026 20:09:56 +0000",
-        "source": "Укрінформ Київ",
-        "url": "https://www.ukrinform.ua/rubric-regions/4199746-smertelne-pobitta-pisohoda-u-kievi-pidozruvanij-vodij-rozpoviv-svou-versiu-podij.html",
         "source_url": "https://www.ukrinform.ua",
         "via": "direct"
       }

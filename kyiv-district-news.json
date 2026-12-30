@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-30T19:28:44.806175+00:00",
+  "updated_utc": "2026-12-30T20:10:11.153115+00:00",
   "districts": {
     "holosiiv": {
       "name": "Голосіївський",
@@ -55,39 +55,31 @@
       "name": "Деснянський",
       "url": "https://desn.kyivcity.gov.ua/",
       "stale": false,
-      "coverage": "official_direct",
+      "coverage": "official_search",
       "items": [
         {
           "title": "39 років історії, характеру та єдності - з днем народження, Деснянський!",
           "pubDate": "Wed, 30 Dec 2026 13:58:00 +0000",
           "source": "Деснянська РДА",
-          "url": "https://desn.kyivcity.gov.ua/news/39-rokiv-istorii-kharakteru-ta-iednosti-z-dnem-narodzhennia-desnianskyi",
+          "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOZDA4S25fUXZGN29wN3RCOGFzbENLNmJ4WDhicTJwd09EZzlDSWR3U2R5Rk0xLXpFWWRaNHdIZS1SSXhIVE1vbzNDUGotZW5iSThDaWQ0cVBLOTdtenZTRVRUMzFGRFJJQzF1dk4tTFl4UTBDeTAwSTRaMTlSbHdrSC03Zkk3TEZYYkMzZC1NZUtkT1RwNXdIU083LW9UUnl2dk9jbmI0cVA?oc=5",
           "source_url": "https://desn.kyivcity.gov.ua",
-          "via": "direct"
-        },
-        {
-          "title": "ОЗДОРОВЧА КАМПАНІЯ - 2026: 655 ДІТЕЙ ДЕСНЯНСЬКОГО РАЙОНУ ОТРИМАЛИ МОЖЛИВІСТЬ НА ЗМІСТОВНИЙ ВІДПОЧИНОК",
-          "pubDate": "Mon, 28 Dec 2026 12:21:00 +0000",
-          "source": "Деснянська РДА",
-          "url": "https://desn.kyivcity.gov.ua/news/ozdorovcha-kampaniia-2026-655-ditei-desnianskoho-raionu-otrymaly-mozhlyvist-na-zmistovnyi-vidpochynok",
-          "source_url": "https://desn.kyivcity.gov.ua",
-          "via": "direct"
+          "via": "google_news"
         },
         {
           "title": "«ПЛІЧ-О-ПЛІЧ»: У ДЕСНЯНСЬКОМУ РАЙОНІ ВІДБУЛИСЯ ШАХОВІ ЗМАГАННЯ СЕРЕД ШКОЛЯРІВ",
           "pubDate": "Mon, 28 Dec 2026 11:42:00 +0000",
           "source": "Деснянська РДА",
-          "url": "https://desn.kyivcity.gov.ua/news/plich-o-plich-u-desnianskomu-raioni-vidbulysia-shakhovi-zmahannia-sered-shkoliariv",
+          "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOdHUxU0xlLXBhWE5WU3M3REhKSXoxRFlKZUd0aF84TVZ6Z1l3VTNoeHBRaTBJaUpfUnVJT0dMT2RwLU9Fb3VhWHJJamM5b2RYbW9UeURyTmQtYmZTeXhtZlplZU9tazlJbDdzcngtOWJNdG1kV1FGYnpMSEV0X1kwTmdBNjN4SjJtSmJqX2xHcHBzc2NVRnhrZEVhSGs0RXBFSHk5dl91OGlmZmNDZ0dxZ21BNlNWaG8?oc=5",
           "source_url": "https://desn.kyivcity.gov.ua",
-          "via": "direct"
+          "via": "google_news"
         },
         {
           "title": "МІЖНАРОДНИЙ ДЕНЬ КІНО: МАГІЯ, ЩО ОБ’ЄДНУЄ",
           "pubDate": "Mon, 28 Dec 2026 11:40:00 +0000",
           "source": "Деснянська РДА",
-          "url": "https://desn.kyivcity.gov.ua/news/mizhnarodnyi-den-kino-mahiia-shcho-obiednuie",
+          "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxObElZX2UxVDFsVDE3VnJZMkNwQ0ZrZGJYdTlBbmxsWWxMSGY3VGd0YkJQUXVCTzN2M2ZGRVlOaE9wODFxOE9DWDY0LWhLZlZvMDV5UjJGTzQ2aHNlM1VQZGhndFVuQ242UmJnb3R2WHBOcHVHZW9oYUI3RVg2aW1ZWFRRSTA?oc=5",
           "source_url": "https://desn.kyivcity.gov.ua",
-          "via": "direct"
+          "via": "google_news"
         }
       ],
       "latest_pub_utc": "2026-12-30T13:58:00+00:00"

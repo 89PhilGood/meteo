@@ -1,6 +1,6 @@
 {
   "source": "КМДА",
-  "updated_utc": "2026-12-31T03:09:57.582992+00:00",
+  "updated_utc": "2026-12-31T04:09:57.132403+00:00",
   "stale": false,
   "items": [
     {
@@ -109,7 +109,7 @@
     }
   ],
   "local_media": {
-    "updated_utc": "2026-12-31T03:09:57.582992+00:00",
+    "updated_utc": "2026-12-31T04:09:57.132403+00:00",
     "stale": false,
     "items": [
       {
@@ -245,14 +245,6 @@
         "pubDate": "Tue, 29 Dec 2026 07:58:00 +0000",
         "source": "Укрінформ Київ",
         "url": "https://www.ukrinform.ua/rubric-regions/4199830-avarijni-vidklucenna-j-grafiki-zi-znacnimi-obmezennami-aka-situacia-zi-svitlom-u-kievi-ta-oblasti.html",
-        "source_url": "https://www.ukrinform.ua",
-        "via": "direct"
-      },
-      {
-        "title": "На трасі Київ - Чоп запрацювали нові світлофори",
-        "pubDate": "Tue, 29 Dec 2026 03:57:00 +0000",
-        "source": "Укрінформ Київ",
-        "url": "https://www.ukrinform.ua/rubric-regions/4199773-na-trasi-kiiv-cop-zapracuvali-novi-svitlofori.html",
         "source_url": "https://www.ukrinform.ua",
         "via": "direct"
       }

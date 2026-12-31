@@ -1,20 +1,12 @@
 {
-  "updated_utc": "2026-12-31T03:09:57.582992+00:00",
+  "updated_utc": "2026-12-31T04:09:57.132403+00:00",
   "districts": {
     "holosiiv": {
       "name": "Голосіївський",
       "url": "https://golos.kyivcity.gov.ua/",
-      "stale": true,
+      "stale": false,
       "coverage": "official_search",
       "items": [
-        {
-          "title": "Цифрові інструменти підтримки постраждалих від СНПК",
-          "pubDate": "Tue, 29 Dec 2026 22:28:27 +0000",
-          "source": "Голосіївська РДА",
-          "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxQbGhkaENKZ2UyaXBoem1uTEpEZDVXcWVnc2FhVFg1ZG5YYUZsRmJLMGo3M2FabXo4RFlnSUdqS2RBa3dYNXpXcmZYU0tMT0U0d08zbG9MeGIzMWJLT05ud1NEa1puRlptU2NaY1c2eUxoUkw3OVd5REw5NmFWSVpiWUtxZlJCam5DMnhOSkp6QVRON0E5R0N3bnotenJiSm5wb25LZmY4bkNpdV9CRXNIemxZT2h5RHFiV0lEUU9tYjMxM25JdTNGUFR3?oc=5",
-          "source_url": "https://golos.kyivcity.gov.ua",
-          "via": "google_news"
-        },
         {
           "title": "У Голосіївському районі триває ініціатива з безоплатного забезпечення мешканців обідами",
           "pubDate": "Tue, 29 Dec 2026 14:12:00 +0000",
@@ -38,25 +30,9 @@
           "url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxOdVRSWVhReUwzUEtlemYtaEx3OXU3NjZIM21Nb3NEQzhMVnRYMmVNdFhRY1hSZ1pmVjZ3ekhSYW5RaVRCX09vdUlPSTNOVUZLR1g5WlRHNDNhZXh5THl4T01NSW01dkZrMFRZUmcyZElvaEhiLTI1czJ1TzhrWkFicUZjOG40VjRNVk9qQXFIZnhrNF9DcElUV2M3OEhqMGJiaTR1LXE0bTFRN0pmX3ZtTWN4UjZnZmwyNXNkZmV0LUhHVUg4aUdZTWRGRjQyQmI3RzNHbzYtSVU4c1k?oc=5",
           "source_url": "https://golos.kyivcity.gov.ua",
           "via": "google_news"
-        },
-        {
-          "title": "Відкрито прийом заявок на Премію Ради Європи за соціальну згуртованість 2027 року",
-          "pubDate": "Mon, 28 Dec 2026 07:13:00 +0000",
-          "source": "Голосіївська РДА",
-          "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOaUhCS3hyZllGSGxVMzd6bGhJVTBxU3JrOU5HbW1peHBlanNBbWRrSDNYcTFsVVltRFpKSjd0OWJmNW03ZXhRV000Yk9ieGl5SGlnRHFNazNfVURsUWZycVB3TlhVakNFN2VSQ00zSzZFbHRaRWJwLTVkcFlrNTZOTWtJTnJCUEtuYTA0VjF0cGpHUDBkcFJjQkxQc2JMR1Ruc0QyMUxPWjZnaERacUdKVGRuNU5BMTNvcmJ3?oc=5",
-          "source_url": "https://golos.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "«Українська сніжниця»: перевірте свої знання про зимові традиції України та отримайте сертифікат",
-          "pubDate": "Mon, 28 Dec 2026 07:08:00 +0000",
-          "source": "Голосіївська РДА",
-          "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxQU2xXaVg3WnhBaEwxTFZTb3NfbFR2ZlFZSmVyelVickNCYjhEOUNmek9Qd1hyQnBVSGNOSDdrMm9DTnJPYkJzeUtacnY2REVzYWJscm1iNG5IdlBZNEMxTUZzaDh3Rlp0MkpGQXNhUmhFMkxlWVBveGxMb2RQZ0tScnl3V05wVmhpNmUzRkdSTmMwWXFROTRsNjRPUmlTeTRKWUR0dGxxS05qQVY4MG0xaEx5OFZ5Y2t3T21IZE43YXc3dU92MFVTXzVMbVU?oc=5",
-          "source_url": "https://golos.kyivcity.gov.ua",
-          "via": "google_news"
         }
       ],
-      "latest_pub_utc": "2026-12-29T22:28:27+00:00"
+      "latest_pub_utc": "2026-12-29T14:12:00+00:00"
     },
     "darn": {
       "name": "Дарницький",

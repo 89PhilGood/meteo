@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-31T17:11:14.195131+00:00",
+  "updated_utc": "2026-12-31T18:10:53.872076+00:00",
   "districts": {
     "holosiiv": {
       "name": "Голосіївський",
@@ -264,7 +264,7 @@
     "podil": {
       "name": "Подільський",
       "url": "https://podil.kyivcity.gov.ua/",
-      "stale": true,
+      "stale": false,
       "coverage": "official_search",
       "items": [
         {

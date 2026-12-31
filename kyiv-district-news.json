@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-31T12:10:11.227159+00:00",
+  "updated_utc": "2026-12-31T13:10:00.819079+00:00",
   "districts": {
     "holosiiv": {
       "name": "Голосіївський",
@@ -53,7 +53,7 @@
     "desn": {
       "name": "Деснянський",
       "url": "https://desn.kyivcity.gov.ua/",
-      "stale": false,
+      "stale": true,
       "coverage": "official_search",
       "items": [
         {
@@ -90,14 +90,6 @@
       "coverage": "official_search",
       "items": [
         {
-          "title": "У Дніпровському районі сім’ї з дітьми, які постраждали від війни, отримали гуманітарну допомогу",
-          "pubDate": "Wed, 30 Dec 2026 14:03:00 +0000",
-          "source": "Дніпровська РДА",
-          "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxNVjBjTTJiZlAycnJMQTJHYUkyYmk3MHd0RldIcWFzbXVqMms2d2xNNndyUXFKVDNPY3dvY0I3RWFDSlZDUGRhWWFzeHUteTNTU3ZHTEx4cjE2ZGpHV1J3aDlmcWdJdVFFSE1xeGtMR1lTc2tfQk82dGQwX1k1cDh1V01tbkRnbkhaOGdva3JES0dmQ25fRG5ra0I5MlhtZDhKanctQWt5M082R0NQMmR2TlVVMkp5ajA0LXRnZHBjazZVWFNLTEE?oc=5",
-          "source_url": "https://dnipr.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
           "title": "В Україні презентували інформаційну систему моніторингу прогресу на шляху до членства в ЄС – «Пульс вступу",
           "pubDate": "Wed, 30 Dec 2026 13:03:00 +0000",
           "source": "Дніпровська РДА",
@@ -118,14 +110,6 @@
           "pubDate": "Wed, 30 Dec 2026 09:31:00 +0000",
           "source": "Дніпровська РДА",
           "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQMGEtVUllSGVib3lyem9YaS1kQzJNcTYxazdpeHU1RFRldW5DNmtQR3BHRkVRSWpOVlZnZU5nWUo2emV1UnRGQnRIdldEeFVSZDlKTTBTeXp6SDhvX2NRTzVQYnhHWnJ5Qm5sSGFBRXdIcjNIenBsanJEdVVlLVJad2loTHR3Y2ZBeFJvVkJaMVpJa1dsb1JxUG5MdGlFVDIweUtVTFdMQldPNGN5ZV9Za3ZDTXF5VkRrOUlWVU5ISTVKWjA?oc=5",
-          "source_url": "https://dnipr.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "У Дніпровському районі розгорнуто Штаб допомоги мешканцям, які постраждали внаслідок ворожої атаки",
-          "pubDate": "Wed, 30 Dec 2026 08:19:00 +0000",
-          "source": "Дніпровська РДА",
-          "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxNa0lId0hXNWNudW5uVnNJNTdVbTR4MzVvVVNCTGo4emRHNmp3YWtNTjhrVDVBd1RtcWZNcW9Hb3VWakdpLWlnR2xlTko0NDM2d0J1WXNFeERESGplMFBuNkxGVWZSZjUwQ0FEUWNHRENzYlRVS1FqUDItVWNwWUE1SmRmdnc3eUNmWEZ4M09vQVRSWmNqdk5BLWF1TW9BbWdmbmZNUEN6ai0zM3h4LWdCemZBdDMzNkRpUHJRaldYMTdSZmFhTWoxSWZqenJpYVhCTjR0a19n?oc=5",
           "source_url": "https://dnipr.kyivcity.gov.ua",
           "via": "google_news"
         },
@@ -162,7 +146,7 @@
           "via": "google_news"
         }
       ],
-      "latest_pub_utc": "2026-12-30T14:03:00+00:00"
+      "latest_pub_utc": "2026-12-30T13:03:00+00:00"
     },
     "obolon": {
       "name": "Оболонський",
@@ -203,14 +187,6 @@
           "via": "google_news"
         },
         {
-          "title": "У Києві запроваджено екстрені відключення електроенергії",
-          "pubDate": "Wed, 30 Dec 2026 07:10:00 +0000",
-          "source": "Оболонська РДА",
-          "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxQY3JNV1pINGdrMGVuOEFIb2w2QTdsbTR1dWN4c3FyWHFSSXN1UzBQY0xZMWpzcWh4YkYzdEhoY3otc3NFaDBaY3V1cUF1WFpZMFlfRjVyby1PM3A4YXdQR0hnRW9hRVhjY3hKWlE0bnd1dXRJZ0dodko0MGFQQzM0ODdvT1FfdUJZVl9QZTQ2U3FKVWtaT3lsbXJqdE92Zw?oc=5",
-          "source_url": "https://obolon.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
           "title": "Декларування – 2027: корисні посилання та інформаційні ресурси",
           "pubDate": "Tue, 29 Dec 2026 13:30:00 +0000",
           "source": "Оболонська РДА",
@@ -239,14 +215,6 @@
           "pubDate": "Tue, 29 Dec 2026 07:30:00 +0000",
           "source": "Оболонська РДА",
           "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQcF9XdGdDOU1fTlpDUzR0WWJsdTJEaGF5Q3ljbVVpVURrYmFaY2M5RnB4MXZGODlqcU1ZeEl4cUdOd0l6blMtcFhoOXBVZUl6OW1ja3FWS2RWUWtLd2Vmb2xKNi1OVXhDSkJ2R2RIZUU0WDNuSTFEeUFKZ3NOV1ZIYWVrU08xdFRTNDdCdXNPa1RLYVBwRU9qYVVMdHp5b3VHUXJvczg0cUpsajk5QzcyQUJMb01BLXd3cmc?oc=5",
-          "source_url": "https://obolon.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "Освітня програма «Grow Global: підготуйте бізнес до виходу на ринок ЄС»",
-          "pubDate": "Mon, 28 Dec 2026 12:53:00 +0000",
-          "source": "Оболонська РДА",
-          "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNNFhLOU0zeGRLUzRMYlZJNnN6Yjd6b29mbHp6QjdMWE5BZ25IOFRhWGozekhhMzA4cWZHaUNzdC1hV184c1JiNF9wWjlZQjBWMk02aFJxQ3h4Qms1aUI0MDJHczZkQW5JVWxFel94RGNpYVFpQ1Vnc2ZWSEozTGpia0RmRVpxNEJuczhfem1Ca25LLWpwMlBtMnF1TjZIdk1GM29qMHRSZWo1Xzg?oc=5",
           "source_url": "https://obolon.kyivcity.gov.ua",
           "via": "google_news"
         }
@@ -357,14 +325,6 @@
           "via": "google_news"
         },
         {
-          "title": "Через дефіцит електроенергії в Києві тимчасово призупинили рух наземного електротранспорту, окрім 6 маршрутів",
-          "pubDate": "Tue, 29 Dec 2026 11:37:00 +0000",
-          "source": "Святошинська РДА",
-          "url": "https://svyat.kyivcity.gov.ua/news/cherez-defitsyt-elektroenerhii-v-kyievi-tymchasovo-pryzupynyly-rukh-nazemnoho-elektrotransportu-okrim-6-marshrutiv",
-          "source_url": "https://svyat.kyivcity.gov.ua",
-          "via": "direct"
-        },
-        {
           "title": "Графік роботи соціального патруля Будинку соціального піклування",
           "pubDate": "Tue, 29 Dec 2026 11:34:00 +0000",
           "source": "Святошинська РДА",
@@ -393,14 +353,6 @@
           "pubDate": "Mon, 28 Dec 2026 13:41:00 +0000",
           "source": "Святошинська РДА",
           "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQNmZTSU5INXpCRHN6eDQzSUtpTVJCUUZqM1RQMDBqcmtHWmVibFJqU2tGQ2FKLUZzZ3hKWkNrQ2Nkck1jZHlGNFFZcDNFM1hQVkNIWldxT3V3aUdWTjAzb25pYWNMQkZGZ0VYbHphdE1QRWFRdmV3RnIzeTRJQ3VCbEdkdFJubHhYSElCeHNsUUhPVDBoSVNWYnVxWlRZRE1LOExuemZKcHVZcVc2alVyVHc0Wi1NNGdEbHdaNURoOVc?oc=5",
-          "source_url": "https://svyat.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "Енергетична підтримка для ОСББ, домогосподарств і бізнесу: де ознайомитися з державними програмами",
-          "pubDate": "Mon, 28 Dec 2026 12:19:00 +0000",
-          "source": "Святошинська РДА",
-          "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxQRkJJcTM2ZDl0QlVrb2RqNC1EOEx0Z1pNWHNNbnZURThjb2JubVk4ZXMzeHZ5anZsTG1STnlTVjJrMGlTN05Rd0RaWWhsSExQdXFDYkpmcDVvbVlzRjNYNV9jUm0yVUFwMTJCUDQ3eDFBWGpER2NNdllVLTFxaThKb3Nzdm1sRV9lTkphclFTMDRyQXVXb29Fal9vV0JwcWJRdm92S3k5OVJkaUpxTUJ1SlhaVE53ZGw5VXh6ZjRLY0ZxOE9rNDltODNkR1RXZ3Vt?oc=5",
           "source_url": "https://svyat.kyivcity.gov.ua",
           "via": "google_news"
         }
@@ -452,14 +404,6 @@
           "url": "https://solom.kyivcity.gov.ua/news/informatsiine-povidomlennia-pro-provedennia-hromadskoho-obhovorennia",
           "source_url": "https://solom.kyivcity.gov.ua",
           "via": "direct"
-        },
-        {
-          "title": "Актуальна інформація про діючі державні програми співфінансування, грантової підтримки та пільгового кредитування",
-          "pubDate": "Mon, 28 Dec 2026 12:40:00 +0000",
-          "source": "Солом’янська РДА",
-          "url": "https://solom.kyivcity.gov.ua/news/aktualna-informatsiia-pro-diiuchi-derzhavni-prohramy-spivfinansuvannia-hrantovoi-pidtrymky-ta-pilhovoho-kredytuvannia",
-          "source_url": "https://solom.kyivcity.gov.ua",
-          "via": "direct"
         }
       ],
       "latest_pub_utc": "2026-12-30T14:13:00+00:00"
@@ -483,14 +427,6 @@
           "pubDate": "Wed, 30 Dec 2026 10:33:00 +0000",
           "source": "Шевченківська РДА",
           "url": "https://shev.kyivcity.gov.ua/news/shevchenkivski-shkoliari-sered-uchasnykiv-svitovoho-rekordu",
-          "source_url": "https://shev.kyivcity.gov.ua",
-          "via": "direct"
-        },
-        {
-          "title": "Grow Global: ПІДГОТУЙТЕ БІЗНЕС ДО ВИХОДУ НА РИНОК ЄС",
-          "pubDate": "Mon, 28 Dec 2026 13:09:00 +0000",
-          "source": "Шевченківська РДА",
-          "url": "https://shev.kyivcity.gov.ua/news/grow-global-pidhotuite-biznes-do-vykhodu-na-rynok-ies",
           "source_url": "https://shev.kyivcity.gov.ua",
           "via": "direct"
         }

@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-31T11:10:13.957400+00:00",
+  "updated_utc": "2026-12-31T12:10:11.227159+00:00",
   "districts": {
     "holosiiv": {
       "name": "Голосіївський",
@@ -57,6 +57,14 @@
       "coverage": "official_search",
       "items": [
         {
+          "title": "Положення про Молодіжну раду при Деснянській РДА",
+          "pubDate": "Thu, 31 Dec 2026 08:46:00 +0000",
+          "source": "Деснянська РДА",
+          "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPZUxhdi1FQmFVaWZUcXhCVjJ0dS1CMm1iVTZQUlMxc3h6MzB5cTJRNGNkSkJKNzc3MUdxNVpQUnNPY3J1Y0VCR2huS0xiVkFJX3BoYl9LVkUwa0FCazlSTHhIQmJCNWVkRVdmLXc2WDUydXMwdFc2bUx0WU51UWpyZGs2VUt0NGc?oc=5",
+          "source_url": "https://desn.kyivcity.gov.ua",
+          "via": "google_news"
+        },
+        {
           "title": "39 років історії, характеру та єдності - з днем народження, Деснянський!",
           "pubDate": "Wed, 30 Dec 2026 13:58:00 +0000",
           "source": "Деснянська РДА",
@@ -65,23 +73,15 @@
           "via": "google_news"
         },
         {
-          "title": "«ПЛІЧ-О-ПЛІЧ»: У ДЕСНЯНСЬКОМУ РАЙОНІ ВІДБУЛИСЯ ШАХОВІ ЗМАГАННЯ СЕРЕД ШКОЛЯРІВ",
-          "pubDate": "Mon, 28 Dec 2026 11:42:00 +0000",
+          "title": "Коротко про головне в районі! Дайджест подій Деснянського (21 грудня - 27 грудня)",
+          "pubDate": "Tue, 29 Dec 2026 13:21:04 +0000",
           "source": "Деснянська РДА",
-          "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOdHUxU0xlLXBhWE5WU3M3REhKSXoxRFlKZUd0aF84TVZ6Z1l3VTNoeHBRaTBJaUpfUnVJT0dMT2RwLU9Fb3VhWHJJamM5b2RYbW9UeURyTmQtYmZTeXhtZlplZU9tazlJbDdzcngtOWJNdG1kV1FGYnpMSEV0X1kwTmdBNjN4SjJtSmJqX2xHcHBzc2NVRnhrZEVhSGs0RXBFSHk5dl91OGlmZmNDZ0dxZ21BNlNWaG8?oc=5",
-          "source_url": "https://desn.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "МІЖНАРОДНИЙ ДЕНЬ КІНО: МАГІЯ, ЩО ОБ’ЄДНУЄ",
-          "pubDate": "Mon, 28 Dec 2026 11:40:00 +0000",
-          "source": "Деснянська РДА",
-          "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxObElZX2UxVDFsVDE3VnJZMkNwQ0ZrZGJYdTlBbmxsWWxMSGY3VGd0YkJQUXVCTzN2M2ZGRVlOaE9wODFxOE9DWDY0LWhLZlZvMDV5UjJGTzQ2aHNlM1VQZGhndFVuQ242UmJnb3R2WHBOcHVHZW9oYUI3RVg2aW1ZWFRRSTA?oc=5",
+          "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxNVWFKeEF1cnZzcjkzb0xnNW9CRm9yQy1uTndNck5BcWNDMGZzNF9pRUQ4X1FsV092Y2hETEd3bzhFNWpURGpUc1JpaWlRSU1UWDhvVmJHQU5UREZ4S0tuNWlkM3VTTURNNGNyVlg4ZlFtSi02SDVtbF8xN0hRTlMxWHpDY01FdnQ3RUhYZnRIZjFYMDZDazVWRlFqWG9vRUxJMVdQbjlOeXJkUG4yQ1lJVDRYX09JOHJPb2F0MThTZ3B0VmFzWEJjTE0wM2RyRE10Rnc?oc=5",
           "source_url": "https://desn.kyivcity.gov.ua",
           "via": "google_news"
         }
       ],
-      "latest_pub_utc": "2026-12-30T13:58:00+00:00"
+      "latest_pub_utc": "2026-12-31T08:46:00+00:00"
     },
     "dnipro": {
       "name": "Дніпровський",
@@ -249,14 +249,6 @@
           "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNNFhLOU0zeGRLUzRMYlZJNnN6Yjd6b29mbHp6QjdMWE5BZ25IOFRhWGozekhhMzA4cWZHaUNzdC1hV184c1JiNF9wWjlZQjBWMk02aFJxQ3h4Qms1aUI0MDJHczZkQW5JVWxFel94RGNpYVFpQ1Vnc2ZWSEozTGpia0RmRVpxNEJuczhfem1Ca25LLWpwMlBtMnF1TjZIdk1GM29qMHRSZWo1Xzg?oc=5",
           "source_url": "https://obolon.kyivcity.gov.ua",
           "via": "google_news"
-        },
-        {
-          "title": "Як ввічливо відповісти на не дуже ввічливі запитання рідніх, - Ти як?",
-          "pubDate": "Mon, 28 Dec 2026 11:25:00 +0000",
-          "source": "Оболонська РДА",
-          "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPbVZwUDRpZERXbUhDX2NPWndWV2w0bDhCek9RSVJhWXRocEtZTnNvekZZcnl4U1NWZkJQS3JnWS1CT051djRVbFpubmZwcmVqaXFMVHYzOFBUSWJXTUlTWkpZaE9vakNjcWtaX0pjV1JIMVdzQTVRcUFZU1VTeEM3N1lDM2lCOVdUUjBxc2dkQWNJRlhJaS1QeXpWY2dTY0xFaG0waHYtR1B5QUUy?oc=5",
-          "source_url": "https://obolon.kyivcity.gov.ua",
-          "via": "google_news"
         }
       ],
       "latest_pub_utc": "2026-12-30T13:50:00+00:00"
@@ -304,30 +296,6 @@
           "pubDate": "Mon, 28 Dec 2026 14:20:00 +0000",
           "source": "Подільська РДА",
           "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTFBfNjdDY3NQYzk4aXg0WXJRTjVRMkh1VHh1TWVBWG5vY3lQTUlYNXNaX1FoX0oyc3htdEloc3VPd2FuZWtCSE50Q29oc25WUS16ZUhIVS13WWQzM0I3MG5aTk1nNmVaLU1kbFpIbTZvbHFzSjNVZDAxdEVxT0ZLdw?oc=5",
-          "source_url": "https://podil.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "Особистий прийом громадян у Подільській РДА: ключові питання та звернення мешканців",
-          "pubDate": "Mon, 28 Dec 2026 11:38:00 +0000",
-          "source": "Подільська РДА",
-          "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxOTDVNTGNfeldUYXl4eFR6UHliTWZVX1RlTlBKQnhMQ0RYWGlGYy16UUowcVhFUEZmN3VzbXFlQmVoRFJpVno5ZGVPZm85MUxCNFA4UnR2S2x5MTlGbWtNUFpqQmM0ZEV0ODFXSXpwX053Nlp4TDNuT3l1MlNfMkFTTGtqOUM3QVFhNkZwdzhlT0hFdHRaVkx5NHVJR2g3YjJ0WmhYNmo3dmdpVW0xV1lDcGlQMzRJNm54WGNHTmFxVQ?oc=5",
-          "source_url": "https://podil.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "Шахи на Подолі збирають дедалі більше прихильників!",
-          "pubDate": "Mon, 28 Dec 2026 11:30:00 +0000",
-          "source": "Подільська РДА",
-          "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPNXdtWG91RUotamlELWUzM0ZXZUtSVDNoeHM5cHl2S0Q2WXlfdlVQdExIUnZCdlcwY2RVc2pxYjJsUDRYa3o0SmFWbWlLdERRc0VwQnExWnQ2ZW9KanVSVUo2Y1lpSUNVdmxCOFktekpNTUloa3BFb21HaHhORUF4SFBsUVA5SEdLTDNZLUtaTjU?oc=5",
-          "source_url": "https://podil.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "Продуктова допомога людям із порушеннями зору: підтримка спільно з Червоним Хрестом",
-          "pubDate": "Mon, 28 Dec 2026 11:22:00 +0000",
-          "source": "Подільська РДА",
-          "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxONHd1eU5kUm1lZmFyMHY2Y2VhRGVFN0t2WmJnUVY0aHVtaHlPZEhVcFZDOVhzYWQ2MXN4WWpUNXBQMW90YU9iRC1YNUVsbTBSVTl0ajA3NXk4cGVuYVNDSDBJc0xFOXl6ZTJlMi1LX3pGQlNucmU2TDROdW82c2x5WVM2OHJVenJOTG5vQ0E5b1ZZdU5mLVlCTGZrZmY2UEp5SlBkYVRDczRYc2N6T0xhVVoxeDg4dTNUWHMwSmVVNA?oc=5",
           "source_url": "https://podil.kyivcity.gov.ua",
           "via": "google_news"
         }

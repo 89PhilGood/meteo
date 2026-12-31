@@ -1,8 +1,16 @@
 {
   "source": "КМДА",
-  "updated_utc": "2026-12-31T11:10:13.957400+00:00",
+  "updated_utc": "2026-12-31T12:10:11.227159+00:00",
   "stale": false,
   "items": [
+    {
+      "title": "У Києві затвердили порядок одноразової матеріальної допомоги родинам загиблих і постраждалим від обстрілів",
+      "pubDate": "Thu, 31 Dec 2026 11:16:00 +0000",
+      "source": "КМДА",
+      "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxOc0NlS3VXSjJmTVByUXBfQmZTaTZNRGx5SkFManRselNoWVZaV2p2QU9KMjQ4dzUyZW55c05vMjdtekJFSzVmcEFJdHhMRnpjVjl5N25zNDVzUWRjR25ZanVOaHBRSVBCYzdrMHRGVmFwT2VJQ0UzMWluU05meENJb0xXTHY2OTA2RWJvS2owSUNWb21qTXE5S2xWUk9rRlVNOEN0U2IzSTlsMnVXMnVGN19rMGF1M1kzTXd6UWQwZERHdTZrQ3g4dzZQZGNHNjZfenlN?oc=5",
+      "source_url": "https://kyivcity.gov.ua",
+      "via": "google_news"
+    },
     {
       "title": "Водопостачання столиці відновили в повному обсязі – «Київводоканал»",
       "pubDate": "Thu, 31 Dec 2026 10:59:00 +0000",
@@ -114,20 +122,20 @@
       "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQVUJpbGNlSUdLWUZlak9SS1lSR216bm03VS1DSExnRTFuNzFzRWtabGJQbmw1bzJNc2VXWHdyYk04RWVxekVFVFM1SHRGYmgwazJPamZfeERTVUVZMHZNenJfb180c3B3V0pJcmpwWE1kQWh6RVBfajh1QVZGeXl2blJOeEV5amJoaHpETllhMjFlcVNtSnlRS1h5MklnNTZlcDRyUDRaN2dONkNsU0hxcERFbE93OVh5dmc?oc=5",
       "source_url": "https://kyivcity.gov.ua",
       "via": "google_news"
-    },
-    {
-      "title": "У січні в Києві працюватимуть 73 пункти прийому новорічних дерев на утилізацію (+адреси)",
-      "pubDate": "Tue, 29 Dec 2026 11:55:00 +0000",
-      "source": "КМДА",
-      "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxNdEI3NGRvRHNKY0pMUFFHLWVUUnJRNEU2RkJDa2hwYU51bU1LN3ZIbWtqRmlob1ZvSUNzaGVxVVQ2ZF94ek9UcVJRMDdSeVZQa05ISjRuUnhpTkRmYi1IVnRnYVNUOWJScndFVXdnT1M5aHEwN0FRc3N5eVRoclpjbVZneVNiWTdBWmJfanJWOUlSckFuT3JraHNxQ0tlYVdBaXZING1lcDJMNXAtdndoT1F5d1VnUDZaemgxM0trWQ?oc=5",
-      "source_url": "https://kyivcity.gov.ua",
-      "via": "google_news"
     }
   ],
   "local_media": {
-    "updated_utc": "2026-12-31T11:10:13.957400+00:00",
+    "updated_utc": "2026-12-31T12:10:11.227159+00:00",
     "stale": false,
     "items": [
+      {
+        "title": "У Києві діють нові маршрути госпіталізації - швидкі майже не перетинають мости",
+        "pubDate": "Thu, 31 Dec 2026 11:31:00 +0000",
+        "source": "Укрінформ Київ",
+        "url": "https://www.ukrinform.ua/rubric-regions/4200654-u-kievi-diut-novi-marsruti-gospitalizacii-svidki-majze-ne-peretinaut-mosti.html",
+        "source_url": "https://www.ukrinform.ua",
+        "via": "direct"
+      },
       {
         "title": "Шпіц вкрав гаманець, а киянин вигадав убивство: поліція Києва розповіла про найцікавіші хибні виклики за рік",
         "pubDate": "Thu, 31 Dec 2026 10:57:36 +0000",
@@ -135,6 +143,14 @@
         "url": "https://suspilne.media/kyiv/1472154-spic-vkrav-gamanec-a-kianin-vigadav-ubivstvo-policia-kieva-rozpovila-pro-najcikavisi-hibni-vikliki-za-rik/",
         "source_url": "https://suspilne.media",
         "via": "rss"
+      },
+      {
+        "title": "У Києві відновили водопостачання",
+        "pubDate": "Thu, 31 Dec 2026 10:56:00 +0000",
+        "source": "Укрінформ Київ",
+        "url": "https://www.ukrinform.ua/rubric-regions/4200639-u-kievi-vidnovili-vodopostacanna.html",
+        "source_url": "https://www.ukrinform.ua",
+        "via": "direct"
       },
       {
         "title": "До ₴30 тисяч від міста: у Києві затвердили порядок виплат постраждалим через обстріли",
@@ -154,11 +170,11 @@
       },
       {
         "title": "ДТЕК: Київ та Київщина повертаються до графіків відключення світла",
-        "pubDate": "Wed, 30 Dec 2026 22:28:42 +0000",
+        "pubDate": "Wed, 30 Dec 2026 22:28:00 +0000",
         "source": "Суспільне Київ",
         "url": "https://suspilne.media/kyiv/1472002-dtek-kiiv-povertaetsa-do-grafikiv-vidklucenna-svitla/",
         "source_url": "https://suspilne.media",
-        "via": "rss"
+        "via": "direct"
       },
       {
         "title": "Завдяки зусиллям енергетиків Київ повертається до графіків відключення світла",
@@ -178,11 +194,11 @@
       },
       {
         "title": "У Києві бювети підключили до генераторів",
-        "pubDate": "Wed, 30 Dec 2026 20:06:28 +0000",
+        "pubDate": "Wed, 30 Dec 2026 20:06:00 +0000",
         "source": "Суспільне Київ",
         "url": "https://suspilne.media/kyiv/1471984-u-kievi-buveti-pidklucili-do-generatoriv/",
         "source_url": "https://suspilne.media",
-        "via": "rss"
+        "via": "direct"
       },
       {
         "title": "Без світла через аварії - майже весь Київ і чотири райони області",
@@ -221,14 +237,6 @@
         "pubDate": "Tue, 29 Dec 2026 13:48:41 +0000",
         "source": "Укрінформ Київ",
         "url": "https://www.ukrinform.ua/rubric-regions/4199964-u-kievi-vidnovili-ruh-poizdiv-miz-stanciami-metro-slavutic-i-cervonij-hutir.html",
-        "source_url": "https://www.ukrinform.ua",
-        "via": "direct"
-      },
-      {
-        "title": "У Києві затримали співвласника луганського підприємства, яке постачало питну воду армії РФ",
-        "pubDate": "Tue, 29 Dec 2026 11:40:00 +0000",
-        "source": "Укрінформ Київ",
-        "url": "https://www.ukrinform.ua/rubric-society/4199922-u-kievi-zatrimali-spivvlasnika-luganskogo-pidpriemstva-ake-postacalo-pitnu-vodu-armii-rf.html",
         "source_url": "https://www.ukrinform.ua",
         "via": "direct"
       }

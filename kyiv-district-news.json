@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-31T14:10:15.406064+00:00",
+  "updated_utc": "2026-12-31T15:10:04.555609+00:00",
   "districts": {
     "holosiiv": {
       "name": "Голосіївський",
@@ -86,7 +86,7 @@
     "dnipro": {
       "name": "Дніпровський",
       "url": "https://dnipr.kyivcity.gov.ua/",
-      "stale": false,
+      "stale": true,
       "coverage": "official_search",
       "items": [
         {
@@ -142,6 +142,14 @@
           "pubDate": "Tue, 29 Dec 2026 11:56:00 +0000",
           "source": "Дніпровська РДА",
           "url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxPbW0tWGJpX0M5WXNVTDFJZkNxaEJDelppU3J4UTlJLVdQdDFKVnlObS1nTzB1bWlaZFRjUktrZFpfTE53MWlGcXhzN3hlNlNGYVVucDVfRHFsZzM5elAyRXBka3MyUXBVaXRaT05UYmVXcFotVnk3bktDQXpxV1RKRGpfUEY4a3ZmcDlheGRHYXJ3T3hzWWxLdW1kNTZSQ1MwR2x3MjQ2WWVQWUJkbWJrbEN3UERnUGl6QzN0ZGUxMTdJWmtHVlVPZ1VmY2d1V0xMUG94YnFXWTM?oc=5",
+          "source_url": "https://dnipr.kyivcity.gov.ua",
+          "via": "google_news"
+        },
+        {
+          "title": "Інструкція з НЕ святкування (для тих, кому зараз не до того)",
+          "pubDate": "Tue, 29 Dec 2026 07:10:00 +0000",
+          "source": "Дніпровська РДА",
+          "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNdG9GNUQ0MGh4dUl6VEFuSDVmQXNFWjdBQWNya0ZpQVB2TmdSQ2pSNk5HR0l6UXBSOUc4bjg0aGV2YVl1emdnQnZnS0NtM0liekE1dkZ2c3luYjViU09DMjJZWmlVNVZReG5zU1BTNzRtSGtVVndfSkYxU3pDQl80eXlxSFpuZlBpcmpqWjdyMnZqWXhMa0pyaU1rbDJIeUU?oc=5",
           "source_url": "https://dnipr.kyivcity.gov.ua",
           "via": "google_news"
         }
@@ -258,14 +266,6 @@
           "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNZ1dfMWc3bUx5WFktLWx4UjJSelhzSHdVNzB1TkFfSkc0d3VUWDRLS2NhUUcweUdPZ2pWVGRlVkhaUGVEbDh2XzB6T3NfSVQ1TG1TcGdXS2ZjU1Fhb3FxNE1ZWHdIQ1ZrZ2dpZThQV3Z4ZVFkSnVENUdYR3IxZWN1amtycVQ4WVhPTHNncl9YdVFNa3pqaWFJN1VhX2R5MFVWNXNiR1ZJYTIyTDFBOXpYNWZuQWlrcm1odm1r?oc=5",
           "source_url": "https://podil.kyivcity.gov.ua",
           "via": "google_news"
-        },
-        {
-          "title": "Поділ має особливу здатність надихати",
-          "pubDate": "Mon, 28 Dec 2026 14:20:00 +0000",
-          "source": "Подільська РДА",
-          "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTFBfNjdDY3NQYzk4aXg0WXJRTjVRMkh1VHh1TWVBWG5vY3lQTUlYNXNaX1FoX0oyc3htdEloc3VPd2FuZWtCSE50Q29oc25WUS16ZUhIVS13WWQzM0I3MG5aTk1nNmVaLU1kbFpIbTZvbHFzSjNVZDAxdEVxT0ZLdw?oc=5",
-          "source_url": "https://podil.kyivcity.gov.ua",
-          "via": "google_news"
         }
       ],
       "latest_pub_utc": "2026-12-29T12:35:00+00:00"
@@ -276,6 +276,14 @@
       "stale": true,
       "coverage": "official_search",
       "items": [
+        {
+          "title": "У Святошинському районі працюють Пункти незламності",
+          "pubDate": "Wed, 30 Dec 2026 17:19:00 +0000",
+          "source": "Святошинська РДА",
+          "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQV1g0VTBkdFpZQ00yQ083N1NudG55d3pDTXk2emswb1lfRG5McnRZOUNIcHBLd1BBOVVhR09BQlVlTGlCZXlFalBPenQzVnd4N3dvUklLVmFScDdIQXBjYlUzZFNBdFJLb25mUVI1OXR3MEZfRFNQbDNESjhQckJocjlVaktUMlNYWmVTWjlUQlNxQ0U?oc=5",
+          "source_url": "https://svyat.kyivcity.gov.ua",
+          "via": "google_news"
+        },
         {
           "title": "Переїдання, алкоголь і несвіжі салати: гастроентеролог розповів, як уникнути проблем зі здоров’ям під час новорічних свят",
           "pubDate": "Wed, 30 Dec 2026 12:57:00 +0000",
@@ -349,12 +357,12 @@
           "via": "google_news"
         }
       ],
-      "latest_pub_utc": "2026-12-30T12:57:00+00:00"
+      "latest_pub_utc": "2026-12-30T17:19:00+00:00"
     },
     "solomianskyi": {
       "name": "Солом'янський",
       "url": "https://solom.kyivcity.gov.ua/",
-      "stale": true,
+      "stale": false,
       "coverage": "official_search",
       "items": [
         {
@@ -380,14 +388,6 @@
           "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOT2lTN05lWWlLQkxoaFdQVGNkSExZcm9WYmZKdUctSXFvdzF5QjQ5ckdjTF9aNGpvNW5FNmdweTdNSWdoakM2YVFrMFBFUnVFSkJGYTRCRUx4T0dEOGNZcDVLVTdSTWN2WVU5WGZJOUM5TVlMcXVDU2xWQnk0U3RHT1c1UGNkenRia0Vud1ZJU1BZU0hsS0xKQkpWdnUxMUkzZnhIZndn?oc=5",
           "source_url": "https://solom.kyivcity.gov.ua",
           "via": "google_news"
-        },
-        {
-          "title": "У Солом’янському районі майже 800 родин отримають одноразову грошову допомогу в межах соціального проєкту",
-          "pubDate": "Mon, 28 Dec 2026 15:10:00 +0000",
-          "source": "Солом’янська РДА",
-          "url": "https://solom.kyivcity.gov.ua/news/u-solomianskomu-raioni-maizhe-800-rodyn-otrymaiut-odnorazovu-hroshovu-dopomohu-v-mezhakh-sotsialnoho-proiektu",
-          "source_url": "https://solom.kyivcity.gov.ua",
-          "via": "direct"
         }
       ],
       "latest_pub_utc": "2026-12-30T14:13:00+00:00"

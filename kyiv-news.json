@@ -1,6 +1,6 @@
 {
   "source": "КМДА",
-  "updated_utc": "2026-12-31T14:10:15.406064+00:00",
+  "updated_utc": "2026-12-31T15:10:04.555609+00:00",
   "stale": false,
   "items": [
     {
@@ -74,18 +74,10 @@
       "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOa19SWmFJODNnd1hQMzRBMHpoZEltbW1yYW1SbExZVm54X1ViV1dBTzktVWVwSkxScnVEMmlQNHR1aUpad0IxLTNVUzF0R0g5NXI5bVdqX3dCeTQ4bElZcE9XOHF4YUFnV3NiVXVRcFV4VUxWSGhZQ0R5dXdybUZ3d2Z5T2tPS01XMFdhcGdhM05YcDdnNFAwN3JEbVI3UHVZVzZkUDhsZW5BMTlLendVZTZEdGFucUNCUW9EeA?oc=5",
       "source_url": "https://kyivcity.gov.ua",
       "via": "google_news"
-    },
-    {
-      "title": "Минулого тижня фахівці столичного метро організували 267 супроводів пасажирів із числа маломобільних груп",
-      "pubDate": "Tue, 29 Dec 2026 14:21:00 +0000",
-      "source": "КМДА",
-      "url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxPY3EzbzE2cDBaS2J3eUhreTFtNmtXSWlzVjN6RUVvT2NvUFMyV3VZY3pjb3A3Z3hyVHpfbU56R2J3OU1DR3BxVWdzTmltMUJMSnZIRDFZTUVsR01BNzZXZUZPdkZ6NC04b2tCNm1UbDByOXpFVHd6QmdkWngyMVJOVW1IYUE4djJxcW85Ylc2SWZvUGNVNG9RUDNkR2JKUjVFWXJ2YmFfdEEtWFg1S3ZVbkdWd2hTcUxEWXpXdDRyTUp4NnZFdWNNamt1cUtuNTBlUXplQzM5T3hTdw?oc=5",
-      "source_url": "https://kyivcity.gov.ua",
-      "via": "google_news"
     }
   ],
   "local_media": {
-    "updated_utc": "2026-12-31T14:10:15.406064+00:00",
+    "updated_utc": "2026-12-31T15:10:04.555609+00:00",
     "stale": false,
     "items": [
       {
@@ -121,19 +113,11 @@
         "via": "rss"
       },
       {
-        "title": "У Києві відновили водопостачання",
-        "pubDate": "Thu, 31 Dec 2026 10:56:00 +0000",
-        "source": "Укрінформ Київ",
-        "url": "https://www.ukrinform.ua/rubric-regions/4200639-u-kievi-vidnovili-vodopostacanna.html",
-        "source_url": "https://www.ukrinform.ua",
-        "via": "direct"
-      },
-      {
-        "title": "У Києві 40 бюветів під'єднали до генераторів",
-        "pubDate": "Wed, 30 Dec 2026 20:17:00 +0000",
-        "source": "Укрінформ Київ",
-        "url": "https://www.ukrinform.ua/rubric-regions/4200478-u-kievi-40-buvetiv-pidednali-do-generatoriv.html",
-        "source_url": "https://www.ukrinform.ua",
+        "title": "ДТЕК: Київ та Київщина повертаються до графіків відключення світла",
+        "pubDate": "Wed, 30 Dec 2026 22:28:00 +0000",
+        "source": "Суспільне Київ",
+        "url": "https://suspilne.media/kyiv/1472002-dtek-kiiv-povertaetsa-do-grafikiv-vidklucenna-svitla/",
+        "source_url": "https://suspilne.media",
         "via": "direct"
       }
     ]

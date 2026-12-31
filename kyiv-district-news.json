@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-31T00:10:40.569472+00:00",
+  "updated_utc": "2026-12-31T01:09:57.537848+00:00",
   "districts": {
     "holosiiv": {
       "name": "Голосіївський",
@@ -475,7 +475,7 @@
     "solomianskyi": {
       "name": "Солом'янський",
       "url": "https://solom.kyivcity.gov.ua/",
-      "stale": false,
+      "stale": true,
       "coverage": "official_search",
       "items": [
         {

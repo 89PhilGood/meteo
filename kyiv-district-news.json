@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-31T13:10:00.819079+00:00",
+  "updated_utc": "2026-12-31T14:10:15.406064+00:00",
   "districts": {
     "holosiiv": {
       "name": "Голосіївський",
@@ -53,7 +53,7 @@
     "desn": {
       "name": "Деснянський",
       "url": "https://desn.kyivcity.gov.ua/",
-      "stale": true,
+      "stale": false,
       "coverage": "official_search",
       "items": [
         {
@@ -347,14 +347,6 @@
           "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPaU1BbkVTc0tyV0JXNUhuUE1JX1VBQlZTRnJ1eGlHR1FpODJJd1RwbG5QVDZ2b0h5UWxkcWRLbk1yV3M4SERLMWNfQ1VJUEVhcnExT2lKcmRsSlVKV3BQWkp5cWVpUmkzN3J1MVFreU1mMU5NZ3BjVl9mbUd6U1ZzVFBDUlFjMzZqX21uZkgwa0FBcWRiVFlmUFpVZDNjaXRRT2ZMSGFvbXZNeWVwWE5WMDhhZlREdw?oc=5",
           "source_url": "https://svyat.kyivcity.gov.ua",
           "via": "google_news"
-        },
-        {
-          "title": "У Святошинському районному центрі соціальних служб відбувся майстер-клас для дітей",
-          "pubDate": "Mon, 28 Dec 2026 13:41:00 +0000",
-          "source": "Святошинська РДА",
-          "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQNmZTSU5INXpCRHN6eDQzSUtpTVJCUUZqM1RQMDBqcmtHWmVibFJqU2tGQ2FKLUZzZ3hKWkNrQ2Nkck1jZHlGNFFZcDNFM1hQVkNIWldxT3V3aUdWTjAzb25pYWNMQkZGZ0VYbHphdE1QRWFRdmV3RnIzeTRJQ3VCbEdkdFJubHhYSElCeHNsUUhPVDBoSVNWYnVxWlRZRE1LOExuemZKcHVZcVc2alVyVHc0Wi1NNGdEbHdaNURoOVc?oc=5",
-          "source_url": "https://svyat.kyivcity.gov.ua",
-          "via": "google_news"
         }
       ],
       "latest_pub_utc": "2026-12-30T12:57:00+00:00"
@@ -394,14 +386,6 @@
           "pubDate": "Mon, 28 Dec 2026 15:10:00 +0000",
           "source": "Солом’янська РДА",
           "url": "https://solom.kyivcity.gov.ua/news/u-solomianskomu-raioni-maizhe-800-rodyn-otrymaiut-odnorazovu-hroshovu-dopomohu-v-mezhakh-sotsialnoho-proiektu",
-          "source_url": "https://solom.kyivcity.gov.ua",
-          "via": "direct"
-        },
-        {
-          "title": "Інформаційне повідомлення про проведення громадського обговорення",
-          "pubDate": "Mon, 28 Dec 2026 13:16:00 +0000",
-          "source": "Солом’янська РДА",
-          "url": "https://solom.kyivcity.gov.ua/news/informatsiine-povidomlennia-pro-provedennia-hromadskoho-obhovorennia",
           "source_url": "https://solom.kyivcity.gov.ua",
           "via": "direct"
         }

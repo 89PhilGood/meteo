@@ -1,6 +1,6 @@
 {
   "source": "КМДА",
-  "updated_utc": "2026-12-31T13:10:00.819079+00:00",
+  "updated_utc": "2026-12-31T14:10:15.406064+00:00",
   "stale": false,
   "items": [
     {
@@ -82,18 +82,10 @@
       "url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxPY3EzbzE2cDBaS2J3eUhreTFtNmtXSWlzVjN6RUVvT2NvUFMyV3VZY3pjb3A3Z3hyVHpfbU56R2J3OU1DR3BxVWdzTmltMUJMSnZIRDFZTUVsR01BNzZXZUZPdkZ6NC04b2tCNm1UbDByOXpFVHd6QmdkWngyMVJOVW1IYUE4djJxcW85Ylc2SWZvUGNVNG9RUDNkR2JKUjVFWXJ2YmFfdEEtWFg1S3ZVbkdWd2hTcUxEWXpXdDRyTUp4NnZFdWNNamt1cUtuNTBlUXplQzM5T3hTdw?oc=5",
       "source_url": "https://kyivcity.gov.ua",
       "via": "google_news"
-    },
-    {
-      "title": "Із 29 грудня рух поїздів на лівобережній ділянці «зеленої» лінії метро продовжили до станції «Славутич»",
-      "pubDate": "Tue, 29 Dec 2026 13:15:00 +0000",
-      "source": "КМДА",
-      "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxPc2ZqUDJLNzFPS3hVV3BHaW56eEF4VXRITnRzSzB4ZDhoaDhBYUlCeklwTUszY0hSS2pxQkVTdzNaOVR2RXkzVzZtZHZoc0E5aWpJSUpYblFFSnFvM1pOdTMzdGNYY0tCRXRDRy0xRE1hdDdHYktIRTV5eXFvMzNMRXJRTGx5a2NWSnpQWExnSFFaT1REY2JLcFB3ZlhaaHFBT0VIbWVSbUZZQnU5d0xvMDBJMnY5dmlQMW9Bc2tEaGdMTHNERUZYbDVNV2c2dw?oc=5",
-      "source_url": "https://kyivcity.gov.ua",
-      "via": "google_news"
     }
   ],
   "local_media": {
-    "updated_utc": "2026-12-31T13:10:00.819079+00:00",
+    "updated_utc": "2026-12-31T14:10:15.406064+00:00",
     "stale": false,
     "items": [
       {
@@ -137,50 +129,10 @@
         "via": "direct"
       },
       {
-        "title": "ДТЕК: Київ та Київщина повертаються до графіків відключення світла",
-        "pubDate": "Wed, 30 Dec 2026 22:28:00 +0000",
-        "source": "Суспільне Київ",
-        "url": "https://suspilne.media/kyiv/1472002-dtek-kiiv-povertaetsa-do-grafikiv-vidklucenna-svitla/",
-        "source_url": "https://suspilne.media",
-        "via": "direct"
-      },
-      {
-        "title": "Завдяки зусиллям енергетиків Київ повертається до графіків відключення світла",
-        "pubDate": "Wed, 30 Dec 2026 21:53:00 +0000",
-        "source": "Укрінформ Київ",
-        "url": "https://www.ukrinform.ua/rubric-regions/4200493-zavdaki-zusillam-energetikiv-kiiv-povertaetsa-do-grafikiv-vidklucenna-svitla.html",
-        "source_url": "https://www.ukrinform.ua",
-        "via": "direct"
-      },
-      {
         "title": "У Києві 40 бюветів під'єднали до генераторів",
         "pubDate": "Wed, 30 Dec 2026 20:17:00 +0000",
         "source": "Укрінформ Київ",
         "url": "https://www.ukrinform.ua/rubric-regions/4200478-u-kievi-40-buvetiv-pidednali-do-generatoriv.html",
-        "source_url": "https://www.ukrinform.ua",
-        "via": "direct"
-      },
-      {
-        "title": "У Києві бювети підключили до генераторів",
-        "pubDate": "Wed, 30 Dec 2026 20:06:00 +0000",
-        "source": "Суспільне Київ",
-        "url": "https://suspilne.media/kyiv/1471984-u-kievi-buveti-pidklucili-do-generatoriv/",
-        "source_url": "https://suspilne.media",
-        "via": "direct"
-      },
-      {
-        "title": "Подвійна ДТП у Києві: водійці Land Rover змінили підозру після смерті патрульного",
-        "pubDate": "Wed, 30 Dec 2026 09:03:00 +0000",
-        "source": "Укрінформ Київ",
-        "url": "https://www.ukrinform.ua/rubric-regions/4200236-podvijna-dtp-u-kievi-vodijci-land-rover-zminili-pidozru-pisla-smerti-patrulnogo.html",
-        "source_url": "https://www.ukrinform.ua",
-        "via": "direct"
-      },
-      {
-        "title": "У Києві відновили рух поїздів між станціями метро «Славутич» і «Червоний хутір»",
-        "pubDate": "Tue, 29 Dec 2026 13:48:41 +0000",
-        "source": "Укрінформ Київ",
-        "url": "https://www.ukrinform.ua/rubric-regions/4199964-u-kievi-vidnovili-ruh-poizdiv-miz-stanciami-metro-slavutic-i-cervonij-hutir.html",
         "source_url": "https://www.ukrinform.ua",
         "via": "direct"
       }

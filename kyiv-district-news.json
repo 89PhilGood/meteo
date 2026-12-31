@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-31T07:10:26.715741+00:00",
+  "updated_utc": "2026-12-31T08:10:25.054920+00:00",
   "districts": {
     "holosiiv": {
       "name": "Голосіївський",
@@ -38,14 +38,6 @@
           "url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxOdVRSWVhReUwzUEtlemYtaEx3OXU3NjZIM21Nb3NEQzhMVnRYMmVNdFhRY1hSZ1pmVjZ3ekhSYW5RaVRCX09vdUlPSTNOVUZLR1g5WlRHNDNhZXh5THl4T01NSW01dkZrMFRZUmcyZElvaEhiLTI1czJ1TzhrWkFicUZjOG40VjRNVk9qQXFIZnhrNF9DcElUV2M3OEhqMGJiaTR1LXE0bTFRN0pmX3ZtTWN4UjZnZmwyNXNkZmV0LUhHVUg4aUdZTWRGRjQyQmI3RzNHbzYtSVU4c1k?oc=5",
           "source_url": "https://golos.kyivcity.gov.ua",
           "via": "google_news"
-        },
-        {
-          "title": "Громадська спілка «Коаліція ветеранських та волонтерських сил» запрошує долучитися до міжнародного благодійного челенджу «Коляда для Захисника» сезону 2026–2027.",
-          "pubDate": "Mon, 28 Dec 2026 07:38:00 +0000",
-          "source": "Голосіївська РДА",
-          "url": "https://golos.kyivcity.gov.ua/news/hromadska-spilka-koalitsiia-veteranskykh-ta-volonterskykh-syl-zaproshuie-doluchytysia-do-mizhnarodnoho-blahodiinoho-chelendzhu-koliada-dlia-zakhysnyka-sezonu-20262027",
-          "source_url": "https://golos.kyivcity.gov.ua",
-          "via": "direct"
         }
       ],
       "latest_pub_utc": "2026-12-30T12:16:00+00:00"
@@ -134,30 +126,6 @@
           "pubDate": "Wed, 30 Dec 2026 08:19:00 +0000",
           "source": "Дніпровська РДА",
           "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxNa0lId0hXNWNudW5uVnNJNTdVbTR4MzVvVVNCTGo4emRHNmp3YWtNTjhrVDVBd1RtcWZNcW9Hb3VWakdpLWlnR2xlTko0NDM2d0J1WXNFeERESGplMFBuNkxGVWZSZjUwQ0FEUWNHRENzYlRVS1FqUDItVWNwWUE1SmRmdnc3eUNmWEZ4M09vQVRSWmNqdk5BLWF1TW9BbWdmbmZNUEN6ai0zM3h4LWdCemZBdDMzNkRpUHJRaldYMTdSZmFhTWoxSWZqenJpYVhCTjR0a19n?oc=5",
-          "source_url": "https://dnipr.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "Одна людина постраждала внаслідок чергового удару ворога",
-          "pubDate": "Wed, 30 Dec 2026 07:09:00 +0000",
-          "source": "Дніпровська РДА",
-          "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOU1FTbk9ndlRfTmRFX0RtVGl5LVl3MXEyQ3FBOGkxcEJQbjFsMjVjUjFGdWlTcy15S1NoUkpZV1MzQnBEZVg3bTJSZHJ1RFpYeEhyeTBua19NWmdEMmZlNjF1VHpMdlFsWHlORTBxT0MtQnBWOXRWekF4TE51VGpRM0VkUmtoYzZjUFg2Rk5uUDl0alZLZGNrakx3?oc=5",
-          "source_url": "https://dnipr.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "Оперативна інформація щодо наслідків російської атаки на цивільну інфраструктуру (станом на 08:00)",
-          "pubDate": "Wed, 30 Dec 2026 06:05:00 +0000",
-          "source": "Дніпровська РДА",
-          "url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxNYUdzTjdRd2l0WUpTUGlJcFpjYXVDOGowLVR2dVRGSEt4WS1tQnJIQXdkRnZDNjhCVWVMbVUwTEM2bTNVUjRSRnZ1dXU5eTJod1ZGZnZEVndrek1tMEgxVGZIQ2tTMGR6RVF6V3FrLUZaZ1diLXI0Q1NXbnZrYjdfU3E4WlhYdmJRQU1PYkJHYzJwaDN0eWtEcFZuVWk0YzNwWUxuamdDbjVBS214Q3h6TktHa3NUWUJMTE9RSFVfc2V0YndTTU9Gc3A4anU0aGM?oc=5",
-          "source_url": "https://dnipr.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "У Дніпровському районі внаслідок російської атаки пошкоджено житлові будинки та заклад освіти, є постраждалі",
-          "pubDate": "Wed, 30 Dec 2026 03:12:00 +0000",
-          "source": "Дніпровська РДА",
-          "url": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxOSDZOb2FQRVV6dDFtWVBmaTZxeVV0MVhjOWdmR09SRnNTOE1HUHpBUXpDbzZkRWk3NW11NGdrRXA1NTdhUHNiVDVEYi1GRWx5OGFpek94N2RRWFFZSEtSbUdTaU5VWW05NVZMaTlTTExoTGFoS0pIXzlSdms1V0YtZTBiYnpRLXRabUZJQm1TdWdHdi1BdG1SU0ZQMDN3ZkNCWUQ2Z2RPWXVhOTZEQ1ROTW1IM3Y2OTR0RU1UMHFtRGVTXzZQX3BuLWZRVEhFSmpEWklQQnc1VHN5RnRpMkE?oc=5",
           "source_url": "https://dnipr.kyivcity.gov.ua",
           "via": "google_news"
         },
@@ -368,14 +336,6 @@
           "pubDate": "Mon, 28 Dec 2026 11:22:00 +0000",
           "source": "Подільська РДА",
           "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxONHd1eU5kUm1lZmFyMHY2Y2VhRGVFN0t2WmJnUVY0aHVtaHlPZEhVcFZDOVhzYWQ2MXN4WWpUNXBQMW90YU9iRC1YNUVsbTBSVTl0ajA3NXk4cGVuYVNDSDBJc0xFOXl6ZTJlMi1LX3pGQlNucmU2TDROdW82c2x5WVM2OHJVenJOTG5vQ0E5b1ZZdU5mLVlCTGZrZmY2UEp5SlBkYVRDczRYc2N6T0xhVVoxeDg4dTNUWHMwSmVVNA?oc=5",
-          "source_url": "https://podil.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "Поділ і Солом’янка – різні за характером, але близькі за духом. А попереду – спільні справи!",
-          "pubDate": "Mon, 28 Dec 2026 08:10:00 +0000",
-          "source": "Подільська РДА",
-          "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPUGo5QndyazZ2bnd0eVdkcklrQlNUcHdZX2p6WVdDdFRFekx4S2o1a2F3RmZRTDJwS3hRMTBTX2FOaUJVc09Ld1NXQ3Q1Vm9TNVhzUXJPdmczb0dfR0VDVHA3SVFKak41NTJRTzZyNElDQVJCM3NkTWZrc0hqLVlaSzJxb2tMZU9JenZraXdrY0tIeDFBYW83cTdmRnNqaFZVRkxNSm50WnYzVmVkMEZGLWlnSjNlMHhMYmp0OQ?oc=5",
           "source_url": "https://podil.kyivcity.gov.ua",
           "via": "google_news"
         }

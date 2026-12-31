@@ -1,6 +1,6 @@
 {
   "source": "КМДА",
-  "updated_utc": "2026-12-31T07:10:26.715741+00:00",
+  "updated_utc": "2026-12-31T08:10:25.054920+00:00",
   "stale": false,
   "items": [
     {
@@ -109,7 +109,7 @@
     }
   ],
   "local_media": {
-    "updated_utc": "2026-12-31T07:10:26.715741+00:00",
+    "updated_utc": "2026-12-31T08:10:25.054920+00:00",
     "stale": false,
     "items": [
       {
@@ -145,14 +145,6 @@
         "via": "rss"
       },
       {
-        "title": "У Києві загасили пожежі від вибуху в офісному центрі - будівля частково зруйнована, четверо постраждалих",
-        "pubDate": "Wed, 30 Dec 2026 17:50:00 +0000",
-        "source": "Укрінформ Київ",
-        "url": "https://www.ukrinform.ua/rubric-regions/4200439-u-kievi-zagasili-pozezi-vid-vibuhu-v-ofisnomu-centri-budivla-castkovo-zrujnovana-cetvero-postrazdalih.html",
-        "source_url": "https://www.ukrinform.ua",
-        "via": "direct"
-      },
-      {
         "title": "Без світла через аварії - майже весь Київ і чотири райони області",
         "pubDate": "Wed, 30 Dec 2026 17:02:00 +0000",
         "source": "Укрінформ Київ",
@@ -185,14 +177,6 @@
         "via": "direct"
       },
       {
-        "title": "У Києві уламки впали на території Голосіївського й Оболонського районів",
-        "pubDate": "Wed, 30 Dec 2026 09:29:00 +0000",
-        "source": "Укрінформ Київ",
-        "url": "https://www.ukrinform.ua/rubric-regions/4200241-u-kievi-ulamki-vpali-na-teritorii-golosiivskogo-j-obolonskogo-rajoniv.html",
-        "source_url": "https://www.ukrinform.ua",
-        "via": "direct"
-      },
-      {
         "title": "Подвійна ДТП у Києві: водійці Land Rover змінили підозру після смерті патрульного",
         "pubDate": "Wed, 30 Dec 2026 09:03:00 +0000",
         "source": "Укрінформ Київ",
@@ -205,14 +189,6 @@
         "pubDate": "Wed, 30 Dec 2026 06:56:00 +0000",
         "source": "Укрінформ Київ",
         "url": "https://www.ukrinform.ua/rubric-regions/4200184-u-deakih-rajonah-kieva-nemae-vodi.html",
-        "source_url": "https://www.ukrinform.ua",
-        "via": "direct"
-      },
-      {
-        "title": "У Дніпровському районі Києва впали уламки, постраждала людина",
-        "pubDate": "Wed, 30 Dec 2026 06:33:00 +0000",
-        "source": "Укрінформ Київ",
-        "url": "https://www.ukrinform.ua/rubric-regions/4200176-u-dniprovskomu-rajoni-kieva-vpali-ulamki-postrazdala-ludina.html",
         "source_url": "https://www.ukrinform.ua",
         "via": "direct"
       },
@@ -237,14 +213,6 @@
         "pubDate": "Tue, 29 Dec 2026 08:22:00 +0000",
         "source": "Укрінформ Київ",
         "url": "https://www.ukrinform.ua/rubric-regions/4199844-napad-iz-nozem-na-pracivnika-tck-u-kievi-zatrimali-vijskovogo-u-szc.html",
-        "source_url": "https://www.ukrinform.ua",
-        "via": "direct"
-      },
-      {
-        "title": "Аварійні відключення й графіки зі значними обмеженнями: яка ситуація зі світлом у Києві та області",
-        "pubDate": "Tue, 29 Dec 2026 07:58:00 +0000",
-        "source": "Укрінформ Київ",
-        "url": "https://www.ukrinform.ua/rubric-regions/4199830-avarijni-vidklucenna-j-grafiki-zi-znacnimi-obmezennami-aka-situacia-zi-svitlom-u-kievi-ta-oblasti.html",
         "source_url": "https://www.ukrinform.ua",
         "via": "direct"
       }

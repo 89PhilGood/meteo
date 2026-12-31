@@ -1,6 +1,6 @@
 {
   "source": "КМДА",
-  "updated_utc": "2026-12-31T15:10:04.555609+00:00",
+  "updated_utc": "2026-12-31T16:09:55.996925+00:00",
   "stale": false,
   "items": [
     {
@@ -77,9 +77,25 @@
     }
   ],
   "local_media": {
-    "updated_utc": "2026-12-31T15:10:04.555609+00:00",
+    "updated_utc": "2026-12-31T16:09:55.996925+00:00",
     "stale": false,
     "items": [
+      {
+        "title": "Щедрували, водили козу та співали давніх пісень: як святкували Щедрий вечір у метро Києва",
+        "pubDate": "Thu, 31 Dec 2026 16:02:41 +0000",
+        "source": "Суспільне Київ",
+        "url": "https://suspilne.media/kyiv/1472324-sedruvali-vodili-kozu-ta-spivali-davnih-pisen-ak-svatkuvali-sedrij-vecir-u-metro-kieva/",
+        "source_url": "https://suspilne.media",
+        "via": "rss"
+      },
+      {
+        "title": "У Києві та чотирьох областях - аварійні відключення світла",
+        "pubDate": "Thu, 31 Dec 2026 14:55:00 +0000",
+        "source": "Укрінформ Київ",
+        "url": "https://www.ukrinform.ua/rubric-regions/4200727-u-kievi-ta-cotiroh-oblastah-avarijni-vidklucenna-svitla.html",
+        "source_url": "https://www.ukrinform.ua",
+        "via": "direct"
+      },
       {
         "title": "Тарифи на воду в Києві можуть переглянути: у КМДА розповіли, на якому етапі рішення",
         "pubDate": "Thu, 31 Dec 2026 13:07:51 +0000",
@@ -111,14 +127,6 @@
         "url": "https://suspilne.media/kyiv/1472154-spic-vkrav-gamanec-a-kianin-vigadav-ubivstvo-policia-kieva-rozpovila-pro-najcikavisi-hibni-vikliki-za-rik/",
         "source_url": "https://suspilne.media",
         "via": "rss"
-      },
-      {
-        "title": "ДТЕК: Київ та Київщина повертаються до графіків відключення світла",
-        "pubDate": "Wed, 30 Dec 2026 22:28:00 +0000",
-        "source": "Суспільне Київ",
-        "url": "https://suspilne.media/kyiv/1472002-dtek-kiiv-povertaetsa-do-grafikiv-vidklucenna-svitla/",
-        "source_url": "https://suspilne.media",
-        "via": "direct"
       }
     ]
   }

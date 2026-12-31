@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-31T15:10:04.555609+00:00",
+  "updated_utc": "2026-12-31T16:09:55.996925+00:00",
   "districts": {
     "holosiiv": {
       "name": "Голосіївський",
@@ -86,9 +86,57 @@
     "dnipro": {
       "name": "Дніпровський",
       "url": "https://dnipr.kyivcity.gov.ua/",
-      "stale": true,
+      "stale": false,
       "coverage": "official_search",
       "items": [
+        {
+          "title": "Учні Ліцею «Домінанта» стали лауреатами XI Національної премії «Діти — гордість України 2026»",
+          "pubDate": "Thu, 31 Dec 2026 13:03:00 +0000",
+          "source": "Дніпровська РДА",
+          "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQWlFPakw4SHVYMnFKRWdPd1VMeklwN2x5RDZRcUJXRTRzNkxQdUlrdTFPcnBaU2RwMWtvRUdnbzM4Y0ZNM0drN18tQTh3dXJHbmNlTWNwbXUxMWx0NnNhbVN2OFBXVWhDT2VhNk5mbW8ydXZzS2pybm05YUtCZV91UHlVQWpJd180dkVkLVJ2NEpDMy1FcldZRENBb0x5LVZDQXdYMlhrX0gzYXlOYjFtRVh6UWk0QTlGd3NYWUtmbHRXQQ?oc=5",
+          "source_url": "https://dnipr.kyivcity.gov.ua",
+          "via": "google_news"
+        },
+        {
+          "title": "Різдвяні зустрічі, щирі емоції та тепло людських сердець у Територіальному центрі «Турбота",
+          "pubDate": "Thu, 31 Dec 2026 10:08:00 +0000",
+          "source": "Дніпровська РДА",
+          "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxPemc5Y2UtejE4bkdkcHFPSnNOTUthSW5TYWlHaDI3UGl3N09oYkhpTlJFeXVDdjBOakhkQXdPd2JDVG02LV9fMGY0N096bjM3TW5XVUdGNzdDel9oZjB6c3JlbjdBSHNjOEZNREJjVVNwWkNvcDFzVWJENkNkNUpsV3dvYmNZQncxa1FHTkIxMDUtUXdDVUtfRzlQaDFNZVlYSXp4cDAwWFRXYzY3UVpvQnA1TWhlQWdaZ3VCS05NZHFxbGNaNGJKNmt3?oc=5",
+          "source_url": "https://dnipr.kyivcity.gov.ua",
+          "via": "google_news"
+        },
+        {
+          "title": "Уряд оновив правила фінансування шкільних укриттів на 2027 рік",
+          "pubDate": "Thu, 31 Dec 2026 09:56:00 +0000",
+          "source": "Дніпровська РДА",
+          "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNckphc1d6N3VTU1lLd1BGYkdfNlBJdHRDSDZoTHcza3VpZ18yVGdlRG51Rjg5bEZGOTh2UVYwQ3RPTzJFM1dtc05tbVgxRGN1eTZyWVFwN3VONTJSWnJvZGl2SWJGbFo3eVF3N1NmdzFVV0VYVm92NEg5TFB2WXlmYjczYXBFdlhiTm5zcDFnaWVJdXVaaV9Nc2g1ZEtjZ0kwMUE?oc=5",
+          "source_url": "https://dnipr.kyivcity.gov.ua",
+          "via": "google_news"
+        },
+        {
+          "title": "До 7 лютого триває тестування на знання українських зимових традицій у межах проєкту «Українська сніжниця",
+          "pubDate": "Thu, 31 Dec 2026 09:45:00 +0000",
+          "source": "Дніпровська РДА",
+          "url": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxQUmFJeFhwQi1CVlNnaTRhUU1XTDV2ZnRIRk9pSkRLR1c2NUVKWlUyUGNubkMyVVJxNkxKaWptYlcyMjJ5Z2owcVl2b3NlbUp5Q0pJMkNNUjAyVkZrR28xWVhwZXg0M1ZIZlNueFZ4UDQ3bUpiUU04VjdBekVxd1ZrWVZEVEd1THdOYmZOX2ZsZmNpTVZZcEhkS19ZYW50SWlia1NPOE9ucnFsSzRyMHFKUDhzTnd5MFVQcXR6RUlWZmNVa1BLdXc5Q2gwV2NCSlYtdWVNZGxIN0h4bVN4Sk5TczNjbmY?oc=5",
+          "source_url": "https://dnipr.kyivcity.gov.ua",
+          "via": "google_news"
+        },
+        {
+          "title": "Новий класифікатор видів економічної діяльності: з 1 січня 2027 року терміново змінювати КВЕДи не потрібно",
+          "pubDate": "Thu, 31 Dec 2026 09:22:00 +0000",
+          "source": "Дніпровська РДА",
+          "url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxQT29HaVhrbFk4dTh4TEEtNHpJOXNZX05oQWw3NzVfTUpJRFVjQ0VuLVBZNms2dzZ6RU50TjUzU1lLZlVGaGIwU05JYnVvbS1QWXFaS3JzaXl1VWh5U0w1RGdqU3lFcHREdUZqMnFZb3FQaEFrSUg5bTFtSm9jdkhwZ1pISHRKN1lzcjRMTUpCQUVJSGZxV2wzeHJVOFFQZ2ZJMXoySHp5NUExLUlCVlJrN2RGS284VlgwUlNyREI0Umw5YmVUenVPd2YweGxyZXJiTk1kR19pUVNNOFE4?oc=5",
+          "source_url": "https://dnipr.kyivcity.gov.ua",
+          "via": "google_news"
+        },
+        {
+          "title": "Новорічна сцена, дитячі таланти та щирі емоції: концерт театру-студії «Барвінок»",
+          "pubDate": "Thu, 31 Dec 2026 08:56:00 +0000",
+          "source": "Дніпровська РДА",
+          "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxObUhoQUZsblc2VTFnRnpBbGktUWlfTUZWeGx0ZFczTUgzaGk2Z3VxaG9SWmpzbUtSMEIyRVAzVml1OGlidkVSeS1POGhDSXplNnVTcnNaQ3ViNjVjMU56XzhRaVFTOXB0QmlzZThEckxsUnNGRU9uQzVqeVo1eG5JZGFIZURxWk1YSXF0eTBjTjl5a20zeHA3dk54dDd5SGUyVVc0SmFZQWpPLXQ5VGtsYkxrRlMyXy1fcFVxNg?oc=5",
+          "source_url": "https://dnipr.kyivcity.gov.ua",
+          "via": "google_news"
+        },
         {
           "title": "В Україні презентували інформаційну систему моніторингу прогресу на шляху до членства в ЄС – «Пульс вступу",
           "pubDate": "Wed, 30 Dec 2026 13:03:00 +0000",
@@ -112,49 +160,9 @@
           "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQMGEtVUllSGVib3lyem9YaS1kQzJNcTYxazdpeHU1RFRldW5DNmtQR3BHRkVRSWpOVlZnZU5nWUo2emV1UnRGQnRIdldEeFVSZDlKTTBTeXp6SDhvX2NRTzVQYnhHWnJ5Qm5sSGFBRXdIcjNIenBsanJEdVVlLVJad2loTHR3Y2ZBeFJvVkJaMVpJa1dsb1JxUG5MdGlFVDIweUtVTFdMQldPNGN5ZV9Za3ZDTXF5VkRrOUlWVU5ISTVKWjA?oc=5",
           "source_url": "https://dnipr.kyivcity.gov.ua",
           "via": "google_news"
-        },
-        {
-          "title": "Із 29 грудня рух поїздів на лівобережній ділянці «зеленої» лінії метро продовжили до станції «Славутич»",
-          "pubDate": "Tue, 29 Dec 2026 13:48:00 +0000",
-          "source": "Дніпровська РДА",
-          "url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxPUV9TZW4zT0gwSmx4VzZxcEtXSHMzaExzS0ZUOVJOZVgtUDB1RjhUTVNScnFjTmZGZHZDQ0hYaTZJTlQ2UDFyQ1dQaUdtMVI3Y3dTcUg2RVQ4RHNzN1BjbjhtQjdSclFIR0c1SmYzSVpLOVJOMnhfZlVwaEM2WF9meWlrMkJ3LVBIUDlJTVRpeUR6b1c2VTdpTHpHTVB2NWt3bWZpclFBZ2NLZmI3UUI0RlRLTWNmdG01RG1CNEZEZ05YVFVqYi1nT0lmMjNYai1LcHl3MENuQ3Jydw?oc=5",
-          "source_url": "https://dnipr.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "У січні в Дніпровському районі працюватимуть 7 пунктів прийому новорічних дерев на утилізацію",
-          "pubDate": "Tue, 29 Dec 2026 12:59:00 +0000",
-          "source": "Дніпровська РДА",
-          "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQRTZNYTNDVkZpUUw1Qzc1UjY2a2ZZMTlZdzBmLWRXdVZfYm5hYmpQYkZKUUJuNWo0bjctdjJqamlMc1hNQ3JCdFdlZHNpQzA2WFpjZUZ0YjJGVW1ySktPdEZDckwxNXZwRWFQX2hONURwTFVXcnJlaGU1ZExkOWNRazNUU3J2MGNXVGExSGlMS1MwVnpNOTBsanVsWFF3aDhyOXRDMmtnWmdUbllDTkRxY2pXXzVkVHpWMmVrM0lrdDZhSHVlcGxhLWl4ODFSdw?oc=5",
-          "source_url": "https://dnipr.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "Як енергетичні напої впливають на організм дітей та підлітків: застереження фахівців",
-          "pubDate": "Tue, 29 Dec 2026 12:53:00 +0000",
-          "source": "Дніпровська РДА",
-          "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQdjNmbGh3VUtzakVkaGxpNUQtaWlJb0xJbmlrNkswY1R3bmxCdUFsRTVKZDBWdXMtWElRVURLb2pWNGxKVGFzZy1WU2RiN0hiWkVDOWVMQ3RwcFR3bmU2RUU1V2t4Uk1sQU92cmw0dEZyRzhNSHVFclc1c3RVcXl6eXZDcDBIekxuV0QtOTgySmlFemJfNmxzRjNkSlpNMlBKYlBTNmJYOUFTcVFZR1N3b0t0bkR6b1ZXaTc0amJmcnNzZw?oc=5",
-          "source_url": "https://dnipr.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "Приватні перевізники забезпечують роботу 86 маршрутів у Києві в межах програми безоплатних перевезень",
-          "pubDate": "Tue, 29 Dec 2026 11:56:00 +0000",
-          "source": "Дніпровська РДА",
-          "url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxPbW0tWGJpX0M5WXNVTDFJZkNxaEJDelppU3J4UTlJLVdQdDFKVnlObS1nTzB1bWlaZFRjUktrZFpfTE53MWlGcXhzN3hlNlNGYVVucDVfRHFsZzM5elAyRXBka3MyUXBVaXRaT05UYmVXcFotVnk3bktDQXpxV1RKRGpfUEY4a3ZmcDlheGRHYXJ3T3hzWWxLdW1kNTZSQ1MwR2x3MjQ2WWVQWUJkbWJrbEN3UERnUGl6QzN0ZGUxMTdJWmtHVlVPZ1VmY2d1V0xMUG94YnFXWTM?oc=5",
-          "source_url": "https://dnipr.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "Інструкція з НЕ святкування (для тих, кому зараз не до того)",
-          "pubDate": "Tue, 29 Dec 2026 07:10:00 +0000",
-          "source": "Дніпровська РДА",
-          "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNdG9GNUQ0MGh4dUl6VEFuSDVmQXNFWjdBQWNya0ZpQVB2TmdSQ2pSNk5HR0l6UXBSOUc4bjg0aGV2YVl1emdnQnZnS0NtM0liekE1dkZ2c3luYjViU09DMjJZWmlVNVZReG5zU1BTNzRtSGtVVndfSkYxU3pDQl80eXlxSFpuZlBpcmpqWjdyMnZqWXhMa0pyaU1rbDJIeUU?oc=5",
-          "source_url": "https://dnipr.kyivcity.gov.ua",
-          "via": "google_news"
         }
       ],
-      "latest_pub_utc": "2026-12-30T13:03:00+00:00"
+      "latest_pub_utc": "2026-12-31T13:03:00+00:00"
     },
     "obolon": {
       "name": "Оболонський",
@@ -162,6 +170,22 @@
       "stale": true,
       "coverage": "official_search",
       "items": [
+        {
+          "title": "У ЦКРДіМ з інвалідністю Оболонського району нагородили учасників конкурсу «Повіримо у себе",
+          "pubDate": "Thu, 31 Dec 2026 12:00:00 +0000",
+          "source": "Оболонська РДА",
+          "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxOZ1lLaVVrR29MQnhrQ25FZ3NEM1dBWFl4WTdSRFVmcnNtMkVxZEhLUkF1VFU5TFdGdFE4Wl9BS0tjX3RWa2R5Qi1hZ2ljcDNyT1Nyb01QT3BtaXBCZHdxWDRaVElSUXp2NXdfR3NWemVEUnFkVmtxY2ZnMUlJQzNyT29mV0tvUlBkRm5vQ1ZUNGQybERWY2t4Ty14UTRSODktbk5tV25ETnlfWmZwbC1OdTg2VUo1NllVYW5NVl8tVUYwM0NILXc?oc=5",
+          "source_url": "https://obolon.kyivcity.gov.ua",
+          "via": "google_news"
+        },
+        {
+          "title": "Оболонський район прощається із Захисником України — Віталієм Диваком (позивний - «Мер",
+          "pubDate": "Thu, 31 Dec 2026 09:50:00 +0000",
+          "source": "Оболонська РДА",
+          "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOR056SFhDNXpycnAtcUFhTklRczItUVloSnh4Mk1IWGw1OW1OWWJ5cFpETFhwbHIyMlhsZXRJZ1p0MndzbFhnS2ROblpfazBoT3dZUFFkT0Q5dllXNVJEaUp6ZHJpN3pHb0JPMHN0aWZDeURtNXFuV0RYcG4wRFlIZUROQTNMU0ZMaDFPbGk2VGhZS1hlYUt6bkJQaFJYOVpmSmlmbk13QmhsY3ZlcjhmTjlzcXJob2tGQTFFd29n?oc=5",
+          "source_url": "https://obolon.kyivcity.gov.ua",
+          "via": "google_news"
+        },
         {
           "title": "Від 30 грудня 2026 року розпочато надання адміністративних послуг з державної реєстрації народження, шлюбу та смерті через Управління (Центр) надання адміністративних послуг",
           "pubDate": "Wed, 30 Dec 2026 13:50:00 +0000",
@@ -227,7 +251,7 @@
           "via": "google_news"
         }
       ],
-      "latest_pub_utc": "2026-12-30T13:50:00+00:00"
+      "latest_pub_utc": "2026-12-31T12:00:00+00:00"
     },
     "pechersk": {
       "name": "Печерський",
@@ -258,14 +282,6 @@
           "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPNC1udlB1Z2UxdDVsZUNnLW1hclpIU2ZsR2NnTnF2SWFTOGFLQTRrMzNEajRCWmV4R29iQjdUallMUXhNbjlFV29tYlFFMWxEcnpYbGNiLTFFNTVqcU4xa0tIZmwyMnhqTzc0Q3NXSG1jWUx6ZHFIbUtiOUdnalE4Z0NuT0dyVGpXQ1hLVWVFdGJuN0dHQUJESVV4cXBRQmlfOTN1RXdDWlRscjk4ckE?oc=5",
           "source_url": "https://podil.kyivcity.gov.ua",
           "via": "google_news"
-        },
-        {
-          "title": "За кожною нагородою – людина, яку неможливо замінити: пам’ятаємо полеглих Героїв",
-          "pubDate": "Mon, 28 Dec 2026 15:30:00 +0000",
-          "source": "Подільська РДА",
-          "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNZ1dfMWc3bUx5WFktLWx4UjJSelhzSHdVNzB1TkFfSkc0d3VUWDRLS2NhUUcweUdPZ2pWVGRlVkhaUGVEbDh2XzB6T3NfSVQ1TG1TcGdXS2ZjU1Fhb3FxNE1ZWHdIQ1ZrZ2dpZThQV3Z4ZVFkSnVENUdYR3IxZWN1amtycVQ4WVhPTHNncl9YdVFNa3pqaWFJN1VhX2R5MFVWNXNiR1ZJYTIyTDFBOXpYNWZuQWlrcm1odm1r?oc=5",
-          "source_url": "https://podil.kyivcity.gov.ua",
-          "via": "google_news"
         }
       ],
       "latest_pub_utc": "2026-12-29T12:35:00+00:00"
@@ -277,10 +293,34 @@
       "coverage": "official_search",
       "items": [
         {
+          "title": "Освітня програма «Grow Global: підготуйте бізнес до виходу на ринок ЄС»",
+          "pubDate": "Thu, 31 Dec 2026 09:22:00 +0000",
+          "source": "Святошинська РДА",
+          "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQS1ZZbV9fV3BJTUZ4OUNoLWVDYURJaHFQOGRoYlNyaGN3NjU3bUNKNF9vby0xcTU3QmZrSFN1TTZMbXNwdUpGMFpTSmpzUFFoLUIxWDRhSVhiRjlsYy11eWxxaHY3bS1DSmNnRmxiek8wbVdSUks5ZFJMNnBqVTNDSWtVZExoZ2owN3F3Y3o2NXF5U2VSeXJ3bU1JTkQ4MmhhMmdiRnZhdThFQQ?oc=5",
+          "source_url": "https://svyat.kyivcity.gov.ua",
+          "via": "google_news"
+        },
+        {
+          "title": "Столична служба зайнятості: зростає кількість працевлаштованих і розширюється співпраця з бізнесом",
+          "pubDate": "Thu, 31 Dec 2026 08:21:00 +0000",
+          "source": "Святошинська РДА",
+          "url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxORnEwZE0ycEs0OHAxNW5RT0JiMXhsaFpjOWs4REJNNVNyWXdkcmFDbEZTN09uSEVjeUlDQUQ2RDZMWHhYeW15VTFPeDlCc1R6Y2RHd3o2RUpoZmM5WW1tXzU2LWZhLTF5QXJEQnJ2dnJwaURtMGZIX1JqeEx3M21oS3Z1b0pyclRoMXNEdUNnSkJ5VDlGdnEzMzhQNnhFZk0tWG1yeFdEN3RKTXJIVktJNlNmSmN0Uko5UXNnQ2pCaVloVUZ0Sm4zQVVFZjcyckZfWEw5N2xFZG84Zw?oc=5",
+          "source_url": "https://svyat.kyivcity.gov.ua",
+          "via": "google_news"
+        },
+        {
           "title": "У Святошинському районі працюють Пункти незламності",
           "pubDate": "Wed, 30 Dec 2026 17:19:00 +0000",
           "source": "Святошинська РДА",
           "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQV1g0VTBkdFpZQ00yQ083N1NudG55d3pDTXk2emswb1lfRG5McnRZOUNIcHBLd1BBOVVhR09BQlVlTGlCZXlFalBPenQzVnd4N3dvUklLVmFScDdIQXBjYlUzZFNBdFJLb25mUVI1OXR3MEZfRFNQbDNESjhQckJocjlVaktUMlNYWmVTWjlUQlNxQ0U?oc=5",
+          "source_url": "https://svyat.kyivcity.gov.ua",
+          "via": "google_news"
+        },
+        {
+          "title": "Спортсменки ДЮСШ № 2 взяли участь у традиційному різдвяному турнірі з гандболу «Кубок Друзів 2026",
+          "pubDate": "Wed, 30 Dec 2026 13:44:00 +0000",
+          "source": "Святошинська РДА",
+          "url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxQUjM5dEtleldBVUJEZGtRT05kcGRVZFpZTU5hZ3Q4TVg5SC1QUTdnY2tLcU9SUlJQbFBNbnQ3ZG5BX2lQNkFvU0tJV3RlRGJaVlJ2WmxCbWo5YmwxSDRBbVNnVy1DV3Q3SjFOUHhGU3NWUTdEZUJXV1ktOHhMYThfQjFXeDFZb0NFNVU5VVRrR0JkRHJKZzFDQU04TUduYjBoX1FqRTBTOVB4WEF0NWpSa3VqZ21obTJlMUo3OHF1OTVmT0JmaEVlZ3owZHlUQkk?oc=5",
           "source_url": "https://svyat.kyivcity.gov.ua",
           "via": "google_news"
         },
@@ -331,33 +371,9 @@
           "url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxNbmRJMklISGw1UnJxZFBsaE1SWGkwak1KcUxhWDlSd2g4djdIOXR5U2ZienZaeXRWN0hqNVdpODlKTFlud1BOOC0xd0k5SVNPMnpNRHNNWUs3ZkxscS1xY2diNzczYi0taVdmS1NLUW83OVF4V0lTOE1Vc20zYk8zOEJkU2JqempjSlJqOVNIZXZwcGlnQkthc1JuSTY1Y1lDb1NEeE1hU3FTWWdmTk5rZGNYbjBMLUNrSmxTeFJKLWZsUXc2MFFJRnBSbXB0NHJkVWFGdlVrXzU?oc=5",
           "source_url": "https://svyat.kyivcity.gov.ua",
           "via": "google_news"
-        },
-        {
-          "title": "Графік роботи соціального патруля Будинку соціального піклування",
-          "pubDate": "Tue, 29 Dec 2026 11:34:00 +0000",
-          "source": "Святошинська РДА",
-          "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNc2JhUVVZSzFOamZNMFM2LUg2X211ai1QS3FOVWFNZS1xX1JhdXBUZGZsLW5UanVxT1NmLUZ3NjRMM01xVzRSOFRULTl3anFPd25Da0NNNzJtd3h6amRQNDB5aFpMQ2ZXSGdaMU1GNVhHWWVOZkZOcWRmTUxZSElaNVlOcXgzRVI4cU96RkpPZXlKWVlibDQtb0xBTXFEaFdVN2lV?oc=5",
-          "source_url": "https://svyat.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "Повідомлення про плановану діяльність, яка підлягає оцінці впливу на довкілля ТОВ \"РОЗРОБКА І ВПРОВАДЖЕННЯ НОВИХ МАТЕРІАЛІВ\"",
-          "pubDate": "Tue, 29 Dec 2026 11:30:00 +0000",
-          "source": "Святошинська РДА",
-          "url": "https://svyat.kyivcity.gov.ua/news/povidomlennia-pro-planovanu-diialnist-iaka-pidliahaie-otsintsi-vplyvu-na-dovkillia-tov-rozrobka-i-vprovadzhennia-novykh-materialiv",
-          "source_url": "https://svyat.kyivcity.gov.ua",
-          "via": "direct"
-        },
-        {
-          "title": "У столичних бібліотеках діють розмовні клуби з української мови: як долучитись",
-          "pubDate": "Tue, 29 Dec 2026 06:58:00 +0000",
-          "source": "Святошинська РДА",
-          "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPaU1BbkVTc0tyV0JXNUhuUE1JX1VBQlZTRnJ1eGlHR1FpODJJd1RwbG5QVDZ2b0h5UWxkcWRLbk1yV3M4SERLMWNfQ1VJUEVhcnExT2lKcmRsSlVKV3BQWkp5cWVpUmkzN3J1MVFreU1mMU5NZ3BjVl9mbUd6U1ZzVFBDUlFjMzZqX21uZkgwa0FBcWRiVFlmUFpVZDNjaXRRT2ZMSGFvbXZNeWVwWE5WMDhhZlREdw?oc=5",
-          "source_url": "https://svyat.kyivcity.gov.ua",
-          "via": "google_news"
         }
       ],
-      "latest_pub_utc": "2026-12-30T17:19:00+00:00"
+      "latest_pub_utc": "2026-12-31T09:22:00+00:00"
     },
     "solomianskyi": {
       "name": "Солом'янський",

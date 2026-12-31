@@ -1,38 +1,62 @@
 {
-  "updated_utc": "2026-12-31T05:09:56.429909+00:00",
+  "updated_utc": "2026-12-31T06:10:17.428247+00:00",
   "districts": {
     "holosiiv": {
       "name": "Голосіївський",
       "url": "https://golos.kyivcity.gov.ua/",
       "stale": false,
-      "coverage": "official_search",
+      "coverage": "official_direct",
       "items": [
+        {
+          "title": "Оприлюднено висновок з оцінки впливу на довкілля щодо реконструкції лінії електропередач «Теличка – Осокорки»",
+          "pubDate": "Wed, 30 Dec 2026 12:16:00 +0000",
+          "source": "Голосіївська РДА",
+          "url": "https://golos.kyivcity.gov.ua/news/opryliudneno-vysnovok-z-otsinky-vplyvu-na-dovkillia-shchodo-rekonstruktsii-linii-elektroperedach-telychka-osokorky",
+          "source_url": "https://golos.kyivcity.gov.ua",
+          "via": "direct"
+        },
         {
           "title": "У Голосіївському районі триває ініціатива з безоплатного забезпечення мешканців обідами",
           "pubDate": "Tue, 29 Dec 2026 14:12:00 +0000",
           "source": "Голосіївська РДА",
-          "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxNZHo3Z2FKa2ZMU2lLd3dpTmYyQ3hxempNZzJDdFljS2JRTzRSanVucDBSRkZmM3ZDY3hLT1I2bFVqSE9jcmR5VUZjS1kxQVFtNmhFbzAzZTdadHhRNlQ3UHBwWDJ6dVNVVG9oeE9hYlBBc1czYWdDWW9UVERlZVpxTURWVzd3aWg2UUh3aWZhb3dzbTNDZ1F5X1Q4bVhyZ2JQa3RibzJsTkpvaDJLQjFVdkliSExLN3dqYzVTZHRFczZCS09vRHc?oc=5",
+          "url": "https://golos.kyivcity.gov.ua/news/u-holosiivskomu-raioni-tryvaie-initsiatyva-z-bezoplatnoho-zabezpechennia-meshkantsiv-obidamy",
           "source_url": "https://golos.kyivcity.gov.ua",
-          "via": "google_news"
+          "via": "direct"
         },
         {
           "title": "Освітня програма «Grow Global: підготуйте бізнес до виходу на ринок ЄС»",
           "pubDate": "Tue, 29 Dec 2026 07:10:00 +0000",
           "source": "Голосіївська РДА",
-          "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNeFdGR2drbldaMmFZRFJGQ05xM1NERlNsc2syUUxjaUdLaUxiVG9VMlFPWjJRVHN3MnlyM3Y1cFhtV2JEMURUSUpHaC1ZYWxCaFlWY3c5ZUdPZG1WaV9YbUtUZVV3Ukk3aXBSZEhZUXFidWN2Y3cyWnNpQXl5ZDl3ck1BUzkwY080SUw2bnRPU0h5WEFpUGZKV0E1ZW5JZGVmRHBLYWxfNWRZUQ?oc=5",
+          "url": "https://golos.kyivcity.gov.ua/news/osvitnia-prohrama-grow-global-pidhotuite-biznes-do-vykhodu-na-rynok-ies",
           "source_url": "https://golos.kyivcity.gov.ua",
-          "via": "google_news"
+          "via": "direct"
         },
         {
           "title": "Оренда державного та комунального майна за 1 гривню для проживання ВПО: підготовлено практичні матеріали",
           "pubDate": "Tue, 29 Dec 2026 07:01:00 +0000",
           "source": "Голосіївська РДА",
-          "url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxOdVRSWVhReUwzUEtlemYtaEx3OXU3NjZIM21Nb3NEQzhMVnRYMmVNdFhRY1hSZ1pmVjZ3ekhSYW5RaVRCX09vdUlPSTNOVUZLR1g5WlRHNDNhZXh5THl4T01NSW01dkZrMFRZUmcyZElvaEhiLTI1czJ1TzhrWkFicUZjOG40VjRNVk9qQXFIZnhrNF9DcElUV2M3OEhqMGJiaTR1LXE0bTFRN0pmX3ZtTWN4UjZnZmwyNXNkZmV0LUhHVUg4aUdZTWRGRjQyQmI3RzNHbzYtSVU4c1k?oc=5",
+          "url": "https://golos.kyivcity.gov.ua/news/orenda-derzhavnoho-ta-komunalnoho-maina-za-1-hryvniu-dlia-prozhyvannia-vpo-pidhotovleno-praktychni-materialy",
           "source_url": "https://golos.kyivcity.gov.ua",
-          "via": "google_news"
+          "via": "direct"
+        },
+        {
+          "title": "Громадська спілка «Коаліція ветеранських та волонтерських сил» запрошує долучитися до міжнародного благодійного челенджу «Коляда для Захисника» сезону 2026–2027.",
+          "pubDate": "Mon, 28 Dec 2026 07:38:00 +0000",
+          "source": "Голосіївська РДА",
+          "url": "https://golos.kyivcity.gov.ua/news/hromadska-spilka-koalitsiia-veteranskykh-ta-volonterskykh-syl-zaproshuie-doluchytysia-do-mizhnarodnoho-blahodiinoho-chelendzhu-koliada-dlia-zakhysnyka-sezonu-20262027",
+          "source_url": "https://golos.kyivcity.gov.ua",
+          "via": "direct"
+        },
+        {
+          "title": "«Українська сніжниця»: перевірте свої знання про зимові традиції України та отримайте сертифікат",
+          "pubDate": "Mon, 28 Dec 2026 07:08:00 +0000",
+          "source": "Голосіївська РДА",
+          "url": "https://golos.kyivcity.gov.ua/news/ukrainska-snizhnytsia-perevirte-svoi-znannia-pro-zymovi-tradytsii-ukrainy-ta-otrymaite-sertyfikat",
+          "source_url": "https://golos.kyivcity.gov.ua",
+          "via": "direct"
         }
       ],
-      "latest_pub_utc": "2026-12-29T14:12:00+00:00"
+      "latest_pub_utc": "2026-12-30T12:16:00+00:00"
     },
     "darn": {
       "name": "Дарницький",
@@ -193,106 +217,106 @@
       "name": "Оболонський",
       "url": "https://obolon.kyivcity.gov.ua/",
       "stale": false,
-      "coverage": "official_search",
+      "coverage": "official_direct",
       "items": [
+        {
+          "title": "Від 30 грудня 2026 року розпочато надання адміністративних послуг з державної реєстрації народження, шлюбу та смерті через Управління (Центр) надання адміністративних послуг",
+          "pubDate": "Wed, 30 Dec 2026 13:50:00 +0000",
+          "source": "Оболонська РДА",
+          "url": "https://obolon.kyivcity.gov.ua/news/vid-30-hrudnia-2026-roku-rozpochato-nadannia-administratyvnykh-posluh-z-derzhavnoi-reiestratsii-narodzhennia-shliubu-ta-smerti-cherez-upravlinnia-tsentr-nadannia-administratyvnykh-posluh",
+          "source_url": "https://obolon.kyivcity.gov.ua",
+          "via": "direct"
+        },
         {
           "title": "Конкурсу Премії Банку розвитку Ради Європи за соціальну згуртованість 2027",
           "pubDate": "Wed, 30 Dec 2026 11:41:00 +0000",
           "source": "Оболонська РДА",
-          "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQLXYyX244S0Jab2c4elJtQUUxY0EtelQ5bmh6eVJJeEtMMlR4NWljZjJGZjU4a3FtbTVMN2ZGanVCMUYtTVd0U0VSa0lmeGVSMDMzaUluV1RTYVBlX2lOTXhEQ0Q0NXNyVnpGOVRRVXVpYktnQnE4YThweGM2U2RfVHhOam5RNG1hcDBndWJ6U0N3aDl4aWhpV19jeDFnektuYmVEOFZ6cDBGTUNNV3d2UA?oc=5",
+          "url": "https://obolon.kyivcity.gov.ua/news/konkursu-premii-banku-rozvytku-rady-ievropy-za-sotsialnu-zghurtovanist-2027",
           "source_url": "https://obolon.kyivcity.gov.ua",
-          "via": "google_news"
+          "via": "direct"
         },
         {
           "title": "У період новорічних свят громадський транспорт Києва працюватиме за звичним графіком",
           "pubDate": "Wed, 30 Dec 2026 11:05:00 +0000",
           "source": "Оболонська РДА",
-          "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxPdndRaEVHSmZFWnpla1pvYTV2V0wxR19iaDZfenBwdVV4LXF0WHZudkJVSUtqd3RqQl9ILXFrMGVZVllPRkpMYVIzbzZ1Rmo0X3I5dDdrbXJqMlhUVk1Hck81Yk1fSXJWOVRqSkZ1TGpwaWt2SWdUYk5CSUhxU3NicVY5T0d4Q3hsb0pYZksxVjJZRENhbVozZHJ0cmVlejZhdnBDQ2VZVFRaVUtyaDRwcWNhOG00R29NTXhna2lmcHRnR25K?oc=5",
+          "url": "https://obolon.kyivcity.gov.ua/news/u-period-novorichnykh-sviat-hromadskyi-transport-kyieva-pratsiuvatyme-za-zvychnym-hrafikom",
           "source_url": "https://obolon.kyivcity.gov.ua",
-          "via": "google_news"
+          "via": "direct"
         },
         {
           "title": "Різдвяні обереги — тепло, створене власними руками!",
           "pubDate": "Wed, 30 Dec 2026 08:59:00 +0000",
           "source": "Оболонська РДА",
-          "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxQWGx4bG91blNfdDZKTk5FOXpkYnE0b1FLbnFXLXZwNVAyTzdlMGJHRW5DX0JaWmpWVkk0RG01MGxtWUtmc3l2WjQ3U202MXFuS3RtTmNVZkF0MEs1bngwSnROMk52cGE1MGlRNnNjOXoyamJzWWVMQVhSblZiT3g1UU5rMWFQcHBoVUV5cw?oc=5",
+          "url": "https://obolon.kyivcity.gov.ua/news/rizdviani-oberehy-teplo-stvorene-vlasnymy-rukamy",
           "source_url": "https://obolon.kyivcity.gov.ua",
-          "via": "google_news"
+          "via": "direct"
         },
         {
           "title": "У Києві запроваджено екстрені відключення електроенергії",
           "pubDate": "Wed, 30 Dec 2026 07:10:00 +0000",
           "source": "Оболонська РДА",
-          "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxQY3JNV1pINGdrMGVuOEFIb2w2QTdsbTR1dWN4c3FyWHFSSXN1UzBQY0xZMWpzcWh4YkYzdEhoY3otc3NFaDBaY3V1cUF1WFpZMFlfRjVyby1PM3A4YXdQR0hnRW9hRVhjY3hKWlE0bnd1dXRJZ0dodko0MGFQQzM0ODdvT1FfdUJZVl9QZTQ2U3FKVWtaT3lsbXJqdE92Zw?oc=5",
+          "url": "https://obolon.kyivcity.gov.ua/news/u-kyievi-zaprovadzheno-ekstreni-vidkliuchennia-elektroenerhii",
           "source_url": "https://obolon.kyivcity.gov.ua",
-          "via": "google_news"
+          "via": "direct"
         },
         {
           "title": "Декларування – 2027: корисні посилання та інформаційні ресурси",
           "pubDate": "Tue, 29 Dec 2026 13:30:00 +0000",
           "source": "Оболонська РДА",
-          "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOMHZmeVN3amdPZEZpYW4xNnRqTTRXSDVMQ2RxYWFMbkhtaG9fMk1lN2h3Vk1NalM1aFUtOHpzUzBBSW1sV0RQZFBfV2pfQU56bmRFNDNPQ0hEWE40cjlnQ210VjNUV0FmZER5UFkwT0JvZEdSNTdVZlEwbkY2NGlFQjdBcVVORnhFd0VHMnZkOGQ1UExEVDRCTnA5OW5lRE0?oc=5",
+          "url": "https://obolon.kyivcity.gov.ua/news/deklaruvannia-2027-korysni-posylannia-ta-informatsiini-resursy",
           "source_url": "https://obolon.kyivcity.gov.ua",
-          "via": "google_news"
+          "via": "direct"
         },
         {
           "title": "Тепло українських традицій: у Центрі реабілітації Оболоні лунала святкова коляда",
           "pubDate": "Tue, 29 Dec 2026 11:25:00 +0000",
           "source": "Оболонська РДА",
-          "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQR3NJaXl4SWpXRXhJSlJJUjF4OTgxdGdBZWlPTHRteUYwY2xhRkJEZWtuQWZvQ0otN25oZVV4SUpKTUIxWTg1dGt5YkNxRlNCelBsTXNOeDRUTE55Qm03T09Sa3JqVHd5Y3VPREt1ckxMcWdqUGZaTFV0NDVXb3B3bHcwdXN6QkFhOVI4ZHo0WWVIdVdpaHNWRFAyQWxBVFRPN2RnZW54ZExKVWRrOEl5SE5RcDUxaTNNcmpqbg?oc=5",
+          "url": "https://obolon.kyivcity.gov.ua/news/teplo-ukrainskykh-tradytsii-u-tsentri-reabilitatsii-oboloni-lunala-sviatkova-koliada",
           "source_url": "https://obolon.kyivcity.gov.ua",
-          "via": "google_news"
+          "via": "direct"
         },
         {
           "title": "5 правил цифрової безпеки, яка має знати кожна дитина",
           "pubDate": "Tue, 29 Dec 2026 09:55:00 +0000",
           "source": "Оболонська РДА",
-          "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOWXBQRWdMNWxTVFRwZ1VmUnF4azh6ZkdJOVdrSldDN1F1VmtBTzVSNDlDekFHZGNmTTZDY3c4MUZMZTJKMlR5RElKU1lDd2NEVUdfMHNYcE5lOVVXMEozWnFLWW1TSXhVMzU3U0ZIeWxSR2hZZlpWNkI4ak5PQjFHVHhIWGY3UlhDR0lTM2ctY3NFZWhoTDFr?oc=5",
+          "url": "https://obolon.kyivcity.gov.ua/news/5-pravyl-tsyfrovoi-bezpeky-iaka-maie-znaty-kozhna-dytyna",
           "source_url": "https://obolon.kyivcity.gov.ua",
-          "via": "google_news"
+          "via": "direct"
         },
         {
           "title": "Інструкція з НЕ святкування Нового року (для тих, кому зараз не до того), - Ти як?",
           "pubDate": "Tue, 29 Dec 2026 07:30:00 +0000",
           "source": "Оболонська РДА",
-          "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQcF9XdGdDOU1fTlpDUzR0WWJsdTJEaGF5Q3ljbVVpVURrYmFaY2M5RnB4MXZGODlqcU1ZeEl4cUdOd0l6blMtcFhoOXBVZUl6OW1ja3FWS2RWUWtLd2Vmb2xKNi1OVXhDSkJ2R2RIZUU0WDNuSTFEeUFKZ3NOV1ZIYWVrU08xdFRTNDdCdXNPa1RLYVBwRU9qYVVMdHp5b3VHUXJvczg0cUpsajk5QzcyQUJMb01BLXd3cmc?oc=5",
+          "url": "https://obolon.kyivcity.gov.ua/news/instruktsiia-z-ne-sviatkuvannia-novoho-roku-dlia-tykh-komu-zaraz-ne-do-toho-ty-iak",
           "source_url": "https://obolon.kyivcity.gov.ua",
-          "via": "google_news"
+          "via": "direct"
         },
         {
           "title": "Освітня програма «Grow Global: підготуйте бізнес до виходу на ринок ЄС»",
           "pubDate": "Mon, 28 Dec 2026 12:53:00 +0000",
           "source": "Оболонська РДА",
-          "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNNFhLOU0zeGRLUzRMYlZJNnN6Yjd6b29mbHp6QjdMWE5BZ25IOFRhWGozekhhMzA4cWZHaUNzdC1hV184c1JiNF9wWjlZQjBWMk02aFJxQ3h4Qms1aUI0MDJHczZkQW5JVWxFel94RGNpYVFpQ1Vnc2ZWSEozTGpia0RmRVpxNEJuczhfem1Ca25LLWpwMlBtMnF1TjZIdk1GM29qMHRSZWo1Xzg?oc=5",
+          "url": "https://obolon.kyivcity.gov.ua/news/osvitnia-prohrama-grow-global-pidhotuite-biznes-do-vykhodu-na-rynok-ies",
           "source_url": "https://obolon.kyivcity.gov.ua",
-          "via": "google_news"
+          "via": "direct"
         },
         {
           "title": "Як ввічливо відповісти на не дуже ввічливі запитання рідніх, - Ти як?",
           "pubDate": "Mon, 28 Dec 2026 11:25:00 +0000",
           "source": "Оболонська РДА",
-          "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPbVZwUDRpZERXbUhDX2NPWndWV2w0bDhCek9RSVJhWXRocEtZTnNvekZZcnl4U1NWZkJQS3JnWS1CT051djRVbFpubmZwcmVqaXFMVHYzOFBUSWJXTUlTWkpZaE9vakNjcWtaX0pjV1JIMVdzQTVRcUFZU1VTeEM3N1lDM2lCOVdUUjBxc2dkQWNJRlhJaS1QeXpWY2dTY0xFaG0waHYtR1B5QUUy?oc=5",
+          "url": "https://obolon.kyivcity.gov.ua/news/yak-vvichlyvo-vidpovisty-na-ne-duzhe-vvichlyvi-zapytannia-ridnikh-ty-iak",
           "source_url": "https://obolon.kyivcity.gov.ua",
-          "via": "google_news"
+          "via": "direct"
         },
         {
           "title": "НАЦІОНАЛЬНИЙ ФЕСТИВАЛЬ \"КОД НАЦІЇ\" - «Українська сніжниця»",
           "pubDate": "Mon, 28 Dec 2026 09:00:00 +0000",
           "source": "Оболонська РДА",
-          "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTFBaUDN3NGJsSWtFcGFMakE3c3Vhd1FEZ2ZLQWdoNl9XOUxsN1J2WGtBOUpCVkRxdkhxQmd4czNTQTh2QVZCdEMwcndGMGNvQk1RV3pkblBRaEhleEJtcDJLRzNEVGRRcTczRVQ1LXlKZlBjNWMtN1o0?oc=5",
+          "url": "https://obolon.kyivcity.gov.ua/news/natsionalnyi-festyval-kod-natsii",
           "source_url": "https://obolon.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "ДО УВАГИ ПАСАЖИРІВ! Затримка руху тролейбусів",
-          "pubDate": "Mon, 28 Dec 2026 08:20:00 +0000",
-          "source": "Оболонська РДА",
-          "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxPbGgydVA5dVNaTnhnemppOWRkSGhweHRMVVZHYjFKdXBVaDBvYmR2MXAzSXQ2dGNrLWdLQXhVV2RJT2FvLWVVYkI5VUZrTzFGdDh1bU9WcklBTGdmdUx5TTkxLTVZN2hKQXJuWDMyS3RvVHRVSEJzN1dTdW5QTllyWVF2dmFTX1FnMVE?oc=5",
-          "source_url": "https://obolon.kyivcity.gov.ua",
-          "via": "google_news"
+          "via": "direct"
         }
       ],
-      "latest_pub_utc": "2026-12-30T11:41:00+00:00"
+      "latest_pub_utc": "2026-12-30T13:50:00+00:00"
     },
     "pechersk": {
       "name": "Печерський",
@@ -379,47 +403,79 @@
       "name": "Святошинський",
       "url": "https://svyat.kyivcity.gov.ua/",
       "stale": false,
-      "coverage": "official_search",
+      "coverage": "official_direct",
       "items": [
+        {
+          "title": "Переїдання, алкоголь і несвіжі салати: гастроентеролог розповів, як уникнути проблем зі здоров’ям під час новорічних свят",
+          "pubDate": "Wed, 30 Dec 2026 12:57:00 +0000",
+          "source": "Святошинська РДА",
+          "url": "https://svyat.kyivcity.gov.ua/news/pereidannia-alkohol-i-nesvizhi-salaty-hastroenteroloh-rozpoviv-iak-unyknuty-problem-zi-zdoroviam-pid-chas-novorichnykh-sviat",
+          "source_url": "https://svyat.kyivcity.gov.ua",
+          "via": "direct"
+        },
         {
           "title": "Вокальний ансамбль ЦСПК “Щасливе дитинство” виступив у колонній залі КМДА",
           "pubDate": "Wed, 30 Dec 2026 12:20:00 +0000",
           "source": "Святошинська РДА",
-          "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOQmROY1ZFaFRnN0UwdXBsQWp2WVNtZFg4ODRrbW9oaFVYdUt0dGxJTTZjbXQ5ZHNQbkEyWEJUdTExYkpqc1ozbklOekVTQ3JCeGJNZ3NMVk5ZbzdpeFU2b29aM21jR0FSZTBNTlotQnlGLWhaNVBPWW15S3o1RjlZNGpCT3JTcUhlb1JXTmkyYmJwNDA5WS1Kc1U1QlB2T0Y4cW9kZWdNb2VMc1VU?oc=5",
+          "url": "https://svyat.kyivcity.gov.ua/news/vokalnyi-ansambl-tsspk-shchaslyve-dytynstvo-vystupyv-u-kolonnii-zali-kmda",
           "source_url": "https://svyat.kyivcity.gov.ua",
-          "via": "google_news"
+          "via": "direct"
+        },
+        {
+          "title": "Зведення щодо робіт, виконаних комунальним підприємством «Шляхово-експлуатаційне управління по ремонту та утриманню автошляхів та споруд на них Святошинського району»",
+          "pubDate": "Wed, 30 Dec 2026 09:36:00 +0000",
+          "source": "Святошинська РДА",
+          "url": "https://svyat.kyivcity.gov.ua/news/zvedennia-shchodo-robit-vykonanykh-komunalnym-pidpryiemstvom-shliakhovo-ekspluatatsiine-upravlinnia-po-remontu-ta-utrymanniu-avtoshliakhiv-ta-sporud-na-nykh-sviatoshynskoho-raionu7548632",
+          "source_url": "https://svyat.kyivcity.gov.ua",
+          "via": "direct"
         },
         {
           "title": "У період новорічних свят громадський транспорт Києва працюватиме за звичним графіком",
           "pubDate": "Wed, 30 Dec 2026 08:48:00 +0000",
           "source": "Святошинська РДА",
-          "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPY3MxTXVOdG5LQllOVno5M2I5RXY1MWtsZE1WakN3XzJKWFIyNy1HUW03bFpfaTdzcTl0OFBsQkNpVFVISGRPU0Q1cTIwLUFCaWV0ZjdpbGRtejh6QzNjeHA3TndHWGxZcGx4dmNjWkFkYTlqbnBheG4tNEtMYWFyZExGdWxXbVdjRS1LVDYyYnExRE1CU0pnMXRyTnBLbUF3QWoxSERtc1loZGN0N2hzRTAzbnVObTVHeXhkOUV3MHBXTE0?oc=5",
+          "url": "https://svyat.kyivcity.gov.ua/news/u-period-novorichnykh-sviat-hromadskyi-transport-kyieva-pratsiuvatyme-za-zvychnym-hrafikom",
           "source_url": "https://svyat.kyivcity.gov.ua",
-          "via": "google_news"
+          "via": "direct"
         },
         {
           "title": "У січні в Києві працюватимуть 73 пункти прийому новорічних дерев на утилізацію",
           "pubDate": "Tue, 29 Dec 2026 12:16:00 +0000",
           "source": "Святошинська РДА",
-          "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPR3d0TkpvQzdzX1FPdVZ2WnZ2TmpCaktVNHBwbzJWQkJxQVdrZjJGMDE0RHBJdTlOeHlVYXVfcG1wZjBfTWswZzAwdG9UTDF3SW5rNmx0NVJjUW8yRkwtTkJpMkx6UFNuc0NncjBSUXN4UXQyRjdwMDV1ZjlBb1RCb2UxQVRHQTFaZmVFTHB1a0FjdTdlQXYtdU9WVXNteFFJN0p2Z1JsZEE4clhlTDlPYnl6MkV6bjNVTlJjVg?oc=5",
+          "url": "https://svyat.kyivcity.gov.ua/news/u-sichni-v-kyievi-pratsiuvatymut-73-punkty-pryiomu-novorichnykh-derev-na-utylizatsiiu",
           "source_url": "https://svyat.kyivcity.gov.ua",
-          "via": "google_news"
+          "via": "direct"
         },
         {
           "title": "Приватні перевізники забезпечують роботу 86 маршрутів у Києві в межах програми безоплатних перевезень",
           "pubDate": "Tue, 29 Dec 2026 11:38:00 +0000",
           "source": "Святошинська РДА",
-          "url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxNbmRJMklISGw1UnJxZFBsaE1SWGkwak1KcUxhWDlSd2g4djdIOXR5U2ZienZaeXRWN0hqNVdpODlKTFlud1BOOC0xd0k5SVNPMnpNRHNNWUs3ZkxscS1xY2diNzczYi0taVdmS1NLUW83OVF4V0lTOE1Vc20zYk8zOEJkU2JqempjSlJqOVNIZXZwcGlnQkthc1JuSTY1Y1lDb1NEeE1hU3FTWWdmTk5rZGNYbjBMLUNrSmxTeFJKLWZsUXc2MFFJRnBSbXB0NHJkVWFGdlVrXzU?oc=5",
+          "url": "https://svyat.kyivcity.gov.ua/news/pryvatni-pereviznyky-zabezpechuiut-robotu-86-marshrutiv-u-kyievi-v-mezhakh-prohramy-bezoplatnykh-perevezen",
           "source_url": "https://svyat.kyivcity.gov.ua",
-          "via": "google_news"
+          "via": "direct"
+        },
+        {
+          "title": "Через дефіцит електроенергії в Києві тимчасово призупинили рух наземного електротранспорту, окрім 6 маршрутів",
+          "pubDate": "Tue, 29 Dec 2026 11:37:00 +0000",
+          "source": "Святошинська РДА",
+          "url": "https://svyat.kyivcity.gov.ua/news/cherez-defitsyt-elektroenerhii-v-kyievi-tymchasovo-pryzupynyly-rukh-nazemnoho-elektrotransportu-okrim-6-marshrutiv",
+          "source_url": "https://svyat.kyivcity.gov.ua",
+          "via": "direct"
         },
         {
           "title": "Графік роботи соціального патруля Будинку соціального піклування",
           "pubDate": "Tue, 29 Dec 2026 11:34:00 +0000",
           "source": "Святошинська РДА",
-          "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNc2JhUVVZSzFOamZNMFM2LUg2X211ai1QS3FOVWFNZS1xX1JhdXBUZGZsLW5UanVxT1NmLUZ3NjRMM01xVzRSOFRULTl3anFPd25Da0NNNzJtd3h6amRQNDB5aFpMQ2ZXSGdaMU1GNVhHWWVOZkZOcWRmTUxZSElaNVlOcXgzRVI4cU96RkpPZXlKWVlibDQtb0xBTXFEaFdVN2lV?oc=5",
+          "url": "https://svyat.kyivcity.gov.ua/news/hrafik-roboty-sotsialnoho-patrulia-budynku-sotsialnoho-pikluvannia",
           "source_url": "https://svyat.kyivcity.gov.ua",
-          "via": "google_news"
+          "via": "direct"
+        },
+        {
+          "title": "Повідомлення про плановану діяльність, яка підлягає оцінці впливу на довкілля ТОВ \"РОЗРОБКА І ВПРОВАДЖЕННЯ НОВИХ МАТЕРІАЛІВ\"",
+          "pubDate": "Tue, 29 Dec 2026 11:30:00 +0000",
+          "source": "Святошинська РДА",
+          "url": "https://svyat.kyivcity.gov.ua/news/povidomlennia-pro-planovanu-diialnist-iaka-pidliahaie-otsintsi-vplyvu-na-dovkillia-tov-rozrobka-i-vprovadzhennia-novykh-materialiv",
+          "source_url": "https://svyat.kyivcity.gov.ua",
+          "via": "direct"
         },
         {
           "title": "У столичних бібліотеках діють розмовні клуби з української мови: як долучитись",
@@ -433,9 +489,9 @@
           "title": "У Святошинському районному центрі соціальних служб відбувся майстер-клас для дітей",
           "pubDate": "Mon, 28 Dec 2026 13:41:00 +0000",
           "source": "Святошинська РДА",
-          "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQNmZTSU5INXpCRHN6eDQzSUtpTVJCUUZqM1RQMDBqcmtHWmVibFJqU2tGQ2FKLUZzZ3hKWkNrQ2Nkck1jZHlGNFFZcDNFM1hQVkNIWldxT3V3aUdWTjAzb25pYWNMQkZGZ0VYbHphdE1QRWFRdmV3RnIzeTRJQ3VCbEdkdFJubHhYSElCeHNsUUhPVDBoSVNWYnVxWlRZRE1LOExuemZKcHVZcVc2alVyVHc0Wi1NNGdEbHdaNURoOVc?oc=5",
+          "url": "https://svyat.kyivcity.gov.ua/news/u-sviatoshynskomu-raionnomu-tsentri-sotsialnykh-sluzhb-vidbuvsia-maister-klas-dlia-ditei",
           "source_url": "https://svyat.kyivcity.gov.ua",
-          "via": "google_news"
+          "via": "direct"
         },
         {
           "title": "Енергетична підтримка для ОСББ, домогосподарств і бізнесу: де ознайомитися з державними програмами",
@@ -444,71 +500,71 @@
           "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxQRkJJcTM2ZDl0QlVrb2RqNC1EOEx0Z1pNWHNNbnZURThjb2JubVk4ZXMzeHZ5anZsTG1STnlTVjJrMGlTN05Rd0RaWWhsSExQdXFDYkpmcDVvbVlzRjNYNV9jUm0yVUFwMTJCUDQ3eDFBWGpER2NNdllVLTFxaThKb3Nzdm1sRV9lTkphclFTMDRyQXVXb29Fal9vV0JwcWJRdm92S3k5OVJkaUpxTUJ1SlhaVE53ZGw5VXh6ZjRLY0ZxOE9rNDltODNkR1RXZ3Vt?oc=5",
           "source_url": "https://svyat.kyivcity.gov.ua",
           "via": "google_news"
-        },
-        {
-          "title": "Думаєте про те, щоб прийняти дитину у свою родину? З чого почати?",
-          "pubDate": "Mon, 28 Dec 2026 12:12:00 +0000",
-          "source": "Святошинська РДА",
-          "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOTHh6X1J4RmdMdzNtUF85dlRzcVZwNGRUZnJNZ0tFQnNWNDRzVXJ5VXhlam5KRUVyMnN3R3Z4UnoxVXhuaVhVUzlkRlllcHRjdkhXM0JvMXR4eS1HYVcyQUNrSnBkeVNNZGpqYU5aLTRHd0ZKZktmREFQc2gwd2VlWXVFU3ZXXy1PNGdjRHlTN0E3bElxZDlfSmx4ZW94dXoxYkdUemJTUUc?oc=5",
-          "source_url": "https://svyat.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "29–31 грудня у Святошинському районі триватимуть сезонні ярмарки",
-          "pubDate": "Mon, 28 Dec 2026 11:08:00 +0000",
-          "source": "Святошинська РДА",
-          "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxQbTl1WnRVOTJ5UHlralFZVlJhSkZNQ0c0YXJNNEJhYXZJRmNvcGF6T0o1c0R3TWI5bzVCdFVQYUlNLVFPZUdpV3FDeExobUJ5NHZkS2ZlWFNvOXNCVkJIa2hkSk02N1M0dnQ5d05faHlHdUwyZkJ5Zy1jVG5CaHpCNm4tY2l6MXdDSGNBcDBjMEtYSXZOMHd1NTlWY0wyRU1CTmc?oc=5",
-          "source_url": "https://svyat.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "28 грудня в Києві та області на дорогах очікується ожеледиця",
-          "pubDate": "Mon, 28 Dec 2026 07:30:00 +0000",
-          "source": "Святошинська РДА",
-          "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPOUxvUWN0a2pkb2d2R0d5NE93bEcwcjZOZVNzVkJlWmdvQW1PZ0RaaTdXQXpsb0VKSFl2eUZKbnNqbHJpeGZLUzZDX29CdWg4SURLOV81cUEtTjk4bTVvZXlpWFhyZE5PSHdKUzg0d3hpaDRyV0RRd3dCN0hjaml6Si1pVGhjSVgtMWVoS3J2dk05WUdmMUx4YWdrZ19CSjhsaEdQeExXSUNIdEZXbmM3VlN4Vm9lLWlkMDF0d1VR?oc=5",
-          "source_url": "https://svyat.kyivcity.gov.ua",
-          "via": "google_news"
         }
       ],
-      "latest_pub_utc": "2026-12-30T12:20:00+00:00"
+      "latest_pub_utc": "2026-12-30T12:57:00+00:00"
     },
     "solomianskyi": {
       "name": "Солом'янський",
       "url": "https://solom.kyivcity.gov.ua/",
       "stale": false,
-      "coverage": "official_search",
+      "coverage": "official_direct",
       "items": [
         {
           "title": "У ЦНАПах Києва розпочато надання послуг з державної реєстрації народження, шлюбу та смерті",
           "pubDate": "Wed, 30 Dec 2026 14:13:00 +0000",
           "source": "Солом’янська РДА",
-          "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxPQXdXcHJ3dFhldHlzVVV5bi1nWHVxX3VsQ19oV3NUc0ItcjBER3gxZy1KX1NIUnVyRmNncm9kakRPLUdTQnByRmphR3Z6MDJESEFYdS1hYndwXzgxaXlrcGVGMlVYZXlMTnI1VlJRWTNzTmNmaUVuNnVVVHBrbjBqcnJHNU1vYVVRa2VkSHN4dFRzWVhwV1Y4Nm5PZmtiLU5WNGtpOVJOaTF6NWw1OVBRalpvaDl6V2QxUkZhS25wdDFDSW5VMEFqdU9YTWdEM2dYX3c?oc=5",
+          "url": "https://solom.kyivcity.gov.ua/news/u-tsnapakh-kyieva-rozpochato-nadannia-posluh-z-derzhavnoi-reiestratsii-narodzhennia-shliubu-ta-smerti",
           "source_url": "https://solom.kyivcity.gov.ua",
-          "via": "google_news"
+          "via": "direct"
         },
         {
           "title": "Енергонезалежний Інтернет: переваги технології xPON",
           "pubDate": "Wed, 30 Dec 2026 08:22:00 +0000",
           "source": "Солом’янська РДА",
-          "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOeGpfdlZZZ0s1WUEtbHE3STQwNmhvM1pGb2tCeGRsc3N0cVY3dE9wendTb2F5ZzJOcDZIYUNsWkpKVXp0MEJlSktra01XeEhqOEU5d3R0ZTVkOU9lMC1KUGU0M3kzMC05ZHdVLVduRlNRaTljbGVUSVlJRGdacFlmREhMODB4NXBWRUNhU2ZGa1A?oc=5",
+          "url": "https://solom.kyivcity.gov.ua/news/enerhonezalezhnyi-internet-perevahy-tekhnolohii-xpon",
           "source_url": "https://solom.kyivcity.gov.ua",
-          "via": "google_news"
+          "via": "direct"
+        },
+        {
+          "title": "Підприємців запрошують до участі в освітній програмі Grow Global",
+          "pubDate": "Tue, 29 Dec 2026 10:57:00 +0000",
+          "source": "Солом’янська РДА",
+          "url": "https://solom.kyivcity.gov.ua/news/pidpryiemtsiv-zaproshuiut-do-uchasti-v-osvitnii-prohrami-grow-global",
+          "source_url": "https://solom.kyivcity.gov.ua",
+          "via": "direct"
+        },
+        {
+          "title": "У Солом’янському районі майже 800 родин отримають одноразову грошову допомогу в межах соціального проєкту",
+          "pubDate": "Mon, 28 Dec 2026 15:10:00 +0000",
+          "source": "Солом’янська РДА",
+          "url": "https://solom.kyivcity.gov.ua/news/u-solomianskomu-raioni-maizhe-800-rodyn-otrymaiut-odnorazovu-hroshovu-dopomohu-v-mezhakh-sotsialnoho-proiektu",
+          "source_url": "https://solom.kyivcity.gov.ua",
+          "via": "direct"
         },
         {
           "title": "Інформаційне повідомлення про проведення громадського обговорення",
           "pubDate": "Mon, 28 Dec 2026 13:16:00 +0000",
           "source": "Солом’янська РДА",
-          "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNWUpMV3VQWkZ2cjZTakRmd0RYYVJyeHhJMk8yM0lyY3pkNEhfNGxYdVE2NjJGdUJzRnpGaHBiNjJRZ3plS3ZHMU54U1Jqand4TjZjUG40al9sWEhjMXI1a2dTUFlHc1FfWDdDT1ZEQWUtbnNXQ3ZDR3VsRTZhNXRmaDB3bF9FQnBjaW9jU2hXV1dmSWZPaTVyYUZTb0hXOWJnbTRlN3JR?oc=5",
+          "url": "https://solom.kyivcity.gov.ua/news/informatsiine-povidomlennia-pro-provedennia-hromadskoho-obhovorennia",
           "source_url": "https://solom.kyivcity.gov.ua",
-          "via": "google_news"
+          "via": "direct"
+        },
+        {
+          "title": "Актуальна інформація про діючі державні програми співфінансування, грантової підтримки та пільгового кредитування",
+          "pubDate": "Mon, 28 Dec 2026 12:40:00 +0000",
+          "source": "Солом’янська РДА",
+          "url": "https://solom.kyivcity.gov.ua/news/aktualna-informatsiia-pro-diiuchi-derzhavni-prohramy-spivfinansuvannia-hrantovoi-pidtrymky-ta-pilhovoho-kredytuvannia",
+          "source_url": "https://solom.kyivcity.gov.ua",
+          "via": "direct"
         },
         {
           "title": "«Україна. Варта Різдва»: дякуємо тим, хто боронить можливість святкувати",
           "pubDate": "Mon, 28 Dec 2026 06:50:00 +0000",
           "source": "Солом’янська РДА",
-          "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPYXVUNnVIR0x2NzdRcE82cGpoVUp1RG96bUhNdE9MSm1CU29SeUZaZGUwYkZ3WWl0eVVjWXNkZkpvMmpxRFBsOW1IaUc3V3JsbnN0N01XN0dLUmRORjNweXF3bGdUVFhaYWlvLUVxT2lZUDJqTW02T2pKM0NJUXowLXp3RlRXMngwWGx4dFNueDB1Y3FGSXZWWjNEUW5lVDRhVHV1dHFYMnA?oc=5",
+          "url": "https://solom.kyivcity.gov.ua/news/ukraina-varta-rizdva-diakuiemo-tym-khto-boronyt-mozhlyvist-sviatkuvaty",
           "source_url": "https://solom.kyivcity.gov.ua",
-          "via": "google_news"
+          "via": "direct"
         }
       ],
       "latest_pub_utc": "2026-12-30T14:13:00+00:00"

@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-31T16:09:55.996925+00:00",
+  "updated_utc": "2026-12-31T17:11:14.195131+00:00",
   "districts": {
     "holosiiv": {
       "name": "Голосіївський",
@@ -8,12 +8,12 @@
       "coverage": "official_search",
       "items": [
         {
-          "title": "Оприлюднено висновок з оцінки впливу на довкілля щодо реконструкції лінії електропередач «Теличка – Осокорки»",
-          "pubDate": "Wed, 30 Dec 2026 12:16:00 +0000",
+          "title": "З Маланкою, Щедрим вечором і прийдешнім 2027 роком!",
+          "pubDate": "Thu, 31 Dec 2026 11:03:00 +0000",
           "source": "Голосіївська РДА",
-          "url": "https://golos.kyivcity.gov.ua/news/opryliudneno-vysnovok-z-otsinky-vplyvu-na-dovkillia-shchodo-rekonstruktsii-linii-elektroperedach-telychka-osokorky",
+          "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNRzB0LW5uWFdfNmNHRHRYNVNQUF9DeVVaSEYwM1pwWmR1SVhwMEFSYkF2cnBsejNGMGhwaGU0NnhBZHdNSWlJYUthcXdmdURKRlZvT1lqUGZ1V0hwRy0tT1A1UVVYbmdVUlBidnRZSnN1TmdKc0dJaDlTb2Q0aXZLQS0yREduWlU1NFhBWXIxMkdZWlRf?oc=5",
           "source_url": "https://golos.kyivcity.gov.ua",
-          "via": "direct"
+          "via": "google_news"
         },
         {
           "title": "У Голосіївському районі триває ініціатива з безоплатного забезпечення мешканців обідами",
@@ -40,7 +40,7 @@
           "via": "google_news"
         }
       ],
-      "latest_pub_utc": "2026-12-30T12:16:00+00:00"
+      "latest_pub_utc": "2026-12-31T11:03:00+00:00"
     },
     "darn": {
       "name": "Дарницький",
@@ -98,6 +98,22 @@
           "via": "google_news"
         },
         {
+          "title": "Затверджено стандарт української мови як іноземної для дітей шкільного віку",
+          "pubDate": "Thu, 31 Dec 2026 12:58:00 +0000",
+          "source": "Дніпровська РДА",
+          "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOQVBZSXFrVGY4ckRjZV9pTHd6M05lODRIR01Kc2s0N3dnOEpaQ3hqX0F6OHF4ZDhCaUFoVnlzaG5JQ1RvSDBRX0JmUlA1UFBKRlFMckRqSm5UUC1MQ1JpMFk3RUxQUkt3dE42ZEMwWG15TWlFMkhmaG1mVmg0S1QteFFKVk8zUFJyWjZNUDdVa01lbHlsX0kxdHBSb09iX0ZYREk2cnFyQXE4bXh2T0QzZmpB?oc=5",
+          "source_url": "https://dnipr.kyivcity.gov.ua",
+          "via": "google_news"
+        },
+        {
+          "title": "Кабмін затвердив механізм надання комбінованої послуги раннього втручання",
+          "pubDate": "Thu, 31 Dec 2026 11:33:00 +0000",
+          "source": "Дніпровська РДА",
+          "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQNEdGNUlkQm1nTHRkRUJRNzNfQmlpZFlHUndsUEtzX19EMElRMFZKZzMzMXRGSkNGMDVMVVNlckdXMFZuZVNIcE1paVF5aHVhakhUZ29OZ01JSkF0Nm1CaXRHcU43Vm5SbVp6dmotSFhwNlV6bGt0UVVUSl9vZFdnc2t5elFzSkJ3ZVQ2dkFkdXdfOXI4VWk5U1FuV1BUOXdhQkVyOWxONjlJRndFSkZZMQ?oc=5",
+          "source_url": "https://dnipr.kyivcity.gov.ua",
+          "via": "google_news"
+        },
+        {
           "title": "Різдвяні зустрічі, щирі емоції та тепло людських сердець у Територіальному центрі «Турбота",
           "pubDate": "Thu, 31 Dec 2026 10:08:00 +0000",
           "source": "Дніпровська РДА",
@@ -118,6 +134,14 @@
           "pubDate": "Thu, 31 Dec 2026 09:45:00 +0000",
           "source": "Дніпровська РДА",
           "url": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxQUmFJeFhwQi1CVlNnaTRhUU1XTDV2ZnRIRk9pSkRLR1c2NUVKWlUyUGNubkMyVVJxNkxKaWptYlcyMjJ5Z2owcVl2b3NlbUp5Q0pJMkNNUjAyVkZrR28xWVhwZXg0M1ZIZlNueFZ4UDQ3bUpiUU04VjdBekVxd1ZrWVZEVEd1THdOYmZOX2ZsZmNpTVZZcEhkS19ZYW50SWlia1NPOE9ucnFsSzRyMHFKUDhzTnd5MFVQcXR6RUlWZmNVa1BLdXc5Q2gwV2NCSlYtdWVNZGxIN0h4bVN4Sk5TczNjbmY?oc=5",
+          "source_url": "https://dnipr.kyivcity.gov.ua",
+          "via": "google_news"
+        },
+        {
+          "title": "Менше зайвих перевірок для бізнесу: Уряд затвердив методики державного контролю",
+          "pubDate": "Thu, 31 Dec 2026 09:28:00 +0000",
+          "source": "Дніпровська РДА",
+          "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPT1puNmk4d3hDMnpzN29hbHp3eGRZd29uMUhHNkltRzQ0c3UtM1F1N281REZJQ3A0V1NWeVprSTQ1S2lvTDJEaXJ0WE5jWlZJbDJSWDFiMEpHVUhacWpnalhOaWJDX0p3cjRpcWk1eTNEbFJkRVprMDdCSF94NjVCc3lySW9rNllsZGI5aXR5SG0yaTNHRjFUWUNJQVdkUjlUb1hVNTB0LUdMSm1ieEVueHB3bm9BU25iOGRB?oc=5",
           "source_url": "https://dnipr.kyivcity.gov.ua",
           "via": "google_news"
         },
@@ -144,22 +168,6 @@
           "url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxNZl9ZZUlURkdmVmIyd0E0REpRR0txTHgtazZMTmpxNGhVNWttck81ZFhtY2dUQWx5Tmc3d1p3YWVzMjhtcVFMb1VoSnp1VmUwRnhoSXNCajBaYUZySUhlR3FhcE9yeFIxOS1rM1BoRDg4OTM1bjR1Tm9STko2ZDJsdnhZOWNXdFl3dmtRTHFiMk1oZTZJWjN5UGtSb3hXdE05bVZEVlZHb3NQRmMwLUpUcF9XS2IxQVM2dlFXVzdTRGpqbVU2MTVQQ2REYzB1cWozZ1p0WkhuTHRxSUE?oc=5",
           "source_url": "https://dnipr.kyivcity.gov.ua",
           "via": "google_news"
-        },
-        {
-          "title": "Ліцей №137 забезпечено системою альтернативного електроживлення",
-          "pubDate": "Wed, 30 Dec 2026 12:25:00 +0000",
-          "source": "Дніпровська РДА",
-          "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNaVhORnR5Y3dPdm50Ny00ankwcl9VSUY3QUZHN3k0N0t2QlFhWW5JRS1PQlI2Nzl5bEEtdnBVaTFCbkdOMzBueXZBbkRBM2czNjEzd2tZT0dZYmdHdS11N0RWcl9rb1VXM3hXajdtMXdueXFHYm9ud2V5TjV5bVNhSUducnZBdkMwOGRrTzlxdmRER2l4YzNPUFYzV2x2ZFo4enZj?oc=5",
-          "source_url": "https://dnipr.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "У період новорічних свят громадський транспорт Києва працюватиме за звичним графіком",
-          "pubDate": "Wed, 30 Dec 2026 09:31:00 +0000",
-          "source": "Дніпровська РДА",
-          "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQMGEtVUllSGVib3lyem9YaS1kQzJNcTYxazdpeHU1RFRldW5DNmtQR3BHRkVRSWpOVlZnZU5nWUo2emV1UnRGQnRIdldEeFVSZDlKTTBTeXp6SDhvX2NRTzVQYnhHWnJ5Qm5sSGFBRXdIcjNIenBsanJEdVVlLVJad2loTHR3Y2ZBeFJvVkJaMVpJa1dsb1JxUG5MdGlFVDIweUtVTFdMQldPNGN5ZV9Za3ZDTXF5VkRrOUlWVU5ISTVKWjA?oc=5",
-          "source_url": "https://dnipr.kyivcity.gov.ua",
-          "via": "google_news"
         }
       ],
       "latest_pub_utc": "2026-12-31T13:03:00+00:00"
@@ -179,10 +187,18 @@
           "via": "google_news"
         },
         {
-          "title": "Оболонський район прощається із Захисником України — Віталієм Диваком (позивний - «Мер",
-          "pubDate": "Thu, 31 Dec 2026 09:50:00 +0000",
+          "title": "Матеріали круглого столу «Оренда державного та комунального майна за 1 гривню для проживання ВПО",
+          "pubDate": "Thu, 31 Dec 2026 07:21:00 +0000",
           "source": "Оболонська РДА",
-          "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOR056SFhDNXpycnAtcUFhTklRczItUVloSnh4Mk1IWGw1OW1OWWJ5cFpETFhwbHIyMlhsZXRJZ1p0MndzbFhnS2ROblpfazBoT3dZUFFkT0Q5dllXNVJEaUp6ZHJpN3pHb0JPMHN0aWZDeURtNXFuV0RYcG4wRFlIZUROQTNMU0ZMaDFPbGk2VGhZS1hlYUt6bkJQaFJYOVpmSmlmbk13QmhsY3ZlcjhmTjlzcXJob2tGQTFFd29n?oc=5",
+          "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxObExGUm1QZXM2Ym1waGZCdVpkTnh0bWtMYm8wX0xkT0RyaS1aalplaWZGalEwUExSbER3cWZWWjlHRFNHNk82bERXMmFuNTBaLXFINzM2MHZOYjdYNm1QcGdnTDlqLWpoaGZnS1diOGRQcFVFdklTb2dDS3RYMDhlV3lRTzRZcUlmRFY5WTVVVlU3bjJwanA5MV9IWmlPcDY3ekVoS3pEZEJsSlRTTy1vdzI3STJMX2NFcElidWcwS1dkcmV0WkRxMmhZM3dmdFpp?oc=5",
+          "source_url": "https://obolon.kyivcity.gov.ua",
+          "via": "google_news"
+        },
+        {
+          "title": "УВАГА! ЗМІНИ У ГРАФІКУ РОБОТИ ЦНАПУ ОБОЛОНСЬКОГО РАЙОНУ",
+          "pubDate": "Thu, 31 Dec 2026 06:30:00 +0000",
+          "source": "Оболонська РДА",
+          "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOTnF1NlF1LXhIRVVwaWpLNUVmd25pSklhX2ZxV1VhNFNJV1o3MFVXdTIxeFZLNzk1Xy0zQUhiX3RNZHdPVWcxbHFOaEhidGJzU0xYNGxCM3k3YkM3YWhqb24xSE5ZWXQ5YlFEQzF1d2IwaGVSN2g2X0xaSmZEY1FoZk1QNVBhZ05DTmtEVEtlZ1Y4UXlf?oc=5",
           "source_url": "https://obolon.kyivcity.gov.ua",
           "via": "google_news"
         },
@@ -233,22 +249,6 @@
           "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQR3NJaXl4SWpXRXhJSlJJUjF4OTgxdGdBZWlPTHRteUYwY2xhRkJEZWtuQWZvQ0otN25oZVV4SUpKTUIxWTg1dGt5YkNxRlNCelBsTXNOeDRUTE55Qm03T09Sa3JqVHd5Y3VPREt1ckxMcWdqUGZaTFV0NDVXb3B3bHcwdXN6QkFhOVI4ZHo0WWVIdVdpaHNWRFAyQWxBVFRPN2RnZW54ZExKVWRrOEl5SE5RcDUxaTNNcmpqbg?oc=5",
           "source_url": "https://obolon.kyivcity.gov.ua",
           "via": "google_news"
-        },
-        {
-          "title": "5 правил цифрової безпеки, яка має знати кожна дитина",
-          "pubDate": "Tue, 29 Dec 2026 09:55:00 +0000",
-          "source": "Оболонська РДА",
-          "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOWXBQRWdMNWxTVFRwZ1VmUnF4azh6ZkdJOVdrSldDN1F1VmtBTzVSNDlDekFHZGNmTTZDY3c4MUZMZTJKMlR5RElKU1lDd2NEVUdfMHNYcE5lOVVXMEozWnFLWW1TSXhVMzU3U0ZIeWxSR2hZZlpWNkI4ak5PQjFHVHhIWGY3UlhDR0lTM2ctY3NFZWhoTDFr?oc=5",
-          "source_url": "https://obolon.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "Інструкція з НЕ святкування Нового року (для тих, кому зараз не до того), - Ти як?",
-          "pubDate": "Tue, 29 Dec 2026 07:30:00 +0000",
-          "source": "Оболонська РДА",
-          "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQcF9XdGdDOU1fTlpDUzR0WWJsdTJEaGF5Q3ljbVVpVURrYmFaY2M5RnB4MXZGODlqcU1ZeEl4cUdOd0l6blMtcFhoOXBVZUl6OW1ja3FWS2RWUWtLd2Vmb2xKNi1OVXhDSkJ2R2RIZUU0WDNuSTFEeUFKZ3NOV1ZIYWVrU08xdFRTNDdCdXNPa1RLYVBwRU9qYVVMdHp5b3VHUXJvczg0cUpsajk5QzcyQUJMb01BLXd3cmc?oc=5",
-          "source_url": "https://obolon.kyivcity.gov.ua",
-          "via": "google_news"
         }
       ],
       "latest_pub_utc": "2026-12-31T12:00:00+00:00"
@@ -264,7 +264,7 @@
     "podil": {
       "name": "Подільський",
       "url": "https://podil.kyivcity.gov.ua/",
-      "stale": false,
+      "stale": true,
       "coverage": "official_search",
       "items": [
         {
@@ -272,14 +272,6 @@
           "pubDate": "Tue, 29 Dec 2026 12:35:00 +0000",
           "source": "Подільська РДА",
           "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQbS0xaVA0dEFoaU10R0VaUWdCem1NVGtCb3lPNEdrN2pWbVB0bm5uYjlQZ2JEZlpsTW9BaWZBU1JYbmkxSUZEdzB6U3JIQy1CdmNCNkJvS1FIMnlsbnloR1h5Qnl6T1FaUG9EUV9fMklraDN6UGNONHR0MEw2QXNMSHBuLUpfS3FrcHVNWDZlRkFGSi1rODNQRzV1TVhOU1Vk?oc=5",
-          "source_url": "https://podil.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "Коли звернень сотні, а двері зачинені: про відповідальність і повагу до праці",
-          "pubDate": "Mon, 28 Dec 2026 16:25:00 +0000",
-          "source": "Подільська РДА",
-          "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPNC1udlB1Z2UxdDVsZUNnLW1hclpIU2ZsR2NnTnF2SWFTOGFLQTRrMzNEajRCWmV4R29iQjdUallMUXhNbjlFV29tYlFFMWxEcnpYbGNiLTFFNTVqcU4xa0tIZmwyMnhqTzc0Q3NXSG1jWUx6ZHFIbUtiOUdnalE4Z0NuT0dyVGpXQ1hLVWVFdGJuN0dHQUJESVV4cXBRQmlfOTN1RXdDWlRscjk4ckE?oc=5",
           "source_url": "https://podil.kyivcity.gov.ua",
           "via": "google_news"
         }
@@ -292,6 +284,14 @@
       "stale": true,
       "coverage": "official_search",
       "items": [
+        {
+          "title": "До 7 лютого триває тестування на знання українських зимових традицій у межах проєкту «Українська сніжниця",
+          "pubDate": "Thu, 31 Dec 2026 09:55:00 +0000",
+          "source": "Святошинська РДА",
+          "url": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxOOW9LZ1Vudl9XQ054QzNxM3ZmT25LMjN5Y2ZvVlpDMWZtVDJwOE9zSElxSm5KU0Q5SlBXczI5M01SVVp0Mzc3ZHdPZ2ZteTZhenJWRGZNWGdlSTRLRklBYUN4c3drR05wbkZiY1dhY1BiZmVac2VsQ2thNlRJRC1RQjZFY3FITXBTMHgtYXBZZG5aUGhXaVhZNkx4Sm1MQXdJUmtJQnE3MVhqd21TbDNYVmNQSG9UZFBXWEpDbzlXZUloa1NnYm9nLVJ0NnpKSmdSUGxIM2h4ZENEU2l4OFBmS2w2NEE?oc=5",
+          "source_url": "https://svyat.kyivcity.gov.ua",
+          "via": "google_news"
+        },
         {
           "title": "Освітня програма «Grow Global: підготуйте бізнес до виходу на ринок ЄС»",
           "pubDate": "Thu, 31 Dec 2026 09:22:00 +0000",
@@ -363,22 +363,14 @@
           "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPR3d0TkpvQzdzX1FPdVZ2WnZ2TmpCaktVNHBwbzJWQkJxQVdrZjJGMDE0RHBJdTlOeHlVYXVfcG1wZjBfTWswZzAwdG9UTDF3SW5rNmx0NVJjUW8yRkwtTkJpMkx6UFNuc0NncjBSUXN4UXQyRjdwMDV1ZjlBb1RCb2UxQVRHQTFaZmVFTHB1a0FjdTdlQXYtdU9WVXNteFFJN0p2Z1JsZEE4clhlTDlPYnl6MkV6bjNVTlJjVg?oc=5",
           "source_url": "https://svyat.kyivcity.gov.ua",
           "via": "google_news"
-        },
-        {
-          "title": "Приватні перевізники забезпечують роботу 86 маршрутів у Києві в межах програми безоплатних перевезень",
-          "pubDate": "Tue, 29 Dec 2026 11:38:00 +0000",
-          "source": "Святошинська РДА",
-          "url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxNbmRJMklISGw1UnJxZFBsaE1SWGkwak1KcUxhWDlSd2g4djdIOXR5U2ZienZaeXRWN0hqNVdpODlKTFlud1BOOC0xd0k5SVNPMnpNRHNNWUs3ZkxscS1xY2diNzczYi0taVdmS1NLUW83OVF4V0lTOE1Vc20zYk8zOEJkU2JqempjSlJqOVNIZXZwcGlnQkthc1JuSTY1Y1lDb1NEeE1hU3FTWWdmTk5rZGNYbjBMLUNrSmxTeFJKLWZsUXc2MFFJRnBSbXB0NHJkVWFGdlVrXzU?oc=5",
-          "source_url": "https://svyat.kyivcity.gov.ua",
-          "via": "google_news"
         }
       ],
-      "latest_pub_utc": "2026-12-31T09:22:00+00:00"
+      "latest_pub_utc": "2026-12-31T09:55:00+00:00"
     },
     "solomianskyi": {
       "name": "Солом'янський",
       "url": "https://solom.kyivcity.gov.ua/",
-      "stale": false,
+      "stale": true,
       "coverage": "official_search",
       "items": [
         {

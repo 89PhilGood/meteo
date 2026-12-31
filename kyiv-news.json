@@ -1,6 +1,6 @@
 {
   "source": "КМДА",
-  "updated_utc": "2026-12-31T16:09:55.996925+00:00",
+  "updated_utc": "2026-12-31T17:11:14.195131+00:00",
   "stale": false,
   "items": [
     {
@@ -24,14 +24,6 @@
       "pubDate": "Thu, 31 Dec 2026 10:12:00 +0000",
       "source": "КМДА",
       "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxPRFYyQ3hEc2lsNUhzS1J1Y2tNWEl0eU1jQ2ZEMlpMTWtBcWg5NnJUNlhNdm9TNkpTcWU2elZSSS1LMno3VFd1WVc5NVNWQUlnQ1VFc0hlZkFnSzlQYm9iWGtMZzhLUk9JU2tuOWJTSHZfVkVoZHhKRmplT2lxbEJQUWtFTnJ5ZEM1bHA5TlZoQldjR0hPVWpuSWNnWGhvU09YUjVIZXVDSGxRamhIVFNjSkFFSFpNYll1U3lYS2hySERUR2Nh?oc=5",
-      "source_url": "https://kyivcity.gov.ua",
-      "via": "google_news"
-    },
-    {
-      "title": "До 7 лютого триває тестування на знання українських зимових традицій у межах проєкту «Українська сніжниця»",
-      "pubDate": "Thu, 31 Dec 2026 09:30:00 +0000",
-      "source": "КМДА",
-      "url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxOcTgtclRvYXd1NDJBM3BWNWtIVHVHejM5UFgwUDkyd2JIcW85VkV0OFFpclN0Z1lPdHFZX3JrMDFsR0VOa3Y2S0VkRmUzS1FQekgyN2JYVUZYMEhrYnhmZ1RsSzRwZ09Ib0hHT21oaUdkZTZTWVpSVlByX1J4OW0yblB6UkhmZ0djUXlUU1hEelppR3dPN1dUbEtqU1NGdFl0Q043MXN3OUdXYnNjT1ZXejdzUFZsb2ZqSGtyX1pfUUJwUk90eTRmVFhWcTlhd2Z2MjMtUDBiMGxRR1k?oc=5",
       "source_url": "https://kyivcity.gov.ua",
       "via": "google_news"
     },
@@ -77,7 +69,7 @@
     }
   ],
   "local_media": {
-    "updated_utc": "2026-12-31T16:09:55.996925+00:00",
+    "updated_utc": "2026-12-31T17:11:14.195131+00:00",
     "stale": false,
     "items": [
       {
@@ -119,14 +111,6 @@
         "url": "https://www.ukrinform.ua/rubric-regions/4200654-u-kievi-diut-novi-marsruti-gospitalizacii-svidki-majze-ne-peretinaut-mosti.html",
         "source_url": "https://www.ukrinform.ua",
         "via": "direct"
-      },
-      {
-        "title": "Шпіц вкрав гаманець, а киянин вигадав убивство: поліція Києва розповіла про найцікавіші хибні виклики за рік",
-        "pubDate": "Thu, 31 Dec 2026 10:57:36 +0000",
-        "source": "Суспільне Київ",
-        "url": "https://suspilne.media/kyiv/1472154-spic-vkrav-gamanec-a-kianin-vigadav-ubivstvo-policia-kieva-rozpovila-pro-najcikavisi-hibni-vikliki-za-rik/",
-        "source_url": "https://suspilne.media",
-        "via": "rss"
       }
     ]
   }

@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-31T01:09:57.537848+00:00",
+  "updated_utc": "2026-12-31T02:09:56.019661+00:00",
   "districts": {
     "holosiiv": {
       "name": "Голосіївський",
@@ -54,7 +54,7 @@
     "desn": {
       "name": "Деснянський",
       "url": "https://desn.kyivcity.gov.ua/",
-      "stale": false,
+      "stale": true,
       "coverage": "official_search",
       "items": [
         {
@@ -62,6 +62,22 @@
           "pubDate": "Wed, 30 Dec 2026 13:58:00 +0000",
           "source": "Деснянська РДА",
           "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOZDA4S25fUXZGN29wN3RCOGFzbENLNmJ4WDhicTJwd09EZzlDSWR3U2R5Rk0xLXpFWWRaNHdIZS1SSXhIVE1vbzNDUGotZW5iSThDaWQ0cVBLOTdtenZTRVRUMzFGRFJJQzF1dk4tTFl4UTBDeTAwSTRaMTlSbHdrSC03Zkk3TEZYYkMzZC1NZUtkT1RwNXdIU083LW9UUnl2dk9jbmI0cVA?oc=5",
+          "source_url": "https://desn.kyivcity.gov.ua",
+          "via": "google_news"
+        },
+        {
+          "title": "Коротко про головне в районі! Дайджест подій Деснянського (21 грудня - 27 грудня)",
+          "pubDate": "Tue, 29 Dec 2026 13:21:04 +0000",
+          "source": "Деснянська РДА",
+          "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxNVWFKeEF1cnZzcjkzb0xnNW9CRm9yQy1uTndNck5BcWNDMGZzNF9pRUQ4X1FsV092Y2hETEd3bzhFNWpURGpUc1JpaWlRSU1UWDhvVmJHQU5UREZ4S0tuNWlkM3VTTURNNGNyVlg4ZlFtSi02SDVtbF8xN0hRTlMxWHpDY01FdnQ3RUhYZnRIZjFYMDZDazVWRlFqWG9vRUxJMVdQbjlOeXJkUG4yQ1lJVDRYX09JOHJPb2F0MThTZ3B0VmFzWEJjTE0wM2RyRE10Rnc?oc=5",
+          "source_url": "https://desn.kyivcity.gov.ua",
+          "via": "google_news"
+        },
+        {
+          "title": "Паспорт бюджетної програми станом на 29.12.2026 року",
+          "pubDate": "Tue, 29 Dec 2026 08:00:00 +0000",
+          "source": "Деснянська РДА",
+          "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNNUpzdHg5akRYTkpCODhfOEFqSkFfX085YmFqYURxU21kRHczWXkzaFE2elUwVnFNSFpuWnFqZno2NGhuYXNqOXRJUzBnUDZ3TDdhUU00WHBIQUxSRVQxVEtELU10MkxxRUFHalJBOG1DNkhYSnNXVjJWU0g3eFM4RjE2TElWeXNV?oc=5",
           "source_url": "https://desn.kyivcity.gov.ua",
           "via": "google_news"
         },
@@ -87,7 +103,7 @@
     "dnipro": {
       "name": "Дніпровський",
       "url": "https://dnipr.kyivcity.gov.ua/",
-      "stale": false,
+      "stale": true,
       "coverage": "official_search",
       "items": [
         {
@@ -475,7 +491,7 @@
     "solomianskyi": {
       "name": "Солом'янський",
       "url": "https://solom.kyivcity.gov.ua/",
-      "stale": true,
+      "stale": false,
       "coverage": "official_search",
       "items": [
         {

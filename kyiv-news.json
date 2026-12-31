@@ -1,6 +1,6 @@
 {
   "source": "КМДА",
-  "updated_utc": "2026-12-31T06:10:17.428247+00:00",
+  "updated_utc": "2026-12-31T07:10:26.715741+00:00",
   "stale": false,
   "items": [
     {
@@ -109,7 +109,7 @@
     }
   ],
   "local_media": {
-    "updated_utc": "2026-12-31T06:10:17.428247+00:00",
+    "updated_utc": "2026-12-31T07:10:26.715741+00:00",
     "stale": false,
     "items": [
       {
@@ -170,11 +170,11 @@
       },
       {
         "title": "Коливання напруги: як працює столичний метрополітен",
-        "pubDate": "Wed, 30 Dec 2026 14:59:54 +0000",
+        "pubDate": "Wed, 30 Dec 2026 14:59:00 +0000",
         "source": "Суспільне Київ",
         "url": "https://suspilne.media/kyiv/1471871-znikla-napruga-stolicnij-metropoliten-obmeziv-ruh-poizdiv/",
         "source_url": "https://suspilne.media",
-        "via": "rss"
+        "via": "direct"
       },
       {
         "title": "Водійку Land Rover просять взяти під варту після смерті патрульного та загибелі жінки в Києві",

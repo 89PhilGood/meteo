@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2027-01-01T11:11:13.475052+00:00",
+  "updated_utc": "2027-01-01T12:10:07.261357+00:00",
   "districts": {
     "holosiiv": {
       "name": "Голосіївський",
@@ -31,8 +31,17 @@
       "url": "https://darn.kyivcity.gov.ua/",
       "stale": false,
       "coverage": "official_search",
-      "items": [],
-      "latest_pub_utc": null
+      "items": [
+        {
+          "title": "Державна реєстрація актів цивільного стану в ЦНАПах Києва. Адреси та графік роботи",
+          "pubDate": "Thu, 31 Dec 2026 07:25:00 +0000",
+          "source": "Дарницька РДА",
+          "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxNd2dYQXNGVlY1RzdITjhBYXBndURUWVNQMnVULTd1TTFGcWl1Q1REbVpqYmtSeTFuamZQTXE5UWtsVzZtMmxiMDdtay1KZ3BWd0RCb2t0QUJTZ3pIQmxISjZMM1AycC05ZVNLTnNnclJHNXBuYmR0eWdhRm5IOVBwVmpHNUp1d3k1OEoxZXZLUFRTWU45VlRJa1lYcHliUC1iYUkwb0ZRdWJUSklLSUdmb3hYdTRwUnMyMWxGSTlmWQ?oc=5",
+          "source_url": "https://darn.kyivcity.gov.ua",
+          "via": "google_news"
+        }
+      ],
+      "latest_pub_utc": "2026-12-31T07:25:00+00:00"
     },
     "desn": {
       "name": "Деснянський",
@@ -225,14 +234,6 @@
           "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOMHZmeVN3amdPZEZpYW4xNnRqTTRXSDVMQ2RxYWFMbkhtaG9fMk1lN2h3Vk1NalM1aFUtOHpzUzBBSW1sV0RQZFBfV2pfQU56bmRFNDNPQ0hEWE40cjlnQ210VjNUV0FmZER5UFkwT0JvZEdSNTdVZlEwbkY2NGlFQjdBcVVORnhFd0VHMnZkOGQ1UExEVDRCTnA5OW5lRE0?oc=5",
           "source_url": "https://obolon.kyivcity.gov.ua",
           "via": "google_news"
-        },
-        {
-          "title": "Тепло українських традицій: у Центрі реабілітації Оболоні лунала святкова коляда",
-          "pubDate": "Tue, 29 Dec 2026 11:25:00 +0000",
-          "source": "Оболонська РДА",
-          "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQR3NJaXl4SWpXRXhJSlJJUjF4OTgxdGdBZWlPTHRteUYwY2xhRkJEZWtuQWZvQ0otN25oZVV4SUpKTUIxWTg1dGt5YkNxRlNCelBsTXNOeDRUTE55Qm03T09Sa3JqVHd5Y3VPREt1ckxMcWdqUGZaTFV0NDVXb3B3bHcwdXN6QkFhOVI4ZHo0WWVIdVdpaHNWRFAyQWxBVFRPN2RnZW54ZExKVWRrOEl5SE5RcDUxaTNNcmpqbg?oc=5",
-          "source_url": "https://obolon.kyivcity.gov.ua",
-          "via": "google_news"
         }
       ],
       "latest_pub_utc": "2026-12-31T12:00:00+00:00"
@@ -345,22 +346,6 @@
           "pubDate": "Tue, 29 Dec 2026 12:16:00 +0000",
           "source": "Святошинська РДА",
           "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPR3d0TkpvQzdzX1FPdVZ2WnZ2TmpCaktVNHBwbzJWQkJxQVdrZjJGMDE0RHBJdTlOeHlVYXVfcG1wZjBfTWswZzAwdG9UTDF3SW5rNmx0NVJjUW8yRkwtTkJpMkx6UFNuc0NncjBSUXN4UXQyRjdwMDV1ZjlBb1RCb2UxQVRHQTFaZmVFTHB1a0FjdTdlQXYtdU9WVXNteFFJN0p2Z1JsZEE4clhlTDlPYnl6MkV6bjNVTlJjVg?oc=5",
-          "source_url": "https://svyat.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "Приватні перевізники забезпечують роботу 86 маршрутів у Києві в межах програми безоплатних перевезень",
-          "pubDate": "Tue, 29 Dec 2026 11:38:00 +0000",
-          "source": "Святошинська РДА",
-          "url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxNbmRJMklISGw1UnJxZFBsaE1SWGkwak1KcUxhWDlSd2g4djdIOXR5U2ZienZaeXRWN0hqNVdpODlKTFlud1BOOC0xd0k5SVNPMnpNRHNNWUs3ZkxscS1xY2diNzczYi0taVdmS1NLUW83OVF4V0lTOE1Vc20zYk8zOEJkU2JqempjSlJqOVNIZXZwcGlnQkthc1JuSTY1Y1lDb1NEeE1hU3FTWWdmTk5rZGNYbjBMLUNrSmxTeFJKLWZsUXc2MFFJRnBSbXB0NHJkVWFGdlVrXzU?oc=5",
-          "source_url": "https://svyat.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "Графік роботи соціального патруля Будинку соціального піклування",
-          "pubDate": "Tue, 29 Dec 2026 11:34:00 +0000",
-          "source": "Святошинська РДА",
-          "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNc2JhUVVZSzFOamZNMFM2LUg2X211ai1QS3FOVWFNZS1xX1JhdXBUZGZsLW5UanVxT1NmLUZ3NjRMM01xVzRSOFRULTl3anFPd25Da0NNNzJtd3h6amRQNDB5aFpMQ2ZXSGdaMU1GNVhHWWVOZkZOcWRmTUxZSElaNVlOcXgzRVI4cU96RkpPZXlKWVlibDQtb0xBTXFEaFdVN2lV?oc=5",
           "source_url": "https://svyat.kyivcity.gov.ua",
           "via": "google_news"
         }

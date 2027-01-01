@@ -1,8 +1,16 @@
 {
   "source": "КМДА",
-  "updated_utc": "2027-01-01T09:09:50.662569+00:00",
+  "updated_utc": "2027-01-01T10:10:22.243023+00:00",
   "stale": false,
   "items": [
+    {
+      "title": "У новорічну ніч у столичних пологових будинках народилися 8 немовлят",
+      "pubDate": "Fri, 01 Jan 2027 09:50:00 +0000",
+      "source": "КМДА",
+      "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQYTBpZUFVQjE1TlFHV2ZYSlVtWGxmaDBVSEc0R25ETW8zSlExcU9yeHdvNzVMRFowM2tEWUZyN2tRN0ZCUXdNRFFuSy0yNXlYVk9oZG9vRGRWY2hzbXBOY1NVdkNvazdOLTE3VWRjdm56TnZNUzRaak5SMHZBSW5SSmpoTHVaS2lXZGx6VWY3WVpuUWxETUZ6YzFLeXh1ZDliRVFMYjB3S0kwZw?oc=5",
+      "source_url": "https://kyivcity.gov.ua",
+      "via": "google_news"
+    },
     {
       "title": "Фахівці розпочали ремонт пошкодження тепломережі на просп. Валерія Лобановського, рух у напрямку вул. Володимира Брожка тимчасово перекритий",
       "pubDate": "Fri, 01 Jan 2027 08:32:00 +0000",
@@ -85,9 +93,17 @@
     }
   ],
   "local_media": {
-    "updated_utc": "2027-01-01T09:09:50.662569+00:00",
+    "updated_utc": "2027-01-01T10:10:22.243023+00:00",
     "stale": false,
     "items": [
+      {
+        "title": "Пожежа у столичній багатоповерхівці забрала життя трьох людей, зокрема двох дітей",
+        "pubDate": "Fri, 01 Jan 2027 08:23:04 +0000",
+        "source": "Суспільне Київ",
+        "url": "https://suspilne.media/kyiv/1472424-pozeza-u-stolicnij-bagatopoverhivci-zabrala-zitta-troh-ludej-zokrema-dvoh-ditej/",
+        "source_url": "https://suspilne.media",
+        "via": "rss"
+      },
       {
         "title": "Щедрували, водили козу та співали давніх пісень: як святкували Щедрий вечір у метро Києва",
         "pubDate": "Thu, 31 Dec 2026 16:02:41 +0000",

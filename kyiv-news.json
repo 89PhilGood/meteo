@@ -1,8 +1,16 @@
 {
   "source": "КМДА",
-  "updated_utc": "2027-01-01T07:09:57.261642+00:00",
+  "updated_utc": "2027-01-01T08:10:01.600005+00:00",
   "stale": false,
   "items": [
+    {
+      "title": "Автобуси №№ 11-ТР, 22, 42-ТР, 91, 119 курсують зі змінами на просп. Валерія Лобановського через пошкодження інженерних мереж",
+      "pubDate": "Fri, 01 Jan 2027 07:35:00 +0000",
+      "source": "КМДА",
+      "url": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxOenBLZ3MyZVVCSDlObmlNQ0lZUm9ZMjlWbnYwaEVJVHZ3TnhTSEdFUUE0SDNJajVBNWxSZ2pvamRWSlZlcF9GN3dxZVJqckg0VHRMMjZYMlBwWVBjbVBTbTRGWGZDZXllRTQxU251djZMQ0VTX3pDd2NSTDgxcTNhOGd5RmRUZVRhM0QyWDJpQWVZaTFYLTJFdGc3QW50MkVwZ1h4aFU3bWdHa2pPNmFTUWNOb1BoV0pGRGRCd2gyZEZxbHNHMmNhZlBLdE1aeEFYWjE0aUVOQ0ljRnJYVmdENzdiYkpYcW5fM0E?oc=5",
+      "source_url": "https://kyivcity.gov.ua",
+      "via": "google_news"
+    },
     {
       "title": "У Києві затвердили порядок одноразової матеріальної допомоги родинам загиблих і постраждалим від обстрілів",
       "pubDate": "Thu, 31 Dec 2026 11:16:00 +0000",
@@ -66,18 +74,10 @@
       "url": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxPNkhnODR6NEdnU3hxTnV6VFdKRWFKc0VwRUVmajhBZlRvcl9xc1IxdXh2RWMwc2dxUzZGU3ZmMzEzTHpRTWNSVldTMFI4bFI5ZXgxeFdMN0d1STJwN0JJMFlWcHpzaG1LZHR1WUZORGM3UWctMzg4al9jLVhQanZJWnpDWGpnbUdaNy1ybk5XVGtxMFh0RFF1ZmxZNENlMjM4UWh6bEp2R2tWeHdfQkNCeGJXcjBRYVRaRjJzYUZrZGpiUl9FN09wb2ZEUl9VT1RQQzVuVUdvY0xad2VPM1R2Z2EyWGxJbkNW?oc=5",
       "source_url": "https://kyivcity.gov.ua",
       "via": "google_news"
-    },
-    {
-      "title": "У період новорічних свят громадський транспорт Києва працюватиме за звичним графіком",
-      "pubDate": "Wed, 30 Dec 2026 07:47:00 +0000",
-      "source": "КМДА",
-      "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOa19SWmFJODNnd1hQMzRBMHpoZEltbW1yYW1SbExZVm54X1ViV1dBTzktVWVwSkxScnVEMmlQNHR1aUpad0IxLTNVUzF0R0g5NXI5bVdqX3dCeTQ4bElZcE9XOHF4YUFnV3NiVXVRcFV4VUxWSGhZQ0R5dXdybUZ3d2Z5T2tPS01XMFdhcGdhM05YcDdnNFAwN3JEbVI3UHVZVzZkUDhsZW5BMTlLendVZTZEdGFucUNCUW9EeA?oc=5",
-      "source_url": "https://kyivcity.gov.ua",
-      "via": "google_news"
     }
   ],
   "local_media": {
-    "updated_utc": "2027-01-01T07:09:57.261642+00:00",
+    "updated_utc": "2027-01-01T08:10:01.600005+00:00",
     "stale": false,
     "items": [
       {
@@ -98,11 +98,11 @@
       },
       {
         "title": "Тарифи на воду в Києві можуть переглянути: у КМДА розповіли, на якому етапі рішення",
-        "pubDate": "Thu, 31 Dec 2026 13:07:51 +0000",
+        "pubDate": "Thu, 31 Dec 2026 13:07:00 +0000",
         "source": "Суспільне Київ",
         "url": "https://suspilne.media/kyiv/1472175-tarifi-na-vodu-v-kievi-mozut-pereglanuti-u-kmda-rozpovili-na-akomu-etapi-risenna/",
         "source_url": "https://suspilne.media",
-        "via": "rss"
+        "via": "direct"
       },
       {
         "title": "У столиці медикам комунальних медзакладів збільшать доплати",

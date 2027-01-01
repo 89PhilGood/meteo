@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2027-01-01T15:09:59.855855+00:00",
+  "updated_utc": "2027-01-01T17:19:30.056553+00:00",
   "districts": {
     "holosiiv": {
       "name": "Голосіївський",
@@ -50,6 +50,14 @@
       "coverage": "official_search",
       "items": [
         {
+          "title": "Оренда державного та комунального майна за 1 гривню для проживання ВПО: підготовлено практичні матеріали",
+          "pubDate": "Fri, 01 Jan 2027 09:21:00 +0000",
+          "source": "Деснянська РДА",
+          "url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxOSVdoSFJoSDZBWWxwZWNyOGcyRHJOVXVGX0R1UDQxS3l4aHAtcWQ3WHRVUXhKUW1pU1pZblh5Tk9fNnFram1Wa0V5WWh2eDd0TWpoOUNZM1ZhZXFOMWtUdDlOZ0Q1MDBSVXZqSHBBWjd2QUZ3WU5CbnRELVczMVlfUE5XaUF0NXdRZnBERHp2eFZNaEVVRHNUS0xvWFF5UmxvNnYyMFhIb1lodExSYXlodnlVVHh4VlV3aFZUWF9aWTAyUzBRZEluLWduc2U0YkdjR2hQbG1mLVhVUQ?oc=5",
+          "source_url": "https://desn.kyivcity.gov.ua",
+          "via": "google_news"
+        },
+        {
           "title": "Положення про Молодіжну раду при Деснянській РДА",
           "pubDate": "Thu, 31 Dec 2026 08:46:00 +0000",
           "source": "Деснянська РДА",
@@ -66,7 +74,7 @@
           "via": "google_news"
         }
       ],
-      "latest_pub_utc": "2026-12-31T08:46:00+00:00"
+      "latest_pub_utc": "2027-01-01T09:21:00+00:00"
     },
     "dnipro": {
       "name": "Дніпровський",
@@ -74,6 +82,22 @@
       "stale": false,
       "coverage": "official_search",
       "items": [
+        {
+          "title": "А коли тато повернеться з війни? Як говорити з дитиною, у якої близька людина у війську?",
+          "pubDate": "Fri, 01 Jan 2027 09:17:00 +0000",
+          "source": "Дніпровська РДА",
+          "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxNcTQyOWxTNjh1V202bFRGbk5GWWRYVzBWLS1pZENQOFFsdnFrWjBaOHlZajV2MGdfcDl4anlMMnp1ZmVzRzJ1TzJrcERpN0hSSWxHN1VaZnZ4bzFBMlU5RUNNaW5aZEhOalAwZzZtdHFEems2RlJNMHI3NmlsaXN3eFVldzAya3V3bjVFM0lEc0FxN1V4VER3aENmMVc0NnEyOVhXeVNqYzdoclh3Qy03MG52bmVrcEU4dmpCQ3Vfaw?oc=5",
+          "source_url": "https://dnipr.kyivcity.gov.ua",
+          "via": "google_news"
+        },
+        {
+          "title": "Нарахування коштів за програмою «Національний кешбек» припиняється з 1 січня 2027 року",
+          "pubDate": "Fri, 01 Jan 2027 07:30:00 +0000",
+          "source": "Дніпровська РДА",
+          "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPLXRXTGZiMGFDR21PM21GTUxNZnZfeGFfNGdJWV9qOUxDd1ByZmFTNnU2ZlJWM0FVbXpnTmYwd05iSlg5ei04TGRnWDZXaFBLVmhDbUstbVVwZ2tUbzdTRjQ1ZkFHckNpTnk2MExWX0E3THloZnpDay05aHBKQ2VVaTBzLU9KclVoeFd2c2x5QVVMbW1qY0NRalE2TE1VeXVoOW5jSUpmdzR1dlNRS2R4LU1iVlBnWFVpd1VEcWI0V3JoT0VaTFNB?oc=5",
+          "source_url": "https://dnipr.kyivcity.gov.ua",
+          "via": "google_news"
+        },
         {
           "title": "Привітання голови РДА Андрія Паладія з Новим роком",
           "pubDate": "Thu, 31 Dec 2026 21:59:00 +0000",
@@ -107,26 +131,10 @@
           "via": "google_news"
         },
         {
-          "title": "Різдвяні зустрічі, щирі емоції та тепло людських сердець у Територіальному центрі «Турбота",
-          "pubDate": "Thu, 31 Dec 2026 10:08:00 +0000",
-          "source": "Дніпровська РДА",
-          "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxPemc5Y2UtejE4bkdkcHFPSnNOTUthSW5TYWlHaDI3UGl3N09oYkhpTlJFeXVDdjBOakhkQXdPd2JDVG02LV9fMGY0N096bjM3TW5XVUdGNzdDel9oZjB6c3JlbjdBSHNjOEZNREJjVVNwWkNvcDFzVWJENkNkNUpsV3dvYmNZQncxa1FHTkIxMDUtUXdDVUtfRzlQaDFNZVlYSXp4cDAwWFRXYzY3UVpvQnA1TWhlQWdaZ3VCS05NZHFxbGNaNGJKNmt3?oc=5",
-          "source_url": "https://dnipr.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
           "title": "Уряд оновив правила фінансування шкільних укриттів на 2027 рік",
           "pubDate": "Thu, 31 Dec 2026 09:56:00 +0000",
           "source": "Дніпровська РДА",
           "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNckphc1d6N3VTU1lLd1BGYkdfNlBJdHRDSDZoTHcza3VpZ18yVGdlRG51Rjg5bEZGOTh2UVYwQ3RPTzJFM1dtc05tbVgxRGN1eTZyWVFwN3VONTJSWnJvZGl2SWJGbFo3eVF3N1NmdzFVV0VYVm92NEg5TFB2WXlmYjczYXBFdlhiTm5zcDFnaWVJdXVaaV9Nc2g1ZEtjZ0kwMUE?oc=5",
-          "source_url": "https://dnipr.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "До 7 лютого триває тестування на знання українських зимових традицій у межах проєкту «Українська сніжниця",
-          "pubDate": "Thu, 31 Dec 2026 09:45:00 +0000",
-          "source": "Дніпровська РДА",
-          "url": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxQUmFJeFhwQi1CVlNnaTRhUU1XTDV2ZnRIRk9pSkRLR1c2NUVKWlUyUGNubkMyVVJxNkxKaWptYlcyMjJ5Z2owcVl2b3NlbUp5Q0pJMkNNUjAyVkZrR28xWVhwZXg0M1ZIZlNueFZ4UDQ3bUpiUU04VjdBekVxd1ZrWVZEVEd1THdOYmZOX2ZsZmNpTVZZcEhkS19ZYW50SWlia1NPOE9ucnFsSzRyMHFKUDhzTnd5MFVQcXR6RUlWZmNVa1BLdXc5Q2gwV2NCSlYtdWVNZGxIN0h4bVN4Sk5TczNjbmY?oc=5",
           "source_url": "https://dnipr.kyivcity.gov.ua",
           "via": "google_news"
         },
@@ -145,45 +153,21 @@
           "url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxQT29HaVhrbFk4dTh4TEEtNHpJOXNZX05oQWw3NzVfTUpJRFVjQ0VuLVBZNms2dzZ6RU50TjUzU1lLZlVGaGIwU05JYnVvbS1QWXFaS3JzaXl1VWh5U0w1RGdqU3lFcHREdUZqMnFZb3FQaEFrSUg5bTFtSm9jdkhwZ1pISHRKN1lzcjRMTUpCQUVJSGZxV2wzeHJVOFFQZ2ZJMXoySHp5NUExLUlCVlJrN2RGS284VlgwUlNyREI0Umw5YmVUenVPd2YweGxyZXJiTk1kR19pUVNNOFE4?oc=5",
           "source_url": "https://dnipr.kyivcity.gov.ua",
           "via": "google_news"
-        },
-        {
-          "title": "Новорічна сцена, дитячі таланти та щирі емоції: концерт театру-студії «Барвінок»",
-          "pubDate": "Thu, 31 Dec 2026 08:56:00 +0000",
-          "source": "Дніпровська РДА",
-          "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxObUhoQUZsblc2VTFnRnpBbGktUWlfTUZWeGx0ZFczTUgzaGk2Z3VxaG9SWmpzbUtSMEIyRVAzVml1OGlidkVSeS1POGhDSXplNnVTcnNaQ3ViNjVjMU56XzhRaVFTOXB0QmlzZThEckxsUnNGRU9uQzVqeVo1eG5JZGFIZURxWk1YSXF0eTBjTjl5a20zeHA3dk54dDd5SGUyVVc0SmFZQWpPLXQ5VGtsYkxrRlMyXy1fcFVxNg?oc=5",
-          "source_url": "https://dnipr.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "У Дніпровському районі сім’ї з дітьми, які постраждали від війни, отримали гуманітарну допомогу",
-          "pubDate": "Wed, 30 Dec 2026 14:03:00 +0000",
-          "source": "Дніпровська РДА",
-          "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxNVjBjTTJiZlAycnJMQTJHYUkyYmk3MHd0RldIcWFzbXVqMms2d2xNNndyUXFKVDNPY3dvY0I3RWFDSlZDUGRhWWFzeHUteTNTU3ZHTEx4cjE2ZGpHV1J3aDlmcWdJdVFFSE1xeGtMR1lTc2tfQk82dGQwX1k1cDh1V01tbkRnbkhaOGdva3JES0dmQ25fRG5ra0I5MlhtZDhKanctQWt5M082R0NQMmR2TlVVMkp5ajA0LXRnZHBjazZVWFNLTEE?oc=5",
-          "source_url": "https://dnipr.kyivcity.gov.ua",
-          "via": "google_news"
         }
       ],
-      "latest_pub_utc": "2026-12-31T21:59:00+00:00"
+      "latest_pub_utc": "2027-01-01T09:17:00+00:00"
     },
     "obolon": {
       "name": "Оболонський",
       "url": "https://obolon.kyivcity.gov.ua/",
-      "stale": true,
+      "stale": false,
       "coverage": "official_search",
       "items": [
         {
-          "title": "У ЦКРДіМ з інвалідністю Оболонського району нагородили учасників конкурсу «Повіримо у себе",
-          "pubDate": "Thu, 31 Dec 2026 12:00:00 +0000",
+          "title": "Шановні мешканці Оболонського району! Щиро вітаємо вас із Новим 2027 роком!",
+          "pubDate": "Fri, 01 Jan 2027 06:30:00 +0000",
           "source": "Оболонська РДА",
-          "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxOZ1lLaVVrR29MQnhrQ25FZ3NEM1dBWFl4WTdSRFVmcnNtMkVxZEhLUkF1VFU5TFdGdFE4Wl9BS0tjX3RWa2R5Qi1hZ2ljcDNyT1Nyb01QT3BtaXBCZHdxWDRaVElSUXp2NXdfR3NWemVEUnFkVmtxY2ZnMUlJQzNyT29mV0tvUlBkRm5vQ1ZUNGQybERWY2t4Ty14UTRSODktbk5tV25ETnlfWmZwbC1OdTg2VUo1NllVYW5NVl8tVUYwM0NILXc?oc=5",
-          "source_url": "https://obolon.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "Матеріали круглого столу «Оренда державного та комунального майна за 1 гривню для проживання ВПО",
-          "pubDate": "Thu, 31 Dec 2026 07:21:00 +0000",
-          "source": "Оболонська РДА",
-          "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxObExGUm1QZXM2Ym1waGZCdVpkTnh0bWtMYm8wX0xkT0RyaS1aalplaWZGalEwUExSbER3cWZWWjlHRFNHNk82bERXMmFuNTBaLXFINzM2MHZOYjdYNm1QcGdnTDlqLWpoaGZnS1diOGRQcFVFdklTb2dDS3RYMDhlV3lRTzRZcUlmRFY5WTVVVlU3bjJwanA5MV9IWmlPcDY3ekVoS3pEZEJsSlRTTy1vdzI3STJMX2NFcElidWcwS1dkcmV0WkRxMmhZM3dmdFpp?oc=5",
+          "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQM29MVjBwUFFkazVlamRtQnRxb3kwZGwweXFKYTMzWFJFRlRLc3g4Njk3anNZQjYzamNvb2RHbnhrbTFlZlJtTFpKMWRjZnVtQUZ3S1Bqcnl1S0QzeklzMVo1V3BYbUtWT3RTTUlzYXdmOWtZQXFSLU0wbUZydTAxNlBDRXZOSmt6NDdnUkhYR0VTTzlSVWpTc2locnotUWRRTWRLZlMyLS1iYkkxRDByWU9OUm1Vdw?oc=5",
           "source_url": "https://obolon.kyivcity.gov.ua",
           "via": "google_news"
         },
@@ -196,26 +180,10 @@
           "via": "google_news"
         },
         {
-          "title": "Від 30 грудня 2026 року розпочато надання адміністративних послуг з державної реєстрації народження, шлюбу та смерті через Управління (Центр) надання адміністративних послуг",
-          "pubDate": "Wed, 30 Dec 2026 13:50:00 +0000",
-          "source": "Оболонська РДА",
-          "url": "https://obolon.kyivcity.gov.ua/news/vid-30-hrudnia-2026-roku-rozpochato-nadannia-administratyvnykh-posluh-z-derzhavnoi-reiestratsii-narodzhennia-shliubu-ta-smerti-cherez-upravlinnia-tsentr-nadannia-administratyvnykh-posluh",
-          "source_url": "https://obolon.kyivcity.gov.ua",
-          "via": "direct"
-        },
-        {
           "title": "Конкурсу Премії Банку розвитку Ради Європи за соціальну згуртованість 2027",
           "pubDate": "Wed, 30 Dec 2026 11:41:00 +0000",
           "source": "Оболонська РДА",
           "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQLXYyX244S0Jab2c4elJtQUUxY0EtelQ5bmh6eVJJeEtMMlR4NWljZjJGZjU4a3FtbTVMN2ZGanVCMUYtTVd0U0VSa0lmeGVSMDMzaUluV1RTYVBlX2lOTXhEQ0Q0NXNyVnpGOVRRVXVpYktnQnE4YThweGM2U2RfVHhOam5RNG1hcDBndWJ6U0N3aDl4aWhpV19jeDFnektuYmVEOFZ6cDBGTUNNV3d2UA?oc=5",
-          "source_url": "https://obolon.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "У період новорічних свят громадський транспорт Києва працюватиме за звичним графіком",
-          "pubDate": "Wed, 30 Dec 2026 11:05:00 +0000",
-          "source": "Оболонська РДА",
-          "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxPdndRaEVHSmZFWnpla1pvYTV2V0wxR19iaDZfenBwdVV4LXF0WHZudkJVSUtqd3RqQl9ILXFrMGVZVllPRkpMYVIzbzZ1Rmo0X3I5dDdrbXJqMlhUVk1Hck81Yk1fSXJWOVRqSkZ1TGpwaWt2SWdUYk5CSUhxU3NicVY5T0d4Q3hsb0pYZksxVjJZRENhbVozZHJ0cmVlejZhdnBDQ2VZVFRaVUtyaDRwcWNhOG00R29NTXhna2lmcHRnR25K?oc=5",
           "source_url": "https://obolon.kyivcity.gov.ua",
           "via": "google_news"
         },
@@ -228,7 +196,7 @@
           "via": "google_news"
         }
       ],
-      "latest_pub_utc": "2026-12-31T12:00:00+00:00"
+      "latest_pub_utc": "2027-01-01T06:30:00+00:00"
     },
     "pechersk": {
       "name": "Печерський",
@@ -249,14 +217,22 @@
     "svyatoshyn": {
       "name": "Святошинський",
       "url": "https://svyat.kyivcity.gov.ua/",
-      "stale": true,
+      "stale": false,
       "coverage": "official_search",
       "items": [
         {
-          "title": "До 7 лютого триває тестування на знання українських зимових традицій у межах проєкту «Українська сніжниця",
-          "pubDate": "Thu, 31 Dec 2026 09:55:00 +0000",
+          "title": "Конкурс Премії Банку розвитку Ради Європи за соціальну згуртованість 2027",
+          "pubDate": "Fri, 01 Jan 2027 08:43:00 +0000",
           "source": "Святошинська РДА",
-          "url": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxOOW9LZ1Vudl9XQ054QzNxM3ZmT25LMjN5Y2ZvVlpDMWZtVDJwOE9zSElxSm5KU0Q5SlBXczI5M01SVVp0Mzc3ZHdPZ2ZteTZhenJWRGZNWGdlSTRLRklBYUN4c3drR05wbkZiY1dhY1BiZmVac2VsQ2thNlRJRC1RQjZFY3FITXBTMHgtYXBZZG5aUGhXaVhZNkx4Sm1MQXdJUmtJQnE3MVhqd21TbDNYVmNQSG9UZFBXWEpDbzlXZUloa1NnYm9nLVJ0NnpKSmdSUGxIM2h4ZENEU2l4OFBmS2w2NEE?oc=5",
+          "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQQ3FHOTNuWWJKN19tTERQUm9wRmRkY1FqODJ6MUtLeUZvRTAwSmRCZGU2eU9zMS1qS2Y0ajdaTVRHa21ZUHp3MVBnejBhZ0NreU9YMU1OWGlSbml5REs2NWh6NkJiOTE4UjBYQnlnY05IYmpieWt3V0ZHRXBKSVZrRVQwdUw4d1NUSWNTVXRmcVJRcEpOXzdkMGl1N1RCbS13OUtXcnlhNG44dl8xMVE?oc=5",
+          "source_url": "https://svyat.kyivcity.gov.ua",
+          "via": "google_news"
+        },
+        {
+          "title": "Інформаційний відеоролик «Вербування підлітків»",
+          "pubDate": "Fri, 01 Jan 2027 07:50:00 +0000",
+          "source": "Святошинська РДА",
+          "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQS2RYTUJaR3NlcVlaQjRiOTduaFhBZlJQaXRHdWlBQzR2aU91cGU5OVBRWEFySGpKYWRDVEZoUEt2UW5wUjFrZkl2cFMwVmJHN081am9KdVdGTVRDV0VGdWZiS0NERTJHellxc1dhNVZfWnQ3VWpDeDl3QTloR0l2T3JWQTNqMEFyTXc?oc=5",
           "source_url": "https://svyat.kyivcity.gov.ua",
           "via": "google_news"
         },
@@ -285,36 +261,12 @@
           "via": "google_news"
         },
         {
-          "title": "Спортсменки ДЮСШ № 2 взяли участь у традиційному різдвяному турнірі з гандболу «Кубок Друзів 2026",
-          "pubDate": "Wed, 30 Dec 2026 13:44:00 +0000",
-          "source": "Святошинська РДА",
-          "url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxQUjM5dEtleldBVUJEZGtRT05kcGRVZFpZTU5hZ3Q4TVg5SC1QUTdnY2tLcU9SUlJQbFBNbnQ3ZG5BX2lQNkFvU0tJV3RlRGJaVlJ2WmxCbWo5YmwxSDRBbVNnVy1DV3Q3SjFOUHhGU3NWUTdEZUJXV1ktOHhMYThfQjFXeDFZb0NFNVU5VVRrR0JkRHJKZzFDQU04TUduYjBoX1FqRTBTOVB4WEF0NWpSa3VqZ21obTJlMUo3OHF1OTVmT0JmaEVlZ3owZHlUQkk?oc=5",
-          "source_url": "https://svyat.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "Переїдання, алкоголь і несвіжі салати: гастроентеролог розповів, як уникнути проблем зі здоров’ям під час новорічних свят",
-          "pubDate": "Wed, 30 Dec 2026 12:57:00 +0000",
-          "source": "Святошинська РДА",
-          "url": "https://svyat.kyivcity.gov.ua/news/pereidannia-alkohol-i-nesvizhi-salaty-hastroenteroloh-rozpoviv-iak-unyknuty-problem-zi-zdoroviam-pid-chas-novorichnykh-sviat",
-          "source_url": "https://svyat.kyivcity.gov.ua",
-          "via": "direct"
-        },
-        {
           "title": "Вокальний ансамбль ЦСПК “Щасливе дитинство” виступив у колонній залі КМДА",
           "pubDate": "Wed, 30 Dec 2026 12:20:00 +0000",
           "source": "Святошинська РДА",
           "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOQmROY1ZFaFRnN0UwdXBsQWp2WVNtZFg4ODRrbW9oaFVYdUt0dGxJTTZjbXQ5ZHNQbkEyWEJUdTExYkpqc1ozbklOekVTQ3JCeGJNZ3NMVk5ZbzdpeFU2b29aM21jR0FSZTBNTlotQnlGLWhaNVBPWW15S3o1RjlZNGpCT3JTcUhlb1JXTmkyYmJwNDA5WS1Kc1U1QlB2T0Y4cW9kZWdNb2VMc1VU?oc=5",
           "source_url": "https://svyat.kyivcity.gov.ua",
           "via": "google_news"
-        },
-        {
-          "title": "Зведення щодо робіт, виконаних комунальним підприємством «Шляхово-експлуатаційне управління по ремонту та утриманню автошляхів та споруд на них Святошинського району»",
-          "pubDate": "Wed, 30 Dec 2026 09:36:00 +0000",
-          "source": "Святошинська РДА",
-          "url": "https://svyat.kyivcity.gov.ua/news/zvedennia-shchodo-robit-vykonanykh-komunalnym-pidpryiemstvom-shliakhovo-ekspluatatsiine-upravlinnia-po-remontu-ta-utrymanniu-avtoshliakhiv-ta-sporud-na-nykh-sviatoshynskoho-raionu7548632",
-          "source_url": "https://svyat.kyivcity.gov.ua",
-          "via": "direct"
         },
         {
           "title": "У період новорічних свят громадський транспорт Києва працюватиме за звичним графіком",
@@ -325,7 +277,7 @@
           "via": "google_news"
         }
       ],
-      "latest_pub_utc": "2026-12-31T09:55:00+00:00"
+      "latest_pub_utc": "2027-01-01T08:43:00+00:00"
     },
     "solomianskyi": {
       "name": "Солом'янський",
@@ -340,14 +292,6 @@
           "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxPQXdXcHJ3dFhldHlzVVV5bi1nWHVxX3VsQ19oV3NUc0ItcjBER3gxZy1KX1NIUnVyRmNncm9kakRPLUdTQnByRmphR3Z6MDJESEFYdS1hYndwXzgxaXlrcGVGMlVYZXlMTnI1VlJRWTNzTmNmaUVuNnVVVHBrbjBqcnJHNU1vYVVRa2VkSHN4dFRzWVhwV1Y4Nm5PZmtiLU5WNGtpOVJOaTF6NWw1OVBRalpvaDl6V2QxUkZhS25wdDFDSW5VMEFqdU9YTWdEM2dYX3c?oc=5",
           "source_url": "https://solom.kyivcity.gov.ua",
           "via": "google_news"
-        },
-        {
-          "title": "Енергонезалежний Інтернет: переваги технології xPON",
-          "pubDate": "Wed, 30 Dec 2026 08:22:00 +0000",
-          "source": "Солом’янська РДА",
-          "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOeGpfdlZZZ0s1WUEtbHE3STQwNmhvM1pGb2tCeGRsc3N0cVY3dE9wendTb2F5ZzJOcDZIYUNsWkpKVXp0MEJlSktra01XeEhqOEU5d3R0ZTVkOU9lMC1KUGU0M3kzMC05ZHdVLVduRlNRaTljbGVUSVlJRGdacFlmREhMODB4NXBWRUNhU2ZGa1A?oc=5",
-          "source_url": "https://solom.kyivcity.gov.ua",
-          "via": "google_news"
         }
       ],
       "latest_pub_utc": "2026-12-30T14:13:00+00:00"
@@ -355,27 +299,10 @@
     "shevchenkivskyi": {
       "name": "Шевченківський",
       "url": "https://shev.kyivcity.gov.ua/",
-      "stale": true,
+      "stale": false,
       "coverage": "official_search",
-      "items": [
-        {
-          "title": "ЗРОБІТЬ КРОК НАЗУСТРІЧ ДИТИНІ",
-          "pubDate": "Wed, 30 Dec 2026 11:30:00 +0000",
-          "source": "Шевченківська РДА",
-          "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBPWHBZRVNSRUtiTnQ2WGdLUWZoRXViblBET08xaDhLQWZNZnZnVENieW9wU0lSMGNweVBlWTlMR0xOX19tQ1B5Yi1Wd3NYSUpSYUFwR0hLbUQ3cHJCdmdnT1ZhR1Y2ZlhRTmkwTkdjT0w?oc=5",
-          "source_url": "https://shev.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "ШЕВЧЕНКІВСЬКІ ШКОЛЯРІ - СЕРЕД УЧАСНИКІВ СВІТОВОГО РЕКОРДУ",
-          "pubDate": "Wed, 30 Dec 2026 10:33:00 +0000",
-          "source": "Шевченківська РДА",
-          "url": "https://shev.kyivcity.gov.ua/news/shevchenkivski-shkoliari-sered-uchasnykiv-svitovoho-rekordu",
-          "source_url": "https://shev.kyivcity.gov.ua",
-          "via": "direct"
-        }
-      ],
-      "latest_pub_utc": "2026-12-30T11:30:00+00:00"
+      "items": [],
+      "latest_pub_utc": null
     }
   }
 }

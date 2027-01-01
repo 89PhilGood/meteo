@@ -1,6 +1,6 @@
 {
   "source": "КМДА",
-  "updated_utc": "2027-01-01T15:09:59.855855+00:00",
+  "updated_utc": "2027-01-01T17:19:30.056553+00:00",
   "stale": false,
   "items": [
     {
@@ -101,9 +101,33 @@
     }
   ],
   "local_media": {
-    "updated_utc": "2027-01-01T15:09:59.855855+00:00",
+    "updated_utc": "2027-01-01T17:19:30.056553+00:00",
     "stale": false,
     "items": [
+      {
+        "title": "Марш честі та гідності: у Києві відбулась хода з нагоди 118-річчя Степана Бандери",
+        "pubDate": "Fri, 01 Jan 2027 15:52:11 +0000",
+        "source": "Суспільне Київ",
+        "url": "https://suspilne.media/kyiv/1472599-mars-cesti-ta-gidnosti-u-kievi-prohodit-hoda-z-nagodi-118-ricca-stepana-banderi/",
+        "source_url": "https://suspilne.media",
+        "via": "rss"
+      },
+      {
+        "title": "У Києві запровадили нову модель управління відходами та змінили тарифи",
+        "pubDate": "Fri, 01 Jan 2027 15:35:21 +0000",
+        "source": "Укрінформ Київ",
+        "url": "https://www.ukrinform.ua/rubric-regions/4201012-u-kievi-zaprovadili-novu-model-upravlinna-vidhodami-ta-zminili-tarifi.html",
+        "source_url": "https://www.ukrinform.ua",
+        "via": "direct"
+      },
+      {
+        "title": "У Києві підвищили тарифи на воду для підприємств",
+        "pubDate": "Fri, 01 Jan 2027 15:31:00 +0000",
+        "source": "Укрінформ Київ",
+        "url": "https://www.ukrinform.ua/rubric-regions/4201011-u-kievi-pidvisili-tarifi-na-vodu-dla-pidpriemstv.html",
+        "source_url": "https://www.ukrinform.ua",
+        "via": "direct"
+      },
       {
         "title": "За рік у Києві знищили понад 5 тисяч вибухонебезпечних предметів — поліція",
         "pubDate": "Fri, 01 Jan 2027 14:49:22 +0000",
@@ -121,43 +145,27 @@
         "via": "direct"
       },
       {
-        "title": "У Дарницькому районі стався вибух: троє поранених",
-        "pubDate": "Fri, 01 Jan 2027 13:10:13 +0000",
+        "title": "У КМДА розповіли скільки дітей народилися у новорічну ніч у столиці",
+        "pubDate": "Fri, 01 Jan 2027 11:54:23 +0000",
         "source": "Суспільне Київ",
-        "url": "https://suspilne.media/kyiv/1472559-u-darnickomu-rajoni-stavsa-vibuh-so-vidomo/",
+        "url": "https://suspilne.media/kyiv/1472520-u-kmda-rozpovili-skilki-ditej-narodilisa-u-novoricnu-nic-u-stolici/",
         "source_url": "https://suspilne.media",
         "via": "rss"
       },
       {
-        "title": "Пожежа у столичній багатоповерхівці забрала життя трьох людей, зокрема двох дітей",
-        "pubDate": "Fri, 01 Jan 2027 08:23:04 +0000",
-        "source": "Суспільне Київ",
-        "url": "https://suspilne.media/kyiv/1472424-pozeza-u-stolicnij-bagatopoverhivci-zabrala-zitta-troh-ludej-zokrema-dvoh-ditej/",
-        "source_url": "https://suspilne.media",
-        "via": "rss"
-      },
-      {
-        "title": "Щедрували, водили козу та співали давніх пісень: як святкували Щедрий вечір у метро Києва",
-        "pubDate": "Thu, 31 Dec 2026 16:02:00 +0000",
-        "source": "Суспільне Київ",
-        "url": "https://suspilne.media/kyiv/1472324-sedruvali-vodili-kozu-ta-spivali-davnih-pisen-ak-svatkuvali-sedrij-vecir-u-metro-kieva/",
-        "source_url": "https://suspilne.media",
-        "via": "direct"
-      },
-      {
-        "title": "У Києві та чотирьох областях - аварійні відключення світла",
-        "pubDate": "Thu, 31 Dec 2026 14:55:00 +0000",
+        "title": "Розгляд справи про повернення державі Почаївської лаври перенесли до Києва",
+        "pubDate": "Fri, 01 Jan 2027 11:12:00 +0000",
         "source": "Укрінформ Київ",
-        "url": "https://www.ukrinform.ua/rubric-regions/4200727-u-kievi-ta-cotiroh-oblastah-avarijni-vidklucenna-svitla.html",
+        "url": "https://www.ukrinform.ua/rubric-society/4200928-rozglad-spravi-pro-povernenna-derzavi-pocaivskoi-lavri-perenesli-do-kieva.html",
         "source_url": "https://www.ukrinform.ua",
         "via": "direct"
       },
       {
-        "title": "Тарифи на воду в Києві можуть переглянути: у КМДА розповіли, на якому етапі рішення",
-        "pubDate": "Thu, 31 Dec 2026 13:07:00 +0000",
-        "source": "Суспільне Київ",
-        "url": "https://suspilne.media/kyiv/1472175-tarifi-na-vodu-v-kievi-mozut-pereglanuti-u-kmda-rozpovili-na-akomu-etapi-risenna/",
-        "source_url": "https://suspilne.media",
+        "title": "У Києві під час пожежі в багатоповерхівці загинули троє людей, із них двоє діти",
+        "pubDate": "Fri, 01 Jan 2027 08:40:00 +0000",
+        "source": "Укрінформ Київ",
+        "url": "https://www.ukrinform.ua/rubric-regions/4200884-u-kievi-pid-cas-pozezi-v-bagatopoverhivci-zaginuli-troe-ludej-iz-nih-dvoe-diti.html",
+        "source_url": "https://www.ukrinform.ua",
         "via": "direct"
       },
       {
@@ -173,6 +181,30 @@
         "pubDate": "Thu, 31 Dec 2026 11:31:00 +0000",
         "source": "Укрінформ Київ",
         "url": "https://www.ukrinform.ua/rubric-regions/4200654-u-kievi-diut-novi-marsruti-gospitalizacii-svidki-majze-ne-peretinaut-mosti.html",
+        "source_url": "https://www.ukrinform.ua",
+        "via": "direct"
+      },
+      {
+        "title": "У Києві відновили водопостачання",
+        "pubDate": "Thu, 31 Dec 2026 10:56:00 +0000",
+        "source": "Укрінформ Київ",
+        "url": "https://www.ukrinform.ua/rubric-regions/4200639-u-kievi-vidnovili-vodopostacanna.html",
+        "source_url": "https://www.ukrinform.ua",
+        "via": "direct"
+      },
+      {
+        "title": "До ₴30 тисяч від міста: у Києві затвердили порядок виплат постраждалим через обстріли",
+        "pubDate": "Thu, 31 Dec 2026 09:22:00 +0000",
+        "source": "Укрінформ Київ",
+        "url": "https://www.ukrinform.ua/rubric-regions/4200599-do-30-tisac-vid-mista-u-kievi-zatverdili-poradok-viplat-postrazdalim-vid-obstriliv.html",
+        "source_url": "https://www.ukrinform.ua",
+        "via": "direct"
+      },
+      {
+        "title": "У Києві 40 бюветів під'єднали до генераторів",
+        "pubDate": "Wed, 30 Dec 2026 20:17:00 +0000",
+        "source": "Укрінформ Київ",
+        "url": "https://www.ukrinform.ua/rubric-regions/4200478-u-kievi-40-buvetiv-pidednali-do-generatoriv.html",
         "source_url": "https://www.ukrinform.ua",
         "via": "direct"
       }

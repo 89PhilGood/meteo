@@ -1,8 +1,16 @@
 {
   "source": "КМДА",
-  "updated_utc": "2027-01-01T17:19:30.056553+00:00",
+  "updated_utc": "2027-01-01T18:10:09.301602+00:00",
   "stale": false,
   "items": [
+    {
+      "title": "Київ: найважливіше за тиждень | Kyiv. Highlights of the week",
+      "pubDate": "Fri, 01 Jan 2027 17:45:00 +0000",
+      "source": "КМДА",
+      "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxQNElMdGtPOVhtY2tING1xOXotUEdZSV9BSTFUWXM5YUc4ZklMRlVPbmhBamkzSUM4YVM0dDZTdTlqSVhzVlpYel9QaTZGRmQtUWtiOVkyYTZTV1NBVzNfRUxVSFJwbE5qdElSREY3ZkhZc2RzbnZWOEFTUkQyQUVGMmlKR3FrbHNsME5ScVgyWmJBY0hTYUFJS1FZczU?oc=5",
+      "source_url": "https://kyivcity.gov.ua",
+      "via": "google_news"
+    },
     {
       "title": "В Україні презентували механізми пільгової оренди державного та комунального майна для проживання ВПО",
       "pubDate": "Fri, 01 Jan 2027 12:34:00 +0000",
@@ -101,9 +109,17 @@
     }
   ],
   "local_media": {
-    "updated_utc": "2027-01-01T17:19:30.056553+00:00",
+    "updated_utc": "2027-01-01T18:10:09.301602+00:00",
     "stale": false,
     "items": [
+      {
+        "title": "У Києві сталася пожежа в гуртожитку, загинула людина",
+        "pubDate": "Fri, 01 Jan 2027 17:45:00 +0000",
+        "source": "Укрінформ Київ",
+        "url": "https://www.ukrinform.ua/rubric-regions/4201033-u-kievi-stalasa-pozeza-v-gurtozitku-zaginula-ludina.html",
+        "source_url": "https://www.ukrinform.ua",
+        "via": "direct"
+      },
       {
         "title": "Марш честі та гідності: у Києві відбулась хода з нагоди 118-річчя Степана Бандери",
         "pubDate": "Fri, 01 Jan 2027 15:52:11 +0000",
@@ -111,22 +127,6 @@
         "url": "https://suspilne.media/kyiv/1472599-mars-cesti-ta-gidnosti-u-kievi-prohodit-hoda-z-nagodi-118-ricca-stepana-banderi/",
         "source_url": "https://suspilne.media",
         "via": "rss"
-      },
-      {
-        "title": "У Києві запровадили нову модель управління відходами та змінили тарифи",
-        "pubDate": "Fri, 01 Jan 2027 15:35:21 +0000",
-        "source": "Укрінформ Київ",
-        "url": "https://www.ukrinform.ua/rubric-regions/4201012-u-kievi-zaprovadili-novu-model-upravlinna-vidhodami-ta-zminili-tarifi.html",
-        "source_url": "https://www.ukrinform.ua",
-        "via": "direct"
-      },
-      {
-        "title": "У Києві підвищили тарифи на воду для підприємств",
-        "pubDate": "Fri, 01 Jan 2027 15:31:00 +0000",
-        "source": "Укрінформ Київ",
-        "url": "https://www.ukrinform.ua/rubric-regions/4201011-u-kievi-pidvisili-tarifi-na-vodu-dla-pidpriemstv.html",
-        "source_url": "https://www.ukrinform.ua",
-        "via": "direct"
       },
       {
         "title": "За рік у Києві знищили понад 5 тисяч вибухонебезпечних предметів — поліція",
@@ -143,14 +143,6 @@
         "url": "https://www.ukrinform.ua/rubric-regions/4200988-u-kievi-v-bagatopoverhivci-vibuhnuv-gazovij-balon-postrazdala-ludina.html",
         "source_url": "https://www.ukrinform.ua",
         "via": "direct"
-      },
-      {
-        "title": "У КМДА розповіли скільки дітей народилися у новорічну ніч у столиці",
-        "pubDate": "Fri, 01 Jan 2027 11:54:23 +0000",
-        "source": "Суспільне Київ",
-        "url": "https://suspilne.media/kyiv/1472520-u-kmda-rozpovili-skilki-ditej-narodilisa-u-novoricnu-nic-u-stolici/",
-        "source_url": "https://suspilne.media",
-        "via": "rss"
       },
       {
         "title": "Розгляд справи про повернення державі Почаївської лаври перенесли до Києва",
@@ -181,30 +173,6 @@
         "pubDate": "Thu, 31 Dec 2026 11:31:00 +0000",
         "source": "Укрінформ Київ",
         "url": "https://www.ukrinform.ua/rubric-regions/4200654-u-kievi-diut-novi-marsruti-gospitalizacii-svidki-majze-ne-peretinaut-mosti.html",
-        "source_url": "https://www.ukrinform.ua",
-        "via": "direct"
-      },
-      {
-        "title": "У Києві відновили водопостачання",
-        "pubDate": "Thu, 31 Dec 2026 10:56:00 +0000",
-        "source": "Укрінформ Київ",
-        "url": "https://www.ukrinform.ua/rubric-regions/4200639-u-kievi-vidnovili-vodopostacanna.html",
-        "source_url": "https://www.ukrinform.ua",
-        "via": "direct"
-      },
-      {
-        "title": "До ₴30 тисяч від міста: у Києві затвердили порядок виплат постраждалим через обстріли",
-        "pubDate": "Thu, 31 Dec 2026 09:22:00 +0000",
-        "source": "Укрінформ Київ",
-        "url": "https://www.ukrinform.ua/rubric-regions/4200599-do-30-tisac-vid-mista-u-kievi-zatverdili-poradok-viplat-postrazdalim-vid-obstriliv.html",
-        "source_url": "https://www.ukrinform.ua",
-        "via": "direct"
-      },
-      {
-        "title": "У Києві 40 бюветів під'єднали до генераторів",
-        "pubDate": "Wed, 30 Dec 2026 20:17:00 +0000",
-        "source": "Укрінформ Київ",
-        "url": "https://www.ukrinform.ua/rubric-regions/4200478-u-kievi-40-buvetiv-pidednali-do-generatoriv.html",
         "source_url": "https://www.ukrinform.ua",
         "via": "direct"
       }

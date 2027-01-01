@@ -1,6 +1,6 @@
 {
   "source": "КМДА",
-  "updated_utc": "2027-01-01T10:10:22.243023+00:00",
+  "updated_utc": "2027-01-01T11:11:13.475052+00:00",
   "stale": false,
   "items": [
     {
@@ -93,7 +93,7 @@
     }
   ],
   "local_media": {
-    "updated_utc": "2027-01-01T10:10:22.243023+00:00",
+    "updated_utc": "2027-01-01T11:11:13.475052+00:00",
     "stale": false,
     "items": [
       {
@@ -106,11 +106,11 @@
       },
       {
         "title": "Щедрували, водили козу та співали давніх пісень: як святкували Щедрий вечір у метро Києва",
-        "pubDate": "Thu, 31 Dec 2026 16:02:41 +0000",
+        "pubDate": "Thu, 31 Dec 2026 16:02:00 +0000",
         "source": "Суспільне Київ",
         "url": "https://suspilne.media/kyiv/1472324-sedruvali-vodili-kozu-ta-spivali-davnih-pisen-ak-svatkuvali-sedrij-vecir-u-metro-kieva/",
         "source_url": "https://suspilne.media",
-        "via": "rss"
+        "via": "direct"
       },
       {
         "title": "У Києві та чотирьох областях - аварійні відключення світла",

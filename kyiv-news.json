@@ -1,6 +1,6 @@
 {
   "source": "КМДА",
-  "updated_utc": "2027-01-01T13:09:53.512610+00:00",
+  "updated_utc": "2027-01-01T14:09:52.051558+00:00",
   "stale": false,
   "items": [
     {
@@ -106,20 +106,20 @@
       "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPdzN6blVKaHktRjFwOUVSLW1NT29SRnNjREdzcEc0c2lLbjNwS18yT0g4YTFhWmNCdmVPcTRGNkI0S3o5VWd6Nm5wMnR1OVlrV29OcXlGNlZydUNUTWNVYmNjVUczRXlMRkFaanhmd1F5RU9CaENpVnFOcVhrdUFSSF9JOXlJbWlsWFJZZEgydzhlQ0hZMTRzeQ?oc=5",
       "source_url": "https://kyivcity.gov.ua",
       "via": "google_news"
-    },
-    {
-      "title": "Як подбати про емоційний стан напередодні Нового року: поради клінічної психологині",
-      "pubDate": "Wed, 30 Dec 2026 13:51:00 +0000",
-      "source": "КМДА",
-      "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNcUo3eDM5V3Nla2JFaElQYnRnOEdZNlVtSzNuR2ZHTHMwd2kwR0tfUVBFWTBZb0luZy1aUXlmSElMaC05Q0ZQeUd5cWFsX3AxTTBnQUpJZ1EtWDlibUJPSnRFcHJwRGlNOHg0U3lSejB5aDF2UFJjY1ZmYlRrTks5WHdaRHpOQUVmazJfN251ZVQ2M3ZDczJpS0JKZnZGZ2o5LTR4ZFUzSFFvOUNhS2VjRTR5eFVHZw?oc=5",
-      "source_url": "https://kyivcity.gov.ua",
-      "via": "google_news"
     }
   ],
   "local_media": {
-    "updated_utc": "2027-01-01T13:09:53.512610+00:00",
+    "updated_utc": "2027-01-01T14:09:52.051558+00:00",
     "stale": false,
     "items": [
+      {
+        "title": "У Дарницькому районі стався вибух: троє поранених",
+        "pubDate": "Fri, 01 Jan 2027 13:10:13 +0000",
+        "source": "Суспільне Київ",
+        "url": "https://suspilne.media/kyiv/1472559-u-darnickomu-rajoni-stavsa-vibuh-so-vidomo/",
+        "source_url": "https://suspilne.media",
+        "via": "rss"
+      },
       {
         "title": "Пожежа у столичній багатоповерхівці забрала життя трьох людей, зокрема двох дітей",
         "pubDate": "Fri, 01 Jan 2027 08:23:04 +0000",

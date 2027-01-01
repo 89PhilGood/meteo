@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-31T22:09:48.117005+00:00",
+  "updated_utc": "2027-01-01T00:10:18.454614+00:00",
   "districts": {
     "holosiiv": {
       "name": "Голосіївський",
@@ -90,6 +90,14 @@
       "coverage": "official_search",
       "items": [
         {
+          "title": "Привітання голови РДА Андрія Паладія з Новим роком",
+          "pubDate": "Thu, 31 Dec 2026 21:59:00 +0000",
+          "source": "Дніпровська РДА",
+          "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNLWRPZnU3WGZ4TlVnaHdKVDZUazUwUmJyYnZyajZOZk5DNUpZMC1TTHR6bDVKbjhrTUdrTjNXT2U5SEJPRXhtVi1ZMnNxdGdBOGlXMmxFaDRRWDhKek16NlM5XzZSVms1dDVqaW1oTjU4VGhJdFpnOVJzbXFZc29sb1JTMS1ZakJEV1dvZ2swblV4SWNGdTdJUg?oc=5",
+          "source_url": "https://dnipr.kyivcity.gov.ua",
+          "via": "google_news"
+        },
+        {
           "title": "Учні Ліцею «Домінанта» стали лауреатами XI Національної премії «Діти — гордість України 2026»",
           "pubDate": "Thu, 31 Dec 2026 13:03:00 +0000",
           "source": "Дніпровська РДА",
@@ -160,17 +168,9 @@
           "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxObUhoQUZsblc2VTFnRnpBbGktUWlfTUZWeGx0ZFczTUgzaGk2Z3VxaG9SWmpzbUtSMEIyRVAzVml1OGlidkVSeS1POGhDSXplNnVTcnNaQ3ViNjVjMU56XzhRaVFTOXB0QmlzZThEckxsUnNGRU9uQzVqeVo1eG5JZGFIZURxWk1YSXF0eTBjTjl5a20zeHA3dk54dDd5SGUyVVc0SmFZQWpPLXQ5VGtsYkxrRlMyXy1fcFVxNg?oc=5",
           "source_url": "https://dnipr.kyivcity.gov.ua",
           "via": "google_news"
-        },
-        {
-          "title": "В Україні презентували інформаційну систему моніторингу прогресу на шляху до членства в ЄС – «Пульс вступу",
-          "pubDate": "Wed, 30 Dec 2026 13:03:00 +0000",
-          "source": "Дніпровська РДА",
-          "url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxNZl9ZZUlURkdmVmIyd0E0REpRR0txTHgtazZMTmpxNGhVNWttck81ZFhtY2dUQWx5Tmc3d1p3YWVzMjhtcVFMb1VoSnp1VmUwRnhoSXNCajBaYUZySUhlR3FhcE9yeFIxOS1rM1BoRDg4OTM1bjR1Tm9STko2ZDJsdnhZOWNXdFl3dmtRTHFiMk1oZTZJWjN5UGtSb3hXdE05bVZEVlZHb3NQRmMwLUpUcF9XS2IxQVM2dlFXVzdTRGpqbVU2MTVQQ2REYzB1cWozZ1p0WkhuTHRxSUE?oc=5",
-          "source_url": "https://dnipr.kyivcity.gov.ua",
-          "via": "google_news"
         }
       ],
-      "latest_pub_utc": "2026-12-31T13:03:00+00:00"
+      "latest_pub_utc": "2026-12-31T21:59:00+00:00"
     },
     "obolon": {
       "name": "Оболонський",

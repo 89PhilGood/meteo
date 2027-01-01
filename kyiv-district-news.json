@@ -1,10 +1,10 @@
 {
-  "updated_utc": "2027-01-01T01:09:57.058690+00:00",
+  "updated_utc": "2027-01-01T03:10:05.515339+00:00",
   "districts": {
     "holosiiv": {
       "name": "Голосіївський",
       "url": "https://golos.kyivcity.gov.ua/",
-      "stale": true,
+      "stale": false,
       "coverage": "official_search",
       "items": [
         {
@@ -158,6 +158,14 @@
           "pubDate": "Thu, 31 Dec 2026 08:56:00 +0000",
           "source": "Дніпровська РДА",
           "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxObUhoQUZsblc2VTFnRnpBbGktUWlfTUZWeGx0ZFczTUgzaGk2Z3VxaG9SWmpzbUtSMEIyRVAzVml1OGlidkVSeS1POGhDSXplNnVTcnNaQ3ViNjVjMU56XzhRaVFTOXB0QmlzZThEckxsUnNGRU9uQzVqeVo1eG5JZGFIZURxWk1YSXF0eTBjTjl5a20zeHA3dk54dDd5SGUyVVc0SmFZQWpPLXQ5VGtsYkxrRlMyXy1fcFVxNg?oc=5",
+          "source_url": "https://dnipr.kyivcity.gov.ua",
+          "via": "google_news"
+        },
+        {
+          "title": "У Дніпровському районі сім’ї з дітьми, які постраждали від війни, отримали гуманітарну допомогу",
+          "pubDate": "Wed, 30 Dec 2026 14:03:00 +0000",
+          "source": "Дніпровська РДА",
+          "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxNVjBjTTJiZlAycnJMQTJHYUkyYmk3MHd0RldIcWFzbXVqMms2d2xNNndyUXFKVDNPY3dvY0I3RWFDSlZDUGRhWWFzeHUteTNTU3ZHTEx4cjE2ZGpHV1J3aDlmcWdJdVFFSE1xeGtMR1lTc2tfQk82dGQwX1k1cDh1V01tbkRnbkhaOGdva3JES0dmQ25fRG5ra0I5MlhtZDhKanctQWt5M082R0NQMmR2TlVVMkp5ajA0LXRnZHBjazZVWFNLTEE?oc=5",
           "source_url": "https://dnipr.kyivcity.gov.ua",
           "via": "google_news"
         }
@@ -355,6 +363,22 @@
           "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPR3d0TkpvQzdzX1FPdVZ2WnZ2TmpCaktVNHBwbzJWQkJxQVdrZjJGMDE0RHBJdTlOeHlVYXVfcG1wZjBfTWswZzAwdG9UTDF3SW5rNmx0NVJjUW8yRkwtTkJpMkx6UFNuc0NncjBSUXN4UXQyRjdwMDV1ZjlBb1RCb2UxQVRHQTFaZmVFTHB1a0FjdTdlQXYtdU9WVXNteFFJN0p2Z1JsZEE4clhlTDlPYnl6MkV6bjNVTlJjVg?oc=5",
           "source_url": "https://svyat.kyivcity.gov.ua",
           "via": "google_news"
+        },
+        {
+          "title": "Приватні перевізники забезпечують роботу 86 маршрутів у Києві в межах програми безоплатних перевезень",
+          "pubDate": "Tue, 29 Dec 2026 11:38:00 +0000",
+          "source": "Святошинська РДА",
+          "url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxNbmRJMklISGw1UnJxZFBsaE1SWGkwak1KcUxhWDlSd2g4djdIOXR5U2ZienZaeXRWN0hqNVdpODlKTFlud1BOOC0xd0k5SVNPMnpNRHNNWUs3ZkxscS1xY2diNzczYi0taVdmS1NLUW83OVF4V0lTOE1Vc20zYk8zOEJkU2JqempjSlJqOVNIZXZwcGlnQkthc1JuSTY1Y1lDb1NEeE1hU3FTWWdmTk5rZGNYbjBMLUNrSmxTeFJKLWZsUXc2MFFJRnBSbXB0NHJkVWFGdlVrXzU?oc=5",
+          "source_url": "https://svyat.kyivcity.gov.ua",
+          "via": "google_news"
+        },
+        {
+          "title": "Графік роботи соціального патруля Будинку соціального піклування",
+          "pubDate": "Tue, 29 Dec 2026 11:34:00 +0000",
+          "source": "Святошинська РДА",
+          "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNc2JhUVVZSzFOamZNMFM2LUg2X211ai1QS3FOVWFNZS1xX1JhdXBUZGZsLW5UanVxT1NmLUZ3NjRMM01xVzRSOFRULTl3anFPd25Da0NNNzJtd3h6amRQNDB5aFpMQ2ZXSGdaMU1GNVhHWWVOZkZOcWRmTUxZSElaNVlOcXgzRVI4cU96RkpPZXlKWVlibDQtb0xBTXFEaFdVN2lV?oc=5",
+          "source_url": "https://svyat.kyivcity.gov.ua",
+          "via": "google_news"
         }
       ],
       "latest_pub_utc": "2026-12-31T09:55:00+00:00"
@@ -362,7 +386,7 @@
     "solomianskyi": {
       "name": "Солом'янський",
       "url": "https://solom.kyivcity.gov.ua/",
-      "stale": true,
+      "stale": false,
       "coverage": "official_search",
       "items": [
         {

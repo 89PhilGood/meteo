@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2027-01-01T12:10:07.261357+00:00",
+  "updated_utc": "2027-01-01T13:09:53.512610+00:00",
   "districts": {
     "holosiiv": {
       "name": "Голосіївський",
@@ -251,17 +251,8 @@
       "url": "https://podil.kyivcity.gov.ua/",
       "stale": false,
       "coverage": "official_search",
-      "items": [
-        {
-          "title": "Жінки, які змінюють світ навколо себе, – це і є «Жінки за зміни»",
-          "pubDate": "Tue, 29 Dec 2026 12:35:00 +0000",
-          "source": "Подільська РДА",
-          "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQbS0xaVA0dEFoaU10R0VaUWdCem1NVGtCb3lPNEdrN2pWbVB0bm5uYjlQZ2JEZlpsTW9BaWZBU1JYbmkxSUZEdzB6U3JIQy1CdmNCNkJvS1FIMnlsbnloR1h5Qnl6T1FaUG9EUV9fMklraDN6UGNONHR0MEw2QXNMSHBuLUpfS3FrcHVNWDZlRkFGSi1rODNQRzV1TVhOU1Vk?oc=5",
-          "source_url": "https://podil.kyivcity.gov.ua",
-          "via": "google_news"
-        }
-      ],
-      "latest_pub_utc": "2026-12-29T12:35:00+00:00"
+      "items": [],
+      "latest_pub_utc": null
     },
     "svyatoshyn": {
       "name": "Святошинський",
@@ -338,14 +329,6 @@
           "pubDate": "Wed, 30 Dec 2026 08:48:00 +0000",
           "source": "Святошинська РДА",
           "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPY3MxTXVOdG5LQllOVno5M2I5RXY1MWtsZE1WakN3XzJKWFIyNy1HUW03bFpfaTdzcTl0OFBsQkNpVFVISGRPU0Q1cTIwLUFCaWV0ZjdpbGRtejh6QzNjeHA3TndHWGxZcGx4dmNjWkFkYTlqbnBheG4tNEtMYWFyZExGdWxXbVdjRS1LVDYyYnExRE1CU0pnMXRyTnBLbUF3QWoxSERtc1loZGN0N2hzRTAzbnVObTVHeXhkOUV3MHBXTE0?oc=5",
-          "source_url": "https://svyat.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "У січні в Києві працюватимуть 73 пункти прийому новорічних дерев на утилізацію",
-          "pubDate": "Tue, 29 Dec 2026 12:16:00 +0000",
-          "source": "Святошинська РДА",
-          "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPR3d0TkpvQzdzX1FPdVZ2WnZ2TmpCaktVNHBwbzJWQkJxQVdrZjJGMDE0RHBJdTlOeHlVYXVfcG1wZjBfTWswZzAwdG9UTDF3SW5rNmx0NVJjUW8yRkwtTkJpMkx6UFNuc0NncjBSUXN4UXQyRjdwMDV1ZjlBb1RCb2UxQVRHQTFaZmVFTHB1a0FjdTdlQXYtdU9WVXNteFFJN0p2Z1JsZEE4clhlTDlPYnl6MkV6bjNVTlJjVg?oc=5",
           "source_url": "https://svyat.kyivcity.gov.ua",
           "via": "google_news"
         }

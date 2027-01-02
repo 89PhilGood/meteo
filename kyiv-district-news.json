@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2027-01-02T07:10:12.761099+00:00",
+  "updated_utc": "2027-01-02T09:14:08.696798+00:00",
   "districts": {
     "holosiiv": {
       "name": "Голосіївський",
@@ -21,7 +21,7 @@
     "darn": {
       "name": "Дарницький",
       "url": "https://darn.kyivcity.gov.ua/",
-      "stale": true,
+      "stale": false,
       "coverage": "official_search",
       "items": [
         {
@@ -178,14 +178,6 @@
           "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQLXYyX244S0Jab2c4elJtQUUxY0EtelQ5bmh6eVJJeEtMMlR4NWljZjJGZjU4a3FtbTVMN2ZGanVCMUYtTVd0U0VSa0lmeGVSMDMzaUluV1RTYVBlX2lOTXhEQ0Q0NXNyVnpGOVRRVXVpYktnQnE4YThweGM2U2RfVHhOam5RNG1hcDBndWJ6U0N3aDl4aWhpV19jeDFnektuYmVEOFZ6cDBGTUNNV3d2UA?oc=5",
           "source_url": "https://obolon.kyivcity.gov.ua",
           "via": "google_news"
-        },
-        {
-          "title": "Різдвяні обереги — тепло, створене власними руками!",
-          "pubDate": "Wed, 30 Dec 2026 08:59:00 +0000",
-          "source": "Оболонська РДА",
-          "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxQWGx4bG91blNfdDZKTk5FOXpkYnE0b1FLbnFXLXZwNVAyTzdlMGJHRW5DX0JaWmpWVkk0RG01MGxtWUtmc3l2WjQ3U202MXFuS3RtTmNVZkF0MEs1bngwSnROMk52cGE1MGlRNnNjOXoyamJzWWVMQVhSblZiT3g1UU5rMWFQcHBoVUV5cw?oc=5",
-          "source_url": "https://obolon.kyivcity.gov.ua",
-          "via": "google_news"
         }
       ],
       "latest_pub_utc": "2027-01-01T06:30:00+00:00"
@@ -249,14 +241,6 @@
           "pubDate": "Wed, 30 Dec 2026 12:20:00 +0000",
           "source": "Святошинська РДА",
           "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOQmROY1ZFaFRnN0UwdXBsQWp2WVNtZFg4ODRrbW9oaFVYdUt0dGxJTTZjbXQ5ZHNQbkEyWEJUdTExYkpqc1ozbklOekVTQ3JCeGJNZ3NMVk5ZbzdpeFU2b29aM21jR0FSZTBNTlotQnlGLWhaNVBPWW15S3o1RjlZNGpCT3JTcUhlb1JXTmkyYmJwNDA5WS1Kc1U1QlB2T0Y4cW9kZWdNb2VMc1VU?oc=5",
-          "source_url": "https://svyat.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "У період новорічних свят громадський транспорт Києва працюватиме за звичним графіком",
-          "pubDate": "Wed, 30 Dec 2026 08:48:00 +0000",
-          "source": "Святошинська РДА",
-          "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPY3MxTXVOdG5LQllOVno5M2I5RXY1MWtsZE1WakN3XzJKWFIyNy1HUW03bFpfaTdzcTl0OFBsQkNpVFVISGRPU0Q1cTIwLUFCaWV0ZjdpbGRtejh6QzNjeHA3TndHWGxZcGx4dmNjWkFkYTlqbnBheG4tNEtMYWFyZExGdWxXbVdjRS1LVDYyYnExRE1CU0pnMXRyTnBLbUF3QWoxSERtc1loZGN0N2hzRTAzbnVObTVHeXhkOUV3MHBXTE0?oc=5",
           "source_url": "https://svyat.kyivcity.gov.ua",
           "via": "google_news"
         }

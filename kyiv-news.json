@@ -1,6 +1,6 @@
 {
   "source": "КМДА",
-  "updated_utc": "2027-01-02T06:10:00.759920+00:00",
+  "updated_utc": "2027-01-02T09:14:08.696798+00:00",
   "stale": false,
   "items": [
     {
@@ -101,9 +101,17 @@
     }
   ],
   "local_media": {
-    "updated_utc": "2027-01-02T06:10:00.759920+00:00",
+    "updated_utc": "2027-01-02T09:14:08.696798+00:00",
     "stale": false,
     "items": [
+      {
+        "title": "Повітря прогріється до 7°: яка буде погода у Києві та області",
+        "pubDate": "Sat, 02 Jan 2027 08:41:06 +0000",
+        "source": "Суспільне Київ",
+        "url": "https://suspilne.media/kyiv/1472725-povitra-progrietsa-do-7-aka-bude-pogoda-u-kievi-ta-oblasti/",
+        "source_url": "https://suspilne.media",
+        "via": "rss"
+      },
       {
         "title": "У Києві сталася пожежа в гуртожитку, загинула людина",
         "pubDate": "Fri, 01 Jan 2027 17:45:00 +0000",

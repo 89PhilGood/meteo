@@ -77,9 +77,17 @@
     }
   ],
   "local_media": {
-    "updated_utc": "2027-01-02T15:10:07.091820+00:00",
+    "updated_utc": "2027-01-02T16:09:49.079025+00:00",
     "stale": false,
     "items": [
+      {
+        "title": "Відправляв поштою наркотики: у Києві чоловіка засудили до 6 років ув'язнення",
+        "pubDate": "Sat, 02 Jan 2027 15:35:32 +0000",
+        "source": "Суспільне Київ",
+        "url": "https://suspilne.media/kyiv/1454031-vidpravlav-postou-narkotiki-u-kievi-colovika-zasudili-do-6-rokiv-uvaznenna/",
+        "source_url": "https://suspilne.media",
+        "via": "rss"
+      },
       {
         "title": "Груднева температура у Києві перевищила кліматичну норму — ЦГО",
         "pubDate": "Sat, 02 Jan 2027 14:12:13 +0000",

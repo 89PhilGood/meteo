@@ -69,9 +69,17 @@
     }
   ],
   "local_media": {
-    "updated_utc": "2027-01-02T12:10:51.826826+00:00",
+    "updated_utc": "2027-01-02T13:10:55.299805+00:00",
     "stale": false,
     "items": [
+      {
+        "title": "У столиці перебої з водою",
+        "pubDate": "Sat, 02 Jan 2027 13:04:35 +0000",
+        "source": "Суспільне Київ",
+        "url": "https://suspilne.media/kyiv/1469516-u-stolici-pereboi-z-vodou/",
+        "source_url": "https://suspilne.media",
+        "via": "rss"
+      },
       {
         "title": "Переходив дорогу у невстановленому місці: у Києві сталася смертельна ДТП",
         "pubDate": "Sat, 02 Jan 2027 11:03:00 +0000",

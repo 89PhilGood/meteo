@@ -177,15 +177,15 @@
     "pechersk": {
       "name": "Печерський",
       "url": "https://pechersk.kyivcity.gov.ua/",
-      "stale": true,
-      "coverage": "unavailable",
+      "stale": false,
+      "coverage": "official_search",
       "items": [],
       "latest_pub_utc": null
     },
     "podil": {
       "name": "Подільський",
       "url": "https://podil.kyivcity.gov.ua/",
-      "stale": true,
+      "stale": false,
       "coverage": "official_search",
       "items": [],
       "latest_pub_utc": null
@@ -227,14 +227,6 @@
           "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQV1g0VTBkdFpZQ00yQ083N1NudG55d3pDTXk2emswb1lfRG5McnRZOUNIcHBLd1BBOVVhR09BQlVlTGlCZXlFalBPenQzVnd4N3dvUklLVmFScDdIQXBjYlUzZFNBdFJLb25mUVI1OXR3MEZfRFNQbDNESjhQckJocjlVaktUMlNYWmVTWjlUQlNxQ0U?oc=5",
           "source_url": "https://svyat.kyivcity.gov.ua",
           "via": "google_news"
-        },
-        {
-          "title": "Вокальний ансамбль ЦСПК “Щасливе дитинство” виступив у колонній залі КМДА",
-          "pubDate": "Wed, 30 Dec 2026 12:20:00 +0000",
-          "source": "Святошинська РДА",
-          "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOQmROY1ZFaFRnN0UwdXBsQWp2WVNtZFg4ODRrbW9oaFVYdUt0dGxJTTZjbXQ5ZHNQbkEyWEJUdTExYkpqc1ozbklOekVTQ3JCeGJNZ3NMVk5ZbzdpeFU2b29aM21jR0FSZTBNTlotQnlGLWhaNVBPWW15S3o1RjlZNGpCT3JTcUhlb1JXTmkyYmJwNDA5WS1Kc1U1QlB2T0Y4cW9kZWdNb2VMc1VU?oc=5",
-          "source_url": "https://svyat.kyivcity.gov.ua",
-          "via": "google_news"
         }
       ],
       "latest_pub_utc": "2027-01-01T08:43:00+00:00"
@@ -242,7 +234,7 @@
     "solomianskyi": {
       "name": "Солом'янський",
       "url": "https://solom.kyivcity.gov.ua/",
-      "stale": false,
+      "stale": true,
       "coverage": "official_search",
       "items": [
         {
@@ -259,7 +251,7 @@
     "shevchenkivskyi": {
       "name": "Шевченківський",
       "url": "https://shev.kyivcity.gov.ua/",
-      "stale": false,
+      "stale": true,
       "coverage": "official_search",
       "items": [],
       "latest_pub_utc": null

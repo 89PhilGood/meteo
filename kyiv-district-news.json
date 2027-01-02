@@ -38,7 +38,7 @@
     "desn": {
       "name": "Деснянський",
       "url": "https://desn.kyivcity.gov.ua/",
-      "stale": false,
+      "stale": true,
       "coverage": "official_search",
       "items": [
         {

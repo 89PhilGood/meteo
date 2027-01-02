@@ -1,6 +1,6 @@
 {
   "source": "КМДА",
-  "updated_utc": "2027-01-02T10:12:28.248Z",
+  "updated_utc": "2027-01-02T11:09:48.570526+00:00",
   "stale": false,
   "items": [
     {
@@ -74,28 +74,28 @@
       "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxOc0NlS3VXSjJmTVByUXBfQmZTaTZNRGx5SkFManRselNoWVZaV2p2QU9KMjQ4dzUyZW55c05vMjdtekJFSzVmcEFJdHhMRnpjVjl5N25zNDVzUWRjR25ZanVOaHBRSVBCYzdrMHRGVmFwT2VJQ0UzMWluU05meENJb0xXTHY2OTA2RWJvS2owSUNWb21qTXE5S2xWUk9rRlVNOEN0U2IzSTlsMnVXMnVGN19rMGF1M1kzTXd6UWQwZERHdTZrQ3g4dzZQZGNHNjZfenlN?oc=5",
       "source_url": "https://kyivcity.gov.ua",
       "via": "google_news"
-    },
-    {
-      "title": "Водопостачання столиці відновили в повному обсязі – «Київводоканал»",
-      "pubDate": "Thu, 31 Dec 2026 10:59:00 +0000",
-      "source": "КМДА",
-      "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxNY2o5eW9adHlMT2RvSTJCWVY2by1XclVxSWVtcnloNktGYUNJR05Vcnh6OFhFRWJHSzVnREYwVWh3ZUNjeVhJOGZyVUI3SHNnRXlzNFZaLXd6dEZrc3JwUTlwQk5FUUxSMmVDcGRoWXQ4RXJvaTVheFZrdlY1azdOZHlkRUZ6X01rTEg0RWlLLV9Kc3UtTG51ZThMYTdOZw?oc=5",
-      "source_url": "https://kyivcity.gov.ua",
-      "via": "google_news"
-    },
-    {
-      "title": "У Подільському районі відновлюють рух транспорту проспектом Європейського Союзу",
-      "pubDate": "Thu, 31 Dec 2026 10:59:00 +0000",
-      "source": "КМДА",
-      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxONExsQU5ucG9IdmJOVGpKOWgwY0gzcC1SNzBFbTg4SEN5M0lPQjZaeThrQTVWQmVTQ2dKUDN0bGw2TDBLTjMxWWkzbEdhT2lycmRPN3dKNUJsdU4yamhxV1djcWhaQ2JzYzlzVW90NjZEb0w2MnNqQzBMeUdtMlpITGNjNHlJV093Y1ZLLUJjLXhYa2g1clJHbXFmZTI2ZjlEM0J4dVdmTmFGVWdtX1Nz?oc=5",
-      "source_url": "https://kyivcity.gov.ua",
-      "via": "google_news"
     }
   ],
   "local_media": {
-    "updated_utc": "2027-01-02T09:14:08.696798+00:00",
+    "updated_utc": "2027-01-02T11:09:48.570526+00:00",
     "stale": false,
     "items": [
+      {
+        "title": "Переходив дорогу у невстановленому місці: у Києві сталася смертельна ДТП",
+        "pubDate": "Sat, 02 Jan 2027 11:03:00 +0000",
+        "source": "Суспільне Київ",
+        "url": "https://suspilne.media/kyiv/1472776-perehodiv-dorogu-u-nevstanovlenomu-misci-u-kievi-stalasa-smertelna-dtp/",
+        "source_url": "https://suspilne.media",
+        "via": "direct"
+      },
+      {
+        "title": "У Києві ліквідували пожежу через атаку РФ у Святошинському районі",
+        "pubDate": "Sat, 02 Jan 2027 10:46:42 +0000",
+        "source": "Укрінформ Київ",
+        "url": "https://www.ukrinform.ua/rubric-regions/4201146-u-kievi-likviduvali-pozezu-cerez-ataku-rf-u-svatosinskomu-rajoni.html",
+        "source_url": "https://www.ukrinform.ua",
+        "via": "direct"
+      },
       {
         "title": "Повітря прогріється до 7°: яка буде погода у Києві та області",
         "pubDate": "Sat, 02 Jan 2027 08:41:06 +0000",

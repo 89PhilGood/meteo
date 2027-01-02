@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2027-01-02T09:14:08.696798+00:00",
+  "updated_utc": "2027-01-02T14:10:16.368775+00:00",
   "districts": {
     "holosiiv": {
       "name": "Голосіївський",
@@ -54,14 +54,6 @@
           "pubDate": "Thu, 31 Dec 2026 08:46:00 +0000",
           "source": "Деснянська РДА",
           "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPZUxhdi1FQmFVaWZUcXhCVjJ0dS1CMm1iVTZQUlMxc3h6MzB5cTJRNGNkSkJKNzc3MUdxNVpQUnNPY3J1Y0VCR2huS0xiVkFJX3BoYl9LVkUwa0FCazlSTHhIQmJCNWVkRVdmLXc2WDUydXMwdFc2bUx0WU51UWpyZGs2VUt0NGc?oc=5",
-          "source_url": "https://desn.kyivcity.gov.ua",
-          "via": "google_news"
-        },
-        {
-          "title": "39 років історії, характеру та єдності - з днем народження, Деснянський!",
-          "pubDate": "Wed, 30 Dec 2026 13:58:00 +0000",
-          "source": "Деснянська РДА",
-          "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOZDA4S25fUXZGN29wN3RCOGFzbENLNmJ4WDhicTJwd09EZzlDSWR3U2R5Rk0xLXpFWWRaNHdIZS1SSXhIVE1vbzNDUGotZW5iSThDaWQ0cVBLOTdtenZTRVRUMzFGRFJJQzF1dk4tTFl4UTBDeTAwSTRaMTlSbHdrSC03Zkk3TEZYYkMzZC1NZUtkT1RwNXdIU083LW9UUnl2dk9jbmI0cVA?oc=5",
           "source_url": "https://desn.kyivcity.gov.ua",
           "via": "google_news"
         }
@@ -234,7 +226,7 @@
     "solomianskyi": {
       "name": "Солом'янський",
       "url": "https://solom.kyivcity.gov.ua/",
-      "stale": true,
+      "stale": false,
       "coverage": "official_search",
       "items": [
         {
@@ -251,7 +243,7 @@
     "shevchenkivskyi": {
       "name": "Шевченківський",
       "url": "https://shev.kyivcity.gov.ua/",
-      "stale": true,
+      "stale": false,
       "coverage": "official_search",
       "items": [],
       "latest_pub_utc": null

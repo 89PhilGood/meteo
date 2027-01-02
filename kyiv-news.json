@@ -1,8 +1,16 @@
 {
   "source": "КМДА",
-  "updated_utc": "2027-01-02T12:10:51.826826+00:00",
+  "updated_utc": "2027-01-02T15:10:07.091820+00:00",
   "stale": false,
   "items": [
+    {
+      "title": "Через аварію в енергосистемі країни в окремих районах столиці можливе зниження тиску або тимчасова відсутність водопостачання",
+      "pubDate": "Sat, 02 Jan 2027 14:21:00 +0000",
+      "source": "КМДА",
+      "url": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxPUzYySWJLeHdsRG9FU3pZNWJ3THY3QlRhaEU1YkVZSkdFV0M4T3RzZjg0OTBZaVVXZzdVZ0xvVUppOHphMmZzMGlHSUxjdjJsclF1OG5FWmp1YnJsM0xqZWxNWm5sVGlYOWl6QWhvTloyME1sTTc5UlJTTU1MM3FqNzhrRFV2aThqenlRTXFBblo1UDBaQ3diVG1xUzB6M3ZhMEZMSFZhVmdpYjFxOXdfZjZqQVZRZjhtR252Y0F1T05lTzNGVWh1QnZkZ0p1TEg3dVZkZVhhckRBT092NmZhQjFIQU54R043TjdkUjZGYmF5ZWlySDJB?oc=5",
+      "source_url": "https://kyivcity.gov.ua",
+      "via": "google_news"
+    },
     {
       "title": "Київ: найважливіше за тиждень | Kyiv. Highlights of the week",
       "pubDate": "Fri, 01 Jan 2027 17:45:00 +0000",
@@ -69,9 +77,17 @@
     }
   ],
   "local_media": {
-    "updated_utc": "2027-01-02T13:10:55.299805+00:00",
+    "updated_utc": "2027-01-02T15:10:07.091820+00:00",
     "stale": false,
     "items": [
+      {
+        "title": "Груднева температура у Києві перевищила кліматичну норму — ЦГО",
+        "pubDate": "Sat, 02 Jan 2027 14:12:13 +0000",
+        "source": "Суспільне Київ",
+        "url": "https://suspilne.media/kyiv/1472747-grudneva-temperatura-u-kievi-perevisila-klimaticnu-normu-cgo/",
+        "source_url": "https://suspilne.media",
+        "via": "rss"
+      },
       {
         "title": "У столиці перебої з водою",
         "pubDate": "Sat, 02 Jan 2027 13:04:35 +0000",

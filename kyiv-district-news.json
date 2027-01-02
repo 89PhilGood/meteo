@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2027-01-02T14:10:16.368775+00:00",
+  "updated_utc": "2027-01-02T15:10:07.091820+00:00",
   "districts": {
     "holosiiv": {
       "name": "Голосіївський",
@@ -228,17 +228,8 @@
       "url": "https://solom.kyivcity.gov.ua/",
       "stale": false,
       "coverage": "official_search",
-      "items": [
-        {
-          "title": "У ЦНАПах Києва розпочато надання послуг з державної реєстрації народження, шлюбу та смерті",
-          "pubDate": "Wed, 30 Dec 2026 14:13:00 +0000",
-          "source": "Солом’янська РДА",
-          "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxPQXdXcHJ3dFhldHlzVVV5bi1nWHVxX3VsQ19oV3NUc0ItcjBER3gxZy1KX1NIUnVyRmNncm9kakRPLUdTQnByRmphR3Z6MDJESEFYdS1hYndwXzgxaXlrcGVGMlVYZXlMTnI1VlJRWTNzTmNmaUVuNnVVVHBrbjBqcnJHNU1vYVVRa2VkSHN4dFRzWVhwV1Y4Nm5PZmtiLU5WNGtpOVJOaTF6NWw1OVBRalpvaDl6V2QxUkZhS25wdDFDSW5VMEFqdU9YTWdEM2dYX3c?oc=5",
-          "source_url": "https://solom.kyivcity.gov.ua",
-          "via": "google_news"
-        }
-      ],
-      "latest_pub_utc": "2026-12-30T14:13:00+00:00"
+      "items": [],
+      "latest_pub_utc": null
     },
     "shevchenkivskyi": {
       "name": "Шевченківський",

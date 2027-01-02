@@ -38,7 +38,7 @@
     "desn": {
       "name": "Деснянський",
       "url": "https://desn.kyivcity.gov.ua/",
-      "stale": true,
+      "stale": false,
       "coverage": "official_search",
       "items": [
         {
@@ -170,14 +170,6 @@
           "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOTnF1NlF1LXhIRVVwaWpLNUVmd25pSklhX2ZxV1VhNFNJV1o3MFVXdTIxeFZLNzk1Xy0zQUhiX3RNZHdPVWcxbHFOaEhidGJzU0xYNGxCM3k3YkM3YWhqb24xSE5ZWXQ5YlFEQzF1d2IwaGVSN2g2X0xaSmZEY1FoZk1QNVBhZ05DTmtEVEtlZ1Y4UXlf?oc=5",
           "source_url": "https://obolon.kyivcity.gov.ua",
           "via": "google_news"
-        },
-        {
-          "title": "Конкурсу Премії Банку розвитку Ради Європи за соціальну згуртованість 2027",
-          "pubDate": "Wed, 30 Dec 2026 11:41:00 +0000",
-          "source": "Оболонська РДА",
-          "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQLXYyX244S0Jab2c4elJtQUUxY0EtelQ5bmh6eVJJeEtMMlR4NWljZjJGZjU4a3FtbTVMN2ZGanVCMUYtTVd0U0VSa0lmeGVSMDMzaUluV1RTYVBlX2lOTXhEQ0Q0NXNyVnpGOVRRVXVpYktnQnE4YThweGM2U2RfVHhOam5RNG1hcDBndWJ6U0N3aDl4aWhpV19jeDFnektuYmVEOFZ6cDBGTUNNV3d2UA?oc=5",
-          "source_url": "https://obolon.kyivcity.gov.ua",
-          "via": "google_news"
         }
       ],
       "latest_pub_utc": "2027-01-01T06:30:00+00:00"
@@ -185,15 +177,15 @@
     "pechersk": {
       "name": "Печерський",
       "url": "https://pechersk.kyivcity.gov.ua/",
-      "stale": false,
-      "coverage": "official_search",
+      "stale": true,
+      "coverage": "unavailable",
       "items": [],
       "latest_pub_utc": null
     },
     "podil": {
       "name": "Подільський",
       "url": "https://podil.kyivcity.gov.ua/",
-      "stale": false,
+      "stale": true,
       "coverage": "official_search",
       "items": [],
       "latest_pub_utc": null

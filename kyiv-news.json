@@ -1,6 +1,6 @@
 {
   "source": "КМДА",
-  "updated_utc": "2027-01-02T11:09:48.570526+00:00",
+  "updated_utc": "2027-01-02T12:10:51.826826+00:00",
   "stale": false,
   "items": [
     {
@@ -66,18 +66,10 @@
       "url": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxOenBLZ3MyZVVCSDlObmlNQ0lZUm9ZMjlWbnYwaEVJVHZ3TnhTSEdFUUE0SDNJajVBNWxSZ2pvamRWSlZlcF9GN3dxZVJqckg0VHRMMjZYMlBwWVBjbVBTbTRGWGZDZXllRTQxU251djZMQ0VTX3pDd2NSTDgxcTNhOGd5RmRUZVRhM0QyWDJpQWVZaTFYLTJFdGc3QW50MkVwZ1h4aFU3bWdHa2pPNmFTUWNOb1BoV0pGRGRCd2gyZEZxbHNHMmNhZlBLdE1aeEFYWjE0aUVOQ0ljRnJYVmdENzdiYkpYcW5fM0E?oc=5",
       "source_url": "https://kyivcity.gov.ua",
       "via": "google_news"
-    },
-    {
-      "title": "У Києві затвердили порядок одноразової матеріальної допомоги родинам загиблих і постраждалим від обстрілів",
-      "pubDate": "Thu, 31 Dec 2026 11:16:00 +0000",
-      "source": "КМДА",
-      "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxOc0NlS3VXSjJmTVByUXBfQmZTaTZNRGx5SkFManRselNoWVZaV2p2QU9KMjQ4dzUyZW55c05vMjdtekJFSzVmcEFJdHhMRnpjVjl5N25zNDVzUWRjR25ZanVOaHBRSVBCYzdrMHRGVmFwT2VJQ0UzMWluU05meENJb0xXTHY2OTA2RWJvS2owSUNWb21qTXE5S2xWUk9rRlVNOEN0U2IzSTlsMnVXMnVGN19rMGF1M1kzTXd6UWQwZERHdTZrQ3g4dzZQZGNHNjZfenlN?oc=5",
-      "source_url": "https://kyivcity.gov.ua",
-      "via": "google_news"
     }
   ],
   "local_media": {
-    "updated_utc": "2027-01-02T11:09:48.570526+00:00",
+    "updated_utc": "2027-01-02T12:10:51.826826+00:00",
     "stale": false,
     "items": [
       {
@@ -149,22 +141,6 @@
         "pubDate": "Fri, 01 Jan 2027 08:40:00 +0000",
         "source": "Укрінформ Київ",
         "url": "https://www.ukrinform.ua/rubric-regions/4200884-u-kievi-pid-cas-pozezi-v-bagatopoverhivci-zaginuli-troe-ludej-iz-nih-dvoe-diti.html",
-        "source_url": "https://www.ukrinform.ua",
-        "via": "direct"
-      },
-      {
-        "title": "У столиці медикам комунальних медзакладів збільшать доплати",
-        "pubDate": "Thu, 31 Dec 2026 11:43:27 +0000",
-        "source": "Укрінформ Київ",
-        "url": "https://www.ukrinform.ua/rubric-regions/4200656-u-stolici-medikam-komunalnih-medzakladiv-zbilsat-doplati.html",
-        "source_url": "https://www.ukrinform.ua",
-        "via": "direct"
-      },
-      {
-        "title": "У Києві діють нові маршрути госпіталізації - швидкі майже не перетинають мости",
-        "pubDate": "Thu, 31 Dec 2026 11:31:00 +0000",
-        "source": "Укрінформ Київ",
-        "url": "https://www.ukrinform.ua/rubric-regions/4200654-u-kievi-diut-novi-marsruti-gospitalizacii-svidki-majze-ne-peretinaut-mosti.html",
         "source_url": "https://www.ukrinform.ua",
         "via": "direct"
       }

@@ -4,7 +4,7 @@
     "holosiiv": {
       "name": "Голосіївський",
       "url": "https://golos.kyivcity.gov.ua/",
-      "stale": false,
+      "stale": true,
       "coverage": "official_search",
       "items": [
         {

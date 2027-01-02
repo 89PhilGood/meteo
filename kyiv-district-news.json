@@ -21,7 +21,7 @@
     "darn": {
       "name": "Дарницький",
       "url": "https://darn.kyivcity.gov.ua/",
-      "stale": false,
+      "stale": true,
       "coverage": "official_search",
       "items": [
         {

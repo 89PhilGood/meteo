@@ -1,10 +1,10 @@
 {
-  "updated_utc": "2027-01-02T04:09:47.680723+00:00",
+  "updated_utc": "2027-01-02T07:10:12.761099+00:00",
   "districts": {
     "holosiiv": {
       "name": "Голосіївський",
       "url": "https://golos.kyivcity.gov.ua/",
-      "stale": true,
+      "stale": false,
       "coverage": "official_search",
       "items": [
         {
